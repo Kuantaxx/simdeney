@@ -1,0 +1,3051 @@
+/**
+ * TYMM Fizik Laboratuvarı v2 — 11. Sınıf Ek Simülasyonlar A (Mekanik + Elektromanyetizma)
+ * FİZ.11.1.3, FİZ.11.1.4, FİZ.11.1.7,
+ * FİZ.11.2.3, FİZ.11.2.4, FİZ.11.2.8, FİZ.11.2.6, FİZ.11.2.10, FİZ.11.2.11, FİZ.11.2.12
+ */
+import { CONST, clamp, deg2rad, rad2deg, fmt, sci, rk4Step, solveDryFriction } from '../../core/math.js';
+import { PALETTE } from '../../core/canvas2d.js';
+
+const PLANETS = {
+  earth: { name: 'Dünya', g: 9.81, color: PALETTE.blue },
+  moon: { name: 'Ay', g: 1.62, color: PALETTE.slate },
+  mars: { name: 'Mars', g: 3.71, color: PALETTE.orange },
+  jupiter: { name: 'Jüpiter', g: 24.79, color: PALETTE.amber }
+};
+
+const CORE_MATERIALS = {
+  iron: { name: 'Yumuşak Demir', muR: 400, bSat: 1.6, color: '#64748b' },
+  steel: { name: 'Silisli Çelik', muR: 180, bSat: 1.4, color: '#475569' },
+  air: { name: 'Hava Çekirdek', muR: 1, bSat: 100, color: '#38bdf8' }
+};
+
+function drawMagnetBar(lab, cx, cy, lenW, hW, flipNS = false) {
+  lab.drawBarMagnet(cx, cy, lenW, hW, flipNS ? 0 : Math.PI);
+}
+
+function drawPoleShoeA(lab, wx, wy, wWorld, hWorld, pole = 'N') {
+  const ctx = lab.ctx;
+  const p = lab.toScreen(wx, wy);
+  const pw = wWorld * lab.scale;
+  const ph = hWorld * lab.scale;
+  const x0 = p.x - pw * 0.5;
+  const y0 = p.y - ph * 0.5;
+  const isN = pole === 'N';
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+  ctx.beginPath();
+  ctx.roundRect(x0 + 3.5, y0 + 4.5, pw, ph, 6);
+  ctx.fill();
+
+  const grad = ctx.createLinearGradient(x0, y0, x0 + pw, y0 + ph);
+  if (isN) {
+    grad.addColorStop(0, '#f87171');
+    grad.addColorStop(0.3, '#dc2626');
+    grad.addColorStop(0.7, '#b91c1c');
+    grad.addColorStop(1, '#7f1d1d');
+  } else {
+    grad.addColorStop(0, '#60a5fa');
+    grad.addColorStop(0.3, '#2563eb');
+    grad.addColorStop(0.7, '#1d4ed8');
+    grad.addColorStop(1, '#1e3a8a');
+  }
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(x0, y0, pw, ph, 6);
+  ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x0, y0, pw, ph, 6);
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.lineWidth = 1;
+  for (let y = y0 + 4; y < y0 + ph; y += 5) {
+    ctx.beginPath();
+    ctx.moveTo(x0, y);
+    ctx.lineTo(x0 + pw, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(x0 + 0.8, y0 + 0.8, pw - 1.6, ph - 1.6, 5.5);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+  ctx.font = '800 21px "Outfit", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(pole, p.x + 1, p.y + 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(pole, p.x, p.y + 0.5);
+  ctx.restore();
+}
+
+function drawTubularDynamometer(lab, hookX, pullX, yWorld, forceVal, maxForce = 80) {
+  const ctx = lab.ctx;
+  const pHook = lab.toScreen(hookX, yWorld);
+  const pPull = lab.toScreen(pullX, yWorld);
+  const span = Math.max(36, pPull.x - pHook.x);
+
+  ctx.save();
+  // Brass tie eyelet on block
+  ctx.strokeStyle = '#eab308';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.arc(pHook.x + 3.5, pHook.y, 4.5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Translucent acrylic graduated housing tube
+  const tubeX = pHook.x + 8;
+  const tubeW = Math.max(26, span - 18);
+  const tubeGrad = ctx.createLinearGradient(0, pHook.y - 12, 0, pHook.y + 12);
+  tubeGrad.addColorStop(0, lab.isDark ? 'rgba(148, 163, 184, 0.30)' : 'rgba(255, 255, 255, 0.85)');
+  tubeGrad.addColorStop(0.32, lab.isDark ? 'rgba(30, 41, 59, 0.55)' : 'rgba(226, 232, 240, 0.72)');
+  tubeGrad.addColorStop(1, lab.isDark ? 'rgba(15, 23, 42, 0.78)' : 'rgba(148, 163, 184, 0.55)');
+  ctx.fillStyle = tubeGrad;
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(tubeX, pHook.y - 11.5, tubeW, 23, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Graduated Newton calibration ticks along top edge of tube
+  const nTicks = 8;
+  ctx.strokeStyle = lab.isDark ? 'rgba(226, 232, 240, 0.52)' : 'rgba(51, 65, 85, 0.55)';
+  ctx.lineWidth = 1;
+  for (let i = 1; i < nTicks; i++) {
+    const tx = tubeX + (i / nTicks) * tubeW;
+    const major = i % 2 === 0;
+    ctx.beginPath();
+    ctx.moveTo(tx, pHook.y - 11);
+    ctx.lineTo(tx, pHook.y - (major ? 4.5 : 7.5));
+    ctx.stroke();
+  }
+
+  // Red sliding indicator sleeve showing force fraction
+  const frac = clamp(forceVal / Math.max(1, maxForce), 0.05, 0.95);
+  const indX = tubeX + frac * (tubeW - 6);
+  ctx.fillStyle = PALETTE.red;
+  ctx.fillRect(indX, pHook.y - 10, 4.5, 20);
+
+  // Brass end cap & ergonomic pull ring
+  ctx.fillStyle = '#ca8a04';
+  ctx.beginPath();
+  ctx.roundRect(tubeX + tubeW - 3, pHook.y - 9, 6, 18, 2);
+  ctx.fill();
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.arc(pPull.x + 2, pPull.y, 6, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  lab.drawSpring(hookX + 0.14, yWorld, pullX - 0.16, yWorld, 7, 0.18, PALETTE.amber);
+}
+
+function fluxSection(B, A, thetaDeg) {
+  const count = clamp(Math.round(B * 7) + 3, 5, 15);
+  const loopHalf = 1.44 * Math.sqrt(A / 0.20);
+  const cosine = thetaDeg === 90 ? 0 : Math.cos(deg2rad(thetaDeg));
+  const projectedHalf = loopHalf * Math.abs(cosine);
+  const offsets = Array.from({ length: count }, (_, i) => ((i + 0.5) / count - 0.5) * 2.9);
+  const crossing = offsets.map(offset => Math.abs(offset) < projectedHalf);
+  return { offsets, crossing, loopHalf, projectedHalf, fluxWb: B * A * cosine,
+    totalLines: count, piercingCount: crossing.filter(Boolean).length };
+}
+
+export const GRADE11_EXTRA_A = [
+  {
+    code: 'FİZ.11.2.7',
+    grade: 11,
+    theme: 'Elektrik ve Manyetizma',
+    mode: '2d',
+    supports3D: false,
+    title: 'Elektromıknatısların Kullanım Alanları',
+    skill: 'KB2.6 • Bilgi Toplama',
+    outcome: 'Elektromıknatısların kullanım alanlarına ilişkin kaynak bulur, bilgiyi doğrular ve kaydeder.',
+    context: 'Bir hurda vinci demir parçalarını tutar ve bırakır. Elektromekanik rölede ise bobin, yaylı bir hareketli parçayı çekerek başka bir devrenin kontağını kapatır.',
+    steps: [
+      'Vinç ile röle örneklerinden biri hakkında bir araştırma sorusu yazın. Kullanım amacını açıklayan bir ders kaynağı ve bir teknik kaynak seçin.',
+      'Sahnede bobin akımını açıp kapatın. Hareketli parçanın konumu ile yükün veya kontağın durumunu karşılaştırın.',
+      'Sahnedeki gösterimi kaynaklardaki açıklamalarla karşılaştırın. Kaynağı, gözleminizi ve doğruladığınız bilgiyi kaydedin.'
+    ],
+    sources: [
+      { label: 'OpenStax · Elektromıknatıs örnekleri', url: 'https://openstax.org/books/college-physics-ap-courses/pages/22-2-ferromagnets-and-electromagnets' },
+      { label: 'OMRON · Elektromekanik röle', url: 'https://www.ia.omron.com/support/guide/36/introduction.html' }
+    ],
+    misconception: 'Her elektromıknatıs aynı görevi yapar düşüncesi. Alanın oluşturduğu hareket vince yük kaldırma, röleye kontak açıp kapama olanağı verir.',
+    boundary: 'Zaman gecikmeleri ve artık mıknatıslanma ihmal edilir. Röle normalde açık kontaklıdır.',
+    controls: [
+      { id: 'device', label: 'Düzenek', type: 'select', default: 'crane', options: [
+        { value: 'crane', label: 'Hurda vinci' }, { value: 'relay', label: 'Elektromekanik röle' }
+      ] },
+      { id: 'powered', label: 'Bobin akımı', type: 'select', default: 0, options: [
+        { value: 0, label: 'Kesik' }, { value: 1, label: 'Var' }
+      ] }
+    ],
+    probe: {
+      question: 'Normalde açık bir elektromekanik rölenin kontağını ne hareket ettirir?',
+      options: ['Kontak üzerindeki su basıncı', 'Bobinin ürettiği manyetik kuvvet', 'Yükün tükettiği ışık', 'Bobin telinin ağırlığı'],
+      correct: 1,
+      explanation: 'Bobinden akım geçtiğinde oluşan alan hareketli demir parçayı çeker. Bu hareket kontağı kapatır.'
+    },
+    init() {},
+    update() {},
+    render2D(lab, st) {
+      const isCrane = st.device === 'crane';
+      const active = Number(st.powered) === 1;
+      const { colors, ctx } = lab;
+      const steel = lab.isDark ? '#687d91' : '#5d7186';
+      const brass = '#ac7537';
+      const stateColor = lab.isDark ? '#fcd34d' : '#854d0e';
+      lab.setView(0, 0, 11.3, '', 7.7);
+      lab.drawCircuitPanel(-5.05, 3.43, 5.05, -3.48);
+      lab.queueLabel(isCrane ? 'Hurda vinci' : 'Elektromekanik röle', 0, 2.96, {
+        color: colors.text, bold: true, size: 15
+      });
+
+      if (isCrane) {
+        const craneX = 0.1;
+        const magnetY = active ? 0.68 : -0.9;
+        const magnetBottom = magnetY - 0.72;
+        lab.drawBlock(-3.58, -0.18, 0.34, 4.45, { color: steel });
+        lab.drawBlock(-1.12, 1.97, 5.56, 0.34, { color: steel });
+        lab.drawBlock(-3.57, -2.42, 1.45, 0.25, { color: steel });
+        lab.drawBlock(craneX, 1.69, 1.24, 0.34, { color: '#394758' });
+        lab.drawPulley(craneX, 1.51, 0.2);
+        lab.drawCord(craneX - 0.09, 1.43, craneX - 0.09, magnetY + 0.22, colors.metal);
+        lab.drawCord(craneX + 0.09, 1.43, craneX + 0.09, magnetY + 0.22, colors.metal);
+        lab.drawBlock(craneX, magnetY - 0.18, 0.72, 0.84, { color: steel });
+        lab.drawCopperCoil(craneX, magnetY - 0.16, 0.72, 0.5, 9);
+        lab.drawBlock(craneX, magnetBottom + 0.1, 1.58, 0.2, { color: '#364655' });
+        lab.drawBlock(craneX, active ? magnetBottom - 0.18 : -2.21, 1.28, 0.36, { color: '#4b6376', angleRad: active ? 0 : -0.08 });
+        for (const [x, y, width, angle] of [[-1.58, -2.33, 0.75, 0.16], [1.46, -2.34, 0.68, -0.17], [2.1, -2.34, 0.31, 0.21]]) {
+          lab.drawBlock(x, y, width, 0.21, { color: steel, angleRad: angle });
+        }
+        lab.drawBlock(0.13, -2.57, 4.94, 0.19, { color: '#3f4c5b' });
+        lab.queueLabel('Bobin', 2.14, magnetY - 0.24, { color: colors.text });
+        lab.queueLabel(active ? 'Demir yük tutuluyor' : 'Demir yük tablaya bırakıldı', 0, -2.99, { color: colors.text, bold: true });
+      } else {
+        const path = (points, color) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          points.forEach(([x, y], i) => {
+            const point = lab.toScreen(x, y);
+            if (i === 0) ctx.moveTo(point.x, point.y);
+            else ctx.lineTo(point.x, point.y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        };
+        const controlColor = lab.isDark ? '#91bbd7' : '#33586e';
+        const loadColor = lab.isDark ? '#edbd6b' : '#98622a';
+        const ironX = -1.21;
+        const contactX = 0.52;
+        const contactY = 0.47;
+        const endY = active ? contactY : 1.03;
+        const pivot = [-2.2, 1.19];
+        const tip = [contactX - 0.09, endY];
+        const pivotAngle = Math.atan2(tip[1] - pivot[1], tip[0] - pivot[0]);
+        const pivotLength = Math.hypot(tip[0] - pivot[0], tip[1] - pivot[1]);
+
+        path([[-1.61, -0.17], [-3.48, -0.17], [-3.48, -1.61], [-2.5, -1.61]], controlColor);
+        path([[-2.5, -2.15], [-0.72, -2.15], [-0.72, -1.32], [-0.83, -1.32]], controlColor);
+        lab.drawCircuitTerminal(-2.5, -1.61, controlColor);
+        lab.drawCircuitTerminal(-2.5, -2.15, controlColor);
+        lab.drawBlock(-2.5, -1.88, 0.68, 0.28, { color: '#334458' });
+        lab.drawBlock(ironX, -0.71, 0.71, 1.72, { color: steel });
+        lab.drawCopperCoil(ironX, -0.55, 0.72, 0.98, 13);
+        lab.drawBlock(ironX, -1.5, 1.47, 0.27, { color: '#435468' });
+
+        path([[contactX, contactY], [1.52, contactY], [1.52, -0.49], [2.38, -0.49]], loadColor);
+        path([[3.36, -0.49], [3.83, -0.49], [3.83, -1.86], [2.4, -1.86]], loadColor);
+        path([[1.75, -1.86], [0.08, -1.86], [0.08, -2.32], [-4.27, -2.32], [-4.27, 1.19], pivot], loadColor);
+        lab.drawBlock(2.08, -1.86, 0.65, 0.33, { color: '#5a4939' });
+        lab.drawCircuitTerminal(1.75, -1.86, loadColor);
+        lab.drawCircuitTerminal(2.4, -1.86, loadColor);
+        lab.drawSpring(-1.61, 1.10, -1.61, 2.12, 6, 0.19, colors.metal);
+        lab.drawBlock((pivot[0] + tip[0]) / 2, (pivot[1] + tip[1]) / 2, pivotLength, 0.17, { color: steel, angleRad: pivotAngle });
+        lab.drawCircuitTerminal(...pivot, brass);
+        lab.drawCircuitTerminal(contactX, contactY, loadColor);
+        lab.drawIncandescentBulb(2.87, 0.1, 0.41, active ? 0.86 : 0);
+        lab.queueLabel('Geri dönüş yayı', -1.16, 2.4, { color: colors.text });
+        lab.queueLabel('Bobin', -1.4, -2.65, { color: controlColor });
+        lab.queueLabel(active ? 'Kontak kapalı' : 'Kontak açık', 1.81, 1.17, { color: loadColor, bold: true });
+        lab.queueLabel('Yük devresi', 2.17, -2.6, { color: loadColor });
+      }
+      lab.queueLabel(active ? 'Bobin akımı var' : 'Bobin akımı kesik', 0, isCrane ? 2.45 : -3.01, {
+        color: active ? stateColor : colors.textMuted
+      });
+    },
+    measure(st) {
+      const coil = Number(st.powered) === 1;
+      const crane = st.device === 'crane';
+      const result = crane ? (coil ? 'Yük tutuluyor' : 'Yük bırakıldı') : (coil ? 'Kontak kapalı' : 'Kontak açık');
+      return {
+        metrics: [
+          { label: 'Düzenek', value: crane ? 'Hurda vinci' : 'Röle' },
+          { label: 'Bobin akımı', value: coil ? 'Var' : 'Kesik' },
+          { label: 'Sonuç', value: result }
+        ],
+        headers: ['Düzenek', 'Bobin akımı', 'Sonuç'],
+        row: [crane ? 'Vinç' : 'Röle', coil ? 'Var' : 'Kesik', result]
+      };
+    }
+  },
+
+  /* =========================================================================
+   * FİZ.11.1.3 — Dinamometreli Kızak: Statik Eşik ve Kinetik Sürtünme
+   * ========================================================================= */
+  {
+    code: 'FİZ.11.1.3',
+    grade: 11,
+    theme: 'Kuvvet ve Hareket',
+    mode: '2d',
+    title: 'Statik ve Kinetik Sürtünme',
+    skill: 'Veri ve Grafik Yorumlama',
+    outcome: 'Uygulanan kuvvet arttıkça statik sürtünme kuvvetinin eşik değere kadar arttığını, hareket başlayınca sabit kinetik sürtünmeye düştüğünü analiz eder.',
+    context: 'Yatay düzlemde dinamometre ile çekilen kızağın harekete geçme eşiği ve kayma sürtünmesi.',
+    steps: [
+      'Uygulanan kuvveti (F) 0 N\'dan başlayarak yavaşça artır ve statik eşik aşılmadıkça kızağın hareketsiz kalarak statik sürtünmenin uygulanan kuvvete eşit olduğunu gözlemle.',
+      'Kuvveti statik sürtünme eşiğinin üzerine çıkararak kopma anını ve sürtünmenin daha küçük olan sabit kinetik sürtünme değerine düşüşünü incele.',
+      'Sağdaki sürtünme-uygulanan kuvvet grafiğindeki doğrusal statik bölge ile yatay kinetik bölgeyi karşılaştır.'
+    ],
+    misconception: 'Statik sürtünme kuvvetinin daima maksimum sınır değerinde olduğu sanılır. Oysa statik sürtünme uygulanan kuvvete eşit ve zıt olup yalnızca kopma eşiğinde maksimum değerine ulaşır.',
+    boundary: 'Coulomb kuru sürtünme modeli geçerlidir; kinetik sürtünme katsayısı statik katsayıdan küçük veya eşit kabul edilir.',
+    legend: [
+      { color: PALETTE.red, label: 'Uygulanan Kuvvet' },
+      { color: PALETTE.orange, label: 'Sürtünme Kuvveti' },
+      { color: PALETTE.emerald, label: 'Normal Kuvvet' }
+    ],
+    controls: [
+      { id: 'fApp', label: 'Uygulanan Kuvvet', min: 0, max: 80, step: 1, default: 20, unit: 'N' },
+      { id: 'm', label: 'Kızak Kütlesi', min: 1, max: 10, step: 0.5, default: 5, unit: 'kg' },
+      { id: 'muS', label: 'Statik Katsayı', min: 0.2, max: 0.9, step: 0.05, default: 0.6, unit: '' },
+      { id: 'muK', label: 'Kinetik Katsayı', min: 0.1, max: 0.7, step: 0.05, default: 0.35, unit: '' }
+    ],
+    presets: [
+      { label: 'Statik Denge', values: { fApp: 20, m: 5, muS: 0.6, muK: 0.35 } },
+      { label: 'Kopma Eşiği', values: { fApp: 29, m: 5, muS: 0.6, muK: 0.35 } },
+      { label: 'Kinetik Kayma', values: { fApp: 35, m: 5, muS: 0.6, muK: 0.35 } }
+    ],
+    probe: {
+      question: 'Yatay düzlemdeki 5 kg\'lık cisme (statik katsayı 0.6, kinetik katsayı 0.4, yerçekimi ivmesi 10 m/s²) yatay 20 N kuvvet uygulanıyor. Cisme etki eden sürtünme kuvveti kaç Newton\'dur?',
+      options: ['0 N', '20 N', '30 N', '50 N'],
+      correct: 1,
+      explanation: 'Statik sürtünmenin maksimum değeri 30 N\'dur. Uygulanan 20 N kuvvet eşiği aşamadığı için cisim durur ve statik sürtünme kuvveti uygulanan kuvvete eşit (20 N) olur.'
+    },
+    init(st) {
+      st.x = -2.0;
+      st.v = 0;
+      st.finished = false;
+    },
+    onControlChange(st, id) {
+      if (st.muK > st.muS) st.muK = st.muS;
+      if (id === 'm' || id === 'muS' || id === 'muK' || st.finished) {
+        st.x = -2.0;
+        st.v = 0;
+        st.finished = false;
+      }
+    },
+    update(st, dt) {
+      if (st.finished) return;
+      const N = st.m * CONST.g;
+      const effMuK = Math.min(st.muK, st.muS);
+      const res = solveDryFriction(st.fApp, N, st.muS, effMuK, st.v);
+      const a = res.fNet / st.m;
+      if (res.isSliding) {
+        const nextV = st.v + a * dt;
+        const elapsed = nextV < 0 && a < 0 ? -st.v / a : dt;
+        st.x += st.v * elapsed + 0.5 * a * elapsed ** 2;
+        if (st.x >= 3.6) {
+          st.x = 3.6;
+          st.v = 0;
+          st.finished = true;
+          return;
+        }
+        if (st.v > 0 && nextV <= 0 && st.fApp <= res.fsMax) {
+          st.v = 0;
+        } else {
+          st.v = Math.max(0, nextV);
+        }
+      } else {
+        st.v = 0;
+      }
+    },
+    render2D(lab, st) {
+      lab.setView(0, 1.35, 12.5);
+      const ctx = lab.ctx;
+      const N = st.m * CONST.g;
+      const effMuK = Math.min(st.muK, st.muS);
+      const res = solveDryFriction(st.fApp, N, st.muS, effMuK, st.v);
+
+      // Photorealistic laboratory track bench
+      lab.drawLabBench(0, -6.5, 6.5, { thickness: 0.36, ticks: true });
+
+      const bw = 1.8;
+      const bh = 1.05;
+      const bx = st.x || -2.0;
+      const by = bh * 0.5;
+
+      // Textured high-friction emery/rubber strip bonded to lab benchtop
+      const pTrackL = lab.toScreen(-6.2, 0.03);
+      const pTrackR = lab.toScreen(6.2, 0.03);
+      ctx.save();
+      ctx.strokeStyle = lab.isDark ? 'rgba(245, 158, 11, 0.32)' : 'rgba(180, 83, 9, 0.32)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pTrackL.x, pTrackL.y);
+      ctx.lineTo(pTrackR.x, pTrackR.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Friction pad micro-asperity contact glow under sled
+      const pPadL = lab.toScreen(bx - bw * 0.48, 0.02);
+      const pPadR = lab.toScreen(bx + bw * 0.48, 0.02);
+      ctx.strokeStyle = res.isSliding ? PALETTE.red : PALETTE.amber;
+      ctx.lineWidth = 3.6;
+      ctx.beginPath();
+      ctx.moveTo(pPadL.x, pPadL.y);
+      ctx.lineTo(pPadR.x, pPadR.y);
+      ctx.stroke();
+
+      // Subtle motion streaks behind sled when sliding
+      if (res.isSliding && st.v > 0.25) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
+        ctx.lineWidth = 1.6;
+        for (let k = 0; k < 3; k++) {
+          const sy = by - 0.28 + k * 0.28;
+          const s1 = lab.toScreen(bx - bw * 0.55 - 0.15, sy);
+          const s2 = lab.toScreen(bx - bw * 0.55 - clamp(st.v * 0.16, 0.25, 0.9), sy);
+          ctx.beginPath();
+          ctx.moveTo(s1.x, s1.y);
+          ctx.lineTo(s2.x, s2.y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      lab.drawBlock(bx, by, bw, bh, {
+        color: res.isSliding ? '#2563eb' : '#4f46e5',
+        label: `${fmt(st.m, 1)} kg`
+      });
+
+      // Calibrated tubular spring dynamometer attached to right side of block
+      const stretch = 1.15 + (st.fApp / 80) * 1.45;
+      const hookX = bx + bw * 0.5;
+      const pullX = hookX + stretch;
+      drawTubularDynamometer(lab, hookX, pullX, by, st.fApp, 80);
+
+      const fScale = 0.042;
+      if (st.fApp > 0.2) {
+        lab.drawVector(pullX, by, st.fApp * fScale, 0, { color: PALETTE.red, label: 'F' });
+      }
+      if (Math.abs(res.friction) > 0.2) {
+        lab.drawVector(bx - bw * 0.5, 0.14, res.friction * fScale, 0, {
+          color: PALETTE.orange,
+          label: res.isSliding ? 'f_k' : 'f_s'
+        });
+      }
+      const nLen = clamp(N * 0.025, 0.9, 2.2);
+      lab.drawVector(bx, by + bh * 0.5, 0, nLen, { color: PALETTE.emerald, label: 'N' });
+      lab.drawVector(bx, by - bh * 0.5, 0, -nLen, { color: PALETTE.slate, label: 'G' });
+
+      // Live Analog Dynamometer Force Gauge & Friction Gauge in upper corners
+      lab.drawAnalogGauge(-4.5, 2.55, 0.78, st.fApp, 80, 'Çekme (F)', 'N', PALETTE.red, false);
+      lab.drawAnalogGauge(4.5, 2.55, 0.78, Math.abs(res.friction), 80, 'Sürtünme (f)', 'N', PALETTE.orange, false);
+
+      // Direct drag handle on dynamometer pull ring to adjust applied force fApp
+      lab.registerHandle('pull_force', pullX, by, (wx) => {
+        const rawStretch = clamp(wx - hookX, 1.15, 2.60);
+        st.fApp = Math.round(((rawStretch - 1.15) / 1.45) * 80);
+        if (st.syncUI) st.syncUI();
+      }, { radius: 16, color: PALETTE.red, hint: 'Çekme Kuvveti (F)' });
+
+      lab.queueLabel(res.isSliding ? 'Durum: Kinetik Kayma' : 'Durum: Statik Denge', 0, 3.25, {
+        color: res.isSliding ? PALETTE.emerald : PALETTE.amber
+      });
+    },
+    measure(st) {
+      const N = st.m * CONST.g;
+      const effMuK = Math.min(st.muK, st.muS);
+      const res = solveDryFriction(st.fApp, N, st.muS, effMuK, st.v);
+      const a = res.fNet / st.m;
+      return {
+        metrics: [
+          { label: 'Sürtünme', value: fmt(Math.abs(res.friction), 1), unit: 'N' },
+          { label: 'Statik Eşik', value: fmt(res.fsMax, 1), unit: 'N' },
+          { label: 'Kinetik Sürtünme', value: fmt(res.fkMag, 1), unit: 'N' },
+          { label: 'İvme', value: fmt(a, 2), unit: 'm/s²' }
+        ],
+        headers: ['F (N)', 'f_eşik (N)', 'f_k (N)', 'f_aktif (N)', 'a (m/s²)'],
+        row: [fmt(st.fApp, 1), fmt(res.fsMax, 1), fmt(res.fkMag, 1), fmt(Math.abs(res.friction), 1), fmt(a, 2)],
+        plot: {
+          title: 'Sürtünme – Uygulanan Kuvvet',
+          xLabel: 'F (N)',
+          yLabel: 'Sürtünme (N)',
+          xMin: 0,
+          xMax: 80,
+          yMin: 0,
+          yMax: Math.max(40, res.fsMax * 1.25),
+          color: PALETTE.orange,
+          curveFn: (fx) => (fx <= res.fsMax ? fx : res.fkMag),
+          point: { x: st.fApp, y: Math.abs(res.friction) }
+        }
+      };
+    }
+  },
+
+  /* =========================================================================
+   * FİZ.11.1.4 — Kinetik Sürtünme ve Temas Alanı Bağımsızlığı
+   * ========================================================================= */
+  {
+    code: 'FİZ.11.1.4',
+    grade: 11,
+    theme: 'Kuvvet ve Hareket',
+    mode: '2d',
+    title: 'Sürtünme ve Temas Alanı',
+    skill: 'Değişken Kontrolü',
+    outcome: 'Kinetik sürtünme kuvvetinin temas yüzey alanından bağımsız olduğunu, yalnızca normal kuvvet ve yüzey cinsine bağlı olduğunu deneysel olarak kanıtlar.',
+    context: 'Aynı dikdörtgenler prizması bloğun geniş, orta ve dar yüzeyleri üzerinde sabit hızla çekilmesi.',
+    steps: [
+      'Bloğu sırasıyla Geniş (0.24 m²), Orta (0.12 m²) ve Dar (0.06 m²) yüzeyi üzerine yerleştir.',
+      'Temas alanı 4 kat küçülürken taban basıncının 4 kat arttığını, ancak sabit hızla çeken dinamometre kuvveti ve kinetik sürtünme değerinin hiç değişmediğini gözlemle.',
+      'Kütle veya sürtünme katsayısını değiştirerek kinetik sürtünmenin yalnızca normal kuvvete ve yüzeylerin cinsine bağlı olduğunu doğrula.'
+    ],
+    misconception: 'Yüzey alanı genişledikçe sürtünme kuvvetinin artacağı sanılır. Oysa alan büyüdükçe birim alana düşen basınç aynı oranda azalır; toplam gerçek mikroskopik temas alanı ve kinetik sürtünme kuvveti sabit kalır.',
+    boundary: 'Sert kuru yüzeyler için Amontons-Coulomb kuru sürtünme modeli geçerlidir.',
+    legend: [
+      { color: PALETTE.red, label: 'Çekme Kuvveti' },
+      { color: PALETTE.orange, label: 'Kinetik Sürtünme' },
+      { color: PALETTE.cyan, label: 'Taban Basıncı' }
+    ],
+    controls: [
+      {
+        id: 'orient',
+        type: 'select',
+        label: 'Temas Yüzeyi',
+        default: 'wide',
+        options: [
+          { value: 'wide', label: 'Geniş (0.24 m²)' },
+          { value: 'medium', label: 'Orta (0.12 m²)' },
+          { value: 'narrow', label: 'Dar (0.06 m²)' }
+        ]
+      },
+      { id: 'm', label: 'Blok Kütlesi', min: 1, max: 12, step: 0.5, default: 4, unit: 'kg' },
+      { id: 'muK', label: 'Kinetik Katsayı', min: 0.1, max: 0.7, step: 0.05, default: 0.3, unit: '' }
+    ],
+    presets: [
+      { label: 'Geniş Yüzey', values: { orient: 'wide', m: 4, muK: 0.3 } },
+      { label: 'Orta Yüzey', values: { orient: 'medium', m: 4, muK: 0.3 } },
+      { label: 'Dar Yüzey', values: { orient: 'narrow', m: 4, muK: 0.3 } }
+    ],
+    probe: {
+      question: 'Özdeş yüzeyde sabit hızla çekilen dikdörtgenler prizması blok, geniş yüzeyinden dar yüzeyine çevrilerek tekrar sabit hızla çekilirse kinetik sürtünme kuvveti ve taban basıncı nasıl değişir?',
+      options: [
+        'Kinetik sürtünme azalır, basınç artar.',
+        'Kinetik sürtünme artar, basınç azalır.',
+        'Kinetik sürtünme değişmez, basınç artar.',
+        'Hem kinetik sürtünme hem basınç değişmez.'
+      ],
+      correct: 2,
+      explanation: 'Kinetik sürtünme temas alanından bağımsızdır ve değişmez. Basınç ise temas alanı küçüldükçe artar.'
+    },
+    init(st) {
+      st.x = -2.2;
+      st.finished = false;
+    },
+    onControlChange(st) {
+      st.x = -2.2;
+      st.finished = false;
+    },
+    update(st, dt) {
+      if (st.x >= 3.2) {
+        st.x = 3.2;
+        st.finished = true;
+        return;
+      }
+      st.x = Math.min(3.2, st.x + 1.4 * dt);
+      if (st.x >= 3.2) st.finished = true;
+    },
+    render2D(lab, st) {
+      lab.setView(0, 1.45, 11.8);
+      const areaMap = {
+        wide: { A: 0.24, w: 2.6, h: 0.75 },
+        medium: { A: 0.12, w: 1.5, h: 1.3 },
+        narrow: { A: 0.06, w: 0.85, h: 2.3 }
+      };
+      const cfg = areaMap[st.orient] || areaMap.wide;
+      const N = st.m * CONST.g;
+      const fk = st.muK * N;
+      const P = N / cfg.A;
+
+      lab.drawLabBench(0, -6.5, 6.5, { thickness: 0.36, ticks: true });
+
+      const bx = st.x || -1.5;
+      const by = cfg.h * 0.5;
+      lab.drawBlock(bx, by, cfg.w, cfg.h, {
+        color: '#2563eb',
+        label: `${fmt(st.m, 1)} kg`
+      });
+
+      // Pressure distribution arrows & glowing contact stress footprint underneath block
+      const ctx = lab.ctx;
+      const pCount = st.orient === 'narrow' ? 4 : st.orient === 'medium' ? 6 : 9;
+      const pBarH = st.orient === 'narrow' ? 0.58 : st.orient === 'medium' ? 0.36 : 0.22;
+      const pL0 = lab.toScreen(bx - cfg.w * 0.48, 0);
+      const pR0 = lab.toScreen(bx + cfg.w * 0.48, -pBarH);
+      ctx.save();
+      const stressGrad = ctx.createLinearGradient(0, pL0.y, 0, pR0.y);
+      stressGrad.addColorStop(0, st.orient === 'narrow' ? 'rgba(244, 63, 94, 0.45)' : 'rgba(6, 182, 212, 0.35)');
+      stressGrad.addColorStop(1, 'rgba(6, 182, 212, 0.04)');
+      ctx.fillStyle = stressGrad;
+      ctx.fillRect(pL0.x, pL0.y, pR0.x - pL0.x, pR0.y - pL0.y);
+
+      ctx.strokeStyle = PALETTE.cyan;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < pCount; i++) {
+        const u = pCount === 1 ? 0 : (i / (pCount - 1) - 0.5) * (cfg.w * 0.85);
+        const p1 = lab.toScreen(bx + u, 0);
+        const p2 = lab.toScreen(bx + u, -pBarH);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.moveTo(p2.x - 3, p2.y - 4);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p2.x + 3, p2.y - 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+      lab.queueLabel(`A = ${fmt(cfg.A, 2)} m^2`, bx, -pBarH - 0.42, { color: PALETTE.cyan });
+
+      // Constant velocity motion streaks & calibrated tubular spring dynamometer
+      const springLen = 1.25 + clamp(fk * 0.018, 0.15, 0.95);
+      const hookX = bx + cfg.w * 0.5;
+      if (!st.finished) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+        ctx.lineWidth = 1.5;
+        for (let k = 0; k < 3; k++) {
+          const sy = clamp(by - 0.24 + k * 0.24, 0.18, cfg.h - 0.12);
+          const s1 = lab.toScreen(bx - cfg.w * 0.5 - 0.12, sy);
+          const s2 = lab.toScreen(bx - cfg.w * 0.5 - 0.62, sy);
+          ctx.beginPath();
+          ctx.moveTo(s1.x, s1.y);
+          ctx.lineTo(s2.x, s2.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      drawTubularDynamometer(lab, hookX, hookX + springLen, by, fk, 80);
+
+      const fScale = 0.065;
+      const fLen = clamp(fk * fScale, 0.5, 2.4);
+      lab.drawVector(hookX + springLen, by, fLen, 0, { color: PALETTE.red, label: 'F' });
+      lab.drawVector(bx - cfg.w * 0.5, 0.16, -fLen, 0, { color: PALETTE.orange, label: 'f_k' });
+      lab.drawVector(bx, cfg.h, 0, 1.15, { color: PALETTE.emerald, label: 'N' });
+      lab.drawVector(bx, 0.1, 0, -1.15, { color: PALETTE.slate, label: 'G' });
+
+      // Twin analog gauges: Kinetic Friction (invariant with area!) vs Contact Pressure (changes 4x!)
+      lab.drawAnalogGauge(-4.35, 2.65, 0.76, fk, 80, 'Sürtünme (f_k)', 'N', PALETTE.orange, false);
+      lab.drawAnalogGauge(4.35, 2.65, 0.76, P, 2000, 'Basınç (P)', 'Pa', PALETTE.cyan, false);
+    },
+    measure(st) {
+      const areaMap = { wide: 0.24, medium: 0.12, narrow: 0.06 };
+      const A = areaMap[st.orient] || 0.24;
+      const N = st.m * CONST.g;
+      const fk = st.muK * N;
+      const P = N / A;
+      return {
+        metrics: [
+          { label: 'Kinetik Sürtünme', value: fmt(fk, 2), unit: 'N' },
+          { label: 'Temas Alanı', value: fmt(A, 2), unit: 'm²' },
+          { label: 'Taban Basıncı', value: fmt(P, 1), unit: 'Pa' },
+          { label: 'Normal Kuvvet', value: fmt(N, 1), unit: 'N' }
+        ],
+        headers: ['A (m²)', 'm (kg)', 'μ_k', 'f_k (N)', 'P (Pa)'],
+        row: [fmt(A, 2), fmt(st.m, 1), fmt(st.muK, 2), fmt(fk, 2), fmt(P, 1)],
+        plot: {
+          title: 'Sürtünme – Temas Alanı',
+          xLabel: 'A (m²)',
+          yLabel: 'Sürtünme (N)',
+          xMin: 0.04,
+          xMax: 0.28,
+          yMin: 0,
+          yMax: Math.max(30, fk * 1.6),
+          color: PALETTE.orange,
+          curveFn: () => fk,
+          point: { x: A, y: fk }
+        }
+      };
+    }
+  },
+
+  /* =========================================================================
+   * FİZ.11.1.7 — Eğimli Velodrom Virajı ve Merkezcil Kuvvet
+   * ========================================================================= */
+  {
+    code: 'FİZ.11.1.7',
+    relatedCodes: ['FİZ.11.1.6'],
+    grade: 11,
+    theme: 'Kuvvet ve Hareket',
+    mode: '2d',
+    title: 'Eğimli Viraj ve Merkezcil Kuvvet',
+    skill: 'Kuvvet Diyagramı ve Vektör Analizi',
+    outcome: 'Eğimli virajda merkezcil kuvvetin normal kuvvetin yatay bileşeni ve sürtünme kuvveti tarafından nasıl sağlandığını analiz eder.',
+    context: 'Eğimli bisiklet velodromu ve otoyol virajlarında sürtünmesiz ideal hız ile güvenli hız aralığı.',
+    steps: [
+      'Sürtünme katsayısını sıfır yapıp araç hızını ideal viraj hızına getirerek merkezcil kuvvetin yalnızca normal kuvvetin yatay bileşeni tarafından sağlandığını gözlemle.',
+      'Hızı ideal viraj hızının üzerine çıkararak statik sürtünme kuvvetinin aracı virajda tutmak için eğim aşağı yöneldiğini incele.',
+      'Eğim açısını (θ) artırarak güvenli ideal viraj hızının nasıl yükseldiğini grafikten doğrula.'
+    ],
+    misconception: 'Virajda araca dışa doğru gerçek bir "merkezkaç kuvveti" etki ettiği sanılır. Oysa eylemsiz gözlem çerçevesinde dışa doğru kuvvet yoktur; merkeze doğru net merkezcil kuvvet aracı dairesel yörüngede tutar.',
+    boundary: 'Araç noktasal kütle olarak modellenir; devrilme yerine kayma eşiği analiz edilir.',
+    legend: [
+      { color: PALETTE.emerald, label: 'Normal Kuvvet' },
+      { color: PALETTE.orange, label: 'Ağırlık' },
+      { color: PALETTE.red, label: 'Merkezcil Kuvvet' },
+      { color: PALETTE.amber, label: 'Statik Sürtünme' }
+    ],
+    controls: [
+      { id: 'theta', label: 'Eğim Açısı', min: 5, max: 45, step: 1, default: 25, unit: '°' },
+      { id: 'r', label: 'Viraj Yarıçapı', min: 15, max: 100, step: 5, default: 40, unit: 'm' },
+      { id: 'v', label: 'Araç Hızı', min: 5, max: 40, step: 0.01, default: 13.5, unit: 'm/s' },
+      { id: 'muS', label: 'Sürtünme Katsayısı', min: 0, max: 0.8, step: 0.05, default: 0.25, unit: '' }
+    ],
+    presets: [
+      { label: 'İdeal Hız (Sürtünmesiz)', values: { theta: 25, r: 40, v: 13.53, muS: 0 } },
+      { label: 'Yüksek Hız', values: { theta: 25, r: 40, v: 20, muS: 0.35 } },
+      { label: 'Dik Viraj (38°)', values: { theta: 38, r: 30, v: 15.2, muS: 0.2 } }
+    ],
+    probe: {
+      question: 'Sürtünmesiz, θ eğim açılı ve r yarıçaplı bir virajı kaymadan güvenle dönebilmek için gerekli ideal hızda merkezcil kuvveti hangi kuvvet bileşeni sağlar?',
+      options: [
+        'Ağırlığın eğime paralel bileşeni',
+        'Normal kuvvetin yatay bileşeni',
+        'Normal kuvvetin düşey bileşeni',
+        'Dışa doğru merkezkaç kuvveti'
+      ],
+      correct: 1,
+      explanation: 'Sürtünmesiz eğimli virajda normal kuvvetin düşey bileşeni ağırlığı dengeler, yatay bileşeni ise doğrudan merkeze yönelerek merkezcil kuvveti sağlar.'
+    },
+    init(st) {
+      st.dashPhase = 0;
+    },
+    update(st, dt) {
+      st.dashPhase = ((st.dashPhase || 0) + dt * Math.max(0.5, Number(st.v) || 10) * 0.45) % 1000;
+    },
+    render2D(lab, st) {
+      lab.setView(0, 1.4, 11.8);
+      const ctx = lab.ctx;
+      const c = lab.colors;
+      const rad = deg2rad(st.theta);
+      const g = CONST.g;
+      const vIdeal = Math.sqrt(g * st.r * Math.tan(rad));
+
+      // Grounded laboratory track foundation
+      lab.drawLabBench(-0.35, -5.6, 5.6, { thickness: 0.32, ticks: false });
+
+      // Banked velodrome track cross-section (center of curvature to the LEFT at -x)
+      const x0 = -3.8;
+      const x1 = 3.8;
+      const y0 = 0;
+      const y1 = (x1 - x0) * Math.tan(rad);
+      const p0 = lab.toScreen(x0, y0);
+      const p1 = lab.toScreen(x1, y1);
+      const pBase = lab.toScreen(x1, y0);
+
+      ctx.save();
+      const wedgeGrad = ctx.createLinearGradient(p0.x, p1.y, pBase.x, pBase.y);
+      if (lab.isDark) {
+        wedgeGrad.addColorStop(0, 'rgba(71, 85, 105, 0.72)');
+        wedgeGrad.addColorStop(0.55, 'rgba(30, 41, 59, 0.78)');
+        wedgeGrad.addColorStop(1, 'rgba(15, 23, 42, 0.88)');
+      } else {
+        wedgeGrad.addColorStop(0, 'rgba(226, 232, 240, 0.90)');
+        wedgeGrad.addColorStop(0.55, 'rgba(203, 213, 225, 0.85)');
+        wedgeGrad.addColorStop(1, 'rgba(148, 163, 184, 0.82)');
+      }
+      ctx.fillStyle = wedgeGrad;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(pBase.x, pBase.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Structural support pillar on right edge
+      const postW = 9;
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(pBase.x - postW * 0.5, p1.y, postW, pBase.y - p1.y);
+
+      // Asphalt/velodrome banked surface rail
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = PALETTE.amber;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 5]);
+      ctx.lineDashOffset = -(st.dashPhase || 0) * 14;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y - 2);
+      ctx.lineTo(p1.x, p1.y - 2);
+      ctx.stroke();
+      ctx.lineDashOffset = 0;
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      lab.drawAngleArc(x0, y0, 1.45, 0, rad, 'θ', PALETTE.amber);
+
+      // Detailed rear-view racing car chassis & tires on banked slope
+      const cx = -0.35;
+      const cy = (cx - x0) * Math.tan(rad) + 0.48 / Math.cos(rad);
+      const pCar = lab.toScreen(cx, cy);
+      ctx.save();
+      ctx.translate(pCar.x, pCar.y);
+      ctx.rotate(-rad);
+
+      // Left & right rubber tires resting on slope
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-34, 4, 13, 19, 3);
+      ctx.roundRect(21, 4, 13, 19, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Aerodynamic rear body & cabin
+      const bodyGrad = ctx.createLinearGradient(-36, -18, 36, 14);
+      bodyGrad.addColorStop(0, '#60a5fa');
+      bodyGrad.addColorStop(0.5, '#2563eb');
+      bodyGrad.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-36, -8, 72, 18, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rear glass canopy & taillights
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.55)';
+      ctx.beginPath();
+      ctx.roundRect(-22, -20, 44, 13, [7, 7, 2, 2]);
+      ctx.fill();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.roundRect(-32, -3, 12, 5, 2);
+      ctx.roundRect(20, -3, 12, 5, 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Force analysis (per unit mass m=1 -> scaled to world units)
+      const ac = (st.v * st.v) / st.r;
+      const nAcc = g * Math.cos(rad) + ac * Math.sin(rad);
+      const fsReq = ac * Math.cos(rad) - g * Math.sin(rad);
+      const fsMax = st.muS * nAcc;
+      const slips = Math.abs(fsReq) > fsMax && Math.abs(st.v - vIdeal) > 0.005;
+
+      const s = 0.14;
+      // Weight G (downward)
+      lab.drawVector(cx, cy, 0, -g * s, { color: PALETTE.orange, label: 'G' });
+      // Normal force N (perpendicular up-left)
+      const nx = -nAcc * Math.sin(rad) * s;
+      const ny = nAcc * Math.cos(rad) * s;
+      lab.drawVector(cx, cy, nx, ny, { color: PALETTE.emerald, label: 'N' });
+      // Horizontal centripetal force F_m pointing left toward curve center
+      const fmLen = clamp(ac * s, 0.4, 3.0);
+      lab.drawVector(cx, cy, -fmLen, 0, { color: PALETTE.red, label: 'F_m' });
+
+      // Friction along slope if significant
+      if (Math.abs(fsReq) > 0.35 && st.muS > 0) {
+        const fsActual = clamp(fsReq, -fsMax, fsMax);
+        const fx = -fsActual * Math.cos(rad) * s;
+        const fy = -fsActual * Math.sin(rad) * s;
+        lab.drawVector(cx, cy, fx, fy, { color: PALETTE.amber, label: 'f_s' });
+      }
+
+      // Speedometer analog gauge on top-left
+      lab.drawAnalogGauge(-4.2, 2.75, 0.78, st.v, 40, 'Hız (v)', 'm/s', slips ? PALETTE.red : PALETTE.emerald, false);
+
+      // Direct drag handle on top of banked track to adjust angle theta
+      lab.registerHandle('bank_angle', x1, y1, (wx, wy) => {
+        const ang = rad2deg(Math.atan2(wy - y0, Math.max(1.5, wx - x0)));
+        st.theta = Math.round(clamp(ang, 5, 45));
+        if (st.syncUI) st.syncUI();
+      }, { radius: 15, color: PALETTE.amber, hint: 'Eğim Açısı (θ)' });
+
+      const status = slips
+        ? (st.v > vIdeal ? 'Dışa Savrulma Riski!' : 'İçe Kayma Riski!')
+        : 'Güvenli Viraj Dengesi';
+      lab.queueLabel(status, -0.5, 3.55, { color: slips ? PALETTE.red : PALETTE.emerald });
+    },
+    measure(st) {
+      const rad = deg2rad(st.theta);
+      const g = CONST.g;
+      const vIdeal = Math.sqrt(g * st.r * Math.tan(rad));
+      const numMax = Math.sin(rad) + st.muS * Math.cos(rad);
+      const denMax = Math.cos(rad) - st.muS * Math.sin(rad);
+      const vMax = denMax > 0.05 ? Math.sqrt((g * st.r * numMax) / denMax) : 99.9;
+      const numMin = Math.sin(rad) - st.muS * Math.cos(rad);
+      const denMin = Math.cos(rad) + st.muS * Math.sin(rad);
+      const vMin = numMin > 0 ? Math.sqrt((g * st.r * numMin) / denMin) : 0;
+      const ac = (st.v * st.v) / st.r;
+      return {
+        metrics: [
+          { label: 'İdeal Hız', value: fmt(vIdeal, 2), unit: 'm/s' },
+          { label: 'Güvenli Aralık', value: `${fmt(vMin, 2)}–${fmt(vMax, 2)}`, unit: 'm/s' },
+          { label: 'Merkezcil İvme', value: fmt(ac, 2), unit: 'm/s²' },
+          { label: 'Durum', value: st.v >= vMin - 0.005 && st.v <= vMax + 0.005 ? 'Güvenli' : 'Kayar', unit: '' }
+        ],
+        headers: ['θ (°)', 'r (m)', 'v (m/s)', 'v_ideal (m/s)', 'a_m (m/s²)'],
+        row: [fmt(st.theta, 0), fmt(st.r, 0), fmt(st.v, 1), fmt(vIdeal, 2), fmt(ac, 2)],
+        plot: {
+          title: 'İdeal Hız – Eğim Açısı',
+          xLabel: 'θ (°)',
+          yLabel: 'Hız (m/s)',
+          xMin: 5,
+          xMax: 45,
+          yMin: 0,
+          yMax: Math.sqrt(g * st.r * Math.tan(deg2rad(45))) * 1.15,
+          color: PALETTE.red,
+          curveFn: (deg) => Math.sqrt(g * st.r * Math.tan(deg2rad(deg))),
+          point: { x: st.theta, y: vIdeal }
+        }
+      };
+    }
+  },
+
+  /* =========================================================================
+   * FİZ.11.2.3 — Faraday Kafesi ve Elektrostatik Zırhlama
+   * ========================================================================= */
+  {
+    code: 'FİZ.11.2.3',
+    grade: 11,
+    theme: 'Elektrik ve Manyetizma',
+    mode: '2d',
+    title: 'Faraday Kafesi ve Zırhlama',
+    skill: 'Alan ve Zırhlama Analizi',
+    outcome: 'Dış elektrik alan içine konulan kapalı iletken kabuğun serbest yüklerinin yeniden dağılarak iç bölgede elektrik alanı sıfırladığını açıklar.',
+    context: 'Yıldırımdan korunan uçak gövdesi, MR odası ve hassas elektronik cihazların elektrostatik zırhlanması.',
+    steps: [
+      'Kapalı iletken kafes seçiliyken dış elektrik alanı (E_0) artır ve sol dış yüzeyde (−), sağ dış yüzeyde (+) yüklerin indüklendiğini gözlemle.',
+      'İndüklenen yüklerin oluşturduğu iç alanın dış alanı tam dengelemesiyle kafes içinde net elektrik alanın sıfır kaldığını doğrula.',
+      'Kafesi "Kafes Yok" durumuna geçirerek dış elektrik alan çizgilerinin doğrudan iç ölçüm ucundan geçtiğini karşılaştır.'
+    ],
+    misconception: 'Faraday kafesinin elektrik alanı duvar kalınlığıyla soğurduğu sanılır. Oysa zırhlama, iletken yüzeydeki serbest elektronların anlık yer değiştirip dış alana eşit ve zıt bir iç alan üretmesiyle gerçekleşir.',
+    boundary: 'İdeal iletken silindirik kabuk ve elektrostatik denge durumu kabul edilir.',
+    legend: [
+      { color: PALETTE.cyan, label: 'Dış Elektrik Alan' },
+      { color: PALETTE.blue, label: 'İndüklenen (−) Yük' },
+      { color: PALETTE.red, label: 'İndüklenen (+) Yük' }
+    ],
+    controls: [
+      { id: 'E0', label: 'Dış Elektrik Alan', min: 0, max: 50, step: 2, default: 30, unit: 'kV/m' },
+      {
+        id: 'cageIntact',
+        type: 'select',
+        label: 'Faraday Kafesi',
+        default: 1,
+        options: [
+          { value: 1, label: 'Kapalı Kafes' },
+          { value: 0, label: 'Kafes Yok' }
+        ]
+      },
+      { id: 'rCage', label: 'Kafes Yarıçapı', min: 1.0, max: 2.3, step: 0.1, default: 1.6, unit: 'm' }
+    ],
+    presets: [
+      { label: 'Aktif Zırhlama', values: { E0: 30, cageIntact: 1, rCage: 1.6 } },
+      { label: 'Yıldırım (50 kV/m)', values: { E0: 50, cageIntact: 1, rCage: 1.8 } },
+      { label: 'Kafessiz', values: { E0: 30, cageIntact: 0, rCage: 1.6 } }
+    ],
+    probe: {
+      question: 'Şiddetli bir düzgün dış elektrik alan (E_0) içine yerleştirilen kapalı, içi boş metal bir kürenin iç boşluğundaki net elektrik alan kaçtır?',
+      options: ['E_0', 'E_0 / 2', '2·E_0', '0'],
+      correct: 3,
+      explanation: 'İletken yüzeydeki serbest yükler dış alana karşı koyacak biçimde yeniden dağılır ve elektrostatik dengede kapalı iletken boşluğun içinde net elektrik alan daima sıfır olur.'
+    },
+    init(st) {
+      st.dashPhase = 0;
+    },
+    update(st, dt) {
+      st.dashPhase = ((st.dashPhase || 0) + dt * Math.max(0.5, Number(st.v) || 10) * 0.45) % 1000;
+    },
+    render2D(lab, st) {
+      lab.setView(0, -0.2, 12.2);
+      const ctx = lab.ctx;
+      const c = lab.colors;
+      const intact = Number(st.cageIntact) === 1;
+      const R = st.rCage;
+
+      // Grounded laboratory optical/electrostatic bench
+      lab.drawLabBench(-3.1, -5.8, 5.8, { thickness: 0.36, ticks: false });
+
+      // Machined 3D Anodized High-Voltage Capacitor Plates on left (+) and right (-) with ceramic standoff insulators
+      const pPlateL = lab.toScreen(-4.8, 2.75);
+      const pPlateR = lab.toScreen(4.8, 2.75);
+      const pBot = lab.toScreen(0, -3.1);
+      const plateH = 5.4 * lab.scale;
+      ctx.save();
+      // Left Positive Anode Plate
+      const lGrad = ctx.createLinearGradient(pPlateL.x - 16, 0, pPlateL.x, 0);
+      lGrad.addColorStop(0, '#991b1b');
+      lGrad.addColorStop(0.5, '#ef4444');
+      lGrad.addColorStop(1, '#fca5a5');
+      ctx.fillStyle = lGrad;
+      ctx.beginPath();
+      ctx.roundRect(pPlateL.x - 16, pPlateL.y, 16, plateH, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#fecaca';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Right Negative Cathode Plate
+      const rGrad = ctx.createLinearGradient(pPlateR.x, 0, pPlateR.x + 16, 0);
+      rGrad.addColorStop(0, '#93c5fd');
+      rGrad.addColorStop(0.5, '#2563eb');
+      rGrad.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = rGrad;
+      ctx.beginPath();
+      ctx.roundRect(pPlateR.x, pPlateR.y, 16, plateH, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#bfdbfe';
+      ctx.stroke();
+
+      // Ceramic standoff posts connecting plates to bench
+      [pPlateL.x - 8, pPlateR.x + 8].forEach((sx) => {
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(sx - 5, pPlateL.y + plateH, 10, Math.max(0, pBot.y - (pPlateL.y + plateH)));
+      });
+
+      // + / - terminals along plate edges
+      ctx.font = '800 13px "Inter", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let k = 0; k < 6; k++) {
+        const py = pPlateL.y + ((k + 0.5) / 6) * plateH;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('+', pPlateL.x - 8, py);
+        ctx.fillText('−', pPlateR.x + 8, py);
+      }
+      ctx.restore();
+
+      // Glowing Electric Field Lines with Animated Flux Beads
+      if (st.E0 > 0.5) {
+        const animT = st.t || 0;
+        ctx.save();
+        const yVals = [-2.2, -1.5, -0.75, 0, 0.75, 1.5, 2.2];
+        yVals.forEach((y0, idx) => {
+          const drawSegment = (pts) => {
+            if (pts.length < 2) return;
+            ctx.strokeStyle = PALETTE.cyan;
+            ctx.globalAlpha = 0.25;
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            pts.forEach((pt, i) => {
+              const sp = lab.toScreen(pt.x, pt.y);
+              if (i === 0) ctx.moveTo(sp.x, sp.y);
+              else ctx.lineTo(sp.x, sp.y);
+            });
+            ctx.stroke();
+
+            ctx.globalAlpha = 0.82;
+            ctx.lineWidth = 1.7;
+            ctx.stroke();
+
+            const u = ((animT * 0.45 + idx * 0.19) % 1 + 1) % 1;
+            const pIdx = Math.min(pts.length - 1, Math.floor(u * pts.length));
+            const spB = lab.toScreen(pts[pIdx].x, pts[pIdx].y);
+            ctx.fillStyle = '#e0f2fe';
+            ctx.beginPath();
+            ctx.arc(spB.x, spB.y, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+          };
+
+          if (!intact) {
+            const pts = [];
+            for (let i = 0; i <= 24; i++) {
+              pts.push({ x: -4.65 + (i / 24) * 9.3, y: y0 });
+            }
+            drawSegment(pts);
+          } else {
+            const hitsShell = Math.abs(y0) < R * 0.92;
+            const xStop = hitsShell ? Math.sqrt(Math.max(0.01, R * R - y0 * y0 * 0.65)) : 0;
+            const ptsL = [];
+            for (let i = 0; i <= 24; i++) {
+              const u = i / 24;
+              const wx = hitsShell ? -4.65 + u * (4.65 - xStop) : -4.65 + u * 9.3;
+              let wy = y0;
+              const dist = Math.hypot(wx, wy);
+              if (!hitsShell && dist < R * 2.2) {
+                const push = (R * R) / Math.max(R * R * 0.9, wx * wx + y0 * y0);
+                wy = y0 * (1 + 0.35 * push);
+              } else if (hitsShell) {
+                wy = y0 * (1 - 0.18 * u * u);
+              }
+              ptsL.push({ x: wx, y: wy });
+            }
+            drawSegment(ptsL);
+
+            if (hitsShell) {
+              const ptsR = [];
+              for (let i = 0; i <= 24; i++) {
+                const u = i / 24;
+                const wx = xStop + u * (4.65 - xStop);
+                const wy = y0 * (1 - 0.18 * (1 - u) * (1 - u));
+                ptsR.push({ x: wx, y: wy });
+              }
+              drawSegment(ptsR);
+            }
+          }
+        });
+        ctx.restore();
+      }
+
+      // Faraday conducting copper/steel mesh shell
+      const pCenter = lab.toScreen(0, 0);
+      const rPx = R * lab.scale;
+      if (intact) {
+        ctx.save();
+        const cageGrad = ctx.createRadialGradient(pCenter.x, pCenter.y, rPx * 0.15, pCenter.x, pCenter.y, rPx);
+        cageGrad.addColorStop(0, 'rgba(16, 185, 129, 0.03)');
+        cageGrad.addColorStop(0.85, 'rgba(16, 185, 129, 0.10)');
+        cageGrad.addColorStop(1, 'rgba(52, 211, 153, 0.24)');
+        ctx.fillStyle = cageGrad;
+        ctx.beginPath();
+        ctx.arc(pCenter.x, pCenter.y, rPx, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fine conductive wire mesh grid inside ring border
+        ctx.strokeStyle = c.metalLight;
+        ctx.lineWidth = 8.5;
+        ctx.stroke();
+        ctx.strokeStyle = PALETTE.emerald;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Induced charges along outer surface
+        if (st.E0 > 2) {
+          const angles = [-0.95, -0.48, 0, 0.48, 0.95];
+          ctx.save();
+          ctx.font = '800 13px "Inter", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (const a of angles) {
+            const pNeg = lab.toScreen(-(R + 0.26) * Math.cos(a), (R + 0.26) * Math.sin(a));
+            ctx.fillStyle = PALETTE.blue;
+            ctx.beginPath();
+            ctx.arc(pNeg.x, pNeg.y, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('−', pNeg.x, pNeg.y + 0.5);
+
+            const pPos = lab.toScreen((R + 0.26) * Math.cos(a), (R + 0.26) * Math.sin(a));
+            ctx.fillStyle = PALETTE.red;
+            ctx.beginPath();
+            ctx.arc(pPos.x, pPos.y, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('+', pPos.x, pPos.y + 0.5);
+          }
+          ctx.restore();
+        }
+
+        // Direct drag handle on Faraday cage rim to resize radius R
+        lab.registerHandle('cage_radius', 0, R, (wx, wy) => {
+          st.rCage = Number(clamp(Math.hypot(wx, wy), 1.0, 2.3).toFixed(1));
+          if (st.syncUI) st.syncUI();
+        }, { radius: 15, color: PALETTE.emerald, hint: 'Kafes Yarıçapı (R)' });
+      }
+
+      // Internal electrostatic field sensor probe at center (0, 0)
+      ctx.save();
+      ctx.fillStyle = intact ? PALETTE.emerald : PALETTE.red;
+      ctx.beginPath();
+      ctx.arc(pCenter.x, pCenter.y, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Analog Field Meter in bottom-right showing E_iç
+      const eInside = intact ? 0 : st.E0;
+      lab.drawAnalogGauge(3.6, -2.15, 0.74, eInside, 50, 'İç Alan (E_iç)', 'kV/m', intact ? PALETTE.emerald : PALETTE.red, false);
+
+      lab.queueLabel(intact ? 'İç Alan: 0 kV/m (Zırhlı)' : `İç Alan: ${fmt(st.E0, 0)} kV/m`, 0, -0.55, {
+        color: intact ? PALETTE.emerald : PALETTE.red
+      });
+      if (st.E0 > 1) {
+        lab.drawVector(-4.1, 2.55, 1.3, 0, { color: PALETTE.cyan, label: 'E_0' });
+      }
+    },
+    measure(st) {
+      const intact = Number(st.cageIntact) === 1;
+      const eInside = intact ? 0 : st.E0;
+      const shieldPct = st.E0 > 0 ? (intact ? 100 : 0) : 100;
+      const sigmaMax = intact ? CONST.eps0 * st.E0 * 1000 * 2 * 1e6 : 0; // μC/m²
+      return {
+        metrics: [
+          { label: 'Dış Alan', value: fmt(st.E0, 0), unit: 'kV/m' },
+          { label: 'İç Alan', value: fmt(eInside, 1), unit: 'kV/m' },
+          { label: 'Zırhlama Verimi', value: fmt(shieldPct, 0), unit: '%' },
+          { label: 'Yüzey Yükü', value: fmt(sigmaMax, 2), unit: 'μC/m²' }
+        ],
+        headers: ['Kafes', 'E₀ (kV/m)', 'R (m)', 'E_iç (kV/m)', 'Zırhlama (%)'],
+        row: [intact ? 'Kapalı' : 'Yok', fmt(st.E0, 0), fmt(st.rCage, 1), fmt(eInside, 1), fmt(shieldPct, 0)],
+        plot: {
+          title: 'Elektrik Alan – Konum',
+          xLabel: 'x (m)',
+          yLabel: 'Alan (kV/m)',
+          xMin: -4,
+          xMax: 4,
+          yMin: 0,
+          yMax: Math.max(10, st.E0 * 1.25),
+          color: PALETTE.cyan,
+          curveFn: (x) => (intact && Math.abs(x) < st.rCage ? 0 : st.E0),
+          point: { x: 0, y: eInside }
+        }
+      };
+    }
+  },
+
+  /* =========================================================================
+   * FİZ.11.2.4 — Mıknatısların Etkileşimi ve Manyetik Alan Çizgileri
+   * ========================================================================= */
+  {
+    code: 'FİZ.11.2.4',
+    grade: 11,
+    theme: 'Elektrik ve Manyetizma',
+    mode: '2d',
+    title: 'Mıknatıs ve Manyetik Alan',
+    skill: 'Alan Çizgileri ve Vektör Analizi',
+    outcome: 'İki çubuk mıknatıs arasındaki çekme-itme etkileşimini, manyetik alan çizgilerinin N\'den S\'ye yönelimini ve pusula sapmasını analiz eder.',
+    context: 'İki çubuk mıknatısın zıt (N-S) ve aynı (N-N) kutup yerleşimleri ile pusula matrisi.',
+    steps: [
+      'Kutup düzenini "Zıt Kutuplar (Çekme)" seçerek alan çizgilerinin bir mıknatısın N kutbundan diğerinin S kutbuna birleştiğini gözlemle.',
+      'Kutup düzenini "Aynı Kutuplar (İtme)" yaparak alan çizgilerinin ortada birbirini ittiğini ve merkezde sıfır alan bölgesi oluştuğunu incele.',
+      'Mıknatıslar arası mesafeyi (d) azaltarak merkezdeki manyetik alan ve etkileşim kuvvetinin hızla büyüdüğünü doğrula.'
+    ],
+    misconception: 'Manyetik alan çizgilerinin birbirini kesebileceği veya yalnızca mıknatısların dışında var olduğu sanılır. Oysa alan çizgileri asla kesişmez ve mıknatıs içinde S\'den N\'ye kapalı döngüler oluşturur.',
+    boundary: 'İki boyutlu dipol kutup modeli kullanılır; ortam hava (μ_r ≈ 1) kabul edilir.',
+    legend: [
+      { color: PALETTE.red, label: 'N Kutbu' },
+      { color: PALETTE.blue, label: 'S Kutbu' },
+      { color: PALETTE.cyan, label: 'Manyetik Alan' },
+      { color: PALETTE.emerald, label: 'Etkileşim Kuvveti' }
+    ],
+    controls: [
+      {
+        id: 'config',
+        type: 'select',
+        label: 'Kutup Yönelimi',
+        default: 'attract',
+        options: [
+          { value: 'attract', label: 'Zıt Kutuplar (Çekme)' },
+          { value: 'repel', label: 'Aynı Kutuplar (İtme)' }
+        ]
+      },
+      { id: 'dist', label: 'Kutup Mesafesi', min: 1.4, max: 5.2, step: 0.2, default: 2.8, unit: 'm' },
+      { id: 'mStrength', label: 'Mıknatıs Şiddeti', min: 1, max: 5, step: 0.5, default: 3, unit: 'A·m²' }
+    ],
+    presets: [
+      { label: 'N–S Çekme', values: { config: 'attract', dist: 2.2, mStrength: 3.5 } },
+      { label: 'N–N İtme', values: { config: 'repel', dist: 2.2, mStrength: 3.5 } },
+      { label: 'Uzak Etkileşim', values: { config: 'attract', dist: 4.8, mStrength: 3.0 } }
+    ],
+    probe: {
+      question: 'İki özdeş çubuk mıknatısın N kutupları birbirine bakacak şekilde yaklaştırıldığında tam orta noktadaki bileşke manyetik alan hakkında ne söylenebilir?',
+      options: [
+        'İki mıknatısın alanları toplanarak maksimum olur.',
+        'İki mıknatısın alanları eşit ve zıt yönlü olduğu için bileşke alan sıfırdır.',
+        'Alan çizgileri dik kesişerek yukarı yönelir.',
+        'Alan yalnızca sol mıknatısın kutbuna bağlıdır.'
+      ],
+      correct: 1,
+      explanation: 'İki özdeş N kutbundan çıkan manyetik alan vektörleri tam orta noktada eşit büyüklükte ve zıt yönlüdür; bu nedenle bileşke manyetik alan sıfır olur.'
+    },
+    init(st) {
+      st.dashPhase = 0;
+    },
+    update(st, dt) {
+      st.dashPhase = ((st.dashPhase || 0) + dt * Math.max(0.5, Number(st.v) || 10) * 0.45) % 1000;
+    },
+    render2D(lab, st) {
+      lab.setView(0, 0, 12.5);
+      const ctx = lab.ctx;
+      const isAttract = st.config === 'attract';
+      const magLen = 2.0;
+      const magH = 0.65;
+      const halfGap = st.dist * 0.5;
+      const c1 = -(halfGap + magLen * 0.5);
+      const c2 = halfGap + magLen * 0.5;
+
+      // Magnetic poles: Left magnet is S(left) - N(right)
+      // Right magnet: attract => S(left) - N(right); repel => N(left) - S(right)
+      const poles = [
+        { x: c1 - magLen * 0.42, y: 0, q: -st.mStrength },
+        { x: c1 + magLen * 0.42, y: 0, q: st.mStrength },
+        { x: c2 - magLen * 0.42, y: 0, q: isAttract ? -st.mStrength : st.mStrength },
+        { x: c2 + magLen * 0.42, y: 0, q: isAttract ? st.mStrength : -st.mStrength }
+      ];
+
+      const fieldAt = (x, y) => {
+        let bx = 0;
+        let by = 0;
+        for (const p of poles) {
+          const dx = x - p.x;
+          const dy = y - p.y;
+          const r2 = dx * dx + dy * dy + 0.04;
+          const r3 = r2 * Math.sqrt(r2);
+          bx += (p.q * dx) / r3;
+          by += (p.q * dy) / r3;
+        }
+        return { bx, by };
+      };
+
+      // Compass needle grid showing exact B direction
+      ctx.save();
+      for (let gx = -5.2; gx <= 5.2; gx += 0.95) {
+        for (let gy = -2.8; gy <= 2.8; gy += 0.95) {
+          if (Math.abs(gy) < 0.55 && (Math.abs(gx - c1) < 1.2 || Math.abs(gx - c2) < 1.2)) continue;
+          const { bx, by } = fieldAt(gx, gy);
+          const mag = Math.hypot(bx, by);
+          if (mag < 1e-4) continue;
+          const ang = Math.atan2(-by, bx); // screen Y down
+          const sp = lab.toScreen(gx, gy);
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(ang);
+          ctx.strokeStyle = PALETTE.red;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(9, 0);
+          ctx.stroke();
+          ctx.strokeStyle = PALETTE.blue;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-9, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      // Trace glowing field streamlines from positive (N) poles
+      const animT = st.t || 0;
+      ctx.save();
+      const nPoles = poles.filter((p) => p.q > 0);
+      for (const np of nPoles) {
+        for (let k = 0; k < 10; k++) {
+          const a = (k / 10) * Math.PI * 2;
+          let x = np.x + Math.cos(a) * 0.22;
+          let y = np.y + Math.sin(a) * 0.22;
+          const pts = [{ x, y }];
+          for (let step = 0; step < 90; step++) {
+            const { bx, by } = fieldAt(x, y);
+            const m = Math.hypot(bx, by);
+            if (m < 1e-4) break;
+            x += (bx / m) * 0.14;
+            y += (by / m) * 0.14;
+            if (Math.abs(x) > 6.4 || Math.abs(y) > 3.8) break;
+            pts.push({ x, y });
+            if (poles.some((p) => p.q < 0 && Math.hypot(x - p.x, y - p.y) < 0.22)) break;
+          }
+          if (pts.length < 3) continue;
+
+          // Soft outer glow
+          ctx.strokeStyle = PALETTE.cyan;
+          ctx.globalAlpha = 0.24;
+          ctx.lineWidth = 4.0;
+          ctx.beginPath();
+          pts.forEach((pt, idx) => {
+            const sp = lab.toScreen(pt.x, pt.y);
+            if (idx === 0) ctx.moveTo(sp.x, sp.y);
+            else ctx.lineTo(sp.x, sp.y);
+          });
+          ctx.stroke();
+
+          // Crisp inner core
+          ctx.globalAlpha = 0.78;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // Moving flux bead
+          const u = ((animT * 0.4 + k * 0.21) % 1 + 1) % 1;
+          const bIdx = Math.min(pts.length - 1, Math.floor(u * pts.length));
+          const spB = lab.toScreen(pts[bIdx].x, pts[bIdx].y);
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.arc(spB.x, spB.y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      // Grounded laboratory rail & non-magnetic brass sliding carriers under magnets
+      lab.drawLabBench(-2.35, -5.8, 5.8, { thickness: 0.34, ticks: true });
+      [c1, c2].forEach((mx) => {
+        const pTop = lab.toScreen(mx, -0.32);
+        const pBot = lab.toScreen(mx, -2.35);
+        ctx.save();
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.35)';
+        ctx.fillRect(pTop.x - 4, pTop.y, 8, pBot.y - pTop.y);
+        ctx.fillStyle = '#475569';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.roundRect(pBot.x - 16, pBot.y - 8, 32, 8, [3, 3, 0, 0]);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Draw 3D brushed Alnico bar magnets (angleRad = 0 puts S on left, N on right)
+      lab.drawBarMagnet(c1, 0, magLen, magH, 0);
+      lab.drawBarMagnet(c2, 0, magLen, magH, isAttract ? 0 : Math.PI);
+
+      // Interaction force vectors
+      const fDir = isAttract ? 1 : -1;
+      const fLen = clamp((st.mStrength * st.mStrength) / (st.dist * st.dist) * 0.55, 0.45, 2.0);
+      lab.drawVector(c1, 0.55, fDir * fLen, 0, { color: PALETTE.emerald, label: 'F' });
+      lab.drawVector(c2, 0.55, -fDir * fLen, 0, { color: PALETTE.emerald, label: 'F' });
+
+      // Draggable handles on left and right magnets to adjust separation distance d
+      lab.registerHandle('mag_left', c1, 0, (wx) => {
+        const halfG = clamp(-wx - magLen * 0.5, 0.7, 2.6);
+        st.dist = Number((halfG * 2).toFixed(1));
+        if (st.syncUI) st.syncUI();
+      }, { radius: 22, color: PALETTE.red, hint: 'Mesafe (d)' });
+
+      lab.registerHandle('mag_right', c2, 0, (wx) => {
+        const halfG = clamp(wx - magLen * 0.5, 0.7, 2.6);
+        st.dist = Number((halfG * 2).toFixed(1));
+        if (st.syncUI) st.syncUI();
+      }, { radius: 22, color: isAttract ? PALETTE.blue : PALETTE.red, hint: 'Mesafe (d)' });
+    },
+    measure(st) {
+      const isAttract = st.config === 'attract';
+      const dCenter = st.dist + 2.0;
+      const rMid = dCenter * 0.5;
+      // Exact axial magnetic dipole field B = (μ0 / 4π) * (2M / r^3) * 2 (two dipoles aligned when attracting)
+      const bMid = isAttract
+        ? 2 * (CONST.mu0 / (4 * Math.PI)) * (2 * st.mStrength) / Math.pow(rMid, 3) * 1e6
+        : 0; // μT
+      // Exact axial dipole-dipole force F = (3 μ0 / 2π) * M^2 / d_center^4 (in μN)
+      const fDipole = (3 * CONST.mu0 / (2 * Math.PI)) * (st.mStrength * st.mStrength) / Math.pow(dCenter, 4) * 1e6;
+      return {
+        metrics: [
+          { label: 'Etkileşim', value: isAttract ? 'Çekme (N–S)' : 'İtme (N–N)', unit: '' },
+          { label: 'Merkez Alan', value: fmt(bMid, 2), unit: 'μT' },
+          { label: 'Dipol Kuvveti', value: fmt(fDipole, 3), unit: 'μN' },
+          { label: 'Mesafe', value: fmt(st.dist, 1), unit: 'm' }
+        ],
+        headers: ['Düzen', 'd (m)', 'M (A·m²)', 'B_orta (μT)', 'F (μN)'],
+        row: [isAttract ? 'N-S' : 'N-N', fmt(st.dist, 1), fmt(st.mStrength, 1), fmt(bMid, 2), fmt(fDipole, 3)],
+        plot: {
+          title: 'Manyetik Kuvvet – Kutup Aralığı',
+          xLabel: 'd (m)',
+          yLabel: 'Kuvvet (μN)',
+          xMin: 1.4,
+          xMax: 5.4,
+          yMin: 0,
+          yMax: (3 * CONST.mu0 / (2 * Math.PI)) * (st.mStrength * st.mStrength) / Math.pow(1.4 + 2.0, 4) * 1e6 * 1.15,
+          color: PALETTE.emerald,
+          curveFn: (dx) => (3 * CONST.mu0 / (2 * Math.PI)) * (st.mStrength * st.mStrength) / Math.pow(dx + 2.0, 4) * 1e6,
+          point: { x: st.dist, y: fDipole }
+        }
+      };
+    }
+  },
+
+  /* =========================================================================
+   * FİZ.11.2.8 — Akım Geçen Düz İletken Tele Manyetik Alanda Etki Eden Kuvvet
+   * ========================================================================= */
+  {
+    code: 'FİZ.11.2.8',
+    grade: 11,
+    theme: 'Elektrik ve Manyetizma',
+    mode: '2d',
+    supports3D: true,
+    title: 'Akım Geçen Tele Manyetik Kuvvet',
+    skill: 'Tümevarımsal Akıl Yürütme',
+    outcome: 'Düzgün manyetik alanda akım geçen düz iletken tele etki eden manyetik kuvvetin yönünü ve büyüklüğünü akım, manyetik alan, tel uzunluğu ve açıya bağlı olarak deneyle belirler.',
+    context: 'Mıknatıs kutupları arasına gerilen bakır iletken tel üzerinden akım geçirildiğinde telin yana sapmasını ve manyetik ray düzeneğindeki kuvveti inceleyin.',
+    steps: [
+      'Tel açısını 90° (manyetik alana dik) konumunda tutarak akım şiddetini, tel uzunluğunu ve manyetik alanı sırayla değiştirin; kuvvet göstergesini tabloya kaydedin.',
+      'Akımın işaretini (+) değerden (−) değere çevirerek kuvvet yönünün ve ray üzerindeki tel sapmasının nasıl tersine döndüğünü gözlemleyin.',
+      'Telin tutamacını sürükleyerek tel ile manyetik alan arasındaki açıyı 90°’den 0°’ye doğru değiştirin; tel alana paralel olduğunda kuvvetin neden sıfırlandığını açıklayın.'
+    ],
+    misconception: 'Manyetik alan çizgileri yönünde akım geçen tele de kuvvet etki ettiği sanılır; oysa tel manyetik alan çizgilerine paralel konuma geldiğinde tele etki eden manyetik kuvvet sıfır olur.',
+    boundary: 'Tel düzgün ve homojen manyetik alan bölgesinde yer alır; yerçekimi ve temas sürtünmesi kuvvet ölçümünden ayrıştırılmıştır.',
+    legend: [
+      { color: PALETTE.cyan, label: 'Manyetik Alan' },
+      { color: PALETTE.amber, label: 'Akım Taşıyan Tel' },
+      { color: PALETTE.red, label: 'Manyetik Kuvvet' }
+    ],
+    controls: [
+      { id: 'B', label: 'Manyetik Alan', min: 0.2, max: 2.0, step: 0.1, default: 1.0, unit: 'T' },
+      { id: 'I', label: 'Akım Şiddeti', min: -8.0, max: 8.0, step: 0.5, default: 4.0, unit: 'A' },
+      { id: 'L', label: 'Tel Uzunluğu', min: 0.2, max: 1.2, step: 0.05, default: 0.6, unit: 'm' },
+      { id: 'theta', label: 'Tel – Alan Açısı', min: 0, max: 180, step: 5, default: 90, unit: '°' }
+    ],
+    presets: [
+      { label: 'Alana Dik (90°)', values: { B: 1.0, I: 4.0, L: 0.6, theta: 90 } },
+      { label: 'Ters Akım (−4 A)', values: { B: 1.0, I: -4.0, L: 0.6, theta: 90 } },
+      { label: 'Eğik Tel (30°)', values: { B: 1.2, I: 5.0, L: 0.8, theta: 30 } },
+      { label: 'Paralel (0°)', values: { B: 1.5, I: 6.0, L: 0.8, theta: 0 } }
+    ],
+    probe: {
+      question: 'Düzgün manyetik alan içinde sabit akım taşıyan düz bir tel, alan çizgilerine dik konumdan paralel konuma getirilirse tele etki eden manyetik kuvvet nasıl değişir?',
+      options: [
+        'Artarak iki katına çıkar.',
+        'Değişmez, aynı kalır.',
+        'Azalarak sıfıra iner.',
+        'Yönü tersine döner ama büyüklüğü değişmez.'
+      ],
+      correct: 2,
+      explanation: 'Tele etki eden manyetik kuvvet telin manyetik alana dik bileşeniyle oluşur; tel alan çizgilerine paralel konuma yaklaştıkça dik bileşen küçülür ve tam paralelde kuvvet sıfırlanır.'
+    },
+    init(st) {
+      st.phase = 0;
+    },
+    update(st, dt) {
+      st.phase = (st.phase + st.I * dt * 0.7) % (Math.PI * 200);
+    },
+    render2D(lab, st) {
+      lab.setView(0, -0.1, 12.6);
+      const ctx = lab.ctx;
+      const c = lab.colors;
+
+      const rad = deg2rad(st.theta);
+      const sine = Math.abs(Math.sin(rad)) < 1e-9 ? 0 : Math.sin(rad);
+      const signedForce = -st.B * st.I * st.L * sine;
+
+      // Grounded laboratory benchtop
+      lab.drawLabBench(-2.95, -5.8, 5.8, { thickness: 0.34, ticks: false });
+
+      // Left N and Right S Alnico magnet pole shoes producing horizontal uniform B
+      drawPoleShoeA(lab, -4.45, 0.25, 2.0, 2.9, 'N');
+      drawPoleShoeA(lab, 4.45, 0.25, 2.0, 2.9, 'S');
+
+      // Horizontal uniform B field lines between poles (-3.3 to +3.3)
+      ctx.save();
+      ctx.strokeStyle = PALETTE.cyan;
+      ctx.lineWidth = 1.6;
+      const alphaB = 0.24 + clamp(st.B * 0.22, 0.1, 0.45);
+      ctx.globalAlpha = alphaB;
+      for (let y = -0.95; y <= 1.5; y += 0.6) {
+        const p1 = lab.toScreen(-3.35, y);
+        const p2 = lab.toScreen(3.35, y);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        const mid = lab.toScreen(-1.9, y);
+        ctx.beginPath();
+        ctx.moveTo(mid.x - 5, mid.y - 4);
+        ctx.lineTo(mid.x + 5, mid.y);
+        ctx.lineTo(mid.x - 5, mid.y + 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Straight copper conductor centered at (0, 0.25) at angle theta to +X B-field
+      const cx = 0;
+      const cy = 0.25;
+      const halfL = 0.55 + st.L * 1.15;
+      const dx = Math.cos(rad) * halfL;
+      const dy = Math.sin(rad) * halfL;
+
+      const pA = lab.toScreen(cx - dx, cy - dy);
+      const pB = lab.toScreen(cx + dx, cy + dy);
+      const pC = lab.toScreen(cx, cy);
+
+      ctx.save();
+      // Support pivot stand behind conductor
+      const pStand = lab.toScreen(cx, -2.95);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pC.x, pC.y);
+      ctx.lineTo(pStand.x, pStand.y);
+      ctx.stroke();
+
+      // 3D cylindrical copper wire body
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 13;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+
+      // Animated current drift chevrons along wire
+      if (Math.abs(st.I) > 0.1) {
+        const sgn = Math.sign(st.I);
+        const wireAng = Math.atan2(pB.y - pA.y, pB.x - pA.x) + (sgn < 0 ? Math.PI : 0);
+        for (let k = 0; k < 4; k++) {
+          const u = (((k / 4) + (st.phase * 0.12)) % 1 + 1) % 1;
+          const qx = pA.x + (pB.x - pA.x) * u;
+          const qy = pA.y + (pB.y - pA.y) * u;
+          ctx.save();
+          ctx.translate(qx, qy);
+          ctx.rotate(wireAng);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-4, -3.5);
+          ctx.lineTo(4, 0);
+          ctx.lineTo(-4, 3.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Out-of-page (⊙) / Into-page (⊗) magnetic force badge at wire center
+      if (Math.abs(signedForce) > 1e-9) {
+        ctx.fillStyle = PALETTE.red;
+        ctx.beginPath();
+        ctx.arc(pC.x, pC.y, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        if (signedForce > 0) {
+          ctx.beginPath();
+          ctx.arc(pC.x, pC.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(pC.x - 5, pC.y - 5); ctx.lineTo(pC.x + 5, pC.y + 5);
+          ctx.moveTo(pC.x + 5, pC.y - 5); ctx.lineTo(pC.x - 5, pC.y + 5);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Angle arc between B (+X) and wire
+      if (st.theta > 4 && st.theta < 176) {
+        lab.drawAngleArc(cx, cy, 0.9, 0, rad, 'θ', PALETTE.amber);
+      }
+
+      // Direct drag handle at wire tip to rotate angle theta and adjust length L
+      lab.registerHandle('wire_tip', cx + dx, cy + dy, (wx, wy) => {
+        const rx = wx - cx;
+        const ry = Math.max(0, wy - cy);
+        const ang = clamp(Math.round(rad2deg(Math.atan2(ry, rx)) / 5) * 5, 0, 180);
+        const dist = clamp(Math.hypot(rx, ry), 0.78, 1.93);
+        const newL = clamp(Math.round(((dist - 0.55) / 1.15) * 20) / 20, 0.2, 1.2);
+        st.theta = ang;
+        st.L = newL;
+        if (st.syncUI) st.syncUI();
+      }, { radius: 18, color: PALETTE.amber, hint: 'Açı ve Uzunluk' });
+
+      // Bottom-left Magnetic Rail Deflection View (top-down rail deflection Δz ∝ F)
+      const railBoxTL = lab.toScreen(-5.4, -1.55);
+      const railBoxBR = lab.toScreen(-1.6, -2.75);
+      ctx.save();
+      ctx.fillStyle = lab.isDark ? 'rgba(9, 14, 28, 0.85)' : 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(railBoxTL.x, railBoxTL.y, railBoxBR.x - railBoxTL.x, railBoxBR.y - railBoxTL.y, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      const rMidY = (railBoxTL.y + railBoxBR.y) * 0.5 + 4;
+      const rMidX = (railBoxTL.x + railBoxBR.x) * 0.5;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 9.5px "Outfit", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Manyetik Ray Sapması (Üst Görünüm)', rMidX, railBoxTL.y + 12);
+
+      // Parallel conductive rails
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(railBoxTL.x + 18, rMidY - 12); ctx.lineTo(railBoxBR.x - 18, rMidY - 12);
+      ctx.moveTo(railBoxTL.x + 18, rMidY + 12); ctx.lineTo(railBoxBR.x - 18, rMidY + 12);
+      ctx.stroke();
+
+      // Sliding rod displaced by signedForce
+      const rodShift = clamp(signedForce / 14, -1, 1) * 58;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(rMidX + rodShift, rMidY - 16);
+      ctx.lineTo(rMidX + rodShift, rMidY + 16);
+      ctx.stroke();
+      ctx.restore();
+
+      // Live bipolar analog dynamometer & ammeter on right side of bench
+      lab.drawAnalogGauge(1.9, -2.05, 0.72, st.I, 8, 'Akım', 'A', PALETTE.amber, true);
+      lab.drawAnalogGauge(4.2, -2.05, 0.78, signedForce, 19.2, 'Kuvvet', 'N', PALETTE.red, true);
+
+      lab.queueLabel('Manyetik Alan', 0, 2.05, { color: PALETTE.cyan });
+      lab.queueLabel(
+        Math.abs(signedForce) < 0.05 ? 'Kuvvet Sıfır' : signedForce > 0 ? 'Kuvvet Dışa (⊙)' : 'Kuvvet İçe (⊗)',
+        0, -0.82, { color: PALETTE.red }
+      );
+    },
+    setup3D(vp) {
+      const THREE = vp.THREE;
+      if (!THREE) return {};
+      vp.setCamera([4.2, 3.2, 6.2], [0, 0.6, 0]);
+
+      const bench = new THREE.Mesh(
+        vp.track(new THREE.BoxGeometry(7.2, 0.2, 3.2)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 }))
+      );
+      bench.position.set(0, -0.5, 0);
+      vp.simRoot.add(bench);
+
+      const nPole = new THREE.Mesh(
+        vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 }))
+      );
+      nPole.position.set(-2.7, 0.7, 0);
+      const sPole = new THREE.Mesh(
+        vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35 }))
+      );
+      sPole.position.set(2.7, 0.7, 0);
+      vp.simRoot.add(nPole, sPole);
+
+      for (const yOff of [-0.1, 0.7, 1.5]) {
+        const bArr = vp.makeArrow3D(0x06b6d4, 0.022);
+        bArr.set([-2.0, yOff, 0], [4.0, 0, 0]);
+      }
+
+      const wire = new THREE.Mesh(
+        vp.track(new THREE.CylinderGeometry(0.06, 0.06, 1, 16)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.65, roughness: 0.25 }))
+      );
+      wire.position.set(0, 0.7, 0);
+      vp.simRoot.add(wire);
+
+      const arrowI = vp.makeArrow3D(0xf59e0b, 0.032);
+      const arrowF = vp.makeArrow3D(0xef4444, 0.040);
+      return { wire, arrowI, arrowF };
+    },
+    update3D(vp, ctx, st) {
+      if (!ctx || !ctx.wire) return;
+      const rad = deg2rad(st.theta);
+      const len = 0.8 + st.L * 2.0;
+      const dx = Math.cos(rad);
+      const dy = Math.sin(rad);
+      ctx.wire.scale.y = len;
+      ctx.wire.rotation.z = rad - Math.PI / 2;
+
+      const signI = Math.sign(st.I);
+      if (signI !== 0) {
+        ctx.arrowI.set([-dx * len * 0.4 * signI, 0.7 - dy * len * 0.4 * signI, 0.14], [dx * len * 0.8 * signI, dy * len * 0.8 * signI, 0]);
+      } else {
+        ctx.arrowI.set([0, 0.7, 0], [0, 0, 0]);
+      }
+
+      const sine = Math.abs(Math.sin(rad)) < 1e-9 ? 0 : Math.sin(rad);
+      const force = -st.B * st.I * st.L * sine;
+      ctx.arrowF.set([0, 0.7, 0], [0, 0, 2.0 * Math.tanh(force / 4)]);
+    },
+    render3D(vp, st) {
+      if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
+      this.update3D(vp, vp._ctx, st);
+    },
+    measure(st) {
+      const rad = deg2rad(st.theta);
+      const sine = Math.abs(Math.sin(rad)) < 1e-9 ? 0 : Math.sin(rad);
+      const signedForce = -st.B * st.I * st.L * sine;
+      const fMag = Math.abs(signedForce);
+      const dirTxt = fMag < 1e-5 ? 'Kuvvet Yok' : signedForce > 0 ? 'Sayfadan Dışa (⊙)' : 'Sayfadan İçe (⊗)';
+
+      return {
+        metrics: [
+          { label: 'Manyetik Kuvvet', value: fmt(fMag, 2), unit: 'N' },
+          { label: 'Kuvvet Yönü', value: dirTxt, unit: '' },
+          { label: 'Akım Şiddeti', value: fmt(st.I, 1), unit: 'A' },
+          { label: 'Tel Uzunluğu', value: fmt(st.L, 2), unit: 'm' }
+        ],
+        headers: ['Alan (T)', 'Akım (A)', 'Uzunluk (m)', 'Açı (°)', 'Kuvvet (N)'],
+        row: [fmt(st.B, 1), fmt(st.I, 1), fmt(st.L, 2), fmt(st.theta, 0), fmt(signedForce, 2)],
+        plot: {
+          title: 'Manyetik Kuvvet – Tel Açısı',
+          xLabel: 'Açı (°)',
+          yLabel: 'Kuvvet (N)',
+          xMin: 0,
+          xMax: 180,
+          yMin: -19.5,
+          yMax: 19.5,
+          color: PALETTE.red,
+          curveFn: (d) => -st.B * st.I * st.L * Math.sin(deg2rad(d)),
+          point: { x: st.theta, y: signedForce }
+        }
+      };
+    }
+  },
+
+  /* =========================================================================
+   * FİZ.11.2.6 — Akım Makarasının (Selenoid) Oluşturduğu Manyetik Alan
+   * ========================================================================= */
+  {
+    code: 'FİZ.11.2.6',
+    grade: 11,
+    theme: 'Elektrik ve Manyetizma',
+    mode: '2d',
+    supports3D: true,
+    title: 'Akım Makarası Manyetik Alanı',
+    skill: 'Bilimsel Çıkarım Yapma',
+    outcome: 'Üzerinden akım geçen bobinin (selenoid) merkez ekseninde oluşturduğu manyetik alanın yönünü ve büyüklüğünü akım, sarım sayısı ve makara uzunluğuna bağlı olarak deneyle inceler.',
+    context: 'Laboratuvar akım makarasının içinde oluşan düzgün manyetik alan çizgilerini ve akım yönüne göre kutup değişimini inceleyin.',
+    steps: [
+      'Akımı pozitif ve negatif değerlere kaydırarak iç manyetik alan yönünün ve N-S kutuplarının nasıl tersine döndüğünü gözlemleyin.',
+      'Sarım sayısını iki katına çıkarıp uzunluğu sabit tutarak merkezdeki manyetik alan şiddetinin nasıl değiştiğini tabloya kaydedin.',
+      'Aynı sarım sayısı için makara uzunluğunu değiştirerek birim uzunluktaki sarım sıklığı ile manyetik alan şiddeti arasındaki ilişkiyi açıklayın.'
+    ],
+    misconception: 'Selenoidin manyetik alanının yalnızca toplam sarım sayısına bağlı olduğu sanılır; oysa belirleyici olan birim uzunluğa düşen sarım sıklığıdır.',
+    boundary: 'Uzun ideal selenoid yaklaşımı kullanılır; merkez eksenindeki düzgün alan hesaplanır.',
+    legend: [
+      { color: PALETTE.amber, label: 'Bobin Akımı' },
+      { color: PALETTE.cyan, label: 'İç Manyetik Alan' },
+      { color: PALETTE.red, label: 'N Kutbu' }
+    ],
+    controls: [
+      { id: 'I', label: 'Akım Şiddeti', min: -10, max: 10, step: 0.5, default: 4, unit: 'A' },
+      { id: 'N', label: 'Sarım Sayısı', min: 100, max: 1000, step: 50, default: 400, unit: 'sarım' },
+      { id: 'L', label: 'Makara Uzunluğu', min: 0.1, max: 0.6, step: 0.05, default: 0.25, unit: 'm' }
+    ],
+    presets: [
+      { label: 'Temel Bobin (+4 A)', values: { I: 4, N: 400, L: 0.25 } },
+      { label: 'Ters Akım (−4 A)', values: { I: -4, N: 400, L: 0.25 } },
+      { label: 'Sık Sarım (1000)', values: { I: 6, N: 1000, L: 0.2 } }
+    ],
+    probe: {
+      question: 'Uzunluğu L, sarım sayısı N olan bir selenoidden sabit akım geçerken merkezdeki manyetik alan ölçülüyor. Hem sarım sayısı hem makara uzunluğu iki katına çıkarılırsa merkezdeki manyetik alan nasıl değişir?',
+      options: ['Yarıya iner.', 'Sabit kalır, değişmez.', 'İki katına çıkar.', 'Dört katına çıkar.'],
+      correct: 1,
+      explanation: 'Selenoidin merkezindeki manyetik alan birim uzunluktaki sarım sayısına (sarım yoğunluğuna) bağlıdır. Hem sarım sayısı hem uzunluk iki katına çıkarsa sarım yoğunluğu değişmez; dolayısıyla manyetik alan sabit kalır.'
+    },
+    init(st) {
+      st.phase = 0;
+    },
+    update(st, dt) {
+      st.phase = (st.phase || 0) + st.I * 0.45 * dt;
+    },
+    render2D(lab, st) {
+      lab.setView(0, -0.35, 12.6);
+      const ctx = lab.ctx;
+      const c = lab.colors;
+      const B_mT = CONST.mu0 * (st.N / st.L) * st.I * 1e3;
+      const dir = Math.sign(st.I);
+      const halfL = clamp(st.L * 6.5, 1.4, 3.6);
+      const radY = 1.05;
+      const cy = 0.25;
+      const animT = st.t || 0;
+
+      // Grounded laboratory workbench
+      lab.drawLabBench(-3.25, -6.2, 6.2, { thickness: 0.36, ticks: true });
+
+      // Curved external dipole magnetic field return loops (emerging from N pole, returning to S pole)
+      if (Math.abs(st.I) > 0.1) {
+        ctx.save();
+        const alphaB = clamp(0.22 + (Math.abs(st.I) / 10) * 0.45, 0.2, 0.72);
+        const loopHeights = [1.85, 2.55];
+        for (const lh of loopHeights) {
+          for (const side of [-1, 1]) {
+            const pExit = lab.toScreen(dir * halfL, cy + side * radY * 0.55);
+            const pEntry = lab.toScreen(-dir * halfL, cy + side * radY * 0.55);
+            const pCtrl1 = lab.toScreen(dir * (halfL + 1.8), cy + side * lh);
+            const pCtrl2 = lab.toScreen(-dir * (halfL + 1.8), cy + side * lh);
+
+            // Soft outer glow
+            ctx.strokeStyle = PALETTE.cyan;
+            ctx.globalAlpha = alphaB * 0.35;
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            ctx.moveTo(pExit.x, pExit.y);
+            ctx.bezierCurveTo(pCtrl1.x, pCtrl1.y, pCtrl2.x, pCtrl2.y, pEntry.x, pEntry.y);
+            ctx.stroke();
+
+            // Crisp return loop core
+            ctx.globalAlpha = alphaB * 0.85;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Directional chevron at top/bottom apex of return loop (points opposite to internal B!)
+            const pApex = lab.toScreen(0, cy + side * (lh * 0.78 + radY * 0.15));
+            ctx.strokeStyle = '#93c5fd';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(pApex.x + dir * 5, pApex.y - 3.8);
+            ctx.lineTo(pApex.x - dir * 5, pApex.y);
+            ctx.lineTo(pApex.x + dir * 5, pApex.y + 3.8);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Translucent acrylic solenoid bobbin cylinder with brass end flanges & bench stanchions
+      const pTL = lab.toScreen(-halfL, cy + radY);
+      const pBR = lab.toScreen(halfL, cy - radY);
+      const pBench = lab.toScreen(0, -3.25);
+      ctx.save();
+      // Left & right steel mounting stanchions to bench
+      [-halfL + 0.18, halfL - 0.18].forEach((sx) => {
+        const ps = lab.toScreen(sx, cy - radY);
+        const stGrad = ctx.createLinearGradient(ps.x - 5, 0, ps.x + 5, 0);
+        stGrad.addColorStop(0, '#334155');
+        stGrad.addColorStop(0.45, '#cbd5e1');
+        stGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = stGrad;
+        ctx.fillRect(ps.x - 4.5, ps.y, 9, pBench.y - ps.y);
+      });
+
+      // Cylindrical glass/acrylic core sleeve
+      const bobGrad = ctx.createLinearGradient(0, pTL.y, 0, pBR.y);
+      bobGrad.addColorStop(0, lab.isDark ? 'rgba(186, 230, 253, 0.24)' : 'rgba(186, 230, 253, 0.48)');
+      bobGrad.addColorStop(0.35, 'rgba(6, 182, 212, 0.08)');
+      bobGrad.addColorStop(0.75, 'rgba(14, 165, 233, 0.14)');
+      bobGrad.addColorStop(1, 'rgba(15, 23, 42, 0.30)');
+      ctx.fillStyle = bobGrad;
+      ctx.fillRect(pTL.x, pTL.y, pBR.x - pTL.x, pBR.y - pTL.y);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(pTL.x, pTL.y, pBR.x - pTL.x, pBR.y - pTL.y);
+
+      // Brass end-flange collars
+      const flGrad = ctx.createLinearGradient(0, pTL.y - 6, 0, pBR.y + 6);
+      flGrad.addColorStop(0, '#fef08a');
+      flGrad.addColorStop(0.5, '#d97706');
+      flGrad.addColorStop(1, '#78350f');
+      ctx.fillStyle = flGrad;
+      ctx.fillRect(pTL.x - 5, pTL.y - 6, 7, (pBR.y - pTL.y) + 12);
+      ctx.fillRect(pBR.x - 2, pTL.y - 6, 7, (pBR.y - pTL.y) + 12);
+
+      // Glowing internal uniform magnetic field lines with animated flux beads
+      if (Math.abs(st.I) > 0.1) {
+        const lineCount = clamp(Math.round(Math.abs(B_mT) / 3) + 2, 3, 7);
+        for (let i = 0; i < lineCount; i++) {
+          const wy = cy + ((i / (lineCount - 1)) - 0.5) * (radY * 1.48);
+          const sp1 = lab.toScreen(-halfL - 1.15, wy);
+          const sp2 = lab.toScreen(halfL + 1.15, wy);
+          ctx.strokeStyle = PALETTE.cyan;
+          ctx.globalAlpha = 0.25;
+          ctx.lineWidth = 4.4;
+          ctx.beginPath();
+          ctx.moveTo(sp1.x, sp1.y);
+          ctx.lineTo(sp2.x, sp2.y);
+          ctx.stroke();
+
+          ctx.globalAlpha = 0.85;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          // Animated flux bead flowing inside solenoid along B direction
+          const uRaw = ((animT * 0.48 * dir + i * 0.19) % 1 + 1) % 1;
+          const bx = sp1.x + (sp2.x - sp1.x) * uRaw;
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.arc(bx, sp1.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (const endX of [-halfL - 0.65, halfL + 0.65]) {
+            const mp = lab.toScreen(endX, wy);
+            ctx.beginPath();
+            ctx.moveTo(mp.x - dir * 5, mp.y - 4);
+            ctx.lineTo(mp.x + dir * 5, mp.y);
+            ctx.lineTo(mp.x - dir * 5, mp.y + 4);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+
+      // 3D-shaded helical copper coil windings
+      const visTurns = clamp(Math.round((st.N / 1000) * 16) + 6, 7, 22);
+      const pCenter = lab.toScreen(0, cy);
+      ctx.save();
+      ctx.translate(pCenter.x, pCenter.y);
+      ctx.rotate(Math.PI / 2);
+      ctx.translate(-pCenter.x, -pCenter.y);
+      lab.drawCopperCoil(0, cy, radY * 1.9, halfL * 2, visTurns, {
+        phase: st.phase || 0,
+        current: st.I / 10,
+        tint: 'copper'
+      });
+      ctx.restore();
+
+      // Insulated red/black braided leads from coil terminals down to DC bench meters
+      ctx.save();
+      const l1 = lab.toScreen(-halfL + 0.12, cy - radY - 0.05);
+      const l2 = lab.toScreen(-halfL + 0.12, -2.35);
+      const l3 = lab.toScreen(-2.0, -2.35);
+      const r1 = lab.toScreen(halfL - 0.12, cy - radY - 0.05);
+      const r2 = lab.toScreen(halfL - 0.12, -2.35);
+      const r3 = lab.toScreen(2.0, -2.35);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = st.I >= 0 ? '#ef4444' : '#3b82f6';
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.moveTo(l1.x, l1.y); ctx.lineTo(l2.x, l2.y); ctx.lineTo(l3.x, l3.y);
+      ctx.stroke();
+      ctx.strokeStyle = st.I >= 0 ? '#3b82f6' : '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(r1.x, r1.y); ctx.lineTo(r2.x, r2.y); ctx.lineTo(r3.x, r3.y);
+      ctx.stroke();
+
+      // External magnetic compass on right side of solenoid aligning with axial B
+      const pComp = lab.toScreen(halfL + 1.55, cy);
+      ctx.save();
+      ctx.translate(pComp.x, pComp.y);
+      ctx.fillStyle = lab.isDark ? '#0f172a' : '#f8fafc';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      const compAng = dir === 0 ? -Math.PI / 2 : (dir > 0 ? 0 : Math.PI);
+      ctx.rotate(compAng);
+      ctx.fillStyle = PALETTE.red;
+      ctx.beginPath();
+      ctx.moveTo(12, 0); ctx.lineTo(0, -3.8); ctx.lineTo(0, 3.8); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(-12, 0); ctx.lineTo(0, -3.8); ctx.lineTo(0, 3.8); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+
+      lab.drawAnalogGauge(-2.2, -2.3, 0.78, st.I, 10, 'Akım', 'A', PALETTE.amber, true);
+      lab.drawAnalogGauge(2.2, -2.3, 0.78, B_mT, 30, 'Alan', 'mT', PALETTE.cyan, true);
+
+      lab.registerHandle('solenoid_L', halfL, cy, (wx) => {
+        const newHalf = clamp(Math.abs(wx), 1.4, 3.6);
+        st.L = Number(clamp(newHalf / 6.5, 0.1, 0.6).toFixed(2));
+        if (st.syncUI) st.syncUI();
+      }, { radius: 16, color: PALETTE.amber, hint: 'Makara Uzunluğu' });
+
+      if (Math.abs(st.I) > 0.1) {
+        const bLen = clamp(Math.abs(B_mT) * 0.1, 0.75, 2.5) * dir;
+        lab.drawVector(-bLen * 0.5, cy + radY + 0.62, bLen, 0, { color: PALETTE.blue, label: 'B' });
+        lab.queueLabel(dir > 0 ? 'S' : 'N', -halfL - 0.55, cy + radY + 0.42, { color: dir > 0 ? PALETTE.blue : PALETTE.red, bold: true });
+        lab.queueLabel(dir > 0 ? 'N' : 'S', halfL + 0.55, cy + radY + 0.42, { color: dir > 0 ? PALETTE.red : PALETTE.blue, bold: true });
+      } else {
+        lab.queueLabel('Akım Yok', 0, cy + radY + 0.62, { color: c.textMuted });
+      }
+    },
+    measure(st) {
+      const nDens = st.N / st.L;
+      const B_mT = CONST.mu0 * nDens * st.I * 1e3;
+      const maxB = CONST.mu0 * nDens * 10 * 1e3;
+      return {
+        metrics: [
+          { label: 'Manyetik Alan', value: fmt(Math.abs(B_mT), 2), unit: 'mT' },
+          { label: 'Sarım Yoğunluğu', value: fmt(nDens, 0), unit: 'sarım/m' },
+          { label: 'Alan Yönü', value: st.I > 0 ? '+x (Sağa)' : st.I < 0 ? '−x (Sola)' : 'Yok', unit: '' },
+          { label: 'Akım Şiddeti', value: fmt(st.I, 1), unit: 'A' }
+        ],
+        headers: ['Akım (A)', 'Sarım', 'Uzunluk (m)', 'Yoğunluk (1/m)', 'Alan (mT)'],
+        row: [fmt(st.I, 1), fmt(st.N, 0), fmt(st.L, 2), fmt(nDens, 0), fmt(B_mT, 2)],
+        plot: {
+          title: 'Manyetik Alan – Akım',
+          xLabel: 'Akım (A)',
+          yLabel: 'Alan (mT)',
+          xMin: -10,
+          xMax: 10,
+          yMin: -maxB * 1.1,
+          yMax: maxB * 1.1,
+          color: PALETTE.cyan,
+          curveFn: (ix) => CONST.mu0 * nDens * ix * 1e3,
+          point: { x: st.I, y: B_mT }
+        }
+      };
+    },
+    setup3D(vp) {
+      const THREE = vp.THREE;
+      if (!THREE) return {};
+      vp.setCamera([3.8, 2.8, 5.2], [0, 0.5, 0]);
+      const core = new THREE.Mesh(
+        vp.track(new THREE.CylinderGeometry(0.65, 0.65, 3.6, 24, 1, true)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0x334155, transparent: true, opacity: 0.28, side: THREE.DoubleSide }))
+      );
+      core.rotation.z = Math.PI / 2;
+      core.position.y = 0.6;
+      const coils = new THREE.Group();
+      const ringGeo = vp.track(new THREE.TorusGeometry(0.7, 0.035, 10, 28));
+      const ringMat = vp.track(new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.55, roughness: 0.3 }));
+      const maxTurns = 18;
+      const rings = [];
+      for (let i = 0; i < maxTurns; i++) {
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.y = Math.PI / 2;
+        coils.add(ring);
+        rings.push(ring);
+      }
+      const bArrows = [];
+      for (let i = 0; i < 3; i++) {
+        bArrows.push(vp.makeArrow3D(0x3b82f6, 0.028));
+      }
+      vp.simRoot.add(core, coils);
+      return { coils, rings, bArrows, lastN: -1, lastL: -1 };
+    },
+    update3D(vp, ctx, st) {
+      if (!ctx || !ctx.rings) return;
+      if (ctx.lastN !== st.N || ctx.lastL !== st.L) {
+        const turns = clamp(Math.round(st.N / 40), 5, ctx.rings.length);
+        const len = clamp(st.L * 3.0, 1.5, 3.6);
+        for (let i = 0; i < ctx.rings.length; i++) {
+          const r = ctx.rings[i];
+          if (i < turns) {
+            r.visible = true;
+            r.position.set(-len * 0.5 + (len * i) / Math.max(1, turns - 1), 0.6, 0);
+          } else {
+            r.visible = false;
+          }
+        }
+        ctx.lastN = st.N;
+        ctx.lastL = st.L;
+      }
+      const dir = st.I > 0.1 ? 1 : st.I < -0.1 ? -1 : 0;
+      const yOffsets = [0.3, 0.6, 0.9];
+      ctx.bArrows.forEach((arr, idx) => {
+        if (dir === 0) {
+          arr.set([0, yOffsets[idx], 0], [0, 0, 0]);
+        } else {
+          const bLen = clamp(Math.abs(st.I) * 0.3, 0.8, 3.2) * dir;
+          arr.set([-bLen * 0.5, yOffsets[idx], 0], [bLen, 0, 0]);
+        }
+      });
+    },
+    render3D(vp, st) {
+      if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
+      this.update3D(vp, vp._ctx, st);
+    }
+  },
+
+  /* =========================================================================
+   * FİZ.11.2.10 — Manyetik Akı Kavramı
+   * ========================================================================= */
+  {
+    code: 'FİZ.11.2.10',
+    grade: 11,
+    theme: 'Elektrik ve Manyetizma',
+    mode: '2d',
+    supports3D: true,
+    title: 'Manyetik Akı ve Yüzey Açısı',
+    skill: 'Bilimsel Çıkarım Yapma',
+    outcome: 'Düzgün manyetik alan içindeki iletken çerçevenin yüzeyinden geçen manyetik alan çizgi sayısının alan büyüklüğü, manyetik alan şiddeti ve çerçeve açısına bağlılığını inceleyerek manyetik akı kavramını çıkarır.',
+    context: 'Mıknatıs kutupları arasına yerleştirilen tel çerçeveyi döndürerek yüzeyi delen manyetik alan çizgi sayısının ve Weber cinsinden akı ölçümünün nasıl değiştiğini keşfedin.',
+    steps: [
+      'Çerçeve tutamacını sürükleyerek normal vektörü manyetik alana paralel (0°), eğik (60°) ve dik (90°) konumlara getirin; çerçeve içinden geçen parlak alan çizgi sayısını sayın.',
+      'Açıyı 0° konumunda sabitleyin; önce manyetik alan şiddetini, ardından çerçeve yüzey alanını iki katına çıkararak manyetik akı göstergesindeki değişimi kaydedin.',
+      'Farklı açı ve alan değerlerinde ölçtüğünüz Weber/mWb verilerini kullanarak hangi koşullarda manyetik akının en büyük ve sıfır olduğunu açıklayın.'
+    ],
+    misconception: 'Çerçeve düzlemi manyetik alan çizgilerine paralel olduğunda akının en büyük olacağı sanılır; oysa bu konumda alan çizgileri çerçevenin içinden geçmediği için manyetik akı sıfırdır.',
+    boundary: 'Mıknatıs kutupları arasındaki manyetik alan düzgün kabul edilmiştir; çerçeve tek sarımlı düzlemsel yüzey olarak modellenmiştir.',
+    legend: [
+      { color: PALETTE.cyan, label: 'Geçen Alan Çizgileri' },
+      { color: PALETTE.emerald, label: 'Yüzey Normali' },
+      { color: PALETTE.indigo, label: 'Manyetik Akı' }
+    ],
+    controls: [
+      { id: 'B', label: 'Manyetik Alan', min: 0.2, max: 2.0, step: 0.1, default: 1.0, unit: 'T' },
+      { id: 'A', label: 'Çerçeve Alanı', min: 0.02, max: 0.20, step: 0.02, default: 0.10, unit: 'm²' },
+      { id: 'thetaDeg', label: 'Normal – Alan Açısı', min: 0, max: 180, step: 5, default: 30, unit: '°' }
+    ],
+    presets: [
+      { label: 'En Büyük Akı (0°)', values: { B: 1.0, A: 0.10, thetaDeg: 0 } },
+      { label: 'Eğik Çerçeve (60°)', values: { B: 1.0, A: 0.10, thetaDeg: 60 } },
+      { label: 'Sıfır Akı (90°)', values: { B: 1.0, A: 0.10, thetaDeg: 90 } },
+      { label: 'Güçlü Alan', values: { B: 1.8, A: 0.18, thetaDeg: 0 } }
+    ],
+    probe: {
+      question: 'Düzgün manyetik alan içindeki iletken bir çerçeve, yüzey normali manyetik alan çizgilerine paralel konumdan dik konuma döndürülürse çerçeveden geçen manyetik akı nasıl değişir?',
+      options: [
+        'Sıfırdan en büyük değerine yükselir.',
+        'En büyük değerinden sıfıra iner.',
+        'Değişmez, sabit kalır.',
+        'Önce azalır, sonra artar.'
+      ],
+      correct: 1,
+      explanation: 'Yüzey normali alana paralelken çerçeve düzlemi alana diktir ve en fazla sayıda alan çizgisi yüzeyden geçer; normal alana dik olduğunda ise çizgiler çerçeveye teğet geçer ve akı sıfırlanır.'
+    },
+    init(st) {
+      st.animT = 0;
+    },
+    update(st, dt) {
+      st.animT = (st.animT + dt) % 1000;
+    },
+    render2D(lab, st) {
+      lab.setView(0.45, -0.1, 12.6);
+      const ctx = lab.ctx;
+      const c = lab.colors;
+
+      const rad = deg2rad(st.thetaDeg);
+      const { offsets, crossing, loopHalf, projectedHalf, fluxWb, totalLines, piercingCount } = fluxSection(st.B, st.A, st.thetaDeg);
+      const phiMWb = fluxWb * 1000;
+
+      // Grounded laboratory benchtop
+      lab.drawLabBench(-2.95, -5.8, 5.8, { thickness: 0.34, ticks: false });
+
+      // Brushed Alnico N and S pole shoes (N on left, S on right -> uniform B along +x)
+      drawPoleShoeA(lab, -4.35, 0.25, 1.35, 3.4, 'N');
+      drawPoleShoeA(lab, 2.55, 0.25, 1.35, 3.4, 'S');
+
+      // Frame geometry centered at (-0.9, 0.25) — shared exact line-counting with measure()
+      const cx = -0.9;
+      const cy = 0.25;
+
+      // Glowing magnetic field lines across gap (-3.6 to +1.8)
+      ctx.save();
+      for (let i = 0; i < totalLines; i++) {
+        const wy = cy + offsets[i];
+        const hitsLoop = crossing[i];
+
+        const p1 = lab.toScreen(-3.6, wy);
+        const p2 = lab.toScreen(1.8, wy);
+        if (hitsLoop) {
+          ctx.strokeStyle = PALETTE.cyan;
+          ctx.globalAlpha = 0.28;
+          ctx.lineWidth = 4.6;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = hitsLoop ? PALETTE.cyan : c.axis;
+        ctx.globalAlpha = hitsLoop ? 0.90 : 0.22;
+        ctx.lineWidth = hitsLoop ? 2.1 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        const arrow = lab.toScreen(0.92, wy);
+        ctx.globalAlpha = hitsLoop ? 0.95 : 0.48;
+        ctx.beginPath();
+        ctx.moveTo(arrow.x - 4, arrow.y - 3);
+        ctx.lineTo(arrow.x, arrow.y);
+        ctx.lineTo(arrow.x - 4, arrow.y + 3);
+        ctx.stroke();
+      }
+      if (projectedHalf > 0) {
+        const top = lab.toScreen(-3.27, cy + projectedHalf);
+        const bottom = lab.toScreen(-3.27, cy - projectedHalf);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = PALETTE.amber;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(top.x + 5, top.y);
+        ctx.lineTo(top.x, top.y);
+        ctx.lineTo(bottom.x, bottom.y);
+        ctx.lineTo(bottom.x + 5, bottom.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Rotatable wire loop cross-section (plane is perpendicular to normal at angle rad)
+      const fX = -Math.sin(rad);
+      const fY = Math.cos(rad);
+      const x1 = cx + fX * loopHalf;
+      const y1 = cy + fY * loopHalf;
+      const x2 = cx - fX * loopHalf;
+      const y2 = cy - fY * loopHalf;
+
+      const s1 = lab.toScreen(x1, y1);
+      const s2 = lab.toScreen(x2, y2);
+      const sC = lab.toScreen(cx, cy);
+      const sBench = lab.toScreen(cx, -2.95);
+      ctx.save();
+      // Stainless mounting stanchion from pivot down to bench
+      const stGrad = ctx.createLinearGradient(sC.x - 4, 0, sC.x + 4, 0);
+      stGrad.addColorStop(0, '#334155');
+      stGrad.addColorStop(0.5, '#cbd5e1');
+      stGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = stGrad;
+      ctx.fillRect(sC.x - 3.5, sC.y, 7, sBench.y - sC.y);
+
+      // Subtle graduated brass protractor ring around loop pivot
+      ctx.strokeStyle = lab.isDark ? 'rgba(251, 191, 36, 0.26)' : 'rgba(180, 83, 9, 0.28)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(sC.x, sC.y, 0.85 * lab.scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Shaded projected aperture highlight showing effective A·cos(θ)
+      const topProj = lab.toScreen(cx, cy + projectedHalf);
+      const botProj = lab.toScreen(cx, cy - projectedHalf);
+      ctx.fillStyle = fluxWb >= 0 ? 'rgba(6, 182, 212, 0.18)' : 'rgba(99, 102, 241, 0.18)';
+      ctx.fillRect(lab.toScreen(cx - 0.18, 0).x, topProj.y, 0.36 * lab.scale, botProj.y - topProj.y);
+
+      // 3D-shaded cylindrical copper loop frame bar
+      const barAng = Math.atan2(s2.y - s1.y, s2.x - s1.x);
+      const barLen = Math.hypot(s2.x - s1.x, s2.y - s1.y);
+      ctx.save();
+      ctx.translate(s1.x, s1.y);
+      ctx.rotate(barAng);
+      const cuGrad = ctx.createLinearGradient(0, -5, 0, 5);
+      cuGrad.addColorStop(0, '#7c2d12');
+      cuGrad.addColorStop(0.35, '#f59e0b');
+      cuGrad.addColorStop(0.55, '#fef08a');
+      cuGrad.addColorStop(1, '#7c2d12');
+      ctx.fillStyle = cuGrad;
+      ctx.beginPath();
+      ctx.roundRect(0, -4.8, barLen, 9.6, 4.5);
+      ctx.fill();
+      ctx.restore();
+
+      // Copper end nodes
+      for (const pt of [s1, s2]) {
+        const nGrad = ctx.createRadialGradient(pt.x - 2, pt.y - 2, 1, pt.x, pt.y, 8);
+        nGrad.addColorStop(0, '#fef08a');
+        nGrad.addColorStop(0.55, '#d97706');
+        nGrad.addColorStop(1, '#78350f');
+        ctx.fillStyle = nGrad;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Surface normal vector n
+      const nX = Math.cos(rad) * 1.45;
+      const nY = Math.sin(rad) * 1.45;
+      lab.drawVector(cx, cy, nX, nY, { color: PALETTE.emerald, label: 'Normal' });
+
+      if (st.thetaDeg > 4 && st.thetaDeg < 176) {
+        lab.drawAngleArc(cx, cy, 0.85, 0, rad, 'θ', PALETTE.amber);
+      }
+
+      // Direct drag handle on surface normal tip to rotate thetaDeg directly
+      lab.registerHandle('flux_angle', cx + nX, cy + nY, (wx, wy) => {
+        const ang = clamp(Math.round(rad2deg(Math.atan2(Math.max(0, wy - cy), wx - cx)) / 5) * 5, 0, 180);
+        st.thetaDeg = ang;
+        if (st.syncUI) st.syncUI();
+      }, { radius: 18, color: PALETTE.emerald, hint: 'Çerçeveyi Döndür' });
+
+      // Live Fluxmeter & piercing line counter on right studio zone
+      lab.drawAnalogGauge(4.65, 0.85, 0.96, phiMWb, 400, 'Akı', 'mWb', PALETTE.indigo, true);
+
+      lab.queueLabel(`Yüzeyi kesen: ${piercingCount} / ${totalLines}`, cx, 2.35, { color: PALETTE.cyan });
+      lab.queueLabel(`Alan: ${fmt(st.A, 2)} m²`, cx, -2.15, { color: PALETTE.amber });
+    },
+    setup3D(vp) {
+      const THREE = vp.THREE;
+      if (!THREE) return {};
+      vp.setCamera([4.4, 3.2, 5.8], [0, 0.6, 0]);
+
+      const bench = new THREE.Mesh(
+        vp.track(new THREE.BoxGeometry(6.8, 0.2, 3.2)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 }))
+      );
+      bench.position.set(0, -0.5, 0);
+      vp.simRoot.add(bench);
+
+      const nPole = new THREE.Mesh(
+        vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 }))
+      );
+      nPole.position.set(-2.6, 0.7, 0);
+      const sPole = new THREE.Mesh(
+        vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35 }))
+      );
+      sPole.position.set(2.6, 0.7, 0);
+      vp.simRoot.add(nPole, sPole);
+
+      for (const yOff of [-0.1, 0.7, 1.5]) {
+        for (const zOff of [-0.5, 0.5]) {
+          const bArr = vp.makeArrow3D(0x06b6d4, 0.022);
+          bArr.set([-2.0, yOff, zOff], [4.0, 0, 0]);
+        }
+      }
+
+      const coilGroup = new THREE.Group();
+      coilGroup.position.set(0, 0.7, 0);
+      const frame = new THREE.Mesh(
+        vp.track(new THREE.TorusGeometry(1.05, 0.055, 12, 4)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6, roughness: 0.25 }))
+      );
+      frame.rotation.z = Math.PI / 4;
+      coilGroup.add(frame);
+      const nArrow = vp.makeArrow3D(0x10b981, 0.032);
+      vp.simRoot.add(coilGroup);
+      return { coilGroup, nArrow };
+    },
+    update3D(vp, ctx, st) {
+      if (!ctx || !ctx.coilGroup) return;
+      const rad = deg2rad(st.thetaDeg);
+      const sc = Math.sqrt(st.A / 0.10);
+      const bScale = clamp(0.65 + Number(st.B || 0.5) * 0.95, 0.65, 2.1);
+      ctx.coilGroup.scale.set(sc, sc, 1);
+      ctx.coilGroup.rotation.y = rad + Math.PI / 2;
+      ctx.nArrow.set([0, 0.7, 0], [Math.cos(rad) * 1.15 * bScale, 0, -Math.sin(rad) * 1.15 * bScale]);
+    },
+    render3D(vp, st) {
+      if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
+      this.update3D(vp, vp._ctx, st);
+    },
+    measure(st) {
+      const { fluxWb: phiWb, totalLines, piercingCount } = fluxSection(st.B, st.A, st.thetaDeg);
+      const phiMWb = phiWb * 1000;
+      const maxMWb = st.B * st.A * 1000;
+
+      return {
+        metrics: [
+          { label: 'Manyetik Akı', value: fmt(phiMWb, 1), unit: 'mWb' },
+          { label: 'Akı (SI)', value: fmt(phiWb, 4), unit: 'Wb' },
+          { label: 'Şematik Çizgi Sayısı', value: `${piercingCount} / ${totalLines}`, unit: '' },
+          { label: 'Normal Açısı', value: fmt(st.thetaDeg, 0), unit: '°' }
+        ],
+        headers: ['Alan (T)', 'Yüzey (m²)', 'Açı (°)', 'Akı (mWb)', 'Akı (Wb)'],
+        row: [fmt(st.B, 1), fmt(st.A, 2), fmt(st.thetaDeg, 0), fmt(phiMWb, 1), fmt(phiWb, 4)],
+        plot: {
+          title: 'Manyetik Akı – Açı',
+          xLabel: 'Açı (°)',
+          yLabel: 'Akı (mWb)',
+          xMin: 0,
+          xMax: 180,
+          yMin: -Math.max(50, Math.ceil(maxMWb * 1.15)),
+          yMax: Math.max(50, Math.ceil(maxMWb * 1.15)),
+          color: PALETTE.indigo,
+          curveFn: (d) => d === 90 ? 0 : maxMWb * Math.cos(deg2rad(d)),
+          point: { x: st.thetaDeg, y: phiMWb }
+        }
+      };
+    }
+  },
+
+  /* =========================================================================
+   * FİZ.11.2.11 — Faraday ve Lenz Yasası: İndüksiyon Gerilimi ve Manyetik Frenleme
+   * ========================================================================= */
+  {
+    code: 'FİZ.11.2.11',
+    grade: 11,
+    theme: 'Elektrik ve Manyetizma',
+    mode: '2d',
+    title: 'Faraday ve Lenz İndüksiyonu',
+    skill: 'Değişim Hızı ve İndüksiyon',
+    outcome: 'Manyetik akı değişim hızının indüksiyon emk\'sini oluşturduğunu ve Lenz Yasası gereği indüklenen akımın harekete karşı koyduğunu açıklar.',
+    context: 'Bobin içine yaklaşıp uzaklaşan mıknatısın galvanometre ibresini saptırması ve manyetik frenleme kuvveti.',
+    steps: [
+      'Mıknatıs hızını (v) pozitif yaparak mıknatısın bobine yaklaşırken oluşturduğu indüksiyon gerilimini (ε) ve ters yönlü F_Lenz kuvvetini gözlemle.',
+      'Hızı v = 0 m/s yap: mıknatıs bobinin içinde dursa bile akı değişimi olmadığı için ε = 0 olduğunu doğrula.',
+      'Hızı iki katına çıkararak veya sarım sayısını (N) artırarak tepe indüksiyon geriliminin doğru orantılı arttığını incele.'
+    ],
+    misconception: 'Bobin içinde güçlü bir manyetik alan bulunmasının tek başına indüksiyon akımı üreteceği sanılır. Oysa indüksiyon için alanın varlığı değil, zamana göre akı değişimi (dΦ/dt ≠ 0) şarttır.',
+    boundary: 'Bobin alanı 0,01 m² ve devre direnci 5 Ω alınır. Özindüksiyon ihmal edilir. Mıknatısın hızını dış kuvvet sabit tutar.',
+    legend: [
+      { color: PALETTE.emerald, label: 'Mıknatıs Hızı' },
+      { color: PALETTE.orange, label: 'Lenz Fren Kuvveti' },
+      { color: PALETTE.amber, label: 'İndüksiyon Gerilimi' }
+    ],
+    controls: [
+      { id: 'vMag', label: 'Mıknatıs Hızı', min: -4, max: 4, step: 0.2, default: 2.0, unit: 'm/s' },
+      { id: 'N', label: 'Sarım Sayısı', min: 50, max: 500, step: 25, default: 200, unit: 'sarım' },
+      { id: 'B0', label: 'Mıknatıs Alanı', min: 0.1, max: 1.0, step: 0.05, default: 0.5, unit: 'T' }
+    ],
+    presets: [
+      { label: 'Sağa Hareket (+2 m/s)', values: { vMag: 2.0, N: 200, B0: 0.5 } },
+      { label: 'Hızlı Geçiş (+4 m/s)', values: { vMag: 4.0, N: 350, B0: 0.7 } },
+      { label: 'Durağan (0 m/s)', values: { vMag: 0, N: 200, B0: 0.5 } }
+    ],
+    probe: {
+      question: 'Bir çubuk mıknatısın N kutbu iletken bir bobine doğru yaklaştırılırken Lenz Yasası\'na göre bobinin mıknatısa bakan ucunda hangi manyetik kutup indüklenir?',
+      options: [
+        'S kutbu (mıknatısı çeker)',
+        'N kutbu (mıknatısın yaklaşmasına karşı koyup iter)',
+        'Hiçbir kutup oluşmaz',
+        'Kutup yalnızca mıknatıs durunca oluşur'
+      ],
+      correct: 1,
+      explanation: 'Lenz Yasası gereği indüklenen akım, kendisini doğuran akı artışına karşı koyar. N kutbunun yaklaşmasını engellemek için bobinin yakın ucunda N kutbu oluşur ve itme (frenleme) kuvveti uygular.'
+    },
+    init(st) {
+      st.xMag = -3.2;
+    },
+    onControlChange() {},
+    update(st, dt) {
+      st.xMag += st.vMag * dt;
+      if (st.xMag > 4.0) st.xMag = -4.0;
+      if (st.xMag < -4.0) st.xMag = 4.0;
+    },
+    render2D(lab, st) {
+      lab.setView(0, 0.35, 12.6);
+      const ctx = lab.ctx;
+      const A = 0.01;
+      const w = 1.25;
+      const R = 5.0;
+      const x = st.xMag || 0;
+      const dPhiDx = st.B0 * A * ((-3 * x) / (w * w * Math.pow(1 + (x * x) / (w * w), 2.5)));
+      const emf = -st.N * dPhiDx * st.vMag;
+      const fLenz = -((st.N * st.N * dPhiDx * dPhiDx) / R) * st.vMag;
+      const peakRef = Math.max(0.5, st.N * st.B0 * A * (1.2 / w) * Math.max(1.5, Math.abs(st.vMag)));
+      const emfNorm = clamp(Math.abs(emf) / peakRef, 0, 1.2);
+      const coilY = -0.15;
+
+      // Grounded laboratory workbench
+      lab.drawLabBench(-2.65, -6.2, 6.2, { thickness: 0.36, ticks: true });
+
+      // Glowing dipole magnetic field lines moving with the bar magnet (S left, N right)
+      ctx.save();
+      const magHalf = 0.95;
+      const nX = x + magHalf * 0.82;
+      const sX = x - magHalf * 0.82;
+      const loopSpans = [0.78, 1.35, 2.05];
+      for (const ly of loopSpans) {
+        for (const side of [-1, 1]) {
+          const pN = lab.toScreen(nX, coilY + side * 0.14);
+          const pS = lab.toScreen(sX, coilY + side * 0.14);
+          const c1 = lab.toScreen(nX + 0.95, coilY + side * ly);
+          const c2 = lab.toScreen(sX - 0.95, coilY + side * ly);
+          ctx.strokeStyle = PALETTE.cyan;
+          ctx.globalAlpha = 0.16 + st.B0 * 0.24;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(pN.x, pN.y);
+          ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, pS.x, pS.y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Translucent acrylic solenoid bobbin + brass flanges & bench stanchions at x = 0
+      const halfC = 1.25;
+      const radC = 0.95;
+      const pC1 = lab.toScreen(-halfC, coilY + radC);
+      const pC2 = lab.toScreen(halfC, coilY - radC);
+      const pBench = lab.toScreen(0, -2.65);
+      ctx.save();
+      [-halfC + 0.15, halfC - 0.15].forEach((sx) => {
+        const ps = lab.toScreen(sx, coilY - radC);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(ps.x - 4, ps.y, 8, pBench.y - ps.y);
+      });
+      const bobGrad = ctx.createLinearGradient(0, pC1.y, 0, pC2.y);
+      bobGrad.addColorStop(0, lab.isDark ? 'rgba(186, 230, 253, 0.20)' : 'rgba(186, 230, 253, 0.44)');
+      bobGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.08)');
+      bobGrad.addColorStop(1, 'rgba(15, 23, 42, 0.28)');
+      ctx.fillStyle = bobGrad;
+      ctx.fillRect(pC1.x, pC1.y, pC2.x - pC1.x, pC2.y - pC1.y);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pC1.x, pC1.y, pC2.x - pC1.x, pC2.y - pC1.y);
+
+      // Brass end flanges
+      ctx.fillStyle = '#ca8a04';
+      ctx.fillRect(pC1.x - 4, pC1.y - 5, 6, (pC2.y - pC1.y) + 10);
+      ctx.fillRect(pC2.x - 2, pC1.y - 5, 6, (pC2.y - pC1.y) + 10);
+
+      // Braided insulated leads from coil top terminals up to Galvanometer & Load Bulb
+      const tL = lab.toScreen(-halfC + 0.18, coilY + radC);
+      const tR = lab.toScreen(halfC - 0.18, coilY + radC);
+      const gL = lab.toScreen(-1.95, 1.95);
+      const bR = lab.toScreen(2.25, 1.35);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(tL.x, tL.y);
+      ctx.bezierCurveTo(tL.x, gL.y, gL.x, gL.y + 30, gL.x, gL.y);
+      ctx.stroke();
+      ctx.strokeStyle = '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(tR.x, tR.y);
+      ctx.bezierCurveTo(tR.x, bR.y + 10, bR.x, bR.y + 30, bR.x, bR.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Moving bar magnet (S left, N right) rendered cleanly through the transparent bobbin
+      drawMagnetBar(lab, x, coilY, 1.9, 0.58, true);
+
+      // 3D-shaded helical copper solenoid windings wrapping over the magnet path
+      const visTurns = clamp(Math.round(st.N / 32) + 4, 6, 18);
+      const pCen = lab.toScreen(0, coilY);
+      ctx.save();
+      ctx.globalAlpha = 0.84;
+      ctx.translate(pCen.x, pCen.y);
+      ctx.rotate(Math.PI / 2);
+      ctx.translate(-pCen.x, -pCen.y);
+      lab.drawCopperCoil(0, coilY, radC * 1.92, halfC * 2, visTurns, {
+        phase: (st.t || 0) * Math.sign(emf || 1) * 4,
+        current: clamp(emf / peakRef, -1, 1),
+        tint: 'copper'
+      });
+      ctx.restore();
+
+      // Live Lenz's Law induced pole indicators on coil faces when |emf| is significant
+      if (Math.abs(emf) > 0.04) {
+        // When approaching from left (x < 0, v > 0), flux increases (+x), coil opposes by inducing N on left face (pushes back!)
+        // In general, dPhi/dt = dPhiDx * vMag: if > 0, coil induces B_ind in -x (N on left, S on right); if < 0, B_ind in +x (S on left, N on right)
+        const dPhiDt = dPhiDx * st.vMag;
+        const leftPole = dPhiDt > 0 ? 'N' : 'S';
+        const rightPole = dPhiDt > 0 ? 'S' : 'N';
+        lab.queueLabel(`İndüklenen: ${leftPole}`, -halfC - 0.15, coilY + radC + 0.36, {
+          color: leftPole === 'N' ? PALETTE.red : PALETTE.blue,
+          size: 11,
+          bold: true
+        });
+        lab.queueLabel(`İndüklenen: ${rightPole}`, halfC + 0.15, coilY + radC + 0.36, {
+          color: rightPole === 'N' ? PALETTE.red : PALETTE.blue,
+          size: 11,
+          bold: true
+        });
+      }
+
+      // Real bipolar Analog Galvanometer (top-left) & Glowing Load Bulb (top-right)
+      lab.drawAnalogGauge(-2.45, 2.25, 0.94, emf / R, Math.max(0.2, peakRef / R), 'Galvanometre', 'A', PALETTE.amber, true);
+      lab.drawIncandescentBulb(2.45, 2.15, 0.44, emfNorm, { label: 'İndüksiyon Lambası' });
+
+      // Velocity & opposing Lenz braking force vectors
+      if (Math.abs(st.vMag) > 0.1) {
+        lab.drawVector(x, coilY + 0.62, st.vMag * 0.36, 0, { color: PALETTE.emerald, label: 'v' });
+      }
+      if (Math.abs(fLenz) > 0.002) {
+        const fDir = Math.sign(fLenz);
+        const fLen = clamp(Math.abs(fLenz) * 4.5, 0.5, 1.85) * fDir;
+        lab.drawVector(x, coilY - 0.66, fLen, 0, { color: PALETTE.orange, label: 'F_Lenz' });
+      }
+
+      lab.registerHandle('magnet', x, coilY, (wx) => {
+        st.xMag = Number(clamp(wx, -4.0, 4.0).toFixed(2));
+      }, { radius: 20, color: PALETTE.red, hint: 'Mıknatıs Konumu' });
+    },
+    measure(st) {
+      const A = 0.01;
+      const w = 1.25;
+      const R = 5.0;
+      const x = st.xMag || 0;
+      const phi = (st.B0 * A) / Math.pow(1 + (x * x) / (w * w), 1.5);
+      const calcEmf = (xi) => {
+        const dPhi = st.B0 * A * ((-3 * xi) / (w * w * Math.pow(1 + (xi * xi) / (w * w), 2.5)));
+        return -st.N * dPhi * st.vMag;
+      };
+      const emf = calcEmf(x);
+      const iInd = emf / R;
+      const brakingForce = st.vMag === 0 ? 0 : -(emf * iInd) / st.vMag;
+      const peakEmf = Math.max(0.5, Math.abs(calcEmf(w * 0.5)) * 1.2);
+      return {
+        metrics: [
+          { label: 'İndüksiyon EMK', value: fmt(emf, 2), unit: 'V' },
+          { label: 'İndüksiyon Akımı', value: fmt(iInd, 2), unit: 'A' },
+          { label: 'Manyetik Akı', value: fmt(phi * 1e3, 2), unit: 'mWb' },
+          { label: 'Fren Kuvveti', value: fmt(brakingForce, 3), unit: 'N' },
+          { label: 'Konum', value: fmt(x, 2), unit: 'm' }
+        ],
+        headers: ['x (m)', 'v (m/s)', 'Φ (mWb)', 'ε (V)', 'I (A)', 'F_x (N)'],
+        row: [fmt(x, 2), fmt(st.vMag, 1), fmt(phi * 1e3, 2), fmt(emf, 2), fmt(iInd, 2), fmt(brakingForce, 3)],
+        plot: {
+          title: 'İndüksiyon Gerilimi – Konum',
+          xLabel: 'x (m)',
+          yLabel: 'Gerilim (V)',
+          xMin: -4,
+          xMax: 4,
+          yMin: -peakEmf,
+          yMax: peakEmf,
+          color: PALETTE.amber,
+          curveFn: calcEmf,
+          point: { x, y: emf }
+        }
+      };
+    }
+  },
+
+  /* =========================================================================
+   * FİZ.11.2.12 — İndüklenme ile AC Alternatör ve Sinüzoidal Dalga
+   * ========================================================================= */
+  {
+    code: 'FİZ.11.2.12',
+    grade: 11,
+    theme: 'Elektrik ve Manyetizma',
+    mode: '2d',
+    supports3D: true,
+    title: 'Alternatör ve Sinüs Dalgası',
+    skill: 'Dalga ve Faz Analizi',
+    outcome: 'Düzgün manyetik alanda sabit açısal hızla dönen bobinin sinüzoidal alternatif gerilim ürettiğini modeller.',
+    context: 'Santral alternatörlerinde mekanik dönme enerjisinin alternatif akıma dönüşümü.',
+    steps: [
+      'Bobin dönerken sağdaki sinüzoidal ε(t) dalgasının bobin açısıyla eşzamanlı olarak pozitif ve negatif tepe yaptığını gözlemle.',
+      'Dönme frekansını iki katına çıkararak hem dalga sıklığının hem de tepe geriliminin iki katına çıktığını osiloskoptan doğrula.',
+      'Manyetik alan şiddetini veya sarım sayısını değiştirerek tepe gerilimin ve etkin gerilimin nasıl değiştiğini ölç.',
+    ],
+    misconception: 'Alternatörün frekansı artırıldığında yalnızca dalganın sıklığının arttığı, genliğin sabit kalacağı sanılır. Oysa akı değişim hızı dönme sıklığıyla doğrudan arttığından frekans artışı gerilimin genliğini de doğrusal olarak artırır.',
+    boundary: 'Düzgün manyetik alan, sabit yük direnci R = 10 Ω ve bobin alanı A = 0.025 m² kabul edilir.',
+    legend: [
+      { color: PALETTE.amber, label: 'Gerilim Dalgası' },
+      { color: PALETTE.cyan, label: 'Manyetik Alan' },
+      { color: PALETTE.emerald, label: 'Anlık Faz' }
+    ],
+    controls: [
+      { id: 'freq', label: 'Dönme Frekansı', min: 0.5, max: 5.0, step: 0.5, default: 1.5, unit: 'Hz' },
+      { id: 'B', label: 'Manyetik Alan', min: 0.1, max: 1.2, step: 0.1, default: 0.5, unit: 'T' },
+      { id: 'N', label: 'Sarım Sayısı', min: 20, max: 200, step: 10, default: 100, unit: 'sarım' }
+    ],
+    presets: [
+      { label: 'Temel (1.5 Hz)', values: { freq: 1.5, B: 0.5, N: 100 } },
+      { label: 'Yüksek Frekans (4 Hz)', values: { freq: 4.0, B: 0.5, N: 100 } },
+      { label: 'Güçlü Üreteç', values: { freq: 3.0, B: 1.0, N: 180 } }
+    ],
+    probe: {
+      question: 'Düzgün manyetik alanda dönen bir alternatör bobininin dönme frekansı 2 katına çıkarılırsa üretilen en büyük gerilim (ε_tepe) nasıl değişir?',
+      options: ['Yarıya iner', 'Değişmez', '2 katına çıkar', '4 katına çıkar'],
+      correct: 2,
+      explanation: 'Alternatör bobininin dönme frekansı iki katına çıktığında manyetik akı değişim hızı da iki katına çıkar; dolayısıyla maksimum indüksiyon gerilimi 2 katına yükselir.'
+    },
+    init(st) {
+      st.phase = 0;
+    },
+    onControlChange() {},
+    update(st, dt) {
+      const omega = 2 * Math.PI * st.freq;
+      st.phase = (st.phase + omega * dt) % (Math.PI * 2);
+    },
+    render2D(lab, st) {
+      const compact = lab.width < 650;
+      lab.setView(0, compact ? -0.2 : 0, compact ? 10.2 : 13.4, '', compact ? 11.2 : 7.1);
+      const ctx = lab.ctx;
+      const A = 0.025;
+      const omega = 2 * Math.PI * st.freq;
+      const eMax = st.N * st.B * A * omega;
+      const emf = eMax * Math.sin(st.phase);
+
+
+      // Grounded laboratory workbench
+      if (compact) lab.drawLabBench(-0.65, -3.75, 3.75, { thickness: 0.26 });
+      else lab.drawLabBench(-3.2, -6.4, 6.4, { thickness: 0.36 });
+
+      // Left side: Brushed Alnico stator pole shoes (N left, S right) & rotating armature centered at (-3.35, 0.65)
+      const cx = compact ? 0 : -3.35;
+      const cy = compact ? 2.55 : 0.65;
+      const instrumentY = cy - 2.55;
+      drawPoleShoeA(lab, cx - 2.1, cy, 1.1, 2.75, 'N');
+      drawPoleShoeA(lab, cx + 2.1, cy, 1.1, 2.75, 'S');
+
+      // Glowing uniform B-field lines with animated flux chevrons
+      ctx.save();
+      for (let dy = -0.9; dy <= 0.91; dy += 0.45) {
+        const b1 = lab.toScreen(cx - 1.5, cy + dy);
+        const b2 = lab.toScreen(cx + 1.5, cy + dy);
+        ctx.strokeStyle = PALETTE.cyan;
+        ctx.globalAlpha = 0.22;
+        ctx.lineWidth = 3.8;
+        ctx.beginPath();
+        ctx.moveTo(b1.x, b1.y);
+        ctx.lineTo(b2.x, b2.y);
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.68;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        const u = 0.22 + dy * 0.08;
+        const mx = b1.x + (b2.x - b1.x) * u;
+        ctx.strokeStyle = '#93c5fd';
+        ctx.beginPath();
+        ctx.moveTo(mx - 4, b1.y - 3);
+        ctx.lineTo(mx + 3.5, b1.y);
+        ctx.lineTo(mx - 4, b1.y + 3);
+        ctx.stroke();
+      }
+
+      // 3D-shaded rotating copper armature bar (phase=0 => vertical / Φ=max, ε=0; phase=π/2 => horizontal / Φ=0, ε=max)
+      const rC = 1.05;
+      const p1 = lab.toScreen(cx - rC * Math.sin(st.phase), cy + rC * Math.cos(st.phase));
+      const p2 = lab.toScreen(cx + rC * Math.sin(st.phase), cy - rC * Math.cos(st.phase));
+      const pHub = lab.toScreen(cx, cy);
+      const barAng = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      const barLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+
+      ctx.save();
+      ctx.translate(p1.x, p1.y);
+      ctx.rotate(barAng);
+      const cuGrad = ctx.createLinearGradient(0, -5, 0, 5);
+      cuGrad.addColorStop(0, '#7c2d12');
+      cuGrad.addColorStop(0.35, '#f59e0b');
+      cuGrad.addColorStop(0.55, '#fef08a');
+      cuGrad.addColorStop(1, '#7c2d12');
+      ctx.fillStyle = cuGrad;
+      ctx.beginPath();
+      ctx.roundRect(0, -4.5, barLen, 9, 4);
+      ctx.fill();
+      ctx.restore();
+
+      // Copper coil end caps
+      for (const ep of [p1, p2]) {
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.arc(ep.x, ep.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Brass slip-ring hub & carbon brush contacts
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath();
+      ctx.arc(pHub.x, pHub.y, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Insulated braided leads down to incandescent bulb & analog AC voltmeter
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const pL1 = lab.toScreen(cx - 0.16, cy - 0.25);
+      const pL2 = lab.toScreen(cx - 1.35, instrumentY);
+      const pR1 = lab.toScreen(cx + 0.16, cy - 0.25);
+      const pR2 = lab.toScreen(cx + 1.25, instrumentY);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(pL1.x, pL1.y); ctx.lineTo(pL1.x, pL2.y); ctx.lineTo(pL2.x, pL2.y);
+      ctx.stroke();
+      ctx.strokeStyle = '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(pR1.x, pR1.y); ctx.lineTo(pR1.x, pR2.y); ctx.lineTo(pR2.x, pR2.y);
+      ctx.stroke();
+
+      // Right side: Instrument-grade CRT Oscilloscope Panel x in [0.3, 6.0], y in [-2.6, 2.4]
+      const oscTL = compact ? lab.toScreen(-3.95, -1.75) : lab.toScreen(0.35, 2.35);
+      const oscBR = compact ? lab.toScreen(3.95, -4.85) : lab.toScreen(6.05, -2.45);
+      const oscW = oscBR.x - oscTL.x;
+      const oscH = oscBR.y - oscTL.y;
+
+      // Brushed aluminum oscilloscope chassis bezel
+      const bezelGrad = ctx.createLinearGradient(oscTL.x, oscTL.y, oscTL.x, oscBR.y);
+      bezelGrad.addColorStop(0, '#334155');
+      bezelGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bezelGrad;
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(oscTL.x - 8, oscTL.y - 8, oscW + 16, oscH + 16, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Deep phosphor CRT screen cavity
+      ctx.fillStyle = '#07101f';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(oscTL.x, oscTL.y, oscW, oscH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Oscilloscope graticule grid
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.lineWidth = 1;
+      for (let gx = 1; gx < 8; gx++) {
+        const xx = oscTL.x + (gx / 8) * oscW;
+        ctx.beginPath();
+        ctx.moveTo(xx, oscTL.y);
+        ctx.lineTo(xx, oscBR.y);
+        ctx.stroke();
+      }
+      for (let gy = 1; gy < 6; gy++) {
+        const yy = oscTL.y + (gy / 6) * oscH;
+        ctx.beginPath();
+        ctx.moveTo(oscTL.x, yy);
+        ctx.lineTo(oscBR.x, yy);
+        ctx.stroke();
+      }
+
+      // Zero-volt center axis
+      const midY = (oscTL.y + oscBR.y) * 0.5;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(oscTL.x + 6, midY);
+      ctx.lineTo(oscBR.x - 6, midY);
+      ctx.stroke();
+
+      // Sine wave amplitude scaled inside CRT screen
+      const voltRange = Math.max(5, Math.ceil(eMax / 5) * 5);
+      const ampPx = (eMax / voltRange) * oscH * 0.35;
+      const padX = 14;
+      const plotW = oscW - padX * 2;
+
+      // Dashed RMS level guide (+ε_etkin)
+      const rmsPx = ampPx / Math.SQRT2;
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.42)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(oscTL.x + padX, midY - rmsPx);
+      ctx.lineTo(oscBR.x - padX, midY - rmsPx);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Glowing amber phosphor sine trace
+      const tracePath = () => {
+        ctx.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const u = i / 90;
+          const ang = u * Math.PI * 2;
+          const px = oscTL.x + padX + u * plotW;
+          const py = midY - ampPx * Math.sin(ang);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+      };
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.30)';
+      ctx.lineWidth = 6.5;
+      tracePath();
+      ctx.stroke();
+
+      ctx.strokeStyle = PALETTE.amber;
+      ctx.lineWidth = 2.4;
+      tracePath();
+      ctx.stroke();
+
+      // Live vertical phase cursor & glowing phase dot
+      const uNow = st.phase / (Math.PI * 2);
+      const dotX = oscTL.x + padX + uNow * plotW;
+      const dotY = midY - ampPx * Math.sin(st.phase);
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(dotX, oscTL.y + 6);
+      ctx.lineTo(dotX, oscBR.y - 6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const dGlow = ctx.createRadialGradient(dotX, dotY, 1, dotX, dotY, 13);
+      dGlow.addColorStop(0, 'rgba(52, 211, 153, 0.95)');
+      dGlow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = dGlow;
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '600 10px "Inter", system-ui, sans-serif';
+      ctx.fillStyle = '#dce9f8';
+      ctx.textAlign = 'left';
+      ctx.fillText(`±${voltRange} V`, oscTL.x + 9, oscTL.y + 13);
+      ctx.fillText('0', oscTL.x + padX, oscBR.y - 5);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${fmt(1 / st.freq, 2)} s`, oscBR.x - 9, oscBR.y - 5);
+      ctx.restore();
+
+      // Photorealistic glowing incandescent load bulb & live bipolar analog voltmeter
+      const bulbBright = clamp(Math.pow(Math.abs(emf) / Math.max(12, eMax * 0.85), 0.85), 0, 1.15);
+      lab.drawIncandescentBulb(cx - 1.35, instrumentY, 0.46, bulbBright, { label: 'Yük' });
+      lab.drawAnalogGauge(cx + 1.25, instrumentY, 0.74, emf, Math.max(5, eMax), 'ε(t)', 'V', PALETTE.amber, true);
+
+      lab.queueLabel('Alternatör', cx, cy + 1.88, { color: PALETTE.cyan });
+      lab.queueLabel('Osiloskop · ε(t)', compact ? 0 : 3.2, compact ? -1.4 : 2.75, { color: PALETTE.amber });
+    },
+    measure(st) {
+      const A = 0.025;
+      const omega = 2 * Math.PI * st.freq;
+      const eMax = st.N * st.B * A * omega;
+      const eRms = eMax / Math.SQRT2;
+      const emf = eMax * Math.sin(st.phase);
+      const deg = rad2deg(st.phase);
+      return {
+        metrics: [
+          { label: 'Anlık Gerilim', value: fmt(emf, 2), unit: 'V' },
+          { label: 'Tepe Gerilim', value: fmt(eMax, 2), unit: 'V' },
+          { label: 'Etkin Gerilim', value: fmt(eRms, 2), unit: 'V' },
+          { label: 'Açısal Hız', value: fmt(omega, 1), unit: 'rad/s' }
+        ],
+        headers: ['f (Hz)', 'B (T)', 'N', 'ε_tepe (V)', 'ε_etkin (V)'],
+        row: [fmt(st.freq, 1), fmt(st.B, 1), fmt(st.N, 0), fmt(eMax, 2), fmt(eRms, 2)],
+        plot: {
+          title: 'Alternatif Gerilim – Açı',
+          xLabel: 'θ (°)',
+          yLabel: 'Gerilim (V)',
+          xMin: 0,
+          xMax: 360,
+          yMin: -Math.max(5, eMax * 1.15),
+          yMax: Math.max(5, eMax * 1.15),
+          color: PALETTE.amber,
+          curveFn: (d) => eMax * Math.sin(deg2rad(d)),
+          point: { x: deg, y: emf }
+        }
+      };
+    },
+    setup3D(vp) {
+      const THREE = vp.THREE;
+      if (!THREE) return {};
+      vp.setCamera([4.8, 3.2, 5.2], [0, 0.5, 0]);
+      const nPole = new THREE.Mesh(
+        vp.track(new THREE.BoxGeometry(0.8, 1.8, 1.8)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 }))
+      );
+      nPole.position.set(-2.3, 0.6, 0);
+      const sPole = new THREE.Mesh(
+        vp.track(new THREE.BoxGeometry(0.8, 1.8, 1.8)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.4 }))
+      );
+      sPole.position.set(2.3, 0.6, 0);
+      const bArr = vp.makeArrow3D(0x3b82f6, 0.024);
+      bArr.set([-1.7, 0.6, 0], [3.4, 0, 0]);
+      const rotor = new THREE.Mesh(
+        vp.track(new THREE.TorusGeometry(0.95, 0.06, 12, 4)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0x06b6d4, metalness: 0.6, roughness: 0.25 }))
+      );
+      rotor.rotation.z = Math.PI / 4;
+      const rotorGroup = new THREE.Group();
+      rotorGroup.position.set(0, 0.6, 0);
+      rotorGroup.add(rotor);
+      vp.simRoot.add(nPole, sPole, rotorGroup);
+      return { rotorGroup };
+    },
+    update3D(vp, ctx, st) {
+      if (!ctx || !ctx.rotorGroup) return;
+      ctx.rotorGroup.rotation.y = (st.phase || 0) + Math.PI / 2;
+      const nSc = clamp(0.78 + Number(st.N || 50) / 180, 0.78, 1.32);
+      const bSc = clamp(0.85 + Number(st.B || 0.5) * 0.45, 0.85, 1.35);
+      ctx.rotorGroup.scale.set(nSc, nSc, bSc);
+    },
+    render3D(vp, st) {
+      if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
+      this.update3D(vp, vp._ctx, st);
+    }
+  }
+];

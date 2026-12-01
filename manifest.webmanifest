@@ -1,0 +1,19 @@
+{
+  "name": "Fizik Stüdyo — TYMM 9-12 Fizik Laboratuvarı",
+  "short_name": "Fizik Stüdyo",
+  "description": "9–11. sınıf TYMM ve 12. sınıf ek deneyleri, akıllı tahta ve çevrimdışı fizik laboratuvarı.",
+  "lang": "tr-TR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0d12",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "assets/icon_app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

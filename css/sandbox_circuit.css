@@ -1,0 +1,36 @@
+#sandboxLabModal #sbCircuitButtons { min-width: 0; }
+#sandboxLabModal .sb-circuit-tools-row { display: flex; align-items: center; gap: 4px; }
+#sandboxLabModal .sb-circuit-count { color: var(--sb-muted); font: 600 11px "JetBrains Mono", monospace; white-space: nowrap; padding-inline: 3px; }
+#sandboxLabModal .sb-circuit-tools-row [data-circuit-tool="cut"][aria-pressed="true"] {
+  color: #742e21;
+  background: #fae4d7;
+  border-color: #b57963;
+}
+#sandboxLabModal .sb-circuit-tools {
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--sb-line);
+  background: #e3ede2;
+}
+#sandboxLabModal .sb-circuit-edit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  min-width: 0;
+}
+#sandboxLabModal .sb-circuit-guide { margin: 0; font-size: 11px; color: var(--sb-muted); }
+#sandboxLabModal .sb-circuit-endpoints,
+#sandboxLabModal .sb-circuit-existing {
+  flex: 1 1 315px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto;
+  gap: 4px;
+}
+#sandboxLabModal .sb-circuit-existing { grid-template-columns: minmax(0,1fr) auto; }
+#sandboxLabModal .sb-circuit-tools select { width: 100%; min-height: 33px; font-size: 12px; }
+@media (max-width: 700px) {
+  #sandboxLabModal #sbCircuitButtons { flex: 1 1 100%; }
+  #sandboxLabModal .sb-circuit-count { margin-inline-start: auto; }
+  #sandboxLabModal .sb-circuit-guide { position: absolute; clip-path: inset(50%); }
+  #sandboxLabModal .sb-circuit-tools-row .sb-btn { min-height: 35px; }
+}
