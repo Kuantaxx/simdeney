@@ -1,0 +1,7498 @@
+{
+  "legacy": {
+    "FİZ.10.1.7": "FİZ.10.1.5-düşey",
+    "FİZ.10.1.8": "FİZ.10.1.4-vakum",
+    "FİZ.10.1.9": "FİZ.10.1.6-eğik",
+    "FİZ.10.1.10": "FİZ.11.1.5",
+    "FİZ.11.1.5": "FİZ.11.1.6",
+    "FİZ.11.1.6": "FİZ.11.1.7",
+    "FİZ.10.3.1": "FİZ.10.3.3",
+    "FİZ.10.3.3": "FİZ.10.3.4-lamba",
+    "FİZ.10.3.5": "FİZ.10.3-joule",
+    "FİZ.11.2.6": "FİZ.11.2.8",
+    "FİZ.11.2.7": "FİZ.11.2.6",
+    "FİZ.11.2.8": "FİZ.11.2.9",
+    "FİZ.11.2.9": "FİZ.11.2.10",
+    "FİZ.11.2.10": "FİZ.11.2.11-faz",
+    "FİZ.11.3.8": "FİZ.11.3.8-tayf"
+  },
+  "count": 114,
+  "sims": [
+    {
+      "simId": "SIM_001",
+      "code": "FİZ.9.1.1",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Fizik Bilimi ve Kariyer Keşfi",
+      "title": "Fizik Biliminin Doğası",
+      "skill": "FBAB10 • Tümevarımsal Akıl Yürütme",
+      "enrichment": null,
+      "outcome": "Günlük yaşamdan farklı doğa ve teknoloji olaylarını inceleyerek fizik biliminin madde, enerji, uzay ve zaman arasındaki etkileşimleri incelediği tanımına ulaşır.",
+      "context": "Fizik yalnızca kitap formülleri değil; güneş ışığının elektrik üretip pervane döndürmesi, şimşekten saniyeler sonra gök gürültüsünün duyulması ve ısınan havanın dev bir balonu gökyüzüne kaldırmasıdır. Üç farklı olayı canlı olarak yönetip fiziğin ortak yapı taşlarını keşfedin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "sceneIdx",
+          "label": "Olay Sahnesi",
+          "type": "select",
+          "options": [
+            {
+              "value": 0,
+              "label": "Güneşten Harekete"
+            },
+            {
+              "value": 1,
+              "label": "Yıldırım ve Gök Gürültüsü"
+            },
+            {
+              "value": 2,
+              "label": "Isınan Hava Balonu"
+            }
+          ]
+        },
+        {
+          "id": "intensity",
+          "label": "Kaynak Şiddeti",
+          "unit": "%"
+        },
+        {
+          "id": "distance",
+          "label": "Gözlem Uzaklığı",
+          "unit": "km"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_002",
+      "code": "FİZ.9.1.2",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Fizik Bilimi ve Kariyer Keşfi",
+      "title": "Fiziğin Alt Dalları",
+      "skill": "FBAB2 • Sınıflandırma ve İlişkilendirme",
+      "enrichment": null,
+      "outcome": "Günlük yaşam ve teknolojideki gerçek sistemleri inceleyerek fiziğin 8 alt dalını (Mekanik, Termodinamik, Elektromanyetizma, Optik, Katıhal, Atom, Nükleer, Yüksek Enerji ve Plazma) niteliklerine göre sınıflandırır.",
+      "context": "Asma köprüden manyetik hızlı trene, fiber optik internetten uzay iyon motoruna kadar modern teknolojilerin çalışma düzeneklerini çalıştırıp hangi fizik alt dalına ait olduklarını keşfedin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "branch",
+          "label": "Teknolojik Cihaz",
+          "type": "select",
+          "options": [
+            {
+              "value": 0,
+              "label": "Asma Köprü (Mekanik)"
+            },
+            {
+              "value": 1,
+              "label": "Vakumlu Termos (Termodinamik)"
+            },
+            {
+              "value": 2,
+              "label": "Manyetik Tren (Elektromanyetizma)"
+            },
+            {
+              "value": 3,
+              "label": "Fiber Optik Hat (Optik)"
+            },
+            {
+              "value": 4,
+              "label": "Işık Diyodu ve Mikroçip (Katıhal Fiziği)"
+            },
+            {
+              "value": 5,
+              "label": "Lazer Işın Kaynağı (Atom Fiziği)"
+            },
+            {
+              "value": 6,
+              "label": "Tıbbi Tarama Halkası (Nükleer Fizik)"
+            },
+            {
+              "value": 7,
+              "label": "Uzay İyon Motoru (Yüksek Enerji ve Plazma)"
+            }
+          ]
+        },
+        {
+          "id": "powerPct",
+          "label": "Çalışma Gücü",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_003",
+      "code": "FİZ.9.1.3",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Fizik Bilimi ve Kariyer Keşfi",
+      "title": "Bilime Yön Verenler",
+      "skill": "FBAB12 • Deneysel Kanıt ve Bilimsel Yöntem",
+      "enrichment": null,
+      "outcome": "Galileo, El-Cezeri ve Newton gibi bilime yön veren bilim insanlarının kontrollü deneylerle doğa yasalarını nasıl keşfettiklerini uygulamalı olarak analiz eder.",
+      "context": "Bilimsel bilgi masa başında değil kontrollü deneylerle büyür. Galileo’nun çanlı eğik düzlemini, El-Cezeri’nin mekanik su çarkını ve Newton’ın karanlık oda prizmasını doğrudan çalıştırarak tarihe yön veren keşifleri yeniden yaşayın.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "scientist",
+          "label": "Bilim İnsanı",
+          "type": "select",
+          "options": [
+            {
+              "value": 0,
+              "label": "Galileo (1604) — Eğik Düzlem"
+            },
+            {
+              "value": 1,
+              "label": "El-Cezeri (1206) — Su Çarkı"
+            },
+            {
+              "value": 2,
+              "label": "Newton (1666) — Prizma"
+            }
+          ]
+        },
+        {
+          "id": "angleDeg",
+          "label": "Eğim / Prizma Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "driveLevel",
+          "label": "Akış / Işık Şiddeti",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_004",
+      "code": "FİZ.9.1.4",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Fizik Bilimi ve Kariyer Keşfi",
+      "title": "Bilim Araştırma Merkezleri",
+      "skill": "KB2.6 • Bilim Araştırma Merkezleri ve Fizikte Kariyer",
+      "enrichment": null,
+      "outcome": "TÜBİTAK UZAY, CERN, ASELSAN ve TENMAK gibi ulusal ve uluslararası bilim araştırma merkezlerindeki fizik temelli görevleri ve kariyer alanlarını keşfeder.",
+      "context": "Dört farklı bilim merkezinin görev konsoluna geçin: Uydu yer taraması yapın, hızlandırıcı dedektöründe parçacık çarpıştırın, ASELSAN radarında hava hedeflerini izleyin veya TENMAK laboratuvarında radyasyon zırhlama güvenliğini sağlayın.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "center",
+          "label": "Araştırma Merkezi",
+          "type": "select",
+          "options": [
+            {
+              "value": 0,
+              "label": "TÜBİTAK UZAY (Türkiye)"
+            },
+            {
+              "value": 1,
+              "label": "CERN (İsviçre / Fransa)"
+            },
+            {
+              "value": 2,
+              "label": "ASELSAN (Türkiye)"
+            },
+            {
+              "value": 3,
+              "label": "TENMAK (Türkiye)"
+            }
+          ]
+        },
+        {
+          "id": "altKm",
+          "label": "Yörünge Yüksekliği",
+          "unit": "km"
+        },
+        {
+          "id": "beamTeV",
+          "label": "Çarpışma Enerjisi",
+          "unit": "TeV"
+        },
+        {
+          "id": "radarKm",
+          "label": "Radar Menzili",
+          "unit": "km"
+        },
+        {
+          "id": "shieldCm",
+          "label": "Kurşun Zırh Kalınlığı",
+          "unit": "cm"
+        },
+        {
+          "id": "precision",
+          "label": "Sensör Hassasiyeti",
+          "unit": "svy"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_005",
+      "code": "FİZ.9.2.1",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Temel ve Türetilmiş Nicelikler",
+      "skill": "FBAB2 • Sınıflandırma ve Ölçüm",
+      "enrichment": null,
+      "outcome": "SI birim sistemindeki 7 temel büyüklüğü ölçü aletleriyle eşleştirir; türetilmiş niceliklerin temel ölçümlerden nasıl ortaya çıktığını deneysel olarak sınıflandırır.",
+      "context": "Soldaki 7 kalibre edilmiş temel ölçü aletinden (Terazi, Cetvel, Kronometre, Termometre, Ampermetre, Fotometre, Gaz Sayacı) hangilerinin sağdaki dinamik deney tezgâhını beslediğini gözlemleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "derived",
+          "label": "Türetilmiş Büyüklük",
+          "type": "select",
+          "options": [
+            {
+              "value": 0,
+              "label": "Kuvvet [N]"
+            },
+            {
+              "value": 1,
+              "label": "Basınç [Pa]"
+            },
+            {
+              "value": 2,
+              "label": "Enerji / İş [J]"
+            },
+            {
+              "value": 3,
+              "label": "Güç [W]"
+            },
+            {
+              "value": 4,
+              "label": "Sürat [m/s]"
+            }
+          ]
+        },
+        {
+          "id": "mVal",
+          "label": "Kütle",
+          "unit": "kg"
+        },
+        {
+          "id": "lVal",
+          "label": "Uzunluk",
+          "unit": "m"
+        },
+        {
+          "id": "tVal",
+          "label": "Zaman",
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_006",
+      "code": "FİZ.9.2.2",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Skaler ve Vektörel Büyüklükler",
+      "skill": "FBAB2 • Sınıflandırma",
+      "enrichment": null,
+      "outcome": "Fiziksel nicelikleri skaler ve vektörel olarak sınıflandırır; skaler toplam ile vektörel bileşke arasındaki farkı karşılaştırır.",
+      "context": "İki kütleyi dijital teraziye koyduğumuzda yönün önemi yoktur (skaler toplama), ancak kuvvet masasında iki ipin arasındaki açı değiştiğinde bileşke kuvvet dramatik biçimde değişir (vektörel toplama).",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "m1",
+          "label": "Kütle 1",
+          "unit": "kg"
+        },
+        {
+          "id": "m2",
+          "label": "Kütle 2",
+          "unit": "kg"
+        },
+        {
+          "id": "F1",
+          "label": "Kuvvet F₁",
+          "unit": "N"
+        },
+        {
+          "id": "F2",
+          "label": "Kuvvet F₂",
+          "unit": "N"
+        },
+        {
+          "id": "theta",
+          "label": "Kuvvetler Açısı",
+          "unit": "°"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_007",
+      "code": "FİZ.9.2.3",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Aynı Doğrultulu Vektörler",
+      "skill": "FBAB9 • Bilimsel Model Oluşturma",
+      "enrichment": null,
+      "outcome": "Aynı doğrultudaki vektörlerin bileşkesini, bir vektörün skalerle çarpımını ve sistemi dengeleyen dengeleyici kuvveti analiz eder.",
+      "context": "Sürtünmesiz doğrusal hava rayı üzerindeki dinamik arabaya uygulanan kuvvetlerin net hareket etkisini ve dengeleyici kuvvetin sistemi nasıl dengelediğini gözlemlemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "F1",
+          "label": "Kuvvet F₁",
+          "unit": "N"
+        },
+        {
+          "id": "k",
+          "label": "Skaler Katsayı",
+          "unit": "×"
+        },
+        {
+          "id": "F2",
+          "label": "Kuvvet F₂",
+          "unit": "N"
+        },
+        {
+          "id": "mass",
+          "label": "Araba Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "equilibrant",
+          "label": "Dengeleyici (-R)",
+          "type": "select",
+          "options": [
+            {
+              "value": "off",
+              "label": "Kapalı"
+            },
+            {
+              "value": "on",
+              "label": "Açık (Dengeli)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_008",
+      "code": "FİZ.9.2.4",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Kuvvet ve Hareket",
+      "title": "2B Vektör Toplama",
+      "skill": "FBAB9 • Bilimsel Model Oluşturma",
+      "enrichment": null,
+      "outcome": "İki boyutlu kartezyen koordinat sisteminde vektörlerin bileşkesini uç uca ekleme, paralelkenar ve dik bileşenlere ayırma yöntemleriyle belirler.",
+      "context": "Bir rüzgâr tünelinde veya nehir geçişinde cisme etki eden farklı doğrultulardaki iki kuvvetin toplam etkisini (bileşke vektörü) geometrik yöntemlerle tek bir eşdeğer vektöre indirgemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "magA",
+          "label": "A Büyüklüğü",
+          "unit": "N"
+        },
+        {
+          "id": "angA",
+          "label": "A Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "magB",
+          "label": "B Büyüklüğü",
+          "unit": "N"
+        },
+        {
+          "id": "angB",
+          "label": "B Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "viewMode",
+          "label": "Gösterim",
+          "type": "select",
+          "options": [
+            {
+              "value": "all",
+              "label": "Tümü"
+            },
+            {
+              "value": "tip",
+              "label": "Uç Uca"
+            },
+            {
+              "value": "para",
+              "label": "Paralelkenar"
+            },
+            {
+              "value": "comp",
+              "label": "Dik Bileşenler"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_009",
+      "code": "FİZ.9.2.5",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Doğadaki Dört Temel Kuvvet",
+      "skill": "FBAB2 • Sınıflandırma ve Karşılaştırma",
+      "enrichment": null,
+      "outcome": "Güçlü nükleer, elektromanyetik, zayıf nükleer ve kütle çekim kuvvetlerinin etki menzillerini ve bağıl şiddetlerini karşılaştırır.",
+      "context": "Etkileşim mesafesini çekirdek ölçeğinden (10^-15 m) gezegen ölçeğine (10^7 m) değiştirerek hangi temel kuvvetin baskın olduğunu ve menzil farklarını keşfedin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "logR",
+          "label": "Mesafe (10^n m)",
+          "unit": "n"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_010",
+      "code": "FİZ.9.2.6",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Yol, Yer Değiştirme ve Hız",
+      "skill": "FBAB7 • Veri Kullanma ve Model Oluşturma",
+      "enrichment": null,
+      "outcome": "Referans noktasına göre konum vektörünü, alınan yol (s) ile yer değiştirme (Δx) arasındaki farkı ve ortalama sürat ile ortalama hızı ayırt eder.",
+      "context": "Dairesel bir atletizm pistinde P₁ noktasından harekete başlayan bir aracın izlediği yay uzunluğu (alınan yol) ile başlangıç-bitiş arasındaki en kısa yönlü doğru (yer değiştirme) karşılaştırması.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "angleDeg",
+          "label": "Taranan Açı",
+          "unit": "°"
+        },
+        {
+          "id": "radius",
+          "label": "Pist Yarıçapı",
+          "unit": "m"
+        },
+        {
+          "id": "duration",
+          "label": "Süre (otomatik modda tam tur)",
+          "unit": "s"
+        },
+        {
+          "id": "motionMode",
+          "label": "Hareket Modu",
+          "type": "select",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Otomatik Tur"
+            },
+            {
+              "value": "manual",
+              "label": "El ile Sürükle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_011",
+      "code": "FİZ.9.2.7",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Hareket Türleri ve Yuvarlanma",
+      "skill": "FBAB2 • Hareket Analizi ve Sınıflandırma",
+      "enrichment": null,
+      "outcome": "Öteleme, dönme ve titreşim hareketlerini ayırt eder; kaymadan yuvarlanan bir tekerleğin hem öteleme hem dönme hareketi yaparak sikloid yörüngesi çizdiğini analiz eder.",
+      "context": "Kaymadan yuvarlanan bir bisiklet tekerleğinin üzerindeki reflektör noktasının izlediği sikloid eğrisini, doğrusal öteleme yapan araba ve titreşim yapan basit sarkaç ile eş zamanlı karşılaştırın.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "radius",
+          "label": "Tekerlek Yarıçapı",
+          "unit": "m"
+        },
+        {
+          "id": "omega",
+          "label": "Açısal Hız",
+          "unit": "rad/s"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_012",
+      "code": "FİZ.9.3.1",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Akışkanlar",
+      "title": "Katı Basıncı ve Zemin Çökmesi",
+      "skill": "FBAB7 • Deney Yapma ve Değişken Kontrolü",
+      "enrichment": null,
+      "outcome": "Katı bir cismin zemine uyguladığı basıncın dik kuvvet ile doğru, temas yüzey alanı ile ters orantılı olduğunu analiz eder.",
+      "context": "Kar ayakkabısının kara batmaması veya bıçağın keskin yüzeyinin küçük olması gibi günlük olayları sünger zemin üzerindeki çökme miktarını gözlemleyerek incelemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "mass",
+          "label": "Blok Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "area",
+          "label": "Temas Alanı",
+          "unit": "m²"
+        },
+        {
+          "id": "inclineDeg",
+          "label": "Zemin Eğimi",
+          "unit": "°"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_013",
+      "code": "FİZ.9.3.2",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Akışkanlar",
+      "title": "Sıvı Basıncı ve Bileşik Kaplar",
+      "skill": "FBAB6 • Hipotez Kurma ve Doğrulama",
+      "enrichment": null,
+      "outcome": "Durgun sıvılarda basıncın derinlik, sıvı özkütlesi ve yer çekimi ivmesi ile doğru orantılı olduğunu; kabın şekline bağlı olmadığını gösterir.",
+      "context": "Farklı geometrilerdeki 4 bileşik kap (geniş silindir, dar boru, eğik boru, konik huni) tabandan birleşiktir. Basınç sondasını yatayda hareket ettirerek aynı derinlikte basıncın değişmediğini keşfedin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "depth",
+          "label": "Sonda Derinliği",
+          "unit": "m"
+        },
+        {
+          "id": "density",
+          "label": "Sıvı Türü",
+          "type": "select",
+          "options": [
+            {
+              "value": 800,
+              "label": "Zeytinyağı (800)"
+            },
+            {
+              "value": 1000,
+              "label": "Saf Su (1000)"
+            },
+            {
+              "value": 1260,
+              "label": "Gliserin (1260)"
+            },
+            {
+              "value": 13600,
+              "label": "Cıva (13600)"
+            }
+          ]
+        },
+        {
+          "id": "gravity",
+          "label": "Yer Çekimi",
+          "type": "select",
+          "options": [
+            {
+              "value": 9.81,
+              "label": "Dünya (9.81 m/s²)"
+            },
+            {
+              "value": 3.71,
+              "label": "Mars (3.71 m/s²)"
+            },
+            {
+              "value": 1.62,
+              "label": "Ay (1.62 m/s²)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_014",
+      "code": "FİZ.9.3.3",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Akışkanlar",
+      "title": "Pascal İlkesi ve Hidrolik",
+      "skill": "FBAB5 • Basınç İletimi ve İş Korunumu",
+      "enrichment": null,
+      "outcome": "Kapalı bir kaptaki sıkıştırılamaz sıvıya uygulanan basıncın sıvının her noktasına aynen iletildiğini (Pascal İlkesi) ve hidrolik sistemlerde kuvvet kazancının işten kazanç sağlamadığını analiz eder.",
+      "context": "Oto servislerindeki hidrolik araç krikolarında küçük pistona uygulanan kuvvetin büyük pistonda nasıl katlanarak kaldırma kuvvetine dönüştüğünü inceleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "f1",
+          "label": "Giriş Kuvveti",
+          "unit": "N"
+        },
+        {
+          "id": "a1",
+          "label": "Küçük Piston Alanı",
+          "unit": "m²"
+        },
+        {
+          "id": "a2",
+          "label": "Büyük Piston Alanı",
+          "unit": "m²"
+        },
+        {
+          "id": "h1",
+          "label": "Küçük Piston İnişi",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_015",
+      "code": "FİZ.9.3.4",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Akışkanlar",
+      "title": "Açık Hava Basıncı ve Barometre",
+      "skill": "FBAB9 • Bilimsel Model Oluşturma",
+      "enrichment": null,
+      "outcome": "Açık hava basıncının rakımla üstel olarak azaldığını ve barometre borusunun eğimi değişse bile dikey sıvı yüksekliği h’nin sabit kaldığını kavrar.",
+      "context": "Evangelista Torricelli’nin 1643’te deniz seviyesinde 76 cm cıva sütunuyla ölçtüğü açık hava basıncını farklı rakımlarda ve boru eğimlerinde test etmek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "altitude",
+          "label": "Rakım",
+          "unit": "m"
+        },
+        {
+          "id": "tiltDeg",
+          "label": "Boru Eğimi",
+          "unit": "°"
+        },
+        {
+          "id": "fluidRho",
+          "label": "Barometre Sıvısı",
+          "type": "select",
+          "options": [
+            {
+              "value": 13600,
+              "label": "Cıva (13600 kg/m³)"
+            },
+            {
+              "value": 1000,
+              "label": "Saf Su (1000 kg/m³)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_016",
+      "code": "FİZ.9.3.5",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Akışkanlar",
+      "title": "Arşimet Kaldırma Kuvveti",
+      "skill": "FBAB7 • Deney Yapma ve Çıkarım",
+      "enrichment": null,
+      "outcome": "Kaldırma kuvvetinin batan hacim ve sıvı özkütlesine bağlı olduğunu ve taşan sıvının ağırlığına eşit olduğunu doğrular.",
+      "context": "Bir cismin sıvıda yüzme, askıda kalma ve batma durumlarını özkütle karşılaştırmasıyla incelemek ve dinamometre gerilmesinin daldırma oranıyla nasıl değiştiğini gözlemlemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "volL",
+          "label": "Cisim Hacmi",
+          "unit": "L"
+        },
+        {
+          "id": "rhoObj",
+          "label": "Cisim Özkütlesi",
+          "unit": "kg/m³"
+        },
+        {
+          "id": "rhoFluid",
+          "label": "Sıvı Özkütlesi",
+          "unit": "kg/m³"
+        },
+        {
+          "id": "immersion",
+          "label": "Daldırma Oranı",
+          "unit": "%"
+        },
+        {
+          "id": "suspendMode",
+          "label": "Deney Düzeni",
+          "type": "select",
+          "options": [
+            {
+              "value": "free",
+              "label": "Serbest"
+            },
+            {
+              "value": "dynamo",
+              "label": "Dinamometreye Asılı"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_017",
+      "code": "FİZ.9.3.6",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Akışkanlar",
+      "title": "Kaldırma Kuvvetinin Kökeni",
+      "skill": "FBAB5 • Nedensel Analiz ve Kuvvet Bileşkesi",
+      "enrichment": null,
+      "outcome": "Sıvı içindeki bir cisme etki eden kaldırma kuvvetinin, alt ve üst yüzeylere etki eden hidrostatik basınç kuvvetlerinin farkından kaynaklandığını kanıtlar.",
+      "context": "Sıvı içine tamamen batırılmış bir dikdörtgen prizmanın yan yüzeylerindeki basınç kuvvetlerinin birbirini sıfırladığını, alt yüzeydeki daha büyük basıncın ise net yukarı yönlü kaldırma kuvveti oluşturduğunu gözlemleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "rhoL",
+          "label": "Sıvı Özkütlesi",
+          "unit": "kg/m³"
+        },
+        {
+          "id": "depth",
+          "label": "Üst Yüzey Derinliği",
+          "unit": "m"
+        },
+        {
+          "id": "blockH",
+          "label": "Prizma Yüksekliği",
+          "unit": "m"
+        },
+        {
+          "id": "area",
+          "label": "Taban Alanı",
+          "unit": "m²"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_018",
+      "code": "FİZ.9.3.7",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Akışkanlar",
+      "title": "Bernoulli ve Venturi Borusu",
+      "skill": "FBAB7 • Veri Kullanma ve İlişkilendirme",
+      "enrichment": null,
+      "outcome": "Kesit alanı daralan akışkan borusunda akış hızının arttığını ve buna bağlı olarak statik basıncın düştüğünü analiz eder.",
+      "context": "Uçak kanatlarının kaldırma kuvveti, karbüratörler ve Venturi akış ölçerlerdeki hız-basınç ters ilişkisini canlı manometre sütunlarıyla gözlemlemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "d2",
+          "label": "Darboğaz Çapı",
+          "unit": "m"
+        },
+        {
+          "id": "v1",
+          "label": "Giriş Hızı",
+          "unit": "m/s"
+        },
+        {
+          "id": "p1kPa",
+          "label": "Giriş Basıncı",
+          "unit": "kPa"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_019",
+      "code": "FİZ.9.4.1",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Enerji",
+      "title": "Isı, Sıcaklık ve Öz Isı",
+      "skill": "FBAB7 • Deney Yapma ve Karşılaştırma",
+      "enrichment": null,
+      "outcome": "Isı (aktarılan enerji), sıcaklık (ortalama kinetik enerji göstergesi) ve iç enerji kavramlarını ayırt eder; kütle ve öz ısının sıcaklık değişimine etkisini inceler.",
+      "context": "Özdeş ısıtıcılarla eşit miktarda ısı verilen iki farklı kütleli/öz ısılı sıvı kabında moleküllerin ortalama titreşim hızını ve termometre okumalarını karşılaştırmak.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "qKJ",
+          "label": "Hedef Isı",
+          "unit": "kJ"
+        },
+        {
+          "id": "mA",
+          "label": "Kap A Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "mB",
+          "label": "Kap B Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "cB",
+          "label": "Kap B Sıvısı",
+          "type": "select",
+          "options": [
+            {
+              "value": 4184,
+              "label": "Saf Su (4184)"
+            },
+            {
+              "value": 2440,
+              "label": "Etil Alkol (2440)"
+            },
+            {
+              "value": 1970,
+              "label": "Zeytinyağı (1970)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_020",
+      "code": "FİZ.9.4.2",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Enerji",
+      "title": "Öz Isı ve Isı Sığası",
+      "skill": "FBAB7 • Kontrollü Deney ve Grafik Yorumlama",
+      "enrichment": null,
+      "outcome": "Öz ısının ayırt edici bir özellik, ısı sığasının ise kütleye bağlı olduğunu kavrar; eşit ısı alan farklı maddelerin sıcaklık artış hızlarını karşılaştırır.",
+      "context": "Eşit kütleli Su, Alüminyum, Demir ve Bakır numuneleri özdeş elektrikli ısıtıcılarla aynı süre ısıtıldığında, öz ısısı küçük olan metallerin sudan çok daha hızlı ısındığını canlı termometrelerle inceleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "power",
+          "label": "Isıtıcı Gücü",
+          "unit": "W"
+        },
+        {
+          "id": "mass",
+          "label": "Blok Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "timeS",
+          "label": "Isıtma Süresi",
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_021",
+      "code": "FİZ.9.4.3",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Enerji",
+      "title": "Hâl Değişimi ve Isınma Eğrisi",
+      "skill": "FBAB5 • Faz Geçişi ve Isınma Eğrisi Analizi",
+      "enrichment": null,
+      "outcome": "Saf bir maddenin hâl değiştirirken ısı almaya devam etmesine rağmen sıcaklığının sabit kaldığını ısınma eğrisi üzerinde analiz eder.",
+      "context": "1 atm basınçta -20 °C sıcaklıktaki buza düzenli ısı vererek erime (0 °C) ve kaynama (100 °C) platolarında sıcaklığın neden sabit kaldığını ve faz oranlarını gözlemleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "mass",
+          "label": "Su / Buz Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "qKJ",
+          "label": "Hedef Isı",
+          "unit": "kJ"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_022",
+      "code": "FİZ.9.4.4",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Enerji",
+      "title": "Isıl Denge ve Kalorimetre",
+      "skill": "FBAB5 • Enerji Korunumu ve Isıl Denge",
+      "enrichment": null,
+      "outcome": "Farklı sıcaklıktaki iki madde ısıca yalıtılmış kalorimetre kabında bir araya getirildiğinde ısı akışının sıcaktan soğuğa doğru gerçekleştiğini ve denge sıcaklığına (T_d) ulaşıldığını analiz eder.",
+      "context": "Sıcak metal bloğu veya sıcak suyu soğuk su dolu yalıtımlı kalorimetre kabına bırakarak her iki maddenin sıcaklıklarının üstel olarak ortak bir ısıl denge sıcaklığında buluşmasını gözlemleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "m1",
+          "label": "Sıcak Cisim Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "t1",
+          "label": "Sıcak Başlangıç",
+          "unit": "°C"
+        },
+        {
+          "id": "m2",
+          "label": "Soğuk Su Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "t2",
+          "label": "Soğuk Başlangıç",
+          "unit": "°C"
+        },
+        {
+          "id": "c1",
+          "label": "Sıcak Madde",
+          "type": "select",
+          "options": [
+            {
+              "value": 4184,
+              "label": "Saf Su (4184)"
+            },
+            {
+              "value": 900,
+              "label": "Alüminyum (900)"
+            },
+            {
+              "value": 450,
+              "label": "Demir (450)"
+            },
+            {
+              "value": 385,
+              "label": "Bakır (385)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_023",
+      "code": "FİZ.9.4.5",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Enerji",
+      "title": "Isı Aktarım Yolları",
+      "skill": "FBAB9 • Modelleme ve Karşılaştırma",
+      "enrichment": null,
+      "outcome": "Isının iletim (katılar), konveksiyon (akışkanlar) ve ışıma (elektromanyetik dalgalar) yollarıyla nasıl aktarıldığını fiziksel bağıntılarıyla karşılaştırır.",
+      "context": "Metal çubukta molekülden moleküle iletimle ısı geçişini, ısınan sıvıda konveksiyon akım halkalarını ve kızgın küreden boşluğa yayılan elektromanyetik ışıma gücünü tek laboratuvarda inceleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "modeIdx",
+          "label": "Aktarım Yolu",
+          "type": "select",
+          "options": [
+            {
+              "value": 0,
+              "label": "İletim (Katı Çubuk)"
+            },
+            {
+              "value": 1,
+              "label": "Konveksiyon (Akışkan)"
+            },
+            {
+              "value": 2,
+              "label": "Işıma (Vakum)"
+            }
+          ]
+        },
+        {
+          "id": "tHot",
+          "label": "Sıcak Kaynak",
+          "unit": "K"
+        },
+        {
+          "id": "kMat",
+          "label": "Çubuk Malzemesi",
+          "type": "select",
+          "options": [
+            {
+              "value": 401,
+              "label": "Bakır (401)"
+            },
+            {
+              "value": 237,
+              "label": "Alüminyum (237)"
+            },
+            {
+              "value": 80,
+              "label": "Demir (80)"
+            },
+            {
+              "value": 1,
+              "label": "Cam (1)"
+            }
+          ]
+        },
+        {
+          "id": "length",
+          "label": "Çubuk Uzunluğu",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_024",
+      "code": "FİZ.9.4.6",
+      "outcomeCode": null,
+      "grade": 9,
+      "theme": "Enerji",
+      "title": "Katılarda Isı İletimi",
+      "skill": "FBAB7 • Deney Yapma ve Mühendislik Tasarımı",
+      "enrichment": null,
+      "outcome": "Katılarda enerji iletim hızının malzeme cinsine, yüzey alanına, sıcaklık farkına ve kalınlığa bağlı olduğunu analiz eder.",
+      "context": "Binalarda ısı yalıtımı tasarımında yalıtım köpüğü, ahşap, tuğla, cam, beton ve çelik duvarların kışın ısı kaybını nasıl etkilediğini karşılaştırmak.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "kMat",
+          "label": "Duvar Malzemesi",
+          "type": "select",
+          "options": [
+            {
+              "value": 0.035,
+              "label": "Yalıtım Köpüğü (0.035)"
+            },
+            {
+              "value": 0.15,
+              "label": "Ahşap (0.15)"
+            },
+            {
+              "value": 0.72,
+              "label": "Tuğla (0.72)"
+            },
+            {
+              "value": 1.05,
+              "label": "Cam (1.05)"
+            },
+            {
+              "value": 1.7,
+              "label": "Beton (1.70)"
+            },
+            {
+              "value": 50,
+              "label": "Çelik (50.0)"
+            }
+          ]
+        },
+        {
+          "id": "thickCm",
+          "label": "Duvar Kalınlığı",
+          "unit": "cm"
+        },
+        {
+          "id": "area",
+          "label": "Duvar Alanı",
+          "unit": "m²"
+        },
+        {
+          "id": "tHot",
+          "label": "Sıcak Yüzey",
+          "unit": "°C"
+        },
+        {
+          "id": "tCold",
+          "label": "Soğuk Yüzey",
+          "unit": "°C"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_025",
+      "code": "FİZ.10.1.1",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Sabit Hızlı Doğrusal Hareket",
+      "skill": "Modelleme ve Grafik Okuma",
+      "enrichment": null,
+      "outcome": "Yatay doğrultuda sabit hızlı hareket eden cisimlerin konum-zaman ve hız-zaman ilişkilerini matematiksel model ve grafiklerle açıklar.",
+      "context": "Doğrusal bir test pistinde farklı ilk konumlardan ve farklı sabit hızlarla yola çıkan A ve B otonom araçlarının karşılaşma veya yakalama noktasını öngörmek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "vA",
+          "label": "A Aracı Hızı",
+          "unit": "m/s"
+        },
+        {
+          "id": "vB",
+          "label": "B Aracı Hızı",
+          "unit": "m/s"
+        },
+        {
+          "id": "xB0",
+          "label": "B İlk Konumu",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_026",
+      "code": "FİZ.10.1.2",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Sabit İvmeli Doğrusal Hareket",
+      "skill": "Deneysel Veri ve Eğim Analizi",
+      "enrichment": null,
+      "outcome": "Sabit ivmeli doğrusal harekette konum-zaman, hız-zaman ve ivme-zaman denklemlerini ve grafiklerini ilişkilendirir.",
+      "context": "Bir elektrikli aracın kalkış ivmelenmesini veya frenleme sırasında yavaşlayıp durmasını eşit zaman aralıklı konum izleriyle incelemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "v0",
+          "label": "İlk Hız",
+          "unit": "m/s"
+        },
+        {
+          "id": "a",
+          "label": "İvme",
+          "unit": "m/s²"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_027",
+      "code": "FİZ.10.1.3",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Sabit İvmeli Hareket Grafikleri",
+      "skill": "Çoklu Grafik Temsili ve Alan-Eğim İlişkisi",
+      "enrichment": null,
+      "outcome": "Sabit ivmeli hareket eden cismin konum-zaman, hız-zaman ve ivme-zaman grafiklerini eşzamanlı olarak çizer; eğim ve alan ilişkilerini yorumlar.",
+      "context": "Bir laboratuvar aracının doğrusal pistteki hareketini x-t, v-t ve a-t grafikleri üzerinde anlık teğet eğimi ve taralı alanlarla eşzamanlı incelemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "v0",
+          "label": "İlk Hız",
+          "unit": "m/s"
+        },
+        {
+          "id": "a",
+          "label": "Sabit İvme",
+          "unit": "m/s²"
+        },
+        {
+          "id": "tMax",
+          "label": "Gözlem Süresi",
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_028",
+      "code": "FİZ.10.1.4",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Serbest Düşme (h–t ve v–t Analizi)",
+      "skill": "Deney Tasarlama ve Zamanlama",
+      "enrichment": null,
+      "outcome": "Hava direncinin ihmal edildiği ortamda serbest düşen cismin hareketini yer çekimi ivmesi (g) ve fotokapı zaman ölçümleriyle analiz eder.",
+      "context": "Galileo’nun Pisa Kulesi deneyini modern lazer fotokapı sensörleriyle tekrarlayarak düşme yüksekliği ile geçen zamanın karesi arasındaki ilişkiyi ve yer çekimi ivmesini deneysel olarak keşfetmek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "H",
+          "label": "Bırakma Yüksekliği",
+          "unit": "m"
+        },
+        {
+          "id": "h1",
+          "label": "Üst Fotokapı",
+          "unit": "m"
+        },
+        {
+          "id": "h2",
+          "label": "Alt Fotokapı",
+          "unit": "m"
+        },
+        {
+          "id": "g",
+          "label": "Ortam",
+          "type": "select",
+          "options": [
+            {
+              "value": 10,
+              "label": "Varsayılan (10,0 m/s²)"
+            },
+            {
+              "value": 9.81,
+              "label": "Dünya Gerçek (9,81 m/s²)"
+            },
+            {
+              "value": 3.72,
+              "label": "Mars (3,72 m/s²)"
+            },
+            {
+              "value": 1.62,
+              "label": "Ay (1,62 m/s²)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_029",
+      "code": "FİZ.10.1.4-vakum",
+      "outcomeCode": "FİZ.10.1.4",
+      "grade": 10,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Vakum Tüpünde Tüy–Gülle Deneyi",
+      "skill": "Kontrollü Deney · Hava Direnci ve Gezegenler",
+      "enrichment": null,
+      "outcome": "Hava direnci yokken farklı kütleli cisimlerin aynı yerçekimi ivmesiyle düştüğünü ve farklı gezegenlerde düşüş süresinin değiştiğini kavrar.",
+      "context": "Vakumlanmış cam tüpte tüy ile demir bilyenin serbest düşme karşılaştırması ve fotokapı zaman ölçümü.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "outcomeCode",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "planet",
+          "label": "Gezegen",
+          "type": "select",
+          "options": [
+            {
+              "value": "earth",
+              "label": "Dünya (9.81 m/s²)"
+            },
+            {
+              "value": "moon",
+              "label": "Ay (1.62 m/s²)"
+            },
+            {
+              "value": "mars",
+              "label": "Mars (3.71 m/s²)"
+            },
+            {
+              "value": "jupiter",
+              "label": "Jüpiter (24.79 m/s²)"
+            }
+          ]
+        },
+        {
+          "id": "vacuum",
+          "label": "Tüp Ortamı",
+          "type": "select",
+          "options": [
+            {
+              "value": 1,
+              "label": "Vakum"
+            },
+            {
+              "value": 0,
+              "label": "Hava Dolu"
+            }
+          ]
+        },
+        {
+          "id": "H",
+          "label": "Düşme Yüksekliği",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_030",
+      "code": "FİZ.10.1.5",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Yer Çekimi İvmesi (g) Ölçümü ve h–t²",
+      "skill": "Kütleden Bağımsızlık ve Doğrusallaştırma (h - t^2)",
+      "enrichment": null,
+      "outcome": "Serbest düşen cismin fotokapılardan geçiş sürelerini ölçerek yer çekimi ivmesini (g) h - t^2 grafiğinin eğiminden deneysel olarak tayin eder.",
+      "context": "Dikey bir deney kulesine yerleştirilen 4 lazer fotokapı sensörüyle düşme mesafesi ile zamanın karesi arasındaki doğrusal ilişkiyi kanıtlamak.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "H",
+          "label": "Kule Yüksekliği",
+          "unit": "m"
+        },
+        {
+          "id": "mass",
+          "label": "Küre Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "g",
+          "label": "Ortam İvmesi",
+          "type": "select",
+          "options": [
+            {
+              "value": 10,
+              "label": "Varsayılan (10,0 m/s²)"
+            },
+            {
+              "value": 9.81,
+              "label": "Dünya Gerçek (9,81 m/s²)"
+            },
+            {
+              "value": 3.72,
+              "label": "Mars (3,72 m/s²)"
+            },
+            {
+              "value": 1.62,
+              "label": "Ay (1,62 m/s²)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_031",
+      "code": "FİZ.10.1.5-düşey",
+      "outcomeCode": "FİZ.10.1.5",
+      "grade": 10,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Yukarı ve Aşağı Düşey Atış",
+      "skill": "Kinematik Analiz · Tepe Noktası ve Simetri",
+      "enrichment": null,
+      "outcome": "Düşey doğrultuda serbest düşme, yukarı ve aşağı düşey atış hareketlerini sabit yerçekimi ivmesi altında analiz eder.",
+      "context": "İvme kulesinden yukarı fırlatılan, serbest bırakılan veya aşağı atılan cismin konum, hız ve ivme vektörleri.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "outcomeCode",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "v0",
+          "label": "İlk Hız",
+          "unit": "m/s"
+        },
+        {
+          "id": "h0",
+          "label": "Kule Yüksekliği",
+          "unit": "m"
+        },
+        {
+          "id": "g",
+          "label": "Yerçekimi İvmesi",
+          "unit": "m/s²"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_032",
+      "code": "FİZ.10.1.6",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Yatay Atış Hareketi",
+      "skill": "İki Boyutta Hareketin Bağımsızlığı",
+      "enrichment": null,
+      "outcome": "Yatay atış hareketini yatayda sabit hızlı ve düşeyde serbest düşme hareketlerinin bileşimi olarak modeller.",
+      "context": "Aynı yükseklikten biri yatay v_0x hızıyla fırlatılan (A), diğeri serbest bırakılan (B) iki kürenin her an aynı yatay hizada kaldığını ve yere aynı anda ulaştığını kanıtlamak.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "v0x",
+          "label": "Yatay İlk Hız",
+          "unit": "m/s"
+        },
+        {
+          "id": "H",
+          "label": "Kule Yüksekliği",
+          "unit": "m"
+        },
+        {
+          "id": "g",
+          "label": "Yer Çekimi",
+          "unit": "m/s²"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_033",
+      "code": "FİZ.10.1.6-eğik",
+      "outcomeCode": "FİZ.10.1.6",
+      "grade": 10,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Eğik Atış Hareketi",
+      "skill": "Matematiksel Modelleme",
+      "enrichment": null,
+      "outcome": "İki boyutta sabit ivmeli hareket olarak eğik atışın yatay ve düşey bileşenlerini analiz eder.",
+      "context": "Balistik fırlatıcı, su fıskiyeleri ve spor toplarının havadaki parabolik yörüngesi.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "outcomeCode",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "v0",
+          "label": "İlk Hız",
+          "unit": "m/s"
+        },
+        {
+          "id": "theta",
+          "label": "Atış Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "h0",
+          "label": "İlk Yükseklik",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_034",
+      "code": "FİZ.10.2.1",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Enerji",
+      "title": "Mekanik İş ve Net Kuvvet",
+      "skill": "İş-Enerji Teoremi ve Serbest Cisim Diyagramı",
+      "enrichment": null,
+      "outcome": "Hareket doğrultusundaki kuvvet bileşeni ile yer değiştirme arasındaki ilişkiden mekanik işi ve net işin kinetik enerji değişimiyle ilişkisini deneysel olarak çıkarır.",
+      "context": "Yatayla θ açısı yapan bir halatla çekilen endüstriyel bir sandığın üzerindeki tüm kuvvetleri, Coulomb kuru sürtünmesini ve yapılan mekanik işi analiz etmek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "F",
+          "label": "Çekme Kuvveti",
+          "unit": "N"
+        },
+        {
+          "id": "theta",
+          "label": "Çekme Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "m",
+          "label": "Blok Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "mu",
+          "label": "Sürtünme Katsayısı",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_035",
+      "code": "FİZ.10.2.2",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Enerji",
+      "title": "Kule Vinçte İş ve Güç",
+      "skill": "İş-Enerji Teoremi ve Mekanik Güç Hesabı",
+      "enrichment": null,
+      "outcome": "Sabit hızla yük kaldıran bir kule vinçte yapılan mekanik işi, kazanılan potansiyel enerjiyi ve motor gücünü nicel olarak analiz eder.",
+      "context": "Bir şantiye kule vincinin farklı kütleli beton blokları belirli yüksekliğe sabit hızla kaldırma süresini ve güç gereksinimini belirlemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "m",
+          "label": "Yük Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "h",
+          "label": "Yükseklik",
+          "unit": "m"
+        },
+        {
+          "id": "P",
+          "label": "Motor Gücü",
+          "unit": "W"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_036",
+      "code": "FİZ.10.2.3",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Enerji",
+      "title": "Enerji Dönüşüm Zinciri",
+      "skill": "Enerji Dönüşümü ve Korunum Modellemesi",
+      "enrichment": null,
+      "outcome": "Enerjinin bir biçimden diğerine dönüşümünü (potansiyel, kinetik, elektrik, ışık ve ısı) kayıp enerjilerle birlikte enerji akış diyagramında açıklar.",
+      "context": "Hidroelektrik, rüzgar veya güneş kaynağından elde edilen enerjinin jeneratör üzerinden lamba ya da ısıtıcıya aktarılırken nasıl bölündüğünü izlemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "source",
+          "label": "Enerji Kaynağı",
+          "type": "select",
+          "options": [
+            {
+              "value": "hydro",
+              "label": "Hidroelektrik"
+            },
+            {
+              "value": "wind",
+              "label": "Rüzgar Türbini"
+            },
+            {
+              "value": "solar",
+              "label": "Güneş Paneli"
+            }
+          ]
+        },
+        {
+          "id": "P_in",
+          "label": "Giriş Gücü",
+          "unit": "W"
+        },
+        {
+          "id": "loadType",
+          "label": "Çıkış Cihazı",
+          "type": "select",
+          "options": [
+            {
+              "value": "led",
+              "label": "Işık Diyodu (%80)"
+            },
+            {
+              "value": "incandescent",
+              "label": "Akkor Lamba (%10)"
+            },
+            {
+              "value": "heater",
+              "label": "Isıtıcı (%95)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_037",
+      "code": "FİZ.10.2.4",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Enerji",
+      "title": "Mekanik Enerjinin Korunumu",
+      "skill": "Enerji Dönüşümü ve Korunum Yasaları",
+      "enrichment": null,
+      "outcome": "Sürtünmesiz ve sürtünmeli eğrisel rayda potansiyel enerji (E_p), kinetik enerji (E_k) ve ısı enerjisi (E_ısı) dönüşümlerini toplam enerjinin korunumu ilkesiyle açıklar.",
+      "context": "Parabolik bir kaykay/bilye rayında farklı sürtünme koşullarında mekanik enerjinin potansiyel, kinetik ve ısı enerjisi arasındaki anlık dağılımını gözlemlemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "h0",
+          "label": "Bırakma Yüksekliği",
+          "unit": "m"
+        },
+        {
+          "id": "m",
+          "label": "Kütle",
+          "unit": "kg"
+        },
+        {
+          "id": "mu",
+          "label": "Ray Sürtünmesi",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_038",
+      "code": "FİZ.10.2.5",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Enerji",
+      "title": "Enerji Kaynakları ve Verim",
+      "skill": "Santral Verimi, Rüzgar Gücü ve Çevresel Etki",
+      "enrichment": null,
+      "outcome": "Güneş paneli, rüzgar türbini, hidroelektrik ve termik santralleri çıkış gücü, verim ve CO_2 emisyonu açısından karşılaştırır.",
+      "context": "Bir bölgenin elektrik ihtiyacını karşılamak için farklı yenilenebilir ve fosil yakıtlı santrallerin güç üretimini ve karbon ayak izini analiz etmek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "plant",
+          "label": "Santral Türü",
+          "type": "select",
+          "options": [
+            {
+              "value": "wind",
+              "label": "Rüzgar Türbini"
+            },
+            {
+              "value": "solar",
+              "label": "Güneş Tarlası"
+            },
+            {
+              "value": "hydro",
+              "label": "Hidroelektrik"
+            },
+            {
+              "value": "thermal",
+              "label": "Termik Santral"
+            }
+          ]
+        },
+        {
+          "id": "resource",
+          "label": "Kaynak Şiddeti",
+          "unit": "svy"
+        },
+        {
+          "id": "units",
+          "label": "Ünite Sayısı",
+          "unit": "adet"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_039",
+      "code": "FİZ.10.3.1",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Elektrik",
+      "title": "Basit Devre ve Su Tesisatı",
+      "skill": "KB2.16.3 • Analojik Akıl Yürütme",
+      "enrichment": null,
+      "outcome": "Su tesisatıyla benzetim kurarak potansiyel farkı, akım şiddetini ve direnci tanımlar.",
+      "context": "Kapalı bir tesisatta pompa, elektrik devresindeki üretece karşılık gelir. Boru daralmasıyla elektriksel direncin, debiyle akım şiddetinin benzerliklerini inceleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "controls",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "drive",
+          "label": "Basınç ve potansiyel farkı"
+        },
+        {
+          "id": "resistance",
+          "label": "Akış ve devre direnci"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_040",
+      "code": "FİZ.10.3.2",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Elektrik",
+      "title": "İletken ve İyonik Akım",
+      "skill": "Mikroskobik Yük Taşıyıcıları ve Akım Yönü",
+      "enrichment": null,
+      "outcome": "Metal iletkenlerde serbest elektronların sürüklenme hareketini ve elektrolit sıvılarda pozitif-negatif iyonların zıt yönlü hareketini elektrik akımıyla ilişkilendirir.",
+      "context": "Bakır bir tel içindeki elektron sürüklenme hızı (v_d) ile tuzlu su (NaCl) elektrolit kabındaki katyon ve anyon göçünü mikroskobik düzeyde karşılaştırmak.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "medium",
+          "label": "İletim Ortamı",
+          "type": "select",
+          "options": [
+            {
+              "value": "metal",
+              "label": "Bakır İletken"
+            },
+            {
+              "value": "electrolyte",
+              "label": "Tuzlu Su Çözeltisi"
+            }
+          ]
+        },
+        {
+          "id": "V",
+          "label": "Gerilim",
+          "unit": "V"
+        },
+        {
+          "id": "R",
+          "label": "Ortam Direnci",
+          "unit": "Ω"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_041",
+      "code": "FİZ.10.3.3",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Elektrik",
+      "title": "Elektrik Akımı ve Ohm Yasası",
+      "skill": "Doğrusal İlişki ve Devre Okuma",
+      "enrichment": null,
+      "outcome": "Bir iletkenin uçları arasındaki potansiyel fark (V), üzerinden geçen akım şiddeti (I) ve direnç (R) arasındaki ilişkiyi deneysel verilerle açıklar.",
+      "context": "Bir doğru akım devresinde voltmetre ve ampermetre ölçümleriyle Ohm Yasası’nı doğrulamak ve yük taşıyıcılarının sürüklenme hızını gözlemlemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "inquiryPair",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "V",
+          "label": "Potansiyel Fark",
+          "unit": "V"
+        },
+        {
+          "id": "R",
+          "label": "Direnç",
+          "unit": "Ω"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_042",
+      "code": "FİZ.10.3.4",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Elektrik",
+      "title": "Seri, Paralel ve Karışık Devre",
+      "skill": "Eşdeğer Direnç, Gerilim ve Akım Paylaşımı",
+      "enrichment": null,
+      "outcome": "Üç direncin seri, paralel ve karışık bağlanmasında eşdeğer direnci (R_eş), ana kol akımını ve her direnç üzerindeki gerilim-akım dağılımını hesaplar.",
+      "context": "Elektronik devrelerde gerilim bölücü (seri), akım bölücü (paralel) ve karma ağlarda her elemanın elektriksel yükünü belirlemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "conn",
+          "label": "Bağlantı Türü",
+          "type": "select",
+          "options": [
+            {
+              "value": "series",
+              "label": "Seri Bağlı"
+            },
+            {
+              "value": "parallel",
+              "label": "Paralel Bağlı"
+            },
+            {
+              "value": "mixed",
+              "label": "Karışık Bağlı"
+            }
+          ]
+        },
+        {
+          "id": "V",
+          "label": "Kaynak Gerilimi",
+          "unit": "V"
+        },
+        {
+          "id": "R1",
+          "label": "1. Direnç",
+          "unit": "Ω"
+        },
+        {
+          "id": "R2",
+          "label": "2. Direnç",
+          "unit": "Ω"
+        },
+        {
+          "id": "R3",
+          "label": "3. Direnç",
+          "unit": "Ω"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_043",
+      "code": "FİZ.10.3.4-lamba",
+      "outcomeCode": "FİZ.10.3.4",
+      "grade": 10,
+      "theme": "Elektrik",
+      "title": "Seri-Paralel Lamba Parlaklığı",
+      "skill": "Devre Topolojisi ve Enerji Paylaşımı",
+      "enrichment": null,
+      "outcome": "Seri ve paralel bağlı direnç/lamba devrelerinde eşdeğer direnç, kol akımları, potansiyel fark paylaşımı ve lamba parlaklıklarını karşılaştırır.",
+      "context": "Ev aydınlatmalarında lambaların neden paralel bağlandığını, seri ve paralel bağlı iki lambanın parlaklıklarını ve harcadıkları elektriksel güçleri karşılaştırarak keşfetmek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "outcomeCode",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "conn",
+          "label": "Bağlantı Türü",
+          "type": "select",
+          "options": [
+            {
+              "value": "series",
+              "label": "Seri Devre"
+            },
+            {
+              "value": "parallel",
+              "label": "Paralel Devre"
+            }
+          ]
+        },
+        {
+          "id": "V",
+          "label": "Kaynak Gerilimi",
+          "unit": "V"
+        },
+        {
+          "id": "R1",
+          "label": "1. Lamba Direnci",
+          "unit": "Ω"
+        },
+        {
+          "id": "R2",
+          "label": "2. Lamba Direnci",
+          "unit": "Ω"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_044",
+      "code": "FİZ.10.3.5",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Elektrik",
+      "title": "Üreteçleri Seri ve Paralel Bağlama",
+      "skill": "FBAB8 • Bilimsel Çıkarım Yapma",
+      "enrichment": null,
+      "outcome": "Özdeş üreteçlerin bağlanma türüne göre devre gerilimini, ana kol akımını ve tükenme süresini karşılaştırır.",
+      "context": "İki özdeş pilin aynı yük direncini seri ya da paralel bağlantıda nasıl beslediğini karşılaştırın.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "controls",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "connection",
+          "label": "Bağlantı",
+          "type": "select",
+          "options": [
+            {
+              "value": "series",
+              "label": "Seri"
+            },
+            {
+              "value": "parallel",
+              "label": "Paralel"
+            }
+          ]
+        },
+        {
+          "id": "R",
+          "label": "Yük direnci",
+          "unit": "Ω"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_045",
+      "code": "FİZ.10.3.6",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Elektrik",
+      "title": "Aşırı Yük ve Sigorta Koruması",
+      "skill": "Ev Tesisatı Paralel Yükleme ve Kısa Devre Koruması",
+      "enrichment": null,
+      "outcome": "Ev içi elektrik tesisatında paralel prizlere bağlanan cihazların çektiği toplam akımı hesaplar; aşırı yük ve kısa devre durumunda sigortanın koruyucu işlevini açıklar.",
+      "context": "220 V etkin gerilimli eğitim modelinde paralel yüklerin akımını ve bir aşırı akım kesicisinin davranışını incelemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "I_fuse",
+          "label": "Sigorta Sınırı",
+          "unit": "A"
+        },
+        {
+          "id": "oven",
+          "label": "Fırın Gücü",
+          "unit": "W"
+        },
+        {
+          "id": "iron",
+          "label": "Ütü Gücü",
+          "unit": "W"
+        },
+        {
+          "id": "kettle",
+          "label": "Su Isıtıcı",
+          "unit": "W"
+        },
+        {
+          "id": "shortCircuit",
+          "label": "Kısa Devre",
+          "type": "select",
+          "options": [
+            {
+              "value": 0,
+              "label": "Yok (Normal)"
+            },
+            {
+              "value": 1,
+              "label": "Var (Kısa Devre)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_046",
+      "code": "FİZ.10.3.7",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Elektrik",
+      "title": "Topraklama ve Kaçak Akım Rölesi",
+      "skill": "Elektriksel Güvenlik ve Kaçak Akım Analizi",
+      "enrichment": null,
+      "outcome": "Metal gövdeli elektrikli cihazlarda yalıtım arızası sonucu oluşan faz kaçağında topraklama hattının ve 30 mA kaçak akım rölesinin insan hayatını nasıl koruduğunu açıklar.",
+      "context": "Çamaşır makinesi gibi metal gövdeli bir cihazda faz telinin gövdeye temas etmesi durumunda topraklama ve kaçak akım rölesinin vücut akımını güvenli seviyeye indirmesini incelemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "fault",
+          "label": "Yalıtım Arızası",
+          "type": "select",
+          "options": [
+            {
+              "value": 0,
+              "label": "Normal (Kaçak Yok)"
+            },
+            {
+              "value": 1,
+              "label": "Faz-Gövde Kaçağı"
+            }
+          ]
+        },
+        {
+          "id": "ground",
+          "label": "Topraklama",
+          "type": "select",
+          "options": [
+            {
+              "value": 1,
+              "label": "Bağlı (4 Ω)"
+            },
+            {
+              "value": 0,
+              "label": "Yok"
+            }
+          ]
+        },
+        {
+          "id": "rcd",
+          "label": "Kaçak Akım Rölesi",
+          "type": "select",
+          "options": [
+            {
+              "value": 1,
+              "label": "Aktif (30 mA)"
+            },
+            {
+              "value": 0,
+              "label": "Yok"
+            }
+          ]
+        },
+        {
+          "id": "R_body",
+          "label": "Vücut Direnci",
+          "unit": "Ω"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_047",
+      "code": "FİZ.10.3-joule",
+      "outcomeCode": "FİZ.10.3",
+      "grade": 10,
+      "theme": "Elektrik",
+      "title": "Elektrik Gücü ve Joule Isısı",
+      "skill": "Enerji Dönüşümü ve Kalorimetri",
+      "enrichment": null,
+      "outcome": "Elektrik enerjisinin ısı enerjisine dönüşümünü ve elektriksel gücü suyun sıcaklık artışıyla ilişkilendirir.",
+      "context": "Bir elektrikli su ısıtıcısının rezistansından geçen akımın oluşturduğu Joule ısısının suyu ısıtma hızına etkisini kalorimetre kabında incelemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "outcomeCode",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "V",
+          "label": "Kaynak Gerilimi",
+          "unit": "V"
+        },
+        {
+          "id": "R",
+          "label": "Isıtıcı Direnci",
+          "unit": "Ω"
+        },
+        {
+          "id": "mWater",
+          "label": "Su Kütlesi",
+          "unit": "kg"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_048",
+      "code": "FİZ.10.4.1",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Dalgalar",
+      "title": "Basit Sarkaç ve Yaylı Sistem",
+      "skill": "Periyot, Frekans ve Eşzamanlılık",
+      "enrichment": null,
+      "outcome": "Titreşim, periyot (T), frekans (f) ve genlik (A) kavramlarını basit sarkaç ve yay-kütle osilatörü üzerinde karşılaştırarak açıklar.",
+      "context": "Mekanik saat sarkacı ile süspansiyon yaylı kütlesinin periyodik hareketlerini yan yana eşzamanlı gözlemleyip aynı periyoda ayarlamak.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "L",
+          "label": "İp Uzunluğu",
+          "unit": "m"
+        },
+        {
+          "id": "m",
+          "label": "Yay Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "k",
+          "label": "Yay Sabiti",
+          "unit": "N/m"
+        },
+        {
+          "id": "A",
+          "label": "Yay Genliği",
+          "unit": "m"
+        },
+        {
+          "id": "theta0",
+          "label": "Sarkaç Açısal Genliği",
+          "unit": "°"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_049",
+      "code": "FİZ.10.4.2",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Dalgalar",
+      "title": "Enine ve Boyuna Dalgalar",
+      "skill": "Dalga Mekaniği ve Titreşim Doğrultusu",
+      "enrichment": null,
+      "outcome": "Enine ve boyuna dalgalarda ortam taneciklerinin titreşim doğrultusu ile dalganın yayılma doğrultusunu ve dalga boyu-frekans-sürat ilişkisini açıklar.",
+      "context": "Bir ip dalgası (enine) ile sarmal yayda ilerleyen sıkışma-seyrelme dalgasını (boyuna) kıyaslayarak dalga boyu, frekans ve yayılma hızını ölçmek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "waveType",
+          "label": "Dalga Türü",
+          "type": "select",
+          "options": [
+            {
+              "value": "transverse",
+              "label": "Enine İp Dalgası"
+            },
+            {
+              "value": "longitudinal",
+              "label": "Boyuna Sarmal Yay"
+            }
+          ]
+        },
+        {
+          "id": "f",
+          "label": "Frekans",
+          "unit": "Hz"
+        },
+        {
+          "id": "v",
+          "label": "Dalga Hızı",
+          "unit": "m/s"
+        },
+        {
+          "id": "A",
+          "label": "Genlik",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_050",
+      "code": "FİZ.10.4.3",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Dalgalar",
+      "title": "Dalga Türleri ve Enerjisi",
+      "skill": "Titreşim Doğrultusu ve Dalga Enerjisi İlişkisi",
+      "enrichment": null,
+      "outcome": "Enine ve boyuna dalgaları ortam taneciklerinin titreşim doğrultusu ile ilerleme doğrultusunu karşılaştırarak sınıflandırır; genlik ve frekansın dalga enerjisine etkisini açıklar.",
+      "context": "Aynı dalga boyu (λ) ve frekansa (f) sahip bir enine dalga ile boyuna (sıkışma-seyrelme) dalgasında ortam taneciklerinin yerinde titreşerek enerji taşımasını gözlemlemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "A",
+          "label": "Genlik",
+          "unit": "m"
+        },
+        {
+          "id": "f",
+          "label": "Frekans",
+          "unit": "Hz"
+        },
+        {
+          "id": "lambda",
+          "label": "Dalga Boyu",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_051",
+      "code": "FİZ.10.4.4",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Dalgalar",
+      "title": "Yay Dalgaları ve Yansıma",
+      "skill": "Ortam Geçişi ve Sınır Koşulu Modellemesi",
+      "enrichment": null,
+      "outcome": "Gerilmiş bir yayda atmanın yayılma süratini, sabit ve serbest uçtan yansıma kurallarını ve ince-kalın yay eklemindeki iletim-yansıma davranışını analiz eder.",
+      "context": "Germe kuvveti F ve birim uzunluk kütlesi μ olan yaylarda oluşturulan bir atmanın sabit duvar, serbest halka veya farklı kalınlıktaki ikinci yaya ulaştığında nasıl davrandığını incelemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "scenario",
+          "label": "Geçiş Türü",
+          "type": "select",
+          "options": [
+            {
+              "value": "fixed",
+              "label": "Sabit Uç (Ters)"
+            },
+            {
+              "value": "free",
+              "label": "Serbest Uç (Düz)"
+            },
+            {
+              "value": "thin2thick",
+              "label": "İnce → Kalın Yay"
+            },
+            {
+              "value": "thick2thin",
+              "label": "Kalın → İnce Yay"
+            }
+          ]
+        },
+        {
+          "id": "F",
+          "label": "Germe Kuvveti",
+          "unit": "N"
+        },
+        {
+          "id": "mu1",
+          "label": "Yay Yoğunluğu",
+          "unit": "kg/m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_052",
+      "code": "FİZ.10.4.5",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Dalgalar",
+      "title": "Su Dalgalarında Kırılma",
+      "skill": "Dalga Leğeni ve Snell Kırılma Yasası",
+      "enrichment": null,
+      "outcome": "Su dalgalarının derin ve sığ ortam geçişinde yayılma sürati, dalga boyu (λ) ve kırılma açısındaki değişimi deneysel olarak analiz eder.",
+      "context": "Bir dalga leğeninin tabanına cam blok yerleştirilerek oluşturulan derin-sığ ortam sınırında doğrusal su dalgalarının dalga boyu kısalmasını ve normale yaklaşarak kırılmasını incelemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "h1",
+          "label": "1. Derinlik",
+          "unit": "m"
+        },
+        {
+          "id": "h2",
+          "label": "2. Derinlik",
+          "unit": "m"
+        },
+        {
+          "id": "theta1",
+          "label": "Gelme Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "f",
+          "label": "Frekans",
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_053",
+      "code": "FİZ.10.4.6",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Dalgalar",
+      "title": "Bina Rezonansı ve İzolatör",
+      "skill": "Deprem Dalgaları, Rezonans ve Mühendislik",
+      "enrichment": null,
+      "outcome": "Deprem dalgalarının frekansı ile yapıların doğal salınım frekansı çakıştığında oluşan rezonansı ve sismik taban izolatörlerinin sönümleyici etkisini analiz eder.",
+      "context": "Sismik sarsma tablası üzerine yerleştirilmiş kısa (2 kat), orta (5 kat) ve yüksek (9 kat) üç binanın zemin frekansına verdiği rezonans tepkisini ve taban izolatörünün koruyucu etkisini test etmek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "fGround",
+          "label": "Zemin Frekansı",
+          "unit": "Hz"
+        },
+        {
+          "id": "A0",
+          "label": "Zemin Genliği",
+          "unit": "m"
+        },
+        {
+          "id": "isolator",
+          "label": "Taban İzolatörü",
+          "type": "select",
+          "options": [
+            {
+              "value": 0,
+              "label": "Kapalı (Sabit Temel)"
+            },
+            {
+              "value": 1,
+              "label": "Aktif (Taban İzolatörü)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_054",
+      "code": "FİZ.10.4.7",
+      "outcomeCode": null,
+      "grade": 10,
+      "theme": "Dalgalar",
+      "title": "Deprem Dalgaları ve Sismograf",
+      "skill": "Sismik Dalga Yayılımı ve Merkez Üssü Tayini",
+      "enrichment": null,
+      "outcome": "Deprem odağından (hiposantr) yayılan boyuna P ve enine S dalgalarının sürat farkını kullanarak sismograf kaydındaki Δt süresinden deprem uzaklığını hesaplar.",
+      "context": "Bir fay hattında meydana gelen kırılma sonrası hızlı P dalgası ile yıkıcı S dalgasının sismoloji istasyonuna varış zaman farkından odak uzaklığını belirlemek.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "onControlChange",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "dist",
+          "label": "Merkez Uzaklığı",
+          "unit": "km"
+        },
+        {
+          "id": "depth",
+          "label": "Odak Derinliği",
+          "unit": "km"
+        },
+        {
+          "id": "vP",
+          "label": "P Dalgası Hızı",
+          "unit": "km/s"
+        },
+        {
+          "id": "vS",
+          "label": "S Dalgası Hızı",
+          "unit": "km/s"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_055",
+      "code": "FİZ.11.1.1",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Değiştirilmiş Atwood Düzeneği",
+      "skill": "Deney Tasarlama",
+      "enrichment": null,
+      "outcome": "Birbirine iple bağlı kütlelerden oluşan sistemde sürtünme, ivme ve ip gerilmesini Newton'un II. Yasası ile belirler.",
+      "context": "Yatay laboratuvar masası üzerindeki dinamik blok, sürtünmesiz makara ve asılı ağırlık düzeneği.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "m1",
+          "label": "Masa Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "m2",
+          "label": "Asılı Kütle",
+          "unit": "kg"
+        },
+        {
+          "id": "muS",
+          "label": "Statik Sürtünme",
+          "unit": ""
+        },
+        {
+          "id": "muK",
+          "label": "Kinetik Sürtünme",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_056",
+      "code": "FİZ.11.1.2",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Eğik Düzlem ve Kuvvet Şeması",
+      "skill": "Vektörel Analiz",
+      "enrichment": null,
+      "outcome": "Eğik düzlem üzerindeki cismin ağırlığını bileşenlerine ayırarak normal kuvvet, sürtünme ve ivmeyi analiz eder.",
+      "context": "Rampa üzerindeki yük kasasının kayma eşiği ve serbest cisim diyagramı analizi.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "alpha",
+          "label": "Eğim Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "m",
+          "label": "Kütle",
+          "unit": "kg"
+        },
+        {
+          "id": "muS",
+          "label": "Statik Sürtünme",
+          "unit": ""
+        },
+        {
+          "id": "muK",
+          "label": "Kinetik Sürtünme",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_057",
+      "code": "FİZ.11.1.3",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Statik ve Kinetik Sürtünme",
+      "skill": "Veri ve Grafik Yorumlama",
+      "enrichment": null,
+      "outcome": "Uygulanan kuvvet arttıkça statik sürtünme kuvvetinin eşik değere kadar arttığını, hareket başlayınca sabit kinetik sürtünmeye düştüğünü analiz eder.",
+      "context": "Yatay düzlemde dinamometre ile çekilen kızağın harekete geçme eşiği ve kayma sürtünmesi.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "fApp",
+          "label": "Uygulanan Kuvvet",
+          "unit": "N"
+        },
+        {
+          "id": "m",
+          "label": "Kızak Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "muS",
+          "label": "Statik Katsayı",
+          "unit": ""
+        },
+        {
+          "id": "muK",
+          "label": "Kinetik Katsayı",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_058",
+      "code": "FİZ.11.1.4",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Sürtünme ve Temas Alanı",
+      "skill": "Değişken Kontrolü",
+      "enrichment": null,
+      "outcome": "Kinetik sürtünme kuvvetinin temas yüzey alanından bağımsız olduğunu, yalnızca normal kuvvet ve yüzey cinsine bağlı olduğunu deneysel olarak kanıtlar.",
+      "context": "Aynı dikdörtgenler prizması bloğun geniş, orta ve dar yüzeyleri üzerinde sabit hızla çekilmesi.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "orient",
+          "label": "Temas Yüzeyi",
+          "type": "select",
+          "options": [
+            {
+              "value": "wide",
+              "label": "Geniş (0.24 m²)"
+            },
+            {
+              "value": "medium",
+              "label": "Orta (0.12 m²)"
+            },
+            {
+              "value": "narrow",
+              "label": "Dar (0.06 m²)"
+            }
+          ]
+        },
+        {
+          "id": "m",
+          "label": "Blok Kütlesi",
+          "unit": "kg"
+        },
+        {
+          "id": "muK",
+          "label": "Kinetik Katsayı",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_059",
+      "code": "FİZ.11.1.5",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Düşey Rüzgar Tüneli ve Limit Hız",
+      "skill": "Diferansiyel Modelleme",
+      "enrichment": null,
+      "outcome": "Hava direnci etkisinde düşen cismin hızı arttıkça sürüklenme kuvvetinin ağırlığa eşitlenip limit hıza ulaştığını analiz eder.",
+      "context": "Düşey rüzgar tünelinde paraşütçü veya aerodinamik kapsülün limit hız dengesi.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "m",
+          "label": "Kütle",
+          "unit": "kg"
+        },
+        {
+          "id": "A",
+          "label": "Kesit Alanı",
+          "unit": "m²"
+        },
+        {
+          "id": "Cd",
+          "label": "Sürüklenme Katsayısı",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_060",
+      "code": "FİZ.11.1.6",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Çembersel Hareket ve İp Kopması",
+      "skill": "Kavramsal Muhakeme",
+      "enrichment": null,
+      "outcome": "Döner tabladaki diskin ve eğimli virajdaki aracın yörüngelerini karşılaştırır. Hız vektörünün her iki yörüngeye de teğet olduğunu, ip koptuğunda diskin aynı doğrultuda hareket ettiğini açıklar.",
+      "context": "Yatay döner tabla üzerinde iple bağlı diskin çembersel hareketi ve ipin kesilmesi deneyi.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "relatedCodes",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "r",
+          "label": "Yarıçap",
+          "unit": "m"
+        },
+        {
+          "id": "omega",
+          "label": "Açısal Hız",
+          "unit": "rad/s"
+        },
+        {
+          "id": "m",
+          "label": "Kütle",
+          "unit": "kg"
+        },
+        {
+          "id": "cut",
+          "label": "İp Durumu",
+          "type": "select",
+          "options": [
+            {
+              "value": 0,
+              "label": "İp Sağlam"
+            },
+            {
+              "value": 1,
+              "label": "İpi Kes (Teğet)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_061",
+      "code": "FİZ.11.1.7",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Eğimli Viraj ve Merkezcil Kuvvet",
+      "skill": "Kuvvet Diyagramı ve Vektör Analizi",
+      "enrichment": null,
+      "outcome": "Eğimli virajda merkezcil kuvvetin normal kuvvetin yatay bileşeni ve sürtünme kuvveti tarafından nasıl sağlandığını analiz eder.",
+      "context": "Eğimli bisiklet velodromu ve otoyol virajlarında sürtünmesiz ideal hız ile güvenli hız aralığı.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "relatedCodes",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "theta",
+          "label": "Eğim Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "r",
+          "label": "Viraj Yarıçapı",
+          "unit": "m"
+        },
+        {
+          "id": "v",
+          "label": "Araç Hızı",
+          "unit": "m/s"
+        },
+        {
+          "id": "muS",
+          "label": "Sürtünme Katsayısı",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_062",
+      "code": "FİZ.11.2.1",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Coulomb Yasası ve Yükler",
+      "skill": "Ters Kare Analizi",
+      "enrichment": null,
+      "outcome": "İki noktasal yük arasındaki elektrostatik kuvvetin yük büyüklükleri ve uzaklığın karesi ile ilişkisini belirler.",
+      "context": "Sürüklenebilir noktasal yükler arasındaki etki-tepki (Coulomb) kuvvet çifti.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "q1",
+          "label": "Yük q₁",
+          "unit": "μC"
+        },
+        {
+          "id": "q2",
+          "label": "Yük q₂",
+          "unit": "μC"
+        },
+        {
+          "id": "d",
+          "label": "Uzaklık",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_063",
+      "code": "FİZ.11.2.2",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Bileşke Elektrik Alanı (2B)",
+      "skill": "Alan Haritalama",
+      "enrichment": null,
+      "outcome": "Birden fazla noktasal yükün uzayda oluşturduğu bileşke elektrik alanı üst üste binme ilkesiyle belirler.",
+      "context": "Elektrik dipolü ve eş işaretli yük çiftinin 2B alan dağılımı ve sürüklenebilir ölçüm ucu.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "q1",
+          "label": "Sol Yük",
+          "unit": "μC"
+        },
+        {
+          "id": "q2",
+          "label": "Sağ Yük",
+          "unit": "μC"
+        },
+        {
+          "id": "px",
+          "label": "Ölçüm Ucu x",
+          "unit": "m"
+        },
+        {
+          "id": "py",
+          "label": "Ölçüm Ucu y",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_064",
+      "code": "FİZ.11.2.3",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Faraday Kafesi ve Zırhlama",
+      "skill": "Alan ve Zırhlama Analizi",
+      "enrichment": null,
+      "outcome": "Dış elektrik alan içine konulan kapalı iletken kabuğun serbest yüklerinin yeniden dağılarak iç bölgede elektrik alanı sıfırladığını açıklar.",
+      "context": "Yıldırımdan korunan uçak gövdesi, MR odası ve hassas elektronik cihazların elektrostatik zırhlanması.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "E0",
+          "label": "Dış Elektrik Alan",
+          "unit": "kV/m"
+        },
+        {
+          "id": "cageIntact",
+          "label": "Faraday Kafesi",
+          "type": "select",
+          "options": [
+            {
+              "value": 1,
+              "label": "Kapalı Kafes"
+            },
+            {
+              "value": 0,
+              "label": "Kafes Yok"
+            }
+          ]
+        },
+        {
+          "id": "rCage",
+          "label": "Kafes Yarıçapı",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_065",
+      "code": "FİZ.11.2.4",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Mıknatıs ve Manyetik Alan",
+      "skill": "Alan Çizgileri ve Vektör Analizi",
+      "enrichment": null,
+      "outcome": "İki çubuk mıknatıs arasındaki çekme-itme etkileşimini, manyetik alan çizgilerinin N'den S'ye yönelimini ve pusula sapmasını analiz eder.",
+      "context": "İki çubuk mıknatısın zıt (N-S) ve aynı (N-N) kutup yerleşimleri ile pusula matrisi.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "config",
+          "label": "Kutup Yönelimi",
+          "type": "select",
+          "options": [
+            {
+              "value": "attract",
+              "label": "Zıt Kutuplar (Çekme)"
+            },
+            {
+              "value": "repel",
+              "label": "Aynı Kutuplar (İtme)"
+            }
+          ]
+        },
+        {
+          "id": "dist",
+          "label": "Kutup Mesafesi",
+          "unit": "m"
+        },
+        {
+          "id": "mStrength",
+          "label": "Mıknatıs Şiddeti",
+          "unit": "A·m²"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_066",
+      "code": "FİZ.11.2.5",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Düz Telin Manyetik Alanı",
+      "skill": "Sağ El Kuralı",
+      "enrichment": null,
+      "outcome": "Uzun düz telden geçen akımın oluşturduğu manyetik alanın yönünü ve büyüklüğünü etkileyen değişkenleri analiz eder.",
+      "context": "Sayfa düzlemine dik akım taşıyan bakır tel çevresindeki dairesel alan çizgileri ve pusula sapması.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "I",
+          "label": "Akım Şiddeti",
+          "unit": "A"
+        },
+        {
+          "id": "r",
+          "label": "Pusula Uzaklığı",
+          "unit": "m"
+        },
+        {
+          "id": "angleDeg",
+          "label": "Pusula Açısı",
+          "unit": "°"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_067",
+      "code": "FİZ.11.2.6",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Akım Makarası Manyetik Alanı",
+      "skill": "Bilimsel Çıkarım Yapma",
+      "enrichment": null,
+      "outcome": "Üzerinden akım geçen bobinin (selenoid) merkez ekseninde oluşturduğu manyetik alanın yönünü ve büyüklüğünü akım, sarım sayısı ve makara uzunluğuna bağlı olarak deneyle inceler.",
+      "context": "Laboratuvar akım makarasının içinde oluşan düzgün manyetik alan çizgilerini ve akım yönüne göre kutup değişimini inceleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "I",
+          "label": "Akım Şiddeti",
+          "unit": "A"
+        },
+        {
+          "id": "N",
+          "label": "Sarım Sayısı",
+          "unit": "sarım"
+        },
+        {
+          "id": "L",
+          "label": "Makara Uzunluğu",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_068",
+      "code": "FİZ.11.2.7",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Elektromıknatısların Kullanım Alanları",
+      "skill": "KB2.6 • Bilgi Toplama",
+      "enrichment": null,
+      "outcome": "Elektromıknatısların kullanım alanlarına ilişkin kaynak bulur, bilgiyi doğrular ve kaydeder.",
+      "context": "Bir hurda vinci demir parçalarını tutar ve bırakır. Elektromekanik rölede ise bobin, yaylı bir hareketli parçayı çekerek başka bir devrenin kontağını kapatır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "sources",
+        "misconception",
+        "boundary",
+        "controls",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "device",
+          "label": "Düzenek",
+          "type": "select",
+          "options": [
+            {
+              "value": "crane",
+              "label": "Hurda vinci"
+            },
+            {
+              "value": "relay",
+              "label": "Elektromekanik röle"
+            }
+          ]
+        },
+        {
+          "id": "powered",
+          "label": "Bobin akımı",
+          "type": "select",
+          "options": [
+            {
+              "value": 0,
+              "label": "Kesik"
+            },
+            {
+              "value": 1,
+              "label": "Var"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_069",
+      "code": "FİZ.11.2.8",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Akım Geçen Tele Manyetik Kuvvet",
+      "skill": "Tümevarımsal Akıl Yürütme",
+      "enrichment": null,
+      "outcome": "Düzgün manyetik alanda akım geçen düz iletken tele etki eden manyetik kuvvetin yönünü ve büyüklüğünü akım, manyetik alan, tel uzunluğu ve açıya bağlı olarak deneyle belirler.",
+      "context": "Mıknatıs kutupları arasına gerilen bakır iletken tel üzerinden akım geçirildiğinde telin yana sapmasını ve manyetik ray düzeneğindeki kuvveti inceleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "B",
+          "label": "Manyetik Alan",
+          "unit": "T"
+        },
+        {
+          "id": "I",
+          "label": "Akım Şiddeti",
+          "unit": "A"
+        },
+        {
+          "id": "L",
+          "label": "Tel Uzunluğu",
+          "unit": "m"
+        },
+        {
+          "id": "theta",
+          "label": "Tel – Alan Açısı",
+          "unit": "°"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_070",
+      "code": "FİZ.11.2.9",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Manyetik Alanda Motor Torku",
+      "skill": "Bilimsel Model Oluşturma",
+      "enrichment": null,
+      "outcome": "Düzgün manyetik alan içinde üzerinden akım geçen iletken çerçevenin kenarlarına etki eden zıt yönlü manyetik kuvvet çiftinin dönme etkisini ve komütatörün sürekli dönüşteki rolünü analiz eder.",
+      "context": "Elektrik motorlarında sabit mıknatıs kutupları arasına yerleştirilen akım taşıyan dikdörtgen çerçeve, karşılıklı kenarlara etki eden kuvvet çiftiyle döner ve yarım halka komütatör sayesinde aynı yönde dönmeyi sürdürür.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "measure",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "I",
+          "label": "Çerçeve Akımı",
+          "unit": "A"
+        },
+        {
+          "id": "B",
+          "label": "Manyetik Alan",
+          "unit": "T"
+        },
+        {
+          "id": "N",
+          "label": "Sarım Sayısı",
+          "unit": "sarım"
+        },
+        {
+          "id": "komutator",
+          "label": "Komütatör",
+          "type": "select",
+          "options": [
+            {
+              "value": "acik",
+              "label": "Komütatörlü"
+            },
+            {
+              "value": "kapali",
+              "label": "Komütatörsüz"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_071",
+      "code": "FİZ.11.2.10",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Manyetik Akı ve Yüzey Açısı",
+      "skill": "Bilimsel Çıkarım Yapma",
+      "enrichment": null,
+      "outcome": "Düzgün manyetik alan içindeki iletken çerçevenin yüzeyinden geçen manyetik alan çizgi sayısının alan büyüklüğü, manyetik alan şiddeti ve çerçeve açısına bağlılığını inceleyerek manyetik akı kavramını çıkarır.",
+      "context": "Mıknatıs kutupları arasına yerleştirilen tel çerçeveyi döndürerek yüzeyi delen manyetik alan çizgi sayısının ve Weber cinsinden akı ölçümünün nasıl değiştiğini keşfedin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "B",
+          "label": "Manyetik Alan",
+          "unit": "T"
+        },
+        {
+          "id": "A",
+          "label": "Çerçeve Alanı",
+          "unit": "m²"
+        },
+        {
+          "id": "thetaDeg",
+          "label": "Normal – Alan Açısı",
+          "unit": "°"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_072",
+      "code": "FİZ.11.2.11",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Faraday ve Lenz İndüksiyonu",
+      "skill": "Değişim Hızı ve İndüksiyon",
+      "enrichment": null,
+      "outcome": "Manyetik akı değişim hızının indüksiyon emk'sini oluşturduğunu ve Lenz Yasası gereği indüklenen akımın harekete karşı koyduğunu açıklar.",
+      "context": "Bobin içine yaklaşıp uzaklaşan mıknatısın galvanometre ibresini saptırması ve manyetik frenleme kuvveti.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "vMag",
+          "label": "Mıknatıs Hızı",
+          "unit": "m/s"
+        },
+        {
+          "id": "N",
+          "label": "Sarım Sayısı",
+          "unit": "sarım"
+        },
+        {
+          "id": "B0",
+          "label": "Mıknatıs Alanı",
+          "unit": "T"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_073",
+      "code": "FİZ.11.2.11-faz",
+      "outcomeCode": "FİZ.11.2.11",
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Manyetik Akı ve İndüksiyon",
+      "skill": "Osiloskop Analizi",
+      "enrichment": null,
+      "outcome": "Düzgün manyetik alanda dönen bobinde manyetik akı değişimi ile indüksiyon EMK'sı arasındaki faz ilişkisini açıklar.",
+      "context": "Alternatif akım üretecinde dönen bobin çerçevesi ve canlı EMK dalga biçimi.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "outcomeCode",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "B",
+          "label": "Manyetik Alan",
+          "unit": "T"
+        },
+        {
+          "id": "N",
+          "label": "Sarım Sayısı",
+          "unit": ""
+        },
+        {
+          "id": "A",
+          "label": "Bobin Alanı",
+          "unit": "m²"
+        },
+        {
+          "id": "omega",
+          "label": "Açısal Hız",
+          "unit": "rad/s"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_074",
+      "code": "FİZ.11.2.12",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "Alternatör ve Sinüs Dalgası",
+      "skill": "Dalga ve Faz Analizi",
+      "enrichment": null,
+      "outcome": "Düzgün manyetik alanda sabit açısal hızla dönen bobinin sinüzoidal alternatif gerilim ürettiğini modeller.",
+      "context": "Santral alternatörlerinde mekanik dönme enerjisinin alternatif akıma dönüşümü.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "freq",
+          "label": "Dönme Frekansı",
+          "unit": "Hz"
+        },
+        {
+          "id": "B",
+          "label": "Manyetik Alan",
+          "unit": "T"
+        },
+        {
+          "id": "N",
+          "label": "Sarım Sayısı",
+          "unit": "sarım"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_075",
+      "code": "FİZ.11.2.13",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Elektrik ve Manyetizma",
+      "title": "İdeal Transformatör",
+      "skill": "Sistem Analizi",
+      "enrichment": null,
+      "outcome": "İdeal transformatörde sarım sayısı, gerilim ve akım oranlarını güç korunumu ile açıklar.",
+      "context": "Şehir şebekesinde gerilimi yükselten ve ev aletlerinde düşüren lamine demir çekirdekli transformatör.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "Vp",
+          "label": "Primer Gerilim",
+          "unit": "V"
+        },
+        {
+          "id": "Np",
+          "label": "Primer Sarım",
+          "unit": ""
+        },
+        {
+          "id": "Ns",
+          "label": "Sekonder Sarım",
+          "unit": ""
+        },
+        {
+          "id": "RL",
+          "label": "Yük Direnci",
+          "unit": "Ω"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_076",
+      "code": "FİZ.11.3.1",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Optik",
+      "title": "Işık Akısı ve Aydınlanma",
+      "skill": "Fotometrik Ters Kare Analizi",
+      "enrichment": null,
+      "outcome": "Noktasal ışık kaynağının toplam ışık akısı ve perde üzerindeki aydınlanma şiddeti arasındaki ilişkileri analiz eder.",
+      "context": "Optik ray üzerinde hareket ettirilen fotometre perdesiyle mesafe ve yüzey açısına bağlı lüks (lx) ölçümü.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "I",
+          "label": "Işık Şiddeti",
+          "unit": "cd"
+        },
+        {
+          "id": "d",
+          "label": "Perde Uzaklığı",
+          "unit": "m"
+        },
+        {
+          "id": "alpha",
+          "label": "Yüzey Eğim Açısı",
+          "unit": "°"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_077",
+      "code": "FİZ.11.3.2",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Optik",
+      "title": "Düzlem Aynada Yansıma",
+      "skill": "Geometrik Işın İzleme",
+      "enrichment": null,
+      "outcome": "Düzlem aynada yansıma yasasını ve sanal görüntünün simetrik oluşumunu ışın diyagramıyla açıklar.",
+      "context": "Lazer kaynağıyla yansıma açısı ölçümü ve düzlem ayna arkasında eşit uzaklıkta düz sanal görüntü oluşumu.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "screens",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "thetaI",
+          "label": "Gelme Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "dObj",
+          "label": "Cisim Uzaklığı",
+          "unit": "m"
+        },
+        {
+          "id": "hObj",
+          "label": "Cisim Boyu",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_078",
+      "code": "FİZ.11.3.3",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Optik",
+      "title": "Küresel Aynalarda Özel Işınlar",
+      "skill": "Geometrik Işın İzleme",
+      "enrichment": null,
+      "outcome": "Çukur ve tümsek aynalarda odak uzaklığı, merkez (M), tepe noktası (T) ve dört temel özel ışının yansıma kurallarını analiz eder.",
+      "context": "Optik bankta çukur (yakınsak) ve tümsek (ıraksak) küresel aynaların özel ışın yansıma diyagramları.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "mirrorType",
+          "label": "Ayna Türü",
+          "type": "select",
+          "options": [
+            {
+              "value": "concave",
+              "label": "Çukur Ayna"
+            },
+            {
+              "value": "convex",
+              "label": "Tümsek Ayna"
+            }
+          ]
+        },
+        {
+          "id": "fMag",
+          "label": "Odak Uzaklığı",
+          "unit": "m"
+        },
+        {
+          "id": "rayMode",
+          "label": "Özel Işın",
+          "type": "select",
+          "options": [
+            {
+              "value": "all",
+              "label": "Tümü"
+            },
+            {
+              "value": "parallel",
+              "label": "1. Paralel"
+            },
+            {
+              "value": "focus",
+              "label": "2. Odak"
+            },
+            {
+              "value": "center",
+              "label": "3. Merkez"
+            },
+            {
+              "value": "vertex",
+              "label": "4. Tepe Noktası"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_079",
+      "code": "FİZ.11.3.4",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Optik",
+      "title": "Küresel Aynalar ve Görüntü",
+      "skill": "Optik Modelleme",
+      "enrichment": null,
+      "outcome": "Çukur ve tümsek aynalarda özel ışınları kullanarak görüntünün yerini, boyunu ve gerçek/sanal niteliğini belirler.",
+      "context": "Teleskop aynaları, makyaj aynası (çukur) ve araç yan aynası (tümsek) görüntü oluşumu.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "screens",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "mirrorType",
+          "label": "Ayna Türü",
+          "type": "select",
+          "options": [
+            {
+              "value": "concave",
+              "label": "Çukur Ayna"
+            },
+            {
+              "value": "convex",
+              "label": "Tümsek Ayna"
+            }
+          ]
+        },
+        {
+          "id": "f",
+          "label": "Odak Uzaklığı",
+          "unit": "m"
+        },
+        {
+          "id": "rayH",
+          "label": "Işın Açıklığı",
+          "unit": "m"
+        },
+        {
+          "id": "dObj",
+          "label": "Cisim Uzaklığı",
+          "unit": "m"
+        },
+        {
+          "id": "hObj",
+          "label": "Cisim Boyu",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_080",
+      "code": "FİZ.11.3.5",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Optik",
+      "title": "Snell Yasası ve Tam Yansıma",
+      "skill": "Sınır Açısı Analizi",
+      "enrichment": null,
+      "outcome": "Işığın farklı kırıcılık indisli ortamlardan geçişinde kırılma davranışını ve tam yansıma sınır açısını belirler.",
+      "context": "Hartl optik diski, fiber optik kablolar ve prizmalarda tam iç yansıma olayı.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "thetaI",
+          "label": "Gelme Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "n1",
+          "label": "1. Ortam İndisi",
+          "unit": ""
+        },
+        {
+          "id": "n2",
+          "label": "2. Ortam İndisi",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_081",
+      "code": "FİZ.11.3.6",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Optik",
+      "title": "Görünür Derinlik ve Kırılma",
+      "skill": "Kırılma ve Algı Analizi",
+      "enrichment": null,
+      "outcome": "Görünür derinliğin cisim ortamı ile gözlemci ortamının kırılma indislerine nasıl bağlı olduğunu ışın diyagramıyla açıklar.",
+      "context": "Havuz tabanındaki madeni paranın veya su altındaki balığın olduğundan daha sığ görünmesi.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "medium",
+          "label": "Alt Ortam",
+          "type": "select",
+          "options": [
+            {
+              "value": "water",
+              "label": "Su (n = 1.33)"
+            },
+            {
+              "value": "glass",
+              "label": "Cam (n = 1.50)"
+            },
+            {
+              "value": "diamond",
+              "label": "Elmas (n = 2.42)"
+            }
+          ]
+        },
+        {
+          "id": "hReal",
+          "label": "Gerçek Derinlik",
+          "unit": "m"
+        },
+        {
+          "id": "nObs",
+          "label": "Gözlemci Ortamı",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_082",
+      "code": "FİZ.11.3.7",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Optik",
+      "title": "Fiber Optik Kablo ve Tam Yansıma",
+      "skill": "Sınır Açısı ve İletim Analizi",
+      "enrichment": null,
+      "outcome": "Çekirdek kırıcılık indisi kabuk indisinden büyük olan fiber optik kabloda ışığın tam yansıma ile kayıpsız iletimini analiz eder.",
+      "context": "Yüksek hızlı fiber optik internet kablolarında ve tıbbi endoskoplarda lazer sinyali iletimi.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "nCore",
+          "label": "Çekirdek İndisi",
+          "unit": ""
+        },
+        {
+          "id": "nClad",
+          "label": "Kabuk İndisi",
+          "unit": ""
+        },
+        {
+          "id": "alphaIn",
+          "label": "Giriş Açısı",
+          "unit": "°"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_083",
+      "code": "FİZ.11.3.8",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Optik",
+      "title": "Tek ve Birleşik Prizmalarda Işın Yolu",
+      "skill": "FBAB11 • Tümdengelimsel Akıl Yürütme",
+      "enrichment": null,
+      "outcome": "Tek renkli ışının tek prizmada ve farklı yönlerde dizilmiş prizmalarda izlediği yolu kırılma ve tam yansıma ile açıklar.",
+      "context": "Havada duran bir veya iki cam prizmaya tek renkli bir ışın gönderin. Her yüzeyde kırılma, kritik açı aşıldığında içeride tam yansıma gerçekleşir.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "controls",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "layout",
+          "label": "Prizma düzeni",
+          "type": "select",
+          "options": [
+            {
+              "value": "single",
+              "label": "Tek prizma"
+            },
+            {
+              "value": "aligned",
+              "label": "Aynı yönlü iki prizma"
+            },
+            {
+              "value": "opposed",
+              "label": "Ters yönlü iki prizma"
+            }
+          ]
+        },
+        {
+          "id": "angle",
+          "label": "Giriş yönü (yatayla)",
+          "unit": "°"
+        },
+        {
+          "id": "n",
+          "label": "Cam kırılma indisi"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_084",
+      "code": "FİZ.11.3.8-tayf",
+      "outcomeCode": "FİZ.11.3.8",
+      "grade": 11,
+      "theme": "Optik",
+      "title": "Prizmada Renk Ayrışması",
+      "skill": "Renk Ayrışması ve Tayf",
+      "enrichment": null,
+      "outcome": "Cam prizmanın kırıcılık indisinin dalga boyuna bağlı değişimi nedeniyle beyaz ışığın renklere ayrılmasını ve sapma açısını analiz eder.",
+      "context": "Newton'un prizma deneyi: beyaz ışığın kırmızıdan mora 7 tayf rengine ayrılması.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "outcomeCode",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "theta1",
+          "label": "Gelme Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "apexDeg",
+          "label": "Tepe Açısı",
+          "unit": "°"
+        },
+        {
+          "id": "glassType",
+          "label": "Prizma Camı",
+          "type": "select",
+          "options": [
+            {
+              "value": "flint",
+              "label": "Kurşunlu Cam (Yüksek)"
+            },
+            {
+              "value": "crown",
+              "label": "Taç Cam (Orta)"
+            },
+            {
+              "value": "quartz",
+              "label": "Kuvars (Düşük)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_085",
+      "code": "FİZ.11.3.9",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Optik",
+      "title": "İnce ve Kalın Kenarlı Mercekler",
+      "skill": "Işın İzleme ve Büyütme",
+      "enrichment": null,
+      "outcome": "İnce (yakınsak) ve kalın (ıraksak) kenarlı merceklerde 3 özel ışın ile gerçek ve sanal görüntü oluşumunu analiz eder.",
+      "context": "Fotoğraf makinesi objektifi, büyüteç (ince kenarlı) ve miyop gözlüğü (kalın kenarlı) optik sistemleri.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "lensType",
+          "label": "Mercek Türü",
+          "type": "select",
+          "options": [
+            {
+              "value": "convex",
+              "label": "İnce Kenarlı"
+            },
+            {
+              "value": "concave",
+              "label": "Kalın Kenarlı"
+            }
+          ]
+        },
+        {
+          "id": "f",
+          "label": "Odak Uzaklığı",
+          "unit": "m"
+        },
+        {
+          "id": "dObj",
+          "label": "Cisim Uzaklığı",
+          "unit": "m"
+        },
+        {
+          "id": "hObj",
+          "label": "Cisim Boyu",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_086",
+      "code": "FİZ.11.3.10",
+      "outcomeCode": null,
+      "grade": 11,
+      "theme": "Optik",
+      "title": "Merceklerde Görüntü ve Büyüteç",
+      "skill": "Geometrik Optik Modelleme",
+      "enrichment": null,
+      "outcome": "İnce ve kalın kenarlı merceklerde gerçek ters ve sanal düz (büyüteç) görüntü oluşumunu 3 asal ışınla analiz eder.",
+      "context": "Büyüteç (d_o < f), projeksiyon cihazı (f < d_o < 2f) ve miyop gözlüğü (kalın kenarlı mercek) görüntü oluşumu.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "lensType",
+          "label": "Mercek Türü",
+          "type": "select",
+          "options": [
+            {
+              "value": "convex",
+              "label": "İnce Kenarlı"
+            },
+            {
+              "value": "concave",
+              "label": "Kalın Kenarlı"
+            }
+          ]
+        },
+        {
+          "id": "fMag",
+          "label": "Odak Uzaklığı",
+          "unit": "m"
+        },
+        {
+          "id": "dObj",
+          "label": "Cisim Uzaklığı",
+          "unit": "m"
+        },
+        {
+          "id": "hObj",
+          "label": "Cisim Boyu",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_087",
+      "code": "FİZ.12.1.1",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Tork ve Dönme Dengesi",
+      "skill": "Modelleme",
+      "enrichment": null,
+      "outcome": "Kuvvetin döndürme etkisini (tork) kuvvet kolu, kuvvet büyüklüğü ve açıya bağlı olarak analiz eder; dönme dengesi şartını doğrular.",
+      "context": "İnşaat vinçleri, terazi kolları ve İngiliz anahtarı gibi sistemlerde kuvvetin büyüklüğü kadar dönme eksenine dik uzaklığı ve uygulama açısı da dengeyi belirler.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "r1",
+          "label": "Kuvvet Kolu (r₁)",
+          "unit": "m"
+        },
+        {
+          "id": "F",
+          "label": "Kuvvet (F)",
+          "unit": "N"
+        },
+        {
+          "id": "theta",
+          "label": "Kuvvet Açısı (θ)",
+          "unit": "°"
+        },
+        {
+          "id": "m2",
+          "label": "Karşı Kütle (m₂)",
+          "unit": "kg"
+        },
+        {
+          "id": "r2",
+          "label": "Karşı Kol (r₂)",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_088",
+      "code": "FİZ.12.1.2",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Statik Denge ve Kütle Merkezi",
+      "skill": "Modelleme",
+      "enrichment": null,
+      "outcome": "İki destekli kiriş üzerinde statik denge şartlarını uygular; destek tepkileri ile bileşik sistemin kütle merkezini analiz eder.",
+      "context": "Köprü ayakları, inşaat iskeleleri ve vinç platformlarında hareketli yüklerin konumu değiştikçe her iki desteğe düşen tepki kuvveti yeniden dağılır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "m1",
+          "label": "Kütle 1 (m_1)",
+          "unit": "kg"
+        },
+        {
+          "id": "x1",
+          "label": "Konum 1 (x_1)",
+          "unit": "m"
+        },
+        {
+          "id": "m2",
+          "label": "Kütle 2 (m_2)",
+          "unit": "kg"
+        },
+        {
+          "id": "x2",
+          "label": "Konum 2 (x_2)",
+          "unit": "m"
+        },
+        {
+          "id": "mBeam",
+          "label": "Kiriş Kütlesi",
+          "unit": "kg"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_089",
+      "code": "FİZ.12.1.3",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Kuvvet ve Hareket",
+      "title": "İtme ve Çizgisel Momentum",
+      "skill": "Analiz ve Çıkarım",
+      "enrichment": null,
+      "outcome": "1B esnek ve esnek olmayan çarpışmalarda itme-momentum ilişkisini ve toplam çizgisel momentumun korunumunu doğrular.",
+      "context": "Sürtünmesiz hava rayında çarpışan iki araba, dış net kuvvet sıfır olduğundan çarpışma türü ne olursa olsun toplam momentumu korur.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "_resetCollision",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "m1",
+          "label": "Kütle m₁",
+          "unit": "kg"
+        },
+        {
+          "id": "v1i",
+          "label": "İlk Hız v₁",
+          "unit": "m/s"
+        },
+        {
+          "id": "m2",
+          "label": "Kütle m₂",
+          "unit": "kg"
+        },
+        {
+          "id": "v2i",
+          "label": "İlk Hız v₂",
+          "unit": "m/s"
+        },
+        {
+          "id": "e",
+          "label": "Esneklik (e)",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_090",
+      "code": "FİZ.12.1.4",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Kuvvet ve Hareket",
+      "title": "İki Boyutta Çarpışma ve Patlama",
+      "skill": "Veri Analizi",
+      "enrichment": null,
+      "outcome": "İki boyutta esnek/esnek olmayan çarpışmalarda ve durgun cismin iç patlamasında çizgisel momentumun bileşenler bazında korunduğunu doğrular.",
+      "context": "Bilardo topları, atom altı parçacık saçılmaları ve roket kademelerinin ayrılması iki boyutta vektörel momentum korunumuna tabidir.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "_resetRun",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "mode",
+          "label": "Deney Modu",
+          "type": "select",
+          "options": [
+            {
+              "value": "elastic",
+              "label": "2B Esnek Çarpışma"
+            },
+            {
+              "value": "inelastic",
+              "label": "Tam Esnek Olmayan"
+            },
+            {
+              "value": "explosion",
+              "label": "Üç Parçaya Patlama"
+            }
+          ]
+        },
+        {
+          "id": "m1",
+          "label": "Kütle 1 (m_1)",
+          "unit": "kg"
+        },
+        {
+          "id": "m2",
+          "label": "Kütle 2 (m_2)",
+          "unit": "kg"
+        },
+        {
+          "id": "v0",
+          "label": "İlk Hız (v_0)",
+          "unit": "m/s"
+        },
+        {
+          "id": "impactB",
+          "label": "Sapma Mesafesi (b)",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_091",
+      "code": "FİZ.12.1.5",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Eylemsizlik ve Yuvarlanma",
+      "skill": "Bilimsel Çıkarım",
+      "enrichment": null,
+      "outcome": "Kütle dağılımının eylemsizlik momentini nasıl belirlediğini ve kaymadan yuvarlanan cisimlerin eğik düzlemdeki ivmelerinin geometriye bağlılığını keşfeder.",
+      "context": "Aynı eğik düzlemden aynı anda bırakılan dolu küre, dolu silindir, içi boş küre ve ince halkanın bitiş çizgisine varış sıralaması kütle veya yarıçaptan bağımsız olarak yalnızca kütle dağılımı geometrisine bağlıdır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "theta",
+          "label": "Eğim Açısı (θ)",
+          "unit": "°"
+        },
+        {
+          "id": "L",
+          "label": "Düzlem Boyu (L)",
+          "unit": "m"
+        },
+        {
+          "id": "mass",
+          "label": "Kütle (m)",
+          "unit": "kg"
+        },
+        {
+          "id": "radius",
+          "label": "Yarıçap (R)",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_092",
+      "code": "FİZ.12.1.6",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Kuvvet ve Hareket",
+      "title": "Açısal Momentumun Korunumu",
+      "skill": "Modelleme",
+      "enrichment": null,
+      "outcome": "Dış net tork sıfırken eylemsizlik momenti I değiştiğinde açısal hız ω’nın ters orantılı değişerek açısal momentum L’yi koruduğunu 3B modelde açıklar.",
+      "context": "Buz patencisinin kollarını gövdesine yaklaştırdığında dönüş hızının aniden artması, dış tork yokken açısal momentumun korunumunun doğrudan sonucudur.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "measure",
+        "supports3D"
+      ],
+      "controls": [
+        {
+          "id": "r",
+          "label": "Yarıçap (r)",
+          "unit": "m"
+        },
+        {
+          "id": "m",
+          "label": "Kütle (m)",
+          "unit": "kg"
+        },
+        {
+          "id": "L",
+          "label": "Açısal Momentum (L)",
+          "unit": "kg·m²/s"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_093",
+      "code": "FİZ.12.2.1",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Enerji",
+      "title": "Yay Sabiti ve Sertlik Deneyi",
+      "skill": "Deney Yapma",
+      "enrichment": null,
+      "outcome": "Farklı yaylar için uygulanan kuvvet ve uzanım ölçümleri yapar; elde ettiği kuvvet-uzanım grafiklerini karşılaştırarak yay sabitini tanımlar.",
+      "context": "Laboratuvar askı düzeneğindeki üç farklı yayın ucuna aynı kütleleri asarak veya kütleyi aşağı çekerek uzanım farklarını gözlemleyin ve yayların sertliğini karşılaştırın.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "yay",
+          "label": "Yay Seçimi",
+          "type": "select",
+          "options": [
+            {
+              "value": "a",
+              "label": "Yay A (Yumuşak)"
+            },
+            {
+              "value": "b",
+              "label": "Yay B (Orta)"
+            },
+            {
+              "value": "c",
+              "label": "Yay C (Sert)"
+            }
+          ]
+        },
+        {
+          "id": "kutle",
+          "label": "Asılan Kütle",
+          "unit": "kg"
+        },
+        {
+          "id": "cekme",
+          "label": "Ek Kuvvet",
+          "unit": "N"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_094",
+      "code": "FİZ.12.2.2",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Enerji",
+      "title": "Hooke Yasası ve Yay Kuvveti",
+      "skill": "Modelleme",
+      "enrichment": null,
+      "outcome": "Esnek bir yaya uygulanan kuvvet ile uzama/sıkışma miktarı arasındaki doğrusal ilişkiyi analiz eder ve yay sabitini (k) F-x grafiğinin eğiminden belirler.",
+      "context": "Araç süspansiyonları, dinamometreler ve hassas tartılar esneklik sınırları içinde Hooke Yasası’na göre çalışır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "k",
+          "label": "Yay Sabiti (k)",
+          "unit": "N/m"
+        },
+        {
+          "id": "x",
+          "label": "Uzanım (x)",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_095",
+      "code": "FİZ.12.2.3",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Enerji",
+      "title": "Esneklik Potansiyel Enerjisi",
+      "skill": "Modelleme",
+      "enrichment": null,
+      "outcome": "Esneklik potansiyel enerjisinin F-x grafiğinin altındaki üçgen alanına eşit olduğunu ve fırlatma sırasında kinetik enerjiye dönüştüğünü doğrular.",
+      "context": "Yaylı fırlatıcılar, ok-yay mekanizmaları ve saat zemberekleri sıkışma/gerilme ile depolanan esneklik enerjisini kinetik enerjiye aktarır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "_springLaunch",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "k",
+          "label": "Yay Sabiti (k)",
+          "unit": "N/m"
+        },
+        {
+          "id": "x0",
+          "label": "Sıkışma (x_0)",
+          "unit": "m"
+        },
+        {
+          "id": "m",
+          "label": "Kütle (m)",
+          "unit": "kg"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_096",
+      "code": "FİZ.12.2.4",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Enerji",
+      "title": "Sürtünme İşi ve Isıl Kayıp",
+      "skill": "Veri Analizi",
+      "enrichment": null,
+      "outcome": "Kinetik sürtünme kuvvetinin yaptığı negatif işin cismin başlangıç kinetik enerjisini ısıl enerjiye dönüştürdüğünü ve durma mesafesinin nelere bağlı olduğunu doğrular.",
+      "context": "Otomobil fren mesafesi hızın karesiyle orantılıdır; hız iki katına çıktığında fren mesafesi 4 katına çıkar ve fren balataları ısınır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "_frictionSlide",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "v0",
+          "label": "İlk Hız (v_0)",
+          "unit": "m/s"
+        },
+        {
+          "id": "muK",
+          "label": "Sürtünme (μ_k)",
+          "unit": ""
+        },
+        {
+          "id": "m",
+          "label": "Kütle (m)",
+          "unit": "kg"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_097",
+      "code": "FİZ.12.2.5",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Enerji",
+      "title": "Mekanik Enerjinin Korunumu",
+      "skill": "Bilimsel Çıkarım Yapma",
+      "enrichment": null,
+      "outcome": "Sürtünmesiz ve sürtünmeli eğrisel yörünge boyunca potansiyel, kinetik ve ısıl enerji dönüşümlerini ölçerek mekanik enerjinin korunumunu analiz eder.",
+      "context": "Eğrisel bir kaykay pistinde veya sarkaç düzeneğinde serbest bırakılan cisim alçalırken hızlanır, yükselirken yavaşlar; sürtünme varsa mekanik enerjinin bir kısmı ısıya dönüşür.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "_trackA",
+        "_muFor",
+        "_resetTrack",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "h0",
+          "label": "İlk Yükseklik",
+          "unit": "m"
+        },
+        {
+          "id": "m",
+          "label": "Kütle",
+          "unit": "kg"
+        },
+        {
+          "id": "surtunme",
+          "label": "Sürtünme",
+          "type": "select",
+          "options": [
+            {
+              "value": "yok",
+              "label": "Sürtünmesiz Ray"
+            },
+            {
+              "value": "az",
+              "label": "Düşük Sürtünme"
+            },
+            {
+              "value": "yuksek",
+              "label": "Yüksek Sürtünme"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_098",
+      "code": "FİZ.12.2.6",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Enerji",
+      "title": "Mekanik Sistemlerin Verimi",
+      "skill": "Kanıt Değerlendirme",
+      "enrichment": null,
+      "outcome": "Eğik düzlem ve palanga sistemlerinde mekanik avantajı ve enerji verimini sürtünme kayıplarına bağlı olarak analiz eder.",
+      "context": "Basit makineler kuvvetten kazanç sağlasa da yoldan kayıp verir; gerçek makinelerde sürtünme nedeniyle verim her zaman %100’ün altındadır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "system",
+          "label": "Basit Makine",
+          "type": "select",
+          "options": [
+            {
+              "value": "incline",
+              "label": "Eğik Düzlem"
+            },
+            {
+              "value": "pulley",
+              "label": "Palanga Sistemi"
+            }
+          ]
+        },
+        {
+          "id": "m",
+          "label": "Yük Kütlesi (m)",
+          "unit": "kg"
+        },
+        {
+          "id": "theta",
+          "label": "Eğim Açısı (θ)",
+          "unit": "°"
+        },
+        {
+          "id": "mu",
+          "label": "Sürtünme (μ)",
+          "unit": ""
+        },
+        {
+          "id": "nRopes",
+          "label": "İp Sayısı (n)",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "simId": "SIM_099",
+      "code": "FİZ.12.3.1",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Dalgalar",
+      "title": "Su Dalgalarında Kırınım",
+      "skill": "Tümevarımsal Akıl Yürütme",
+      "enrichment": null,
+      "outcome": "Dalga leğeninde doğrusal su dalgalarının dar bir yarıktan geçerken bükülme (kırınım) koşulunu yarık genişliği ve dalga boyu ölçümlerine dayanarak geneller.",
+      "context": "Liman dalgakıranlarından geçen deniz dalgalarının açıklıktan sonra yanlara doğru dairesel biçimde yayılmasını ışıklı laboratuvar dalga leğeninde inceleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "w",
+          "label": "Yarık Genişliği",
+          "unit": "cm"
+        },
+        {
+          "id": "lambda",
+          "label": "Dalga Boyu",
+          "unit": "cm"
+        },
+        {
+          "id": "freq",
+          "label": "Kaynak Frekansı",
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_100",
+      "code": "FİZ.12.3.2",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Dalgalar",
+      "title": "Su Dalgalarında Girişim",
+      "skill": "Deney Tasarımı",
+      "enrichment": null,
+      "outcome": "Aynı fazlı iki özdeş noktasal su dalgası kaynağının oluşturduğu girişim deseninde dalga katarı ve düğüm çizgilerini analiz eder.",
+      "context": "Dalga leğeninde eş fazlı iki titreşim kaynağı, yapıcı girişimle maksimum genlikli katar çizgileri ve yıkıcı girişimle hareketsiz düğüm çizgileri oluşturur.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "d",
+          "label": "Kaynak Aralığı (d)",
+          "unit": "cm"
+        },
+        {
+          "id": "lambda",
+          "label": "Dalga Boyu (λ)",
+          "unit": "cm"
+        },
+        {
+          "id": "px",
+          "label": "Ölçüm x_P",
+          "unit": "cm"
+        },
+        {
+          "id": "py",
+          "label": "Ölçüm y_P",
+          "unit": "cm"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_101",
+      "code": "FİZ.12.3.3",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Dalgalar",
+      "title": "Çift Yarıkta Girişim (Young)",
+      "skill": "Deney Yapma",
+      "enrichment": null,
+      "outcome": "Tek renkli ışığın çift yarıktan geçerek oluşturduğu aydınlık ve karanlık girişim saçaklarını gözlemler; saçak aralığının dalga boyu, yarık aralığı ve ekran uzaklığıyla ilişkisini deneyle belirler.",
+      "context": "Thomas Young’ın çift yarık düzeneğinde aynı kaynaktan gelen ışık iki yarıktan çıkarak ekranda yapıcı ve yıkıcı girişim oluşturur; yarığı ve ekranı doğrudan sürükleyerek saçak aralığını inceleyin.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "lambda",
+          "label": "Dalga Boyu",
+          "unit": "nm"
+        },
+        {
+          "id": "d",
+          "label": "Yarık Aralığı",
+          "unit": "mm"
+        },
+        {
+          "id": "L",
+          "label": "Ekran Uzaklığı",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_102",
+      "code": "FİZ.12.3.4",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Dalgalar",
+      "title": "Tek Yarıkta Işık Kırınımı",
+      "skill": "Deney Yapma",
+      "enrichment": null,
+      "outcome": "Tek renkli ışığın dar bir yarıktan geçerken oluşturduğu kırınım desenini ve merkezî aydınlık saçak genişliğinin yarık genişliği, dalga boyu ve ekran uzaklığına bağlılığını deneyle belirler.",
+      "context": "Lazer ışığı mikrometrik tek yarıktan geçirildiğinde ekranda keskin bir gölge yerine merkezde en geniş ve en parlak ana saçak ile yanlarda azalan parlaklıkta kırınım saçakları oluşturur.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "lambda",
+          "label": "Dalga Boyu",
+          "unit": "nm"
+        },
+        {
+          "id": "w",
+          "label": "Yarık Genişliği",
+          "unit": "mm"
+        },
+        {
+          "id": "L",
+          "label": "Ekran Uzaklığı",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_103",
+      "code": "FİZ.12.3.5",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Dalgalar",
+      "title": "Elektromanyetik Dalga Tayfı",
+      "skill": "Sınıflandırma",
+      "enrichment": null,
+      "outcome": "Elektromanyetik tayftaki dalgaları dalga boyu, frekans, enerji ve kullanım alanlarına göre sınıflandırır; 3B modelde elektrik ve manyetik alanların yayılma yönüne dikliğini inceler.",
+      "context": "Radyo dalgalarından gama ışınlarına kadar tüm elektromanyetik dalgalar boşlukta aynı süratle yayılan dik elektrik ve manyetik alan salınımlarıdır; ancak dalga boyu, frekans ve foton enerjileri bakımından farklı tayf gruplarına ayrılırlar.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "setup3D",
+        "update3D",
+        "render2D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "spektrumBand",
+          "label": "Tayf Bandı",
+          "type": "select",
+          "options": [
+            {
+              "value": "radyo",
+              "label": "1. Radyo Dalgaları"
+            },
+            {
+              "value": "mikrodalga",
+              "label": "2. Mikrodalga"
+            },
+            {
+              "value": "kizilotesi",
+              "label": "3. Kızılötesi"
+            },
+            {
+              "value": "gorunur",
+              "label": "4. Görünür Işık"
+            },
+            {
+              "value": "morotesi",
+              "label": "5. Morötesi"
+            },
+            {
+              "value": "xisin",
+              "label": "6. X Işını"
+            },
+            {
+              "value": "gama",
+              "label": "7. Gama Işını"
+            }
+          ]
+        },
+        {
+          "id": "E0",
+          "label": "Alan Genliği",
+          "unit": "V/m"
+        },
+        {
+          "id": "speedVis",
+          "label": "Animasyon Hızı",
+          "unit": "×"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Dalgalar",
+      "title": "Işık Renkleri ve Renk Ayrışması",
+      "skill": "Modelleme",
+      "enrichment": null,
+      "outcome": "Görünür ışık tayfını (380–750 nm) frekans ve foton enerjisiyle ilişkilendirir; cam prizmada renk ayrışmasını ve toplamsal ana renk karışımını analiz eder.",
+      "context": "Beyaz ışık bir cam prizmadan geçtiğinde her dalga boyu farklı kırılma indisiyle karşılaştığı için mor en fazla, kırmızı en az saparak gökkuşağı tayfını oluşturur.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "viewMode",
+          "label": "Görünüm Modu",
+          "type": "select",
+          "options": [
+            {
+              "value": "prism",
+              "label": "Prizmada Renk Ayrışması"
+            },
+            {
+              "value": "rgb",
+              "label": "Ana Renklerin Karışımı"
+            }
+          ]
+        },
+        {
+          "id": "lambda",
+          "label": "Dalga Boyu (λ)",
+          "unit": "nm"
+        },
+        {
+          "id": "nBase",
+          "label": "Kırılma İndisi (n_0)",
+          "unit": ""
+        },
+        {
+          "id": "rPct",
+          "label": "Kırmızı Şiddet",
+          "unit": "%"
+        },
+        {
+          "id": "gPct",
+          "label": "Yeşil Şiddet",
+          "unit": "%"
+        },
+        {
+          "id": "bPct",
+          "label": "Mavi Şiddet",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_105",
+      "code": "FİZ.12.3.7",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Dalgalar",
+      "title": "Görüntüleme Teknolojileri",
+      "skill": "Kanıt Değerlendirme",
+      "enrichment": null,
+      "outcome": "Röntgen/BT, MR, Ultrason, PET, Radar ve Termal Kamera sistemlerinin kullandığı dalga türünü, frekans aralığını ve iyonlaştırıcı olup olmadığını karşılaştırır.",
+      "context": "Modern tıp ve mühendislik, elektromanyetik tayfın farklı bantlarını ve yüksek frekanslı ses dalgalarını kullanarak vücut içini veya uzak hedefleri tahribatsız görüntüler.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "device",
+          "label": "Görüntüleme Cihazı",
+          "type": "select",
+          "options": [
+            {
+              "value": "xray",
+              "label": "Röntgen / BT (X Işını)"
+            },
+            {
+              "value": "mri",
+              "label": "MR (Manyetik Rezonans)"
+            },
+            {
+              "value": "ultrasound",
+              "label": "Ultrasonografi (Ses)"
+            },
+            {
+              "value": "pet",
+              "label": "PET (Gama Işını)"
+            },
+            {
+              "value": "radar",
+              "label": "Radar (Mikrodalga)"
+            },
+            {
+              "value": "thermal",
+              "label": "Termal Kamera (Kızılötesi)"
+            }
+          ]
+        },
+        {
+          "id": "scanSpeed",
+          "label": "Tarama Hızı",
+          "unit": "×"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_106",
+      "code": "FİZ.12.4.1",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Madde ve Doğası",
+      "title": "Siyah Cisim Işıması ve Planck",
+      "skill": "Bilimsel Çıkarım Yapma",
+      "enrichment": null,
+      "outcome": "Siyah cisim ışıması deney verilerini inceleyerek klasik kuramın morötesi bölgede neden başarısız olduğunu ve Planck’ın kesikli enerji kuantumu hipotezinin modern fiziği nasıl başlattığını açıklar.",
+      "context": "Isıtılmış bir oyuk fırın, akkor ampul filamanı veya yıldız yüzeyi sıcaklığı arttıkça rengini koyu kırmızıdan turuncuya, beyaza ve mavi-beyaza çevirir; klasik fizik bu tayfın kısa dalga boyu ucunu açıklayamamıştır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "T",
+          "label": "Sıcaklık",
+          "unit": "K"
+        },
+        {
+          "id": "modelModu",
+          "label": "Tayf Modeli",
+          "type": "select",
+          "options": [
+            {
+              "value": "karsilastir",
+              "label": "Planck ve Klasik"
+            },
+            {
+              "value": "planck",
+              "label": "Yalnızca Planck"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_107",
+      "code": "FİZ.12.4.2",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Madde ve Doğası",
+      "title": "Fotoelektrik Olayı Deneyi",
+      "skill": "Deney Tasarımı",
+      "enrichment": null,
+      "outcome": "Metal yüzeyden elektron sökülmesi için eşik dalga boyu/frekansını, maksimum kinetik enerjiyi ve kesme gerilimini deneysel olarak analiz eder.",
+      "context": "Güneş panelleri, fotoselli kapılar ve dijital kamera sensörleri ışığın tanecikli foton doğasına dayanan fotoelektrik olayla çalışır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "_photoelectricScene",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "metal",
+          "label": "Katot Metali",
+          "type": "select",
+          "options": [
+            {
+              "value": "Cs",
+              "label": "Sezyum (W₀ = 2,14 eV)"
+            },
+            {
+              "value": "Na",
+              "label": "Sodyum (W₀ = 2,28 eV)"
+            },
+            {
+              "value": "Zn",
+              "label": "Çinko (W₀ = 4,30 eV)"
+            },
+            {
+              "value": "Pt",
+              "label": "Platin (W₀ = 5,65 eV)"
+            }
+          ]
+        },
+        {
+          "id": "lambda",
+          "label": "Dalga Boyu (λ)",
+          "unit": "nm"
+        },
+        {
+          "id": "intensity",
+          "label": "Işık Şiddeti",
+          "unit": "%"
+        },
+        {
+          "id": "voltage",
+          "label": "Üreteç Gerilimi",
+          "unit": "V"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_108",
+      "code": "FİZ.12.4.3",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Madde ve Doğası",
+      "title": "Fotoelektrik Uygulamaları",
+      "skill": "Bilimsel Sorgulama",
+      "enrichment": null,
+      "outcome": "Fotosel kapı, fotovoltaik güneş paneli ve akıllı sokak aydınlatması düzeneklerini inceleyerek fotoelektrik etkinin günlük teknoloji uygulamalarındaki çalışma ilkelerini değerlendirir.",
+      "context": "Otomatik açılan alışveriş merkezi kapıları, çatılardaki güneş panelleri ve hava karardığında kendiliğinden yanan sokak lambaları ışık enerjisinin elektrik sinyaline dönüştürülmesine dayanır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "_computeApp",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "uygulama",
+          "label": "Uygulama",
+          "type": "select",
+          "options": [
+            {
+              "value": "kapi",
+              "label": "Fotosel Kapı"
+            },
+            {
+              "value": "gunes",
+              "label": "Güneş Paneli"
+            },
+            {
+              "value": "lamba",
+              "label": "Sokak Lambası"
+            }
+          ]
+        },
+        {
+          "id": "isikSiddeti",
+          "label": "Işık Şiddeti",
+          "unit": "%"
+        },
+        {
+          "id": "lambdaNm",
+          "label": "Dalga Boyu",
+          "unit": "nm"
+        },
+        {
+          "id": "engelKonum",
+          "label": "Engel Konumu",
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_109",
+      "code": "FİZ.12.4.4",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Madde ve Doğası",
+      "title": "Yarı İletkenler ve Işık Diyodu",
+      "skill": "Modelleme",
+      "enrichment": null,
+      "outcome": "P-N eklemli diyotta doğru ve ters kutuplamanın tükenme bölgesi genişliğine ve akıma etkisini inceler; ışık diyodunun yaydığı rengi yasak enerji aralığı ile ilişkilendirir.",
+      "context": "Işık diyodu ampuller, güneş pilleri ve mikroçipler P-tipi (oyuk ağırlıklı) ve N-tipi (elektron ağırlıklı) yarı iletkenlerin birleşimiyle çalışır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "voltage",
+          "label": "Gerilim (V)",
+          "unit": "V"
+        },
+        {
+          "id": "Eg",
+          "label": "Bant Aralığı (E_g)",
+          "unit": "eV"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_110",
+      "code": "FİZ.12.4.5",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Madde ve Doğası",
+      "title": "Süper İletkenlik ve Meissner",
+      "skill": "Bilimsel Çıkarım",
+      "enrichment": null,
+      "outcome": "Süper iletken bir malzemenin kritik sıcaklık altında elektrik direncinin sıfıra düştüğünü ve manyetik alan çizgilerini dışlayarak (Meissner etkisi) mıknatısı havada tuttuğunu analiz eder.",
+      "context": "Manyetik trenler, MR cihazlarının dev mıknatısları ve CERN parçacık hızlandırıcıları süper iletken bobinlerle enerji kaybı olmadan çok güçlü manyetik alan üretir.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "supports3D",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "_levitationTarget",
+        "init",
+        "onControlChange",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "render3D",
+        "measure"
+      ],
+      "controls": [
+        {
+          "id": "material",
+          "label": "Malzeme",
+          "type": "select",
+          "options": [
+            {
+              "value": "ybco",
+              "label": "YBCO (T_c = 92 K)"
+            },
+            {
+              "value": "mgb2",
+              "label": "MgB_2 (T_c = 39 K)"
+            },
+            {
+              "value": "nbti",
+              "label": "NbTi (T_c = 9,8 K)"
+            },
+            {
+              "value": "hg",
+              "label": "Cıva Hg (T_c = 4,2 K)"
+            }
+          ]
+        },
+        {
+          "id": "tempK",
+          "label": "Sıcaklık (T)",
+          "unit": "K"
+        },
+        {
+          "id": "fieldB",
+          "label": "Manyetik Alan (B)",
+          "unit": "T"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_111",
+      "code": "FİZ.12.4.6",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Madde ve Doğası",
+      "title": "Standart Model ve Parçacıklar",
+      "skill": "Modelleme",
+      "enrichment": null,
+      "outcome": "Standart Modeldeki temel parçacıkları (kuarklar, leptonlar, ayar bozonları ve Higgs) sınıflandırır; proton (uud) ve nötronun (udd) kuark yük toplamlarını doğrular.",
+      "context": "Evrendeki tüm görünür madde kuarklar ve leptonlardan oluşur; bu parçacıklar arasındaki temel etkileşimler foton, gluon, W± ve Z⁰ bozonları aracılığıyla taşınır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "_particle",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "particle",
+          "label": "Parçacık",
+          "type": "select",
+          "options": [
+            {
+              "value": "proton",
+              "label": "Proton (uud • +1 e)"
+            },
+            {
+              "value": "neutron",
+              "label": "Nötron (udd • 0 e)"
+            },
+            {
+              "value": "pion",
+              "label": "Piyon π^+ (u d̄ • +1 e)"
+            },
+            {
+              "value": "electron",
+              "label": "Elektron (e^- • Lepton)"
+            },
+            {
+              "value": "bosons",
+              "label": "Kuvvet Bozonları (γ, g, W, Z, H)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "simId": "SIM_112",
+      "code": "FİZ.12.4.7",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Madde ve Doğası",
+      "title": "Kuantum Elektron Bulutu",
+      "skill": "Modelleme",
+      "enrichment": null,
+      "outcome": "Modern atom teorisinde elektronun kesin yörüngeler yerine Schrödinger dalga fonksiyonunun karesi |ψ|² ile tanımlanan 3B orbital olasılık bulutlarında bulunduğunu görselleştirir.",
+      "context": "Heisenberg belirsizlik ilkesi gereği elektronun konumu ve momentumu aynı anda kesin ölçülemez; 1s, 2p ve 3d orbitalleri elektronun bulunma olasılığının yoğunlaştığı 3B bölgelerdir.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "setup3D",
+        "update3D",
+        "measure",
+        "supports3D"
+      ],
+      "controls": [
+        {
+          "id": "orbital",
+          "label": "Kuantum Orbitali",
+          "type": "select",
+          "options": [
+            {
+              "value": "1s",
+              "label": "1s (Küresel)"
+            },
+            {
+              "value": "2pz",
+              "label": "2p_z (Çift Lob)"
+            },
+            {
+              "value": "3dz2",
+              "label": "3d_z² (Halka ve Lob)"
+            },
+            {
+              "value": "3dxy",
+              "label": "3d_xy (Yonca)"
+            }
+          ]
+        },
+        {
+          "id": "spinSpeed",
+          "label": "Görünüm Dönüş Hızı",
+          "unit": "rad/s"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_113",
+      "code": "FİZ.12.4.8",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Madde ve Doğası",
+      "title": "Nükleer Fisyon ve Füzyon",
+      "skill": "Veri Analizi",
+      "enrichment": null,
+      "outcome": "U-235 çekirdek fisyonunda kontrol çubuklarının nötron çoğalma faktörüne etkisini ve D-T füzyonunda kütle açığından açığa çıkan enerjiyi karşılaştırır.",
+      "context": "Nükleer santraller U-235 fisyonunu k = 1 kritik dengede tutarak elektrik üretirken, Güneş ve yıldızlar hafif çekirdeklerin füzyonu ile enerji yayar.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "reaction",
+          "label": "Nükleer Tepkime",
+          "type": "select",
+          "options": [
+            {
+              "value": "fission",
+              "label": "U-235 Fisyon Zinciri"
+            },
+            {
+              "value": "fusion",
+              "label": "D-T Füzyon Tepkimesi"
+            }
+          ]
+        },
+        {
+          "id": "controlRod",
+          "label": "Kontrol Çubuğu",
+          "unit": "%"
+        },
+        {
+          "id": "tempMK",
+          "label": "Plazma Sıcaklığı",
+          "unit": "MK"
+        }
+      ]
+    },
+    {
+      "simId": "SIM_114",
+      "code": "FİZ.12.4.9",
+      "outcomeCode": null,
+      "grade": 12,
+      "theme": "Madde ve Doğası",
+      "title": "Büyük Patlama ve Hubble Yasası",
+      "skill": "Bilimsel Çıkarım",
+      "enrichment": null,
+      "outcome": "Evrenin genişlemesini Hubble Yasası ile modeller; uzak galaksilerden gelen ışığın tayf çizgilerindeki kırmızıya kaymayı analiz eder.",
+      "context": "Edwin Hubble’ın 1929 gözlemleri, daha uzaktaki galaksilerin bizden daha hızlı uzaklaştığını ve uzayın kendisinin genişlediğini kanıtlayarak Büyük Patlama kuramının temelini atmıştır.",
+      "formulas": null,
+      "keys": [
+        "code",
+        "grade",
+        "theme",
+        "mode",
+        "title",
+        "skill",
+        "outcome",
+        "context",
+        "steps",
+        "misconception",
+        "boundary",
+        "legend",
+        "controls",
+        "presets",
+        "probe",
+        "init",
+        "update",
+        "_redshift",
+        "_photonPhase",
+        "render2D",
+        "measure",
+        "supports3D",
+        "setup3D",
+        "update3D",
+        "render3D"
+      ],
+      "controls": [
+        {
+          "id": "dMpc",
+          "label": "Galaksi Uzaklığı (d)",
+          "unit": "Mpc"
+        },
+        {
+          "id": "H0",
+          "label": "Hubble Sabiti (H_0)",
+          "unit": "km/(s·Mpc)"
+        },
+        {
+          "id": "lambda0",
+          "label": "Durgun Çizgi (λ_0)",
+          "unit": "nm"
+        }
+      ]
+    }
+  ]
+}

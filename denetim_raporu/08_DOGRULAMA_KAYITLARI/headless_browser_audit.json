@@ -233,7 +233,7 @@
       "theme": "Fizik Bilimi ve Kariyer Keşfi",
       "skill": "FBAB10 • Tümevarımsal Akıl Yürütme",
       "source2D": "src/sims/grade9/heat_science.js:38",
-      "source3D": "src/core/rigs3d_g9.js:126; src/core/rigs3d_mechanics_fluids.js:73",
+      "source3D": "src/core/rigs3d_g9.js:126",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -266,7 +266,7 @@
       "theme": "Fizik Bilimi ve Kariyer Keşfi",
       "skill": "FBAB2 • Sınıflandırma ve İlişkilendirme",
       "source2D": "src/sims/grade9/extra_tymm.js:153",
-      "source3D": "src/core/rigs3d_g9.js:290; src/core/rigs3d_mechanics_fluids.js:129",
+      "source3D": "src/core/rigs3d_g9.js:290",
       "screensCount": 1,
       "controlsCount": 2,
       "res2D": {
@@ -332,7 +332,7 @@
       "theme": "Fizik Bilimi ve Kariyer Keşfi",
       "skill": "KB2.6 • Bilim Araştırma Merkezleri ve Fizikte Kariyer",
       "source2D": "src/sims/grade9/extra_tymm.js:925",
-      "source3D": "src/core/rigs3d_g9.js (genel rig)",
+      "source3D": "src/sims/grade9/extra_tymm.js:1410 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 6,
       "res2D": {
@@ -464,7 +464,7 @@
       "theme": "Kuvvet ve Hareket",
       "skill": "FBAB9 • Bilimsel Model Oluşturma",
       "source2D": "src/sims/grade9/vectors_motion.js:74",
-      "source3D": "src/core/rigs3d_g9.js (genel rig)",
+      "source3D": "src/sims/grade9/vectors_motion.js:266 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 5,
       "res2D": {
@@ -728,7 +728,7 @@
       "theme": "Akışkanlar",
       "skill": "FBAB7 • Deney Yapma ve Çıkarım",
       "source2D": "src/sims/grade9/fluids.js:1000",
-      "source3D": "src/core/rigs3d_g9.js (genel rig)",
+      "source3D": "src/sims/grade9/fluids.js:1338 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 5,
       "res2D": {
@@ -794,7 +794,7 @@
       "theme": "Akışkanlar",
       "skill": "FBAB7 • Veri Kullanma ve İlişkilendirme",
       "source2D": "src/sims/grade9/fluids.js:1543",
-      "source3D": "src/core/rigs3d_g9.js (genel rig)",
+      "source3D": "src/sims/grade9/fluids.js:1846 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -959,7 +959,7 @@
       "theme": "Enerji",
       "skill": "FBAB9 • Modelleme ve Karşılaştırma",
       "source2D": "src/sims/grade9/extra_tymm.js:3692",
-      "source3D": "src/core/rigs3d_g9.js (genel rig)",
+      "source3D": "src/core/rigs3d_g9.js:2060 (son blok)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -992,7 +992,7 @@
       "theme": "Enerji",
       "skill": "FBAB7 • Deney Yapma ve Mühendislik Tasarımı",
       "source2D": "src/sims/grade9/heat_science.js:733",
-      "source3D": "src/core/rigs3d_g9.js (genel rig)",
+      "source3D": "src/sims/grade9/heat_science.js:1017 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 5,
       "res2D": {
@@ -1256,7 +1256,7 @@
       "theme": "Kuvvet ve Hareket",
       "skill": "İki Boyutta Hareketin Bağımsızlığı",
       "source2D": "src/sims/grade10/kinematics.js:846",
-      "source3D": "src/core/rigs3d_g10.js (genel rig)",
+      "source3D": "src/sims/grade10/kinematics.js:1072 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -1289,7 +1289,7 @@
       "theme": "Kuvvet ve Hareket",
       "skill": "Matematiksel Modelleme",
       "source2D": "src/sims/grade10/projectiles.js:804",
-      "source3D": "src/core/rigs3d_g10.js (genel rig)",
+      "source3D": "src/sims/grade10/projectiles.js:1054 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -1421,7 +1421,7 @@
       "theme": "Enerji",
       "skill": "Enerji Dönüşümü ve Korunum Yasaları",
       "source2D": "src/sims/grade10/energy.js:303",
-      "source3D": "src/core/rigs3d_g10.js (genel rig)",
+      "source3D": "src/sims/grade10/energy.js:713 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -1617,7 +1617,7 @@
       "theme": "Elektrik",
       "skill": "Devre Topolojisi ve Enerji Paylaşımı",
       "source2D": "src/sims/grade10/electricity.js:809",
-      "source3D": "src/core/rigs3d_g10.js (genel rig)",
+      "source3D": "src/sims/grade10/electricity.js:1034 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -1714,7 +1714,7 @@
       "theme": "Elektrik",
       "skill": "Elektriksel Güvenlik ve Kaçak Akım Analizi",
       "source2D": "src/sims/grade10/extra_tymm.js:2373",
-      "source3D": "src/core/rigs3d_em_optics_modern.js:191; src/core/rigs3d_g10.js:775",
+      "source3D": "src/core/rigs3d_g10.js:775",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -1780,7 +1780,7 @@
       "theme": "Dalgalar",
       "skill": "Periyot, Frekans ve Eşzamanlılık",
       "source2D": "src/sims/grade10/waves.js:19",
-      "source3D": "src/core/rigs3d_g10.js (genel rig)",
+      "source3D": "src/sims/grade10/waves.js:252 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 5,
       "res2D": {
@@ -1813,7 +1813,7 @@
       "theme": "Dalgalar",
       "skill": "Dalga Mekaniği ve Titreşim Doğrultusu",
       "source2D": "src/sims/grade10/waves.js:370",
-      "source3D": "src/core/rigs3d_g10.js (genel rig)",
+      "source3D": "src/sims/grade10/waves.js:689 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -1978,7 +1978,7 @@
       "theme": "Dalgalar",
       "skill": "Sismik Dalga Yayılımı ve Merkez Üssü Tayini",
       "source2D": "src/sims/grade10/extra_tymm.js:3419",
-      "source3D": "src/core/rigs3d_g10.js (genel rig)",
+      "source3D": "src/core/rigs3d_g10.js:1453 (son blok)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -2044,7 +2044,7 @@
       "theme": "Kuvvet ve Hareket",
       "skill": "Vektörel Analiz",
       "source2D": "src/sims/grade11/dynamics.js:755",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/dynamics.js:1066 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -2143,7 +2143,7 @@
       "theme": "Kuvvet ve Hareket",
       "skill": "Diferansiyel Modelleme",
       "source2D": "src/sims/grade10/projectiles.js:1150",
-      "source3D": "src/core/rigs3d_g10.js:401; src/core/rigs3d_registry.js:21",
+      "source3D": "src/core/rigs3d_g10.js:401",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -2176,7 +2176,7 @@
       "theme": "Kuvvet ve Hareket",
       "skill": "Kavramsal Muhakeme",
       "source2D": "src/sims/grade11/dynamics.js:1144",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/dynamics.js:1435 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -2374,7 +2374,7 @@
       "theme": "Elektrik ve Manyetizma",
       "skill": "Sağ El Kuralı",
       "source2D": "src/sims/grade11/electromagnetism.js:704",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/electromagnetism.js:1013 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -2407,7 +2407,7 @@
       "theme": "Elektrik ve Manyetizma",
       "skill": "Bilimsel Çıkarım Yapma",
       "source2D": "src/sims/grade11/extra_tymm_a.js:1842",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/extra_tymm_a.js:2118 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -2471,7 +2471,7 @@
       "theme": "Elektrik ve Manyetizma",
       "skill": "Tümevarımsal Akıl Yürütme",
       "source2D": "src/sims/grade11/extra_tymm_a.js:1474",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/extra_tymm_a.js:1717 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -2504,7 +2504,7 @@
       "theme": "Elektrik ve Manyetizma",
       "skill": "Bilimsel Model Oluşturma",
       "source2D": "src/sims/grade11/electromagnetism.js:1113",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/electromagnetism.js:1386 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -2537,7 +2537,7 @@
       "theme": "Elektrik ve Manyetizma",
       "skill": "Bilimsel Çıkarım Yapma",
       "source2D": "src/sims/grade11/extra_tymm_a.js:2227",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/extra_tymm_a.js:2434 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -2603,7 +2603,7 @@
       "theme": "Elektrik ve Manyetizma",
       "skill": "Osiloskop Analizi",
       "source2D": "src/sims/grade11/electromagnetism.js:1553",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/electromagnetism.js:1808 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -2636,7 +2636,7 @@
       "theme": "Elektrik ve Manyetizma",
       "skill": "Dalga ve Faz Analizi",
       "source2D": "src/sims/grade11/extra_tymm_a.js:2748",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/extra_tymm_a.js:3067 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -2669,7 +2669,7 @@
       "theme": "Elektrik ve Manyetizma",
       "skill": "Sistem Analizi",
       "source2D": "src/sims/grade11/electromagnetism.js:1864",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/electromagnetism.js:2062 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -2768,7 +2768,7 @@
       "theme": "Optik",
       "skill": "Geometrik Işın İzleme",
       "source2D": "src/sims/grade11/extra_tymm_b.js:618",
-      "source3D": "src/core/rigs3d_em_optics_modern.js:403; src/core/rigs3d_g11.js:721",
+      "source3D": "src/core/rigs3d_g11.js:721",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -2801,7 +2801,7 @@
       "theme": "Optik",
       "skill": "Optik Modelleme",
       "source2D": "src/sims/grade11/optics.js:546",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/optics.js:867 (yerleşik setup3D)",
       "screensCount": 3,
       "controlsCount": 5,
       "res2D": {
@@ -2834,7 +2834,7 @@
       "theme": "Optik",
       "skill": "Sınır Açısı Analizi",
       "source2D": "src/sims/grade11/optics.js:961",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/optics.js:1206 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -2900,7 +2900,7 @@
       "theme": "Optik",
       "skill": "Sınır Açısı ve İletim Analizi",
       "source2D": "src/sims/grade11/extra_tymm_b.js:1061",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/extra_tymm_b.js:1348 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -2964,7 +2964,7 @@
       "theme": "Optik",
       "skill": "Renk Ayrışması ve Tayf",
       "source2D": "src/sims/grade11/extra_tymm_b.js:1475",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/extra_tymm_b.js:1791 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -2997,7 +2997,7 @@
       "theme": "Optik",
       "skill": "Işın İzleme ve Büyütme",
       "source2D": "src/sims/grade11/optics.js:1296",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/sims/grade11/optics.js:1495 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -3030,7 +3030,7 @@
       "theme": "Optik",
       "skill": "Geometrik Optik Modelleme",
       "source2D": "src/sims/grade11/extra_tymm_b.js:1945",
-      "source3D": "src/core/rigs3d_g11.js (genel rig)",
+      "source3D": "src/core/rigs3d_g11.js:1014 (son blok)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -3195,7 +3195,7 @@
       "theme": "Kuvvet ve Hareket",
       "skill": "Bilimsel Çıkarım",
       "source2D": "src/sims/grade12/extra_tymm.js:812",
-      "source3D": "src/core/rigs3d_g12.js (genel rig)",
+      "source3D": "src/sims/grade12/extra_tymm.js:1045 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -3228,7 +3228,7 @@
       "theme": "Kuvvet ve Hareket",
       "skill": "Modelleme",
       "source2D": "src/sims/grade12/mechanics.js:847",
-      "source3D": "src/core/rigs3d_g12.js (genel rig)",
+      "source3D": "src/sims/grade12/mechanics.js:1153 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -3261,7 +3261,7 @@
       "theme": "Enerji",
       "skill": "Deney Yapma",
       "source2D": "src/sims/grade12/shm.js:20",
-      "source3D": "src/core/rigs3d_g12.js (genel rig)",
+      "source3D": "src/sims/grade12/shm.js:364 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -3393,7 +3393,7 @@
       "theme": "Enerji",
       "skill": "Bilimsel Çıkarım Yapma",
       "source2D": "src/sims/grade12/mechanics.js:1316",
-      "source3D": "src/core/rigs3d_g12.js (genel rig)",
+      "source3D": "src/sims/grade12/mechanics.js:1651 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -3459,7 +3459,7 @@
       "theme": "Dalgalar",
       "skill": "Tümevarımsal Akıl Yürütme",
       "source2D": "src/sims/grade12/waves_em.js:145",
-      "source3D": "src/core/rigs3d_g12.js (genel rig)",
+      "source3D": "src/sims/grade12/waves_em.js:337 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -3558,7 +3558,7 @@
       "theme": "Dalgalar",
       "skill": "Deney Yapma",
       "source2D": "src/sims/grade12/waves_em.js:460",
-      "source3D": "src/core/rigs3d_g12.js (genel rig)",
+      "source3D": "src/sims/grade12/waves_em.js:642 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -3591,7 +3591,7 @@
       "theme": "Dalgalar",
       "skill": "Sınıflandırma",
       "source2D": "src/sims/grade12/waves_em.js:796",
-      "source3D": "src/core/rigs3d_g12.js (genel rig)",
+      "source3D": "src/sims/grade12/waves_em.js:860 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -3690,7 +3690,7 @@
       "theme": "Madde ve Doğası",
       "skill": "Bilimsel Çıkarım Yapma",
       "source2D": "src/sims/grade12/modern.js:155",
-      "source3D": "src/core/rigs3d_g12.js (genel rig)",
+      "source3D": "src/sims/grade12/modern.js:450 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 2,
       "res2D": {
@@ -3723,7 +3723,7 @@
       "theme": "Madde ve Doğası",
       "skill": "Deney Tasarımı",
       "source2D": "src/sims/grade12/modern.js:601",
-      "source3D": "src/core/rigs3d_em_optics_modern.js:501; src/core/rigs3d_g12.js:980",
+      "source3D": "src/core/rigs3d_g12.js:980",
       "screensCount": 1,
       "controlsCount": 4,
       "res2D": {
@@ -3822,7 +3822,7 @@
       "theme": "Madde ve Doğası",
       "skill": "Bilimsel Çıkarım",
       "source2D": "src/sims/grade12/extra_tymm.js:3619",
-      "source3D": "src/core/rigs3d_g12.js (genel rig)",
+      "source3D": "src/sims/grade12/extra_tymm.js:3895 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
@@ -3888,7 +3888,7 @@
       "theme": "Madde ve Doğası",
       "skill": "Modelleme",
       "source2D": "src/sims/grade12/modern.js:1425",
-      "source3D": "src/core/rigs3d_g12.js (genel rig)",
+      "source3D": "src/sims/grade12/modern.js:1610 (yerleşik setup3D)",
       "screensCount": 1,
       "controlsCount": 2,
       "res2D": {
@@ -3954,7 +3954,7 @@
       "theme": "Madde ve Doğası",
       "skill": "Bilimsel Çıkarım",
       "source2D": "src/sims/grade12/extra_tymm.js:4614",
-      "source3D": "src/core/rigs3d_em_optics_modern.js:506",
+      "source3D": "src/core/rigs3d_g12.js:1596 (son blok)",
       "screensCount": 1,
       "controlsCount": 3,
       "res2D": {
