@@ -9,7 +9,7 @@ function close(actual, expected, tolerance = 1e-7) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} ≠ ${expected}`);
 }
 const setup = mode => configureHeat(createHeatState(), mode);
-const waterC = 4186;
+const waterC = 4184;
 const fusion = 334000;
 const vap = 2256000;
 

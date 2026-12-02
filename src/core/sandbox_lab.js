@@ -39,7 +39,7 @@ const BENCH_TABS = [
 const BENCH_EXPERIMENTS = { ...experimentLibrary, heat: HEAT_EXPERIMENTS };
 
 const FLUID_TYPES = {
-  water: { id: 'water', name: 'Su', rho: 1000, c: 4186, colorTop: 'rgba(56, 189, 248, 0.34)', colorBot: 'rgba(14, 116, 144, 0.56)', line: '#38bdf8' },
+  water: { id: 'water', name: 'Su', rho: 1000, c: 4184, colorTop: 'rgba(56, 189, 248, 0.34)', colorBot: 'rgba(14, 116, 144, 0.56)', line: '#38bdf8' },
   oil: { id: 'oil', name: 'Zeytinyağı', rho: 910, c: 2000, colorTop: 'rgba(245, 158, 11, 0.30)', colorBot: 'rgba(180, 83, 9, 0.48)', line: '#f59e0b' },
   mercury: { id: 'mercury', name: 'Cıva', rho: 13600, c: 140, colorTop: 'rgba(148, 163, 184, 0.48)', colorBot: 'rgba(71, 85, 105, 0.72)', line: '#cbd5e1' },
 };
@@ -1598,37 +1598,41 @@ function stepMechanics(m, w, h, dt) {
   const hdt = dt / substeps;
   const initialVelocities = m.blocks.map(({ vx, vy }) => ({ vx, vy }));
 
+  const calcBlockAccel = (b, px, py) => {
+    let fx = 0;
+    let fy = b.mass * G_ACCEL;
+    m.forces.forEach((f) => {
+      if (f.attachedBlockId === b.id) {
+        const rad = degToRad(f.angle);
+        fx += f.mag * Math.cos(rad);
+        fy += f.mag * Math.sin(rad);
+      }
+    });
+    m.springs.forEach((sp) => {
+      if (sp.attachedBlockId === b.id) {
+        const dx = px - sp.x;
+        const dy = py - sp.y;
+        const distPx = Math.hypot(dx, dy) || 1;
+        const extM = (distPx - sp.restLen) / PIXELS_PER_METER;
+        const fMag = -sp.k * extM;
+        fx += fMag * (dx / distPx);
+        fy += fMag * (dy / distPx);
+      }
+    });
+    return [fx / b.mass, fy / b.mass];
+  };
+
   for (let s = 0; s < substeps; s++) {
     m.blocks.forEach((b) => {
-      let fx = 0;
-      let fy = b.mass * G_ACCEL;
-
-      // External force arrows attached to block
-      m.forces.forEach((f) => {
-        if (f.attachedBlockId === b.id) {
-          const rad = degToRad(f.angle);
-          fx += f.mag * Math.cos(rad);
-          fy += f.mag * Math.sin(rad);
-        }
-      });
-
-      // Springs attached to block
-      m.springs.forEach((sp) => {
-        if (sp.attachedBlockId === b.id) {
-          const dx = b.x - sp.x;
-          const dy = b.y - sp.y;
-          const distPx = Math.hypot(dx, dy) || 1;
-          const extM = (distPx - sp.restLen) / PIXELS_PER_METER;
-          const fMag = -sp.k * extM;
-          fx += fMag * (dx / distPx);
-          fy += fMag * (dy / distPx);
-        }
-      });
-
-      b.vx += fx / b.mass * hdt;
-      b.vy += fy / b.mass * hdt;
-      b.x += b.vx * PIXELS_PER_METER * hdt;
-      b.y += b.vy * PIXELS_PER_METER * hdt;
+      // 2nd-order Velocity Verlet integration for position & velocity (conserves spring/orbital energy)
+      const prevX = b.x;
+      const prevY = b.y;
+      const [ax0, ay0] = calcBlockAccel(b, b.x, b.y);
+      b.x += (b.vx * hdt + 0.5 * ax0 * hdt * hdt) * PIXELS_PER_METER;
+      b.y += (b.vy * hdt + 0.5 * ay0 * hdt * hdt) * PIXELS_PER_METER;
+      const [ax1, ay1] = calcBlockAccel(b, b.x, b.y);
+      b.vx += 0.5 * (ax0 + ax1) * hdt;
+      b.vy += 0.5 * (ay0 + ay1) * hdt;
 
       const half = b.size * 0.5;
       // Floor collision
@@ -1638,7 +1642,12 @@ function stepMechanics(m, w, h, dt) {
           const outgoingVy = b.vy < 0.8 ? 0 : -0.15 * b.vy;
           const frictionDv = Math.sign(b.vx) * Math.min(Math.abs(b.vx), m.muFloor * (b.vy - outgoingVy));
           b.vx -= frictionDv;
-          b.x -= frictionDv * PIXELS_PER_METER * hdt;
+          if (Math.abs(b.vx) <= 1e-12 && Math.abs(frictionDv) > 0) {
+            b.x = prevX;
+            b.vx = 0;
+          } else {
+            b.x -= 0.5 * frictionDv * PIXELS_PER_METER * hdt;
+          }
           b.vy = outgoingVy;
         }
       }
@@ -1679,8 +1688,15 @@ function stepMechanics(m, w, h, dt) {
               const dv = Math.min(Math.abs(vt), (r.mu || 0) * -vn) * Math.sign(vt);
               b.vx -= dv * tx;
               b.vy -= dv * ty;
-              b.x -= dv * tx * PIXELS_PER_METER * hdt;
-              b.y -= dv * ty * PIXELS_PER_METER * hdt;
+              if (Math.hypot(b.vx, b.vy) <= 1e-12 && Math.abs(dv) > 0) {
+                b.x = prevX;
+                b.y = prevY;
+                b.vx = 0;
+                b.vy = 0;
+              } else {
+                b.x -= 0.5 * dv * tx * PIXELS_PER_METER * hdt;
+                b.y -= 0.5 * dv * ty * PIXELS_PER_METER * hdt;
+              }
             }
           }
         }
@@ -2372,14 +2388,50 @@ export function stepFluids(fl, w, h, dt, draggedBlockId) {
       }
       b.x=clamp(b.x,tankLeft+half+4,tankRight-half-4);
     }
-    if (fl.thermal && b.fSub>0.05 && b.matKey!=='ice') {
-      const solidCapacity=b.mass*mat.c;
-      exchanging.push({block:b,capacity:solidCapacity});
-      const diff=b.temp-fl.fluidTemp;
-      const invCapacity=1/solidCapacity+1/liquidCapacity;
-      const q=-diff*Math.expm1(-450*b.fSub*invCapacity*hdt)/invCapacity;
-      b.temp-=q/solidCapacity;
-      fl.fluidTemp+=q/liquidCapacity;
+    if (fl.thermal && b.fSub>0.05) {
+      if (b.matKey!=='ice') {
+        const solidCapacity=b.mass*mat.c;
+        exchanging.push({block:b,capacity:solidCapacity});
+        const diff=b.temp-fl.fluidTemp;
+        const invCapacity=1/solidCapacity+1/liquidCapacity;
+        const q=-diff*Math.expm1(-450*b.fSub*invCapacity*hdt)/invCapacity;
+        b.temp-=q/solidCapacity;
+        fl.fluidTemp+=q/liquidCapacity;
+      } else {
+        const curT = Number.isFinite(b.temp) ? b.temp : (Number.isFinite(b.tempC) ? b.tempC : -5);
+        const ICE_FUSION = 334000;
+        const iceCap = Math.max(1e-3, b.mass * mat.c);
+        if (curT < 0) {
+          const diff = fl.fluidTemp - curT;
+          const invCap = 1 / iceCap + 1 / liquidCapacity;
+          let q = diff * (-Math.expm1(-450 * b.fSub * invCap * hdt)) / invCap;
+          const maxSensible = (0 - curT) * iceCap;
+          if (q > maxSensible) {
+            q = maxSensible;
+            b.temp = 0;
+          } else {
+            b.temp = curT + q / iceCap;
+          }
+          fl.fluidTemp -= q / liquidCapacity;
+          if (Number.isFinite(b.tempC)) b.tempC = b.temp;
+          exchanging.push({block:b,capacity:iceCap});
+        } else if (fl.fluidTemp > 0 && b.mass > 0.02) {
+          b.temp = 0;
+          if (Number.isFinite(b.tempC)) b.tempC = 0;
+          const maxMeltQ = Math.min(fl.fluidTemp * liquidCapacity, (b.mass - 0.02) * ICE_FUSION);
+          const qMelt = clamp(450 * b.fSub * fl.fluidTemp * hdt, 0, Math.max(0, maxMeltQ));
+          const dMass = qMelt / ICE_FUSION;
+          b.mass = Math.max(0.02, b.mass - dMass);
+          b.melted = (b.melted || 0) + dMass;
+          if (fl.fluidKey === 'water') {
+            const newLiquidMass = fl.fluidMass + dMass;
+            fl.fluidTemp = Math.max(0, (fl.fluidMass * fluid.c * fl.fluidTemp - qMelt) / (newLiquidMass * fluid.c));
+            fl.fluidMass = newLiquidMass;
+          } else {
+            fl.fluidTemp -= qMelt / liquidCapacity;
+          }
+        }
+      }
     }
   }
   const energy=exchanging.reduce((sum,item)=>sum+item.capacity*item.block.temp,liquidCapacity*fl.fluidTemp);

@@ -336,7 +336,7 @@ export const GRADE10_ENERGY = [
       question: 'Sürtünmesiz eğrisel bir rayda 3.2 m yükseklikten serbest bırakılan bir cismin en alt noktadaki (y = 0) sürati yaklaşık kaç m/s olur? (g ≈ 10 m/s²)',
       options: ['4 m/s', '6.4 m/s', '8 m/s', '16 m/s'],
       correct: 2,
-      explanation: 'Sürtünmesiz ortamda başlangıçtaki yer çekimi potansiyel enerjisinin tamamı en alt noktada kinetik enerjiye dönüşür ve kütleden bağımsız olarak cismin en alt noktadaki sürati 8 m/s olur.'
+      explanation: 'Sürtünmesiz ortamda başlangıçtaki yer çekimi potansiyel enerjisinin tamamı en alt noktada kinetik enerjiye dönüşür ve kütleden bağımsız olarak cismin en alt noktadaki sürati 8 m/s olur. (Not: Simülasyon sahnesi g = 9,81 m/s² kullandığından gerçek hız ≈ 7,92 m/s ölçülür.)'
     },
     onControlChange(state) {
       const alpha = 0.25;

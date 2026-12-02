@@ -352,7 +352,7 @@ export function createHomeHeroSim({
   function drawFrame() {
     const { w, h } = resizeCanvas();
     const theme = document.documentElement.getAttribute('data-theme') || 'okul-lab';
-    const isDark = !['daylight', 'nordic', 'sepia', 'projector', 'phet-light'].includes(theme);
+    const isDark = !['daylight', 'nordic', 'sepia', 'projector', 'phet-light', 'okul-lab'].includes(theme);
     drawGrid(w, h, isDark);
     if (activeMode.id === 'projectile') drawProjectile(w, h, isDark);
     else if (activeMode.id === 'prism') drawPrism(w, h, isDark);
@@ -361,10 +361,16 @@ export function createHomeHeroSim({
 
   function loop(ts) {
     if (!running) return;
+    const reduced = Boolean(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
-    t += dt;
+    if (!reduced) t += dt;
     drawFrame();
+    if (reduced) {
+      running = false;
+      rafId = null;
+      return;
+    }
     rafId = requestAnimationFrame(loop);
   }
 

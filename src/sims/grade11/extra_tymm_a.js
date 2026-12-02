@@ -299,9 +299,9 @@ export const GRADE11_EXTRA_A = [
       const result = crane ? (coil ? 'Yük tutuluyor' : 'Yük bırakıldı') : (coil ? 'Kontak kapalı' : 'Kontak açık');
       return {
         metrics: [
-          { label: 'Düzenek', value: crane ? 'Hurda vinci' : 'Röle' },
-          { label: 'Bobin akımı', value: coil ? 'Var' : 'Kesik' },
-          { label: 'Sonuç', value: result }
+          { label: 'Düzenek', value: crane ? 'Hurda vinci' : 'Röle', unit: '' },
+          { label: 'Bobin akımı', value: coil ? 'Var' : 'Kesik', unit: '' },
+          { label: 'Sonuç', value: result, unit: '' }
         ],
         headers: ['Düzenek', 'Bobin akımı', 'Sonuç'],
         row: [crane ? 'Vinç' : 'Röle', coil ? 'Var' : 'Kesik', result]
@@ -348,7 +348,7 @@ export const GRADE11_EXTRA_A = [
       question: 'Yatay düzlemdeki 5 kg\'lık cisme (statik katsayı 0.6, kinetik katsayı 0.4, yerçekimi ivmesi 10 m/s²) yatay 20 N kuvvet uygulanıyor. Cisme etki eden sürtünme kuvveti kaç Newton\'dur?',
       options: ['0 N', '20 N', '30 N', '50 N'],
       correct: 1,
-      explanation: 'Statik sürtünmenin maksimum değeri 30 N\'dur. Uygulanan 20 N kuvvet eşiği aşamadığı için cisim durur ve statik sürtünme kuvveti uygulanan kuvvete eşit (20 N) olur.'
+      explanation: 'Statik sürtünmenin maksimum değeri 30 N\'dur. Uygulanan 20 N kuvvet eşiği aşamadığı için cisim durur ve statik sürtünme kuvveti uygulanan kuvvete eşit (20 N) olur. (Simülasyon sahnesi g = 9,81 m/s² ile f_s,max = 29,4 N hesaplar.)'
     },
     init(st) {
       st.x = -2.0;
@@ -1822,7 +1822,7 @@ export const GRADE11_EXTRA_A = [
         plot: {
           title: 'Manyetik Kuvvet – Tel Açısı',
           xLabel: 'Açı (°)',
-          yLabel: 'Kuvvet (N)',
+          yLabel: 'İşaretli Kuvvet F_z (N) [+Dışa / −İçe]',
           xMin: 0,
           xMax: 180,
           yMin: -19.5,

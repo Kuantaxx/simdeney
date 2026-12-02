@@ -7,9 +7,6 @@
   <title>Fizik Stüdyo · TYMM 9–12 Fizik Laboratuvarı</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/icon_app.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="vendor/katex.min.css" />
   <link rel="stylesheet" href="css/studio.css?v=8.12.0" />
   <link rel="stylesheet" href="css/sandbox.css?v=8.12.0" />
@@ -97,7 +94,7 @@
           <button type="button" id="btnLab3DSandbox" class="lab3d-view-switch-btn" title="Serbest Deney Laboratuvarı">
             Serbest Lab
           </button>
-          <button type="button" id="btnLab3DMissions" class="lab3d-view-switch-btn" title="Sokratik Rehber, Senaryolu Görevler ve YKS Testi">
+          <button type="button" id="btnLab3DMissions" class="lab3d-view-switch-btn" title="Sokratik Rehber, Senaryolu Görevler ve TYMM Kavram Testi">
             Görevler
           </button>
           <button type="button" id="btnSwitchToClassicHome" class="lab3d-view-switch-btn" title="Liste Görünümüne Geç">
@@ -131,16 +128,20 @@
       <aside id="lab3DStationDrawer" class="lab3d-station-drawer hidden" aria-label="İstasyon Deney Konsolu"></aside>
 
       <!-- Cinematic Opening Dialogue with 3D FİZ & Ekin -->
-      <div id="fizCinematicIntro" class="fiz-cinematic-intro hidden" role="dialog" aria-label="FİZ Karşılama" aria-describedby="fizCineText">
+      <div id="fizCinematicIntro" class="fiz-cinematic-intro hidden" role="dialog" aria-label="Ekin ve FİZ Karşılama" aria-describedby="fizCineText">
         <div class="fiz-cine-card">
           <div class="fiz-cine-top">
-            <span class="fiz-cine-speaker"><span class="fiz-cine-dot" aria-hidden="true"></span><span id="fizCineSpeaker">FİZ · Deney Robotu</span></span>
+            <span class="fiz-cine-speaker">
+              <span id="fizCineAvatars" class="fiz-cine-avatars" aria-hidden="true"></span>
+              <span class="fiz-cine-dot" aria-hidden="true"></span>
+              <span id="fizCineSpeaker">Ekin &amp; FİZ · Laboratuvar Rehberleri</span>
+            </span>
             <button type="button" id="btnFizCineSkip" class="fiz-cine-skip" aria-keyshortcuts="Escape">
               <span>Atla</span>
               <kbd class="fiz-cine-kbd" aria-hidden="true">Esc</kbd>
             </button>
           </div>
-          <p id="fizCineText" class="fiz-cine-text" aria-live="polite">Merhaba, ben FİZ. Başlamak için bir sınıf seç veya laboratuvarı gez.</p>
+          <p id="fizCineText" class="fiz-cine-text" aria-live="polite">Merhaba! Ben Ekin, yanımdaki deney robotu FİZ. Başlamak için bir sınıf seç veya laboratuvarı birlikte gezelim.</p>
           <div class="fiz-cine-actions">
             <button type="button" id="btnFizCineEnter" class="t-btn primary fiz-cine-primary">Laboratuvara geç</button>
             <span class="fiz-cine-sep" aria-hidden="true"></span>
@@ -193,7 +194,7 @@
       <!-- 2. INTERACTIVE HERO SPLIT -->
       <section id="homeHeroSplit" class="home-hero-split" aria-label="Etkileşimli Fizik Stüdyosu">
         <div class="hero-copy">
-          <span class="hero-kicker">2026–27 · 9–11. sınıf TYMM · 12. sınıf ek deneyleri</span>
+          <span class="hero-kicker">TYMM Fizik Öğretim Programı · 9–12. Sınıf</span>
           <h1 class="hero-title">Bir değişkeni değiştir. Sonucu gözle.</h1>
         </div>
 
@@ -335,9 +336,15 @@
     <span>Sahne görüntüsünü indir</span></button>
           <label class="sim-menu-field">Sunum teması
             <select id="themeSelect" class="tb-select" aria-label="Arayüz Teması">
-        <option value="okul-lab" selected>Okul Laboratuvarı</option>
+        <option value="okul-lab" selected>Okul Laboratuvarı (Açık)</option>
+        <option value="projector">Projeksiyon (Yüksek Kontrast)</option>
+        <option value="daylight">Aydınlık Stüdyo</option>
+        <option value="nordic">Kuzey Aydınlık</option>
+        <option value="sepia">Laboratuvar Defteri (Sepya)</option>
+        <option value="chalkboard">Kara Tahta (Sınıf Yeşili)</option>
+        <option value="blueprint">Teknik Çizim (Mavi Baskı)</option>
         <option value="midnight">Koyu Görünüm</option>
-        <option value="projector">Projeksiyon</option>
+        <option value="amber-solar">Güneş Kehribarı (Koyu)</option>
       </select>
           </label>
         </div>
@@ -355,7 +362,7 @@
           <path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/>
         </svg>
       <span>Serbest deney</span></button>
-          <button type="button" id="btnOpenSocratic" class="tb-icon-btn tb-socratic-btn" title="Sokratik Rehber, Görevler & YKS Kavram Testi" aria-label="Sokratik Rehber ve Görevleri Aç">
+          <button type="button" id="btnOpenSocratic" class="tb-icon-btn tb-socratic-btn" title="Sokratik Rehber, Görevler ve TYMM Kavram Testi" aria-label="Sokratik Rehber ve Görevleri Aç">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
         </svg>
@@ -517,6 +524,8 @@
     <div class="inspector-head">
       <div class="inspector-head-title">
         <span class="inspector-label">Kontroller</span>
+        <span id="skillBadge" class="skill-tag" title="TYMM Alan Becerisi"></span>
+        <span id="enrichmentBadge" class="skill-tag enrichment-tag hidden"></span>
         <button type="button" id="btnGraphParameters" class="t-btn" hidden>Parametreler</button>
       </div>
       <button type="button" id="btnToggleControls" class="tb-icon-btn" title="Kontrolleri Gizle" aria-label="Kontrolleri Gizle">
@@ -709,6 +718,7 @@
         <div class="guide-head-meta">
           <span id="guideCode" class="code-badge">FİZ.11.2.13</span>
           <span id="guideTheme" class="skill-tag">Elektrik ve Manyetizma</span>
+          <span id="guideEnrichmentBadge" class="skill-tag enrichment-tag hidden"></span>
         </div>
         <button type="button" id="btnCloseGuide" class="tb-icon-btn" aria-label="Yönergeyi Kapat">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>

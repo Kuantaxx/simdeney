@@ -1165,8 +1165,10 @@ export const GRADE11_EM = [
     init(st) {
       st.theta = 0.25;
       st.omega = 1.4;
+      st._acc = 0;
     },
     onControlChange(st, id) {
+      st._acc = 0;
       if (id === 'komutator') {
         st.theta = 0.25;
         st.omega = 1.2;
@@ -1180,15 +1182,18 @@ export const GRADE11_EM = [
       const tau = hasComm ? tauMax * Math.abs(cosT) : tauMax * cosT;
       const J = 0.45;
       const damp = hasComm ? 0.65 : 0.95;
-      const sub = 4;
-      const h = Math.min(dt, 0.04) / sub;
-      for (let i = 0; i < sub; i++) {
-        const cNow = Math.cos(st.theta);
-        const tNow = hasComm ? tauMax * Math.abs(cNow) : tauMax * cNow;
-        const alpha = (tNow - damp * st.omega) / J;
-        st.omega = clamp(st.omega + alpha * h, -10.0, 10.0);
-        st.theta = (st.theta + st.omega * h) % (Math.PI * 2);
-        if (st.theta < 0) st.theta += Math.PI * 2;
+      const clampedDt = Math.min(dt, 0.04);
+      const fixedH = 1 / 480;
+      st._acc = (st._acc || 0) + clampedDt;
+      while (st._acc >= fixedH - 1e-12) {
+        const [dTheta, dOmega] = rk4Step([st.theta, st.omega], st.t || 0, fixedH, ([th, om]) => {
+          const cNow = Math.cos(th);
+          const tNow = hasComm ? tauMax * Math.abs(cNow) : tauMax * cNow;
+          return [om, (tNow - damp * om) / J];
+        });
+        st.omega = clamp(dOmega, -10.0, 10.0);
+        st.theta = ((dTheta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        st._acc -= fixedH;
       }
     },
     render2D(lab, st) {

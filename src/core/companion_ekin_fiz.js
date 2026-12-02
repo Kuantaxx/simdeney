@@ -4,72 +4,11 @@
  * hem 3B anasayfa kürsüsünde hem de 110 deneyin tamamında etkileşimli destek sunar.
  */
 
-const EKIN_SVG = `
-<svg viewBox="0 0 64 64" width="36" height="36" fill="none" aria-hidden="true">
-  <!-- Sıcak editorial zemin -->
-  <rect width="64" height="64" rx="14" fill="#ebe4d6"/>
-  <circle cx="32" cy="30" r="22" fill="#f4efe4"/>
+import { EKIN_AVATAR_DATA_URI } from './ekin_portrait_data.js';
 
-  <!-- Arka saç katmanı (omuz hizasında doğal dalgalı koyu kahverengi saç) -->
-  <path d="M16.5 31c-.8-10.8 5.6-19 15.5-19s16.3 8.2 15.5 19c-.4 5.5 1.8 10.2 1.2 15.2-.5 4-3.4 6.8-6.9 7.6H22.2c-3.5-.8-6.4-3.6-6.9-7.6-.6-5 1.6-9.7 1.2-15.2z" fill="#2d1f18"/>
-  <path d="M17.5 38.5c-1 4.2-.8 8.6 1.5 12.2 1.2 1.8 3.2 2.9 5.5 3.1h15c2.3-.2 4.3-1.3 5.5-3.1 2.3-3.6 2.5-8 1.5-12.2-1.8 5.6-5.2 9.4-14.5 9.4s-12.7-3.8-14.5-9.4z" fill="#211611"/>
+export const EKIN_SVG = `<img src="${EKIN_AVATAR_DATA_URI}" alt="Ekin" width="36" height="36" style="object-fit:cover;border-radius:inherit;display:block;" />`;
 
-  <!-- Omuzlar ve çam yeşili laboratuvar kazağı -->
-  <path d="M11 64c1.6-10.2 7.8-15.4 21-15.4S51.4 53.8 53 64H11z" fill="#0f6b63"/>
-  <path d="M11 64c1.2-6.8 4.6-11.2 10.6-13.5-2.6 3.5-3.9 8-4.4 13.5H11zm42 0c-1.2-6.8-4.6-11.2-10.6-13.5 2.6 3.5 3.9 8 4.4 13.5H53z" fill="#0b564f" opacity="0.55"/>
-
-  <!-- Beyaz yakalı gömlek detayı -->
-  <path d="M25.5 48.2L32 55.6l6.5-7.4-2.2-1.4-4.3 4.8-4.3-4.8-2.2 1.4z" fill="#fcfaf5"/>
-  <path d="M25.5 48.2l3.8 5.4-5.2-1.7 1.4-3.7zm13 0l-3.8 5.4 5.2-1.7-1.4-3.7z" fill="#fcfaf5" stroke="#ded7c8" stroke-width="0.7" stroke-linejoin="round"/>
-  <path d="M32 55.4V64" stroke="#0b564f" stroke-width="1" opacity="0.45"/>
-  <!-- Minimal pirinç yaka rozeti -->
-  <circle cx="40.5" cy="57.2" r="1.5" fill="#c59a4a"/>
-
-  <!-- Boyun ve çene gölgesi -->
-  <path d="M28 40.5h8v8.2c0 2.1-1.8 3.6-4 3.6s-4-1.5-4-3.6v-8.2z" fill="#e6b898"/>
-  <path d="M28 41.2c1.2 1.7 2.5 2.5 4 2.5s2.8-.8 4-2.5v2.4c-1.2 1.1-2.5 1.7-4 1.7s-2.8-.6-4-1.7v-2.4z" fill="#d39e7c"/>
-
-  <!-- Kulaklar ve zarif nokta küpeler -->
-  <ellipse cx="21" cy="31.5" rx="1.9" ry="2.8" fill="#ebbda0"/>
-  <ellipse cx="43" cy="31.5" rx="1.9" ry="2.8" fill="#ebbda0"/>
-  <circle cx="21" cy="34.2" r="0.95" fill="#c59a4a"/>
-  <circle cx="43" cy="34.2" r="0.95" fill="#c59a4a"/>
-
-  <!-- Yüz formu -->
-  <path d="M21.4 29.2c0-7.8 4.4-12.7 10.6-12.7s10.6 4.9 10.6 12.7c0 6.9-4.5 13-10.6 13s-10.6-6.1-10.6-13z" fill="#f3ccb0"/>
-  <!-- Yumuşak yanak tonu -->
-  <ellipse cx="25.2" cy="33.2" rx="2.7" ry="1.4" fill="#e39a82" opacity="0.32"/>
-  <ellipse cx="38.8" cy="33.2" rx="2.7" ry="1.4" fill="#e39a82" opacity="0.32"/>
-
-  <!-- İnce kaşlar -->
-  <path d="M24.2 26.2c1.5-.9 3.4-1 4.9-.3" stroke="#3a2820" stroke-width="1.25" stroke-linecap="round"/>
-  <path d="M34.9 25.9c1.5-.7 3.4-.6 4.9.3" stroke="#3a2820" stroke-width="1.25" stroke-linecap="round"/>
-
-  <!-- Gözler (zarif badem kirpik hattı ve canlı bakış) -->
-  <path d="M24.4 29.6c1.2-1.1 3.3-1.1 4.6 0" stroke="#241812" stroke-width="1.25" stroke-linecap="round"/>
-  <circle cx="26.8" cy="30.2" r="1.55" fill="#2b1e17"/>
-  <circle cx="27.3" cy="29.6" r="0.5" fill="#ffffff"/>
-
-  <path d="M35 29.6c1.3-1.1 3.4-1.1 4.6 0" stroke="#241812" stroke-width="1.25" stroke-linecap="round"/>
-  <circle cx="37.2" cy="30.2" r="1.55" fill="#2b1e17"/>
-  <circle cx="37.7" cy="29.6" r="0.5" fill="#ffffff"/>
-
-  <!-- Zarif burun ve sıcak gülümseme -->
-  <path d="M32 30.8c-.2 1.6-.1 2.7.5 3.2" stroke="#cf9a7a" stroke-width="1.1" stroke-linecap="round"/>
-  <path d="M28.6 36.6c1.9 1.7 4.9 1.7 6.8 0" stroke="#9e5a47" stroke-width="1.45" stroke-linecap="round"/>
-  <path d="M30.4 38.5c1 .4 2.2.4 3.2 0" stroke="#d88f79" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
-
-  <!-- Ön saç katmanı (asimetrik perçem ve yanakları çerçeveleyen dalgalı tutamlar) -->
-  <path d="M18.2 28.5c-.2-9.2 5.4-15.6 13.8-15.6 8.3 0 13.8 6.1 13.8 15.2-1.1-4.8-3.8-8.1-7.4-9.8-3.5 3.6-9.5 4.9-14.6 3.5-2.6 1.8-4.5 4-5.6 6.7z" fill="#3a2820"/>
-  <!-- Sol ve sağ yüz çerçeveleyen akışkan tutamlar -->
-  <path d="M20.2 23.8c-2.6 4.2-3.4 11.4-2.1 18.6.7 3.7 2.4 6.5 4.4 8.2-1.1-3.4-1.4-7.4-.9-11.6.5-4.4 1.3-8.5 1.4-12.5-1-.9-1.9-1.8-2.8-2.7z" fill="#36241c"/>
-  <path d="M43.8 23.4c2.5 4.5 3.2 11.8 1.9 19-.7 3.7-2.4 6.5-4.4 8.2 1.1-3.4 1.4-7.4.9-11.6-.5-4.4-1.3-8.5-1.3-12.6 1-.9 2-1.9 2.9-3z" fill="#36241c"/>
-  <!-- Saç parlaklık çizgileri -->
-  <path d="M23.5 18.6c2.6-2.4 6.2-3.3 9.8-2.8" stroke="#624637" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
-  <path d="M37.8 17.5c2.2 1.2 3.8 3.2 4.6 5.6" stroke="#624637" stroke-width="1.1" stroke-linecap="round" opacity="0.45"/>
-</svg>`;
-
-const FIZ_SVG = `
+export const FIZ_SVG = `
 <svg viewBox="0 0 48 48" width="36" height="36" fill="none" aria-hidden="true">
   <rect width="48" height="48" rx="12" fill="#e8e2d5"/>
   <!-- Pirinç anten -->
@@ -144,7 +83,8 @@ function injectCompanionStyles() {
       align-items: center;
       justify-content: center;
     }
-    .ef-toggle-ico svg { width: 24px; height: 24px; border-radius: 6px; }
+    .ef-toggle-ico svg,
+    .ef-toggle-ico img { width: 24px; height: 24px; border-radius: 6px; object-fit: cover; }
     .ef-status-dot {
       width: 6px;
       height: 6px;
@@ -211,8 +151,9 @@ function injectCompanionStyles() {
       gap: 10px;
       align-items: flex-start;
     }
-    .ef-avatar { flex-shrink: 0; }
-    .ef-avatar svg { width: 36px; height: 36px; display: block; border-radius: 8px; }
+    .ef-avatar { width: 36px; height: 36px; border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+    .ef-avatar svg,
+    .ef-avatar img { width: 36px; height: 36px; display: block; border-radius: 8px; object-fit: cover; }
     .ef-text-col {
       display: flex;
       flex-direction: column;
@@ -274,7 +215,8 @@ function injectCompanionStyles() {
       gap: 6px;
       flex-shrink: 0;
     }
-    .ef-home-avatars svg { width: 42px; height: 42px; border-radius: 10px; }
+    .ef-home-avatars svg,
+    .ef-home-avatars img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; }
     .ef-home-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

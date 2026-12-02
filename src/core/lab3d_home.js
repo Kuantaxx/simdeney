@@ -4489,24 +4489,37 @@ export class Lab3DHomeController {
     this.player.vx = 0;
     this.player.vz = 0;
     this.fizIntroMode = true;
-    const ht = (this.schoolHallGroup || this.themeRefs?.schoolHall)?.userData?.animRefs?.holoTeacher;
+    const refs = (this.schoolHallGroup || this.themeRefs?.schoolHall)?.userData?.animRefs;
+    const ht = refs?.holoTeacher;
+    const em = refs?.ekinMentor;
     if (ht?.group) {
-      ht.group.position.set(0, 1.48, 5.70);
-      ht.group.rotation.set(0, 0, 0);
+      ht.group.position.set(-0.34, 1.48, 5.70);
+      ht.group.rotation.set(0, 0.08, 0);
+    }
+    if (em?.group) {
+      em.group.position.set(0.34, 1.48, 5.70);
+      em.group.rotation.set(0, -0.08, 0);
     }
   }
 
   exitFizIntro(targetGrade = null) {
     this.fizIntroMode = false;
-    const ht = (this.schoolHallGroup || this.themeRefs?.schoolHall)?.userData?.animRefs?.holoTeacher;
+    const refs = (this.schoolHallGroup || this.themeRefs?.schoolHall)?.userData?.animRefs;
+    const ht = refs?.holoTeacher;
+    const em = refs?.ekinMentor;
     const fromPos = ht?.group
       ? { x: ht.group.position.x, y: ht.group.position.y, z: ht.group.position.z }
-      : { x: 0, y: 1.48, z: 5.70 };
+      : { x: -0.34, y: 1.48, z: 5.70 };
+    const ekinFromPos = em?.group
+      ? { x: em.group.position.x, y: em.group.position.y, z: em.group.position.z }
+      : { x: 0.34, y: 1.44, z: 5.70 };
     this.fizFlight = {
       t: 0,
       dur: 1.45,
       from: fromPos,
-      to: { x: 0, y: 0.952, z: -6.22 },
+      to: { x: -0.32, y: 0.952, z: -6.22 },
+      ekinFrom: ekinFromPos,
+      ekinTo: { x: 0.34, y: 0.952, z: -6.22 },
       arcHeight: 0.65
     };
     if (targetGrade) {
@@ -4787,8 +4800,9 @@ export class Lab3DHomeController {
       if (!this.running || this._hibernated) return;
       const dt = Math.min(0.05, (now - this.lastTime) / 1000);
       this.lastTime = now;
-      this.elapsed += dt;
-      this._update(dt);
+      const reduced = Boolean(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+      if (!reduced) this.elapsed += dt;
+      this._update(reduced ? Math.min(dt, 0.05) : dt);
       this._render();
       this._renderMinimap();
       this.rafId = requestAnimationFrame(tick);
@@ -5065,6 +5079,7 @@ export class Lab3DHomeController {
         }
       }
       const ht = animRefs.holoTeacher;
+      const em = animRefs.ekinMentor;
       if (ht) {
         // 1) Advance custom GLSL hologram shaders (scanlines, energy pulse, Fresnel beam)
         if (Array.isArray(ht.shaderMats)) {
@@ -5073,14 +5088,21 @@ export class Lab3DHomeController {
             if (sm?.uniforms?.uTime) sm.uniforms.uTime.value = t;
           }
         }
-        // 2) Position & animate FİZ: intro hover in front of user, smooth flight back to desk, or planted on desk
+        // 2) Position & animate FİZ + Ekin: intro hover side-by-side, flight to desk, or planted on desk
         if (ht.group) {
           if (typeof ht.baseY !== 'number') {
             ht.baseY = ht.group.position.y;
           }
+          if (em?.group && typeof em.baseY !== 'number') {
+            em.baseY = em.group.position.y;
+          }
           if (this.fizIntroMode) {
-            ht.group.position.set(0, 1.48 + Math.sin(t * 2.2) * 0.025, 5.70);
-            ht.group.rotation.set(0, Math.sin(t * 0.9) * 0.045, 0);
+            ht.group.position.set(-0.34, 1.48 + Math.sin(t * 2.2) * 0.025, 5.70);
+            ht.group.rotation.set(0, 0.08 + Math.sin(t * 0.9) * 0.04, 0);
+            if (em?.group) {
+              em.group.position.set(0.34, 1.48 + Math.sin(t * 2.2 + 0.6) * 0.014, 5.70);
+              em.group.rotation.set(0, Math.atan2(this.player.x - 0.34, this.player.z - 5.70), 0);
+            }
           } else if (this.fizFlight) {
             this.fizFlight.t += dt / this.fizFlight.dur;
             const u = clamp(this.fizFlight.t, 0, 1);
@@ -5092,16 +5114,36 @@ export class Lab3DHomeController {
               lerp(this.fizFlight.from.z, this.fizFlight.to.z, ease)
             );
             ht.group.rotation.set(-Math.sin(u * Math.PI) * 0.16, Math.sin(u * Math.PI) * 0.08, 0);
+            if (em?.group && this.fizFlight.ekinFrom && this.fizFlight.ekinTo) {
+              em.group.position.set(
+                lerp(this.fizFlight.ekinFrom.x, this.fizFlight.ekinTo.x, ease),
+                lerp(this.fizFlight.ekinFrom.y, this.fizFlight.ekinTo.y, ease) + arc * 0.85,
+                lerp(this.fizFlight.ekinFrom.z, this.fizFlight.ekinTo.z, ease)
+              );
+              em.group.rotation.set(0, Math.atan2(this.player.x - em.group.position.x, this.player.z - em.group.position.z), 0);
+            }
             if (u >= 1) {
               ht.baseY = 0.952;
-              ht.group.position.set(0, 0.952, -6.22);
+              ht.group.position.set(-0.32, 0.952, -6.22);
               ht.group.rotation.set(0, 0, 0);
+              if (em?.group) {
+                em.baseY = 0.952;
+                em.group.position.set(0.34, 0.952, -6.22);
+                em.group.rotation.set(0, 0, 0);
+              }
               this.fizFlight = null;
             }
           } else {
             ht.group.position.y = ht.baseY;
             ht.group.rotation.set(0, Math.sin(t * 0.45) * 0.06, 0);
+            if (em?.group) {
+              em.group.position.y = em.baseY ?? 0.952;
+              em.group.rotation.set(0, Math.atan2(this.player.x - em.group.position.x, this.player.z - em.group.position.z), 0);
+            }
           }
+        }
+        if (em?.card) {
+          em.card.scale.setScalar(1.0 + Math.sin(t * 1.8) * 0.008);
         }
         if (ht.headGroup) {
           if (this.fizIntroMode) {

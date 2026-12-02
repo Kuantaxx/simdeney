@@ -17,8 +17,10 @@
  *   and sleek matte off-white lower wet-lab counter (#e2dfd9) with recessed stainless sinks &
  *   brushed-chrome gooseneck faucets.
  *
- * Zero external CDN dependencies — 100% procedural CanvasTextures & Three.js primitives.
+ * Zero external CDN dependencies — 100% procedural CanvasTextures & inline portrait data.
  */
+import { ATATURK_PORTRAIT_DATA_URI } from './ataturk_portrait_data.js';
+import { EKIN_CUTOUT_DATA_URI } from './ekin_portrait_data.js';
 
 function seededRandom(seed) {
   let s = seed >>> 0;
@@ -3366,9 +3368,22 @@ export function buildSchoolLabInterior(THREE, scene, {
   const glassBoardLeftTex = makeGlassWhiteboardTexture(THREE, 'left', maxAniso);
   const glassBoardRightTex = makeGlassWhiteboardTexture(THREE, 'right', maxAniso);
   const flagTex = createTurkishFlagTexture(THREE, maxAniso);
-  const ataturkPortraitTex = new THREE.TextureLoader().load('./assets/ataturk_portre.jpg');
-  if (THREE.SRGBColorSpace) ataturkPortraitTex.colorSpace = THREE.SRGBColorSpace;
-  ataturkPortraitTex.anisotropy = maxAniso;
+  // Load Atatürk portrait via inline data URI on CanvasTexture so file:// & http:// never taint/black out.
+  const ataturkCanvas = document.createElement('canvas');
+  ataturkCanvas.width = 512;
+  ataturkCanvas.height = 690;
+  const actx = ataturkCanvas.getContext('2d');
+  actx.fillStyle = '#ddd7cb';
+  actx.fillRect(0, 0, 512, 690);
+  const ataturkPortraitTex = configureTexture(THREE, new THREE.CanvasTexture(ataturkCanvas), {
+    repeatX: 1, repeatY: 1, srgb: true, anisotropy: maxAniso
+  });
+  const ataturkImg = new Image();
+  ataturkImg.onload = () => {
+    actx.drawImage(ataturkImg, 0, 0, 512, 690);
+    ataturkPortraitTex.needsUpdate = true;
+  };
+  ataturkImg.src = ATATURK_PORTRAIT_DATA_URI;
   const ataturkNameplateTex = createAtaturkNameplateTexture(THREE, maxAniso);
   const istiklalTex = createIstiklalMarsiTexture(THREE, maxAniso);
   const gencligeHitabeTex = createGencligeHitabeTexture(THREE, maxAniso);
@@ -3935,7 +3950,7 @@ export function buildSchoolLabInterior(THREE, scene, {
   const walnutFrameMat = new THREE.MeshStandardMaterial({ color: 0x362316, roughness: 0.44, metalness: 0.06 });
   const goldFilletMat = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.28, metalness: 0.74 });
 
-  const addMebFramedPiece = (x, y, canvasW, canvasH, tex, roughness = 0.48) => {
+  const addMebFramedPiece = (x, y, canvasW, canvasH, tex, roughness = 0.48, emissiveInt = 0.08) => {
     const outerFrame = new THREE.Mesh(
       new THREE.BoxGeometry(canvasW + 0.056, canvasH + 0.056, 0.030),
       walnutFrameMat
@@ -3951,17 +3966,24 @@ export function buildSchoolLabInterior(THREE, scene, {
 
     const artPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(canvasW, canvasH),
-      new THREE.MeshStandardMaterial({ map: tex, roughness, metalness: 0.02 })
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: new THREE.Color(0xffffff),
+        emissiveIntensity: emissiveInt,
+        roughness,
+        metalness: 0.02
+      })
     );
-    artPlane.position.set(x, y, -8.440);
+    artPlane.position.set(x, y, -8.436);
 
     grp.add(outerFrame, goldFillet, artPlane);
   };
 
   // 1) TOP CENTER: Türk Bayrağı — Exact Official 3:2 Ratio (0.78m x 0.52m), directly above Atatürk's portrait
-  addMebFramedPiece(0.00, 4.02, 0.78, 0.52, flagTex, 0.62);
+  addMebFramedPiece(0.00, 4.02, 0.78, 0.52, flagTex, 0.62, 0.08);
   // 2) CENTER BELOW FLAG: Atatürk Portresi — Real Official Photograph (0.56m x 0.74m) + Brass Nameplate
-  addMebFramedPiece(0.00, 3.26, 0.56, 0.74, ataturkPortraitTex, 0.42);
+  addMebFramedPiece(0.00, 3.26, 0.56, 0.74, ataturkPortraitTex, 0.42, 0.14);
   const ataturkNameplate = new THREE.Mesh(
     new THREE.BoxGeometry(0.36, 0.044, 0.012),
     new THREE.MeshStandardMaterial({ map: ataturkNameplateTex, roughness: 0.30, metalness: 0.55 })
@@ -4680,7 +4702,7 @@ export function buildSchoolLabInterior(THREE, scene, {
 
   // Seated cleanly flush on top of teacher slate countertop (y = 0.952)
   const holoTeacherGroup = new THREE.Group();
-  holoTeacherGroup.position.set(0, 0.952, -6.22);
+  holoTeacherGroup.position.set(-0.32, 0.952, -6.22);
 
   // 1) Clean circular contact shadow directly on the charcoal-slate countertop
   addCircularContactShadow(holoTeacherGroup, 0, 0, 0.68, 0.002);
@@ -4984,6 +5006,55 @@ export function buildSchoolLabInterior(THREE, scene, {
   grp.add(holoTeacherGroup);
 
   // ============================================================================
+  // H3. LAB MENTOR "EKİN" — Real Human Photographic Studio Cutout on Oak/Brass Base
+  // ============================================================================
+  const ekinGroup = new THREE.Group();
+  ekinGroup.position.set(0.34, 0.952, -6.22);
+  addCircularContactShadow(ekinGroup, 0, 0, 0.58, 0.002);
+
+  // Oak & brass pedestal matching FİZ's base
+  const ekinBasePad = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.205, 0.010, 32), rubberMat);
+  ekinBasePad.position.y = 0.005;
+  const ekinDockOak = new THREE.Mesh(new THREE.CylinderGeometry(0.188, 0.195, 0.032, 32), oakMat);
+  ekinDockOak.position.y = 0.024;
+  ekinDockOak.castShadow = true;
+  const ekinBrassRing = new THREE.Mesh(new THREE.TorusGeometry(0.184, 0.006, 10, 32), fallbackBrass);
+  ekinBrassRing.rotation.x = Math.PI / 2;
+  ekinBrassRing.position.y = 0.042;
+  ekinGroup.add(ekinBasePad, ekinDockOak, ekinBrassRing);
+
+  const ekinCanvas = document.createElement('canvas');
+  ekinCanvas.width = 512;
+  ekinCanvas.height = 685;
+  const ect = ekinCanvas.getContext('2d');
+  const ekinTex = configureTexture(THREE, new THREE.CanvasTexture(ekinCanvas), {
+    repeatX: 1, repeatY: 1, srgb: true, anisotropy: maxAniso
+  });
+  const ekinImg = new Image();
+  ekinImg.onload = () => {
+    ect.clearRect(0, 0, 512, 685);
+    ect.drawImage(ekinImg, 0, 0, 512, 685);
+    ekinTex.needsUpdate = true;
+  };
+  ekinImg.src = EKIN_CUTOUT_DATA_URI;
+
+  const ekinCardMat = new THREE.MeshStandardMaterial({
+    map: ekinTex,
+    emissiveMap: ekinTex,
+    emissive: new THREE.Color(0xffffff),
+    emissiveIntensity: 0.28,
+    transparent: true,
+    alphaTest: 0.25,
+    roughness: 0.58,
+    metalness: 0.02,
+    side: THREE.DoubleSide
+  });
+  const ekinCard = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.91), ekinCardMat);
+  ekinCard.position.set(0, 0.042 + 0.455, 0);
+  ekinGroup.add(ekinCard);
+  grp.add(ekinGroup);
+
+  // ============================================================================
   // I. INVISIBLE INTERACTIVE RAYCAST BOUNDING-BOX TARGETS & LIVE ANIMATION REFS
   // ============================================================================
   const hitBoxMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -5031,7 +5102,7 @@ export function buildSchoolLabInterior(THREE, scene, {
   const safetyHitMesh = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.04, 1.74), hitBoxMat);
   safetyHitMesh.position.set(9.90, 1.88, -0.58);
 
-  const fizHitMesh = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.95, 0.65), hitBoxMat);
+  const fizHitMesh = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.95, 0.65), hitBoxMat);
   fizHitMesh.position.set(0, 1.38, -6.22);
 
   const interactiveTargets = [
@@ -5102,6 +5173,10 @@ export function buildSchoolLabInterior(THREE, scene, {
         particles: holoParticles,
         particlePhases: holoParticlePhases,
         shaderMats: holoShaderMats
+      },
+      ekinMentor: {
+        group: ekinGroup,
+        card: ekinCard
       },
       plasmaCores,
       dustPoints: schoolDustPoints,

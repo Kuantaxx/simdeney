@@ -1,0 +1,276 @@
+{
+  "deadControls": [
+    {
+      "simId": "SIM_001",
+      "code": "FİZ.9.1.1",
+      "title": "Fizik Biliminin Doğası",
+      "ctrlId": "distance",
+      "label": "Gözlem Uzaklığı"
+    },
+    {
+      "simId": "SIM_003",
+      "code": "FİZ.9.1.3",
+      "title": "Bilime Yön Verenler",
+      "ctrlId": "driveLevel",
+      "label": "Akış / Işık Şiddeti"
+    },
+    {
+      "simId": "SIM_004",
+      "code": "FİZ.9.1.4",
+      "title": "Bilim Araştırma Merkezleri",
+      "ctrlId": "beamTeV",
+      "label": "Çarpışma Enerjisi"
+    },
+    {
+      "simId": "SIM_004",
+      "code": "FİZ.9.1.4",
+      "title": "Bilim Araştırma Merkezleri",
+      "ctrlId": "radarKm",
+      "label": "Radar Menzili"
+    },
+    {
+      "simId": "SIM_004",
+      "code": "FİZ.9.1.4",
+      "title": "Bilim Araştırma Merkezleri",
+      "ctrlId": "shieldCm",
+      "label": "Kurşun Zırh Kalınlığı"
+    },
+    {
+      "simId": "SIM_008",
+      "code": "FİZ.9.2.4",
+      "title": "2B Vektör Toplama",
+      "ctrlId": "viewMode",
+      "label": "Gösterim"
+    },
+    {
+      "simId": "SIM_016",
+      "code": "FİZ.9.3.5",
+      "title": "Arşimet Kaldırma Kuvveti",
+      "ctrlId": "immersion",
+      "label": "Daldırma Oranı"
+    },
+    {
+      "simId": "SIM_016",
+      "code": "FİZ.9.3.5",
+      "title": "Arşimet Kaldırma Kuvveti",
+      "ctrlId": "suspendMode",
+      "label": "Deney Düzeni"
+    },
+    {
+      "simId": "SIM_027",
+      "code": "FİZ.10.1.3",
+      "title": "Sabit İvmeli Hareket Grafikleri",
+      "ctrlId": "tMax",
+      "label": "Gözlem Süresi"
+    },
+    {
+      "simId": "SIM_066",
+      "code": "FİZ.11.2.5",
+      "title": "Düz Telin Manyetik Alanı",
+      "ctrlId": "angleDeg",
+      "label": "Pusula Açısı"
+    },
+    {
+      "simId": "SIM_077",
+      "code": "FİZ.11.3.2",
+      "title": "Düzlem Aynada Yansıma",
+      "ctrlId": "dObj",
+      "label": "Cisim Uzaklığı"
+    },
+    {
+      "simId": "SIM_077",
+      "code": "FİZ.11.3.2",
+      "title": "Düzlem Aynada Yansıma",
+      "ctrlId": "hObj",
+      "label": "Cisim Boyu"
+    },
+    {
+      "simId": "SIM_078",
+      "code": "FİZ.11.3.3",
+      "title": "Küresel Aynalarda Özel Işınlar",
+      "ctrlId": "rayMode",
+      "label": "Özel Işın"
+    },
+    {
+      "simId": "SIM_079",
+      "code": "FİZ.11.3.4",
+      "title": "Küresel Aynalar ve Görüntü",
+      "ctrlId": "dObj",
+      "label": "Cisim Uzaklığı"
+    },
+    {
+      "simId": "SIM_079",
+      "code": "FİZ.11.3.4",
+      "title": "Küresel Aynalar ve Görüntü",
+      "ctrlId": "hObj",
+      "label": "Cisim Boyu"
+    },
+    {
+      "simId": "SIM_089",
+      "code": "FİZ.12.1.3",
+      "title": "İtme ve Çizgisel Momentum",
+      "ctrlId": "m2",
+      "label": "Kütle m₂"
+    },
+    {
+      "simId": "SIM_090",
+      "code": "FİZ.12.1.4",
+      "title": "İki Boyutta Çarpışma ve Patlama",
+      "ctrlId": "m2",
+      "label": "Kütle 2 (m_2)"
+    },
+    {
+      "simId": "SIM_090",
+      "code": "FİZ.12.1.4",
+      "title": "İki Boyutta Çarpışma ve Patlama",
+      "ctrlId": "impactB",
+      "label": "Sapma Mesafesi (b)"
+    },
+    {
+      "simId": "SIM_091",
+      "code": "FİZ.12.1.5",
+      "title": "Eylemsizlik ve Yuvarlanma",
+      "ctrlId": "L",
+      "label": "Düzlem Boyu (L)"
+    },
+    {
+      "simId": "SIM_098",
+      "code": "FİZ.12.2.6",
+      "title": "Mekanik Sistemlerin Verimi",
+      "ctrlId": "nRopes",
+      "label": "İp Sayısı (n)"
+    },
+    {
+      "simId": "SIM_100",
+      "code": "FİZ.12.3.2",
+      "title": "Su Dalgalarında Girişim",
+      "ctrlId": "px",
+      "label": "Ölçüm x_P"
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "title": "Işık Renkleri ve Renk Ayrışması",
+      "ctrlId": "viewMode",
+      "label": "Görünüm Modu"
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "title": "Işık Renkleri ve Renk Ayrışması",
+      "ctrlId": "rPct",
+      "label": "Kırmızı Şiddet"
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "title": "Işık Renkleri ve Renk Ayrışması",
+      "ctrlId": "gPct",
+      "label": "Yeşil Şiddet"
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "title": "Işık Renkleri ve Renk Ayrışması",
+      "ctrlId": "bPct",
+      "label": "Mavi Şiddet"
+    },
+    {
+      "simId": "SIM_105",
+      "code": "FİZ.12.3.7",
+      "title": "Görüntüleme Teknolojileri",
+      "ctrlId": "scanSpeed",
+      "label": "Tarama Hızı"
+    },
+    {
+      "simId": "SIM_106",
+      "code": "FİZ.12.4.1",
+      "title": "Siyah Cisim Işıması ve Planck",
+      "ctrlId": "modelModu",
+      "label": "Tayf Modeli"
+    },
+    {
+      "simId": "SIM_108",
+      "code": "FİZ.12.4.3",
+      "title": "Fotoelektrik Uygulamaları",
+      "ctrlId": "engelKonum",
+      "label": "Engel Konumu"
+    },
+    {
+      "simId": "SIM_112",
+      "code": "FİZ.12.4.7",
+      "title": "Kuantum Elektron Bulutu",
+      "ctrlId": "spinSpeed",
+      "label": "Görünüm Dönüş Hızı"
+    },
+    {
+      "simId": "SIM_113",
+      "code": "FİZ.12.4.8",
+      "title": "Nükleer Fisyon ve Füzyon",
+      "ctrlId": "tempMK",
+      "label": "Plazma Sıcaklığı"
+    }
+  ],
+  "presetIssues": [],
+  "multiScreenIssues": [],
+  "tableMismatch": [],
+  "metricUnitIssues": [
+    {
+      "simId": "SIM_068",
+      "code": "FİZ.11.2.7",
+      "label": "Düzenek"
+    },
+    {
+      "simId": "SIM_068",
+      "code": "FİZ.11.2.7",
+      "label": "Bobin akımı"
+    },
+    {
+      "simId": "SIM_068",
+      "code": "FİZ.11.2.7",
+      "label": "Sonuç"
+    },
+    {
+      "simId": "SIM_083",
+      "code": "FİZ.11.3.8",
+      "label": "Girilen prizma sayısı"
+    },
+    {
+      "simId": "SIM_083",
+      "code": "FİZ.11.3.8",
+      "label": "Tam yansıma sayısı"
+    }
+  ],
+  "gConstantMismatch": [
+    {
+      "simId": "SIM_035",
+      "code": "FİZ.10.2.2",
+      "title": "Kule Vinçte İş ve Güç",
+      "probeQ": "10 kW gücündeki bir kule vinç, 500 kg kütleli bir yükü sabit hızla 20 m yüksekliğe kaç saniyede çıkarır? (g = 10 m/s^2 alınız)"
+    },
+    {
+      "simId": "SIM_037",
+      "code": "FİZ.10.2.4",
+      "title": "Mekanik Enerjinin Korunumu",
+      "probeQ": "Sürtünmesiz eğrisel bir rayda 3.2 m yükseklikten serbest bırakılan bir cismin en alt noktadaki (y = 0) sürati yaklaşık kaç m/s olur? (g ≈ 10 m/s²)"
+    },
+    {
+      "simId": "SIM_057",
+      "code": "FİZ.11.1.3",
+      "title": "Statik ve Kinetik Sürtünme",
+      "probeQ": "Yatay düzlemdeki 5 kg'lık cisme (statik katsayı 0.6, kinetik katsayı 0.4, yerçekimi ivmesi 10 m/s²) yatay 20 N kuvvet uygulanıyor. Cisme etki eden sürtünme kuvveti kaç Newton'dur?"
+    },
+    {
+      "simId": "SIM_088",
+      "code": "FİZ.12.1.2",
+      "title": "Statik Denge ve Kütle Merkezi",
+      "probeQ": "6 m uzunluğundaki kütlesi ihmal edilen bir kirişin uçlarında iki destek vardır. Sol destekten 2 m uzağa 30 kg kütle konursa sağ desteğin tepki kuvveti N_2 kaç N olur? (g ≈ 10 m/s²)"
+    },
+    {
+      "simId": "SIM_096",
+      "code": "FİZ.12.2.4",
+      "title": "Sürtünme İşi ve Isıl Kayıp",
+      "probeQ": "Sürtünme katsayısı μ_k = 0,25 olan yatay zeminde 10 m/s hızla kaymaya başlayan bir bloğun durma mesafesi kaç metredir? (g ≈ 10 m/s²)"
+    }
+  ]
+}

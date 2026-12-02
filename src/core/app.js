@@ -27,7 +27,7 @@ import { Lab3DHomeController } from './lab3d_home.js';
 import { createLabAudioEngine } from './audio_fx.js';
 import { createSandboxLabController } from './sandbox_lab.js';
 import { createSocraticMissionsController } from './socratic_missions.js';
-import { createEkinFizCompanion } from './companion_ekin_fiz.js';
+import { createEkinFizCompanion, EKIN_SVG, FIZ_SVG } from './companion_ekin_fiz.js';
 import { createHomeHeroSim } from './home_hero_sim.js';
 import {
   announceA11y,
@@ -436,11 +436,15 @@ function renderCatalog() {
     btn.type = 'button';
     btn.setAttribute('role', 'listitem');
     btn.className = `cat-item${appState.activeSim && appState.activeSim.code === sim.code ? ' active' : ''}`;
+    const badgeText = sim.enrichmentBadge || '';
+    const extraBadge = badgeText
+      ? ` <span class="skill-tag enrichment-tag">${escapeHTML(badgeText)}</span>`
+      : '';
     btn.innerHTML = `
       <span class="code-badge">${sim.outcomeCode || sim.code}</span>
       <div>
         <div class="cat-item-title">${formatMathHTML(sim.title)}</div>
-        <div class="cat-item-sub">${escapeHTML(sim.skill || 'TYMM')} • ${sim.mode === '3d' ? '3B Görünüm' : '2B Görünüm'}</div>
+        <div class="cat-item-sub">${escapeHTML(sim.skill || 'TYMM')} • ${sim.mode === '3d' ? '3B Görünüm' : '2B Görünüm'}${extraBadge}</div>
       </div>
     `;
     btn.addEventListener('click', () => {
@@ -1618,6 +1622,11 @@ function openGuideModal(sim, shared = null, resume = false) {
   resumeGuidedExperiment = resume;
   if (dom.guideCode) dom.guideCode.textContent = sim.outcomeCode || sim.code;
   if (dom.guideTheme) dom.guideTheme.textContent = `${sim.grade}. Sınıf • ${sim.theme}`;
+  const guideEnrich = document.getElementById('guideEnrichmentBadge');
+  if (guideEnrich) {
+    guideEnrich.textContent = sim.enrichmentBadge || '';
+    guideEnrich.classList.toggle('hidden', !sim.enrichmentBadge);
+  }
   if (dom.guideTitle) dom.guideTitle.innerHTML = formatMathHTML(sim.title);
   if (dom.guideOutcome) dom.guideOutcome.textContent = sim.outcome || '';
 
@@ -2472,7 +2481,15 @@ function loadSimulation(sim, urlOverrides = null, viewMode = null) {
   dom.activeCodePill.textContent = sim.outcomeCode || sim.code;
   dom.activeTitlePill.innerHTML = formatMathHTML(sim.title);
   dom.btnOpenCatalog.setAttribute('aria-label', `Deney listesi. Seçili deney: ${sim.title}`);
-  if (dom.skillBadge) dom.skillBadge.textContent = sim.theme || '';
+  if (dom.skillBadge) {
+    dom.skillBadge.textContent = sim.skill || sim.theme || '';
+    dom.skillBadge.title = sim.theme ? `${sim.theme}${sim.skill ? ' · ' + sim.skill : ''}` : '';
+  }
+  const enrichEl = document.getElementById('enrichmentBadge');
+  if (enrichEl) {
+    enrichEl.textContent = sim.enrichmentBadge || '';
+    enrichEl.classList.toggle('hidden', !sim.enrichmentBadge);
+  }
   voiceNarrator?.stop?.();
   announceA11y(`${sim.code} ${sim.title} yüklendi`);
 
@@ -3235,13 +3252,17 @@ function bindEvents() {
     }
   });
 
+  const SUPPORTED_THEMES = ['okul-lab', 'projector', 'daylight', 'nordic', 'sepia', 'chalkboard', 'blueprint', 'midnight', 'amber-solar'];
   const applyTheme = (val) => {
-    const t = ['okul-lab','midnight','projector'].includes(val) ? val : 'okul-lab';
+    const t = SUPPORTED_THEMES.includes(val) ? val : 'okul-lab';
     appState.theme = t;
+    document.documentElement.classList.add('theme-switching');
     document.documentElement.setAttribute('data-theme', t);
+    void document.documentElement.offsetHeight;
     lab2D.theme = t;
     vp3D.setTheme(t);
     refreshThemeTokensCache();
+    requestAnimationFrame(() => document.documentElement.classList.remove('theme-switching'));
     if (dom.themeSelect && dom.themeSelect.value !== t) dom.themeSelect.value = t;
     try { localStorage.setItem('tymm_theme', t); } catch (_) {}
     updateMetricsAndPlot();
@@ -3853,7 +3874,13 @@ function initAdvancedStudioFeatures() {
     homeHeroSim?.stop?.();
     if (dom.homeView) dom.homeView.classList.add('lab3d-mode');
     ensureLab3DHome();
+    lab3DHomeCtrl?.startFizIntro?.();
     lab3DHomeCtrl?.start();
+    const intro = document.getElementById('fizCinematicIntro');
+    if (intro) {
+      intro.classList.remove('hidden');
+      document.body.classList.add('fiz-intro-active');
+    }
   });
   document.getElementById('btnHomeMissions')?.addEventListener('click', () => {
     socraticMissionsCtrl?.open?.('missions');
@@ -3882,12 +3909,13 @@ function initAdvancedStudioFeatures() {
       if (sim) openGuideModal(sim);
     }
   });
-  // Cinematic FİZ Opening Dialogue on initial 3D Lab entry
+  // Cinematic Ekin & FİZ Opening Dialogue on initial 3D Lab entry
   const fizIntroEl = document.getElementById('fizCinematicIntro');
+  const fizCineAvatars = document.getElementById('fizCineAvatars');
   const fizCineSpeaker = document.getElementById('fizCineSpeaker');
   const fizCineText = document.getElementById('fizCineText');
   const btnFizCineEnter = document.getElementById('btnFizCineEnter');
-  let fizCineStep = 0;
+  if (fizCineAvatars) fizCineAvatars.innerHTML = `${EKIN_SVG}${FIZ_SVG}`;
 
   const finishFizIntro = (targetGrade = null) => {
     if (fizIntroEl) fizIntroEl.classList.add('hidden');
@@ -3897,14 +3925,7 @@ function initAdvancedStudioFeatures() {
 
   if (btnFizCineEnter) {
     btnFizCineEnter.addEventListener('click', () => {
-      if (fizCineStep === 0 && fizCineSpeaker && fizCineText) {
-        fizCineStep = 1;
-        fizCineSpeaker.textContent = 'Ekin · Fizik Rehberi';
-        fizCineText.textContent = 'Ben Ekin. Herhangi bir sınıf masasına tıklayıp deney açabilir, deney sırasında sol alttaki Ekin & FİZ düğmesinden her an ipucu alabilirsin.';
-        btnFizCineEnter.textContent = 'Masalara geç →';
-      } else {
-        finishFizIntro(null);
-      }
+      finishFizIntro(null);
     });
   }
   document.getElementById('btnFizCineSkip')?.addEventListener('click', () => finishFizIntro(null));
@@ -4042,6 +4063,18 @@ function initAdvancedStudioFeatures() {
 }
 
 // Bootstrap Studio (supports ?sim=CODE&param=val deep links)
+const reducedMotionMQ = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : null;
+const applyReducedMotionPref = (matches) => {
+  const reduced = Boolean(matches);
+  appState.reducedMotion = reduced;
+  lab2D.reducedMotion = reduced;
+  vp3D.reducedMotion = reduced;
+  if (typeof document !== 'undefined') document.documentElement.dataset.reducedMotion = reduced ? '1' : '0';
+  if (reduced && vp3D.controls) vp3D.controls.enableDamping = false;
+};
+applyReducedMotionPref(reducedMotionMQ?.matches);
+reducedMotionMQ?.addEventListener?.('change', (ev) => applyReducedMotionPref(ev.matches));
+
 lab2D.theme = appState.theme;
 vp3D.setTheme(appState.theme);
 initAdvancedStudioFeatures();

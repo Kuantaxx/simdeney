@@ -1,5 +1,5 @@
 /**
- * TYMM Fizik Laboratuvarı v2 — 11. Sınıf Simülasyon Havuzu (33 Simülasyon)
+ * TYMM Fizik Laboratuvarı v2 — 11. Sınıf Simülasyon Havuzu
  */
 import { TERMINAL_SPEED_SIM } from '../grade10/projectiles.js';
 import { GRADE11_DYNAMICS } from './dynamics.js';

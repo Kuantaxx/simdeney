@@ -798,7 +798,7 @@ export const GRADE10_PROJECTILES = [
     }
   },
   /* =========================================================================
-   * FİZ.10.1.6-eğik — Eğik Atış Hareketi
+   * FİZ.10.1.6-eğik — İki Boyutta Sabit İvmeli Hareket (Eğik Atış)
    * ========================================================================= */
   {
     code: 'FİZ.10.1.6-eğik',
@@ -807,7 +807,7 @@ export const GRADE10_PROJECTILES = [
     theme: 'Kuvvet ve Hareket',
     mode: '2d',
     supports3D: true,
-    title: 'Eğik Atış Hareketi',
+    title: 'Eğik Atış ve Yörünge',
     skill: 'Matematiksel Modelleme',
     outcome: 'İki boyutta sabit ivmeli hareket olarak eğik atışın yatay ve düşey bileşenlerini analiz eder.',
     context: 'Balistik fırlatıcı, su fıskiyeleri ve spor toplarının havadaki parabolik yörüngesi.',

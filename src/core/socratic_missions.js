@@ -1,5 +1,5 @@
 /**
- * TYMM FİZİK LAB — Sokratik Rehber, Senaryolu Görevler/Rozetler ve YKS Hızlı Kavram Testi
+ * TYMM FİZİK LAB — Sokratik Rehber, Senaryolu Görevler/Rozetler ve TYMM Kavram Testi
  * 3 Sekmeli Cam Efektli (Glassmorphic) Etkileşimli Laboratuvar Asistanı (#socraticHubModal)
  */
 
@@ -62,6 +62,20 @@ function safeMeasure(sim, st) {
   } catch (_) {
     return { metrics: [] };
   }
+}
+
+function evaluateAfterEvolution(sim, baseDefaults, overrides, frames = 60) {
+  const st = { t: 0, syncUI() {}, ...baseDefaults, ...overrides };
+  try {
+    sim.init?.(st);
+    const dt = 1 / 60;
+    for (let i = 0; i < frames; i++) {
+      if (st.finished || st.done || st.landed || st.stopped) break;
+      st.t += dt;
+      sim.update?.(st, dt);
+    }
+  } catch (_) {}
+  return safeMeasure(sim, st);
 }
 
 /* ============================================================================
@@ -255,7 +269,7 @@ const MISSIONS = [
 ];
 
 /* ============================================================================
- * DİNAMİK YKS / TYT-AYT ORANTISAL MUHAKEME SORU ÜRETİCİ
+ * DİNAMİK TYMM ORANTISAL MUHAKEME SORU ÜRETİCİ
  * ============================================================================ */
 function generateYksQuestionsForSim(sim, rawState) {
   const questions = [];
@@ -266,7 +280,7 @@ function generateYksQuestionsForSim(sim, rawState) {
   if (nativeQ && nativeQ.question && Array.isArray(nativeQ.options) && nativeQ.options.length >= 2) {
     questions.push({
       id: `native_${sim.code}`,
-      tag: 'TYT / AYT Kavram',
+      tag: 'TYMM Kavram',
       question: nativeQ.question,
       options: nativeQ.options,
       correct: typeof nativeQ.correct === 'number' ? nativeQ.correct : 0,
@@ -278,9 +292,9 @@ function generateYksQuestionsForSim(sim, rawState) {
     });
   }
 
-  // 2. sim.controls ve sim.measure(st) üzerinden matematiksel olarak doğrulanmış orantısal YKS soruları üret
-  const baseSt = buildSafeState(sim, rawState);
-  const baseMeas = safeMeasure(sim, baseSt);
+  // 2. sim.controls ve sim.measure(st) üzerinden zaman evrimi sonrasındaki fiziksel ölçümlere dayalı YKS soruları üret
+  const baseSt = buildSafeState(sim, null);
+  const baseMeas = evaluateAfterEvolution(sim, baseSt, {}, 60);
   const numControls = getNumericControls(sim);
   const baseMetrics = (baseMeas.metrics || [])
     .map((m, idx) => ({ ...m, idx, num: parseMetricNumber(m.value) }))
@@ -317,21 +331,27 @@ function generateYksQuestionsForSim(sim, rawState) {
         }
       }
 
-      const st1 = { ...baseSt, [key]: x1 };
-      const st2 = { ...baseSt, [key]: x2 };
-      const m1 = safeMeasure(sim, st1);
-      const m2 = safeMeasure(sim, st2);
+      const m1Half = evaluateAfterEvolution(sim, baseSt, { [key]: x1 }, 30);
+      const m2Half = evaluateAfterEvolution(sim, baseSt, { [key]: x2 }, 30);
+      const m1 = evaluateAfterEvolution(sim, baseSt, { [key]: x1 }, 60);
+      const m2 = evaluateAfterEvolution(sim, baseSt, { [key]: x2 }, 60);
 
-      // En anlamlı tepki veren metriği bul (tercihen sıfırdan farklı ve değişen)
+      // En anlamlı ve faz terslenmesi göstermeyen tepki veren metriği bul
       let chosen = null;
       for (const bm of baseMetrics) {
         const v1 = parseMetricNumber(m1.metrics?.[bm.idx]?.value);
         const v2 = parseMetricNumber(m2.metrics?.[bm.idx]?.value);
+        const h1 = parseMetricNumber(m1Half.metrics?.[bm.idx]?.value);
+        const h2 = parseMetricNumber(m2Half.metrics?.[bm.idx]?.value);
         if (!Number.isFinite(v1) || !Number.isFinite(v2)) continue;
         // Sadece girdi değişkeninin kendisini tekrar eden metriği atla
         if (String(bm.label || '').toLowerCase() === String(ctrl.label || '').toLowerCase()) continue;
+        const d60 = v2 - v1;
+        const d30 = Number.isFinite(h1) && Number.isFinite(h2) ? h2 - h1 : d60;
+        // Salınımlı anlık büyüklüklerde (örn. döner motor torku) yön terslenmesini orantı sorusu yapma
+        if (Math.abs(d60) > 1e-3 && Math.abs(d30) > 1e-3 && d60 * d30 < 0) continue;
         chosen = { label: bm.label, unit: bm.unit || '', v1, v2 };
-        if (Math.abs(v2 - v1) > 1e-3) break;
+        if (Math.abs(d60) > 1e-3) break;
       }
       if (!chosen) continue;
 
@@ -388,7 +408,7 @@ function generateYksQuestionsForSim(sim, rawState) {
 
       questions.push({
         id: `dyn_${sim.code}_${key}`,
-        tag: 'Dinamik Orantısal YKS',
+        tag: 'Dinamik Orantısal Muhakeme',
         question: `"${sim.title}" düzeneğinde diğer parametreler sabit tutulup "${ctrl.label}" ${actionPhrase}, ölçülen "${chosen.label}" nasıl değişir?`,
         options,
         correct: correctIdx,
@@ -1104,7 +1124,7 @@ export function createSocraticMissionsController({
 
   function renderYksTab(sim, st) {
     if (!sim) {
-      return `<div class="soc-card"><p class="soc-p">YKS hızlı kavram testi için önce bir deney simülasyonu seç.</p></div>`;
+      return `<div class="soc-card"><p class="soc-p">TYMM hızlı kavram testi için önce bir deney simülasyonu seç.</p></div>`;
     }
     ensureYksDeck(sim, st, false);
     const q = yksQuestions[yksIdx];
@@ -1187,7 +1207,7 @@ export function createSocraticMissionsController({
         <div class="soc-tabs" role="tablist">
           <button type="button" class="soc-tab-btn ${activeTab === 'socratic' ? 'active' : ''}" data-tab="socratic">Sokratik Rehber</button>
           <button type="button" class="soc-tab-btn ${activeTab === 'missions' ? 'active' : ''}" data-tab="missions">Görevler (${earnedBadges.size}/${MISSIONS.length})</button>
-          <button type="button" class="soc-tab-btn ${activeTab === 'yks' ? 'active' : ''}" data-tab="yks">YKS Hızlı Test</button>
+          <button type="button" class="soc-tab-btn ${activeTab === 'yks' ? 'active' : ''}" data-tab="yks">TYMM Kavram Testi</button>
         </div>
 
         <div class="soc-body">${contentHtml}</div>

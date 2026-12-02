@@ -24,7 +24,7 @@ near(float.fk,float.weight,1e-4);
 near((reference.waterY-equilibrium.waterY)*0.075/480,float.mass/1000,1e-7);
 tank.thermal=true;
 tank.blocks=[{id:1,matKey:'iron',x:400,y:420,mass:1.2,size:52,temp:80,vy:0}];
-const totalHeat=()=>tank.fluidMass*4186*tank.fluidTemp+1.2*450*tank.blocks[0].temp;
+const totalHeat=()=>tank.fluidMass*4184*tank.fluidTemp+1.2*450*tank.blocks[0].temp;
 const energy=totalHeat();
 for(let i=0;i<100;i++) stepFluids(tank,900,520,1/120,1);
 near(totalHeat(),energy);

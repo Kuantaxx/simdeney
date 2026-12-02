@@ -548,8 +548,10 @@ const fusion = runExperiment('FİZ.12.4.8', { reaction: 'fusion' }).m;
 near(fusion.plot.curveFn(50), fusion.plot.curveFn(180));
 const { sim: hubbleSim, st: hubbleState, m: hubble } = runExperiment('FİZ.12.4.9', { dMpc: 400, H0: 75, lambda0: 660 });
 near(hubble.plot.point.y, 30000);
-near(Number(hubble.metrics[1].value), 3e7 / CONST.c, 0.000051);
-near(Number(hubble.metrics[2].value), 660 * (1 + 3e7 / CONST.c), 0.051);
+const betaHubble = 3e7 / CONST.c;
+const zRelHubble = Math.sqrt((1 + betaHubble) / (1 - betaHubble)) - 1;
+near(Number(hubble.metrics[1].value), zRelHubble, 0.000051);
+near(Number(hubble.metrics[2].value), 660 * (1 + zRelHubble), 0.051);
 const { z: redshift } = hubbleSim._redshift(hubbleState);
 const phaseAt = fraction => hubbleSim._photonPhase(hubbleState, redshift, fraction);
 assert.ok(phaseAt(1) - phaseAt(0.9) < phaseAt(0.1) - phaseAt(0));
@@ -661,6 +663,34 @@ console.log('✓ Planck and Wien, photoelectric collection, LED, superconducting
   const zero = protectionRig.ammeterNeedle.rotation.z;
   breaker.update3D(null, protectionRig, { oven: 0, iron: 0, kettle: 0, I_fuse: 16, shortCircuit: 1 });
   near(protectionRig.ammeterNeedle.rotation.z, zero);
+
+  // Verify fixed-dt RK4 motor torque FPS independence (BUL-006)
+  const simMotor = byCode.get('FİZ.11.2.9');
+  const runAtFps = (fps) => {
+    const st = { t: 0, ...Object.fromEntries(simMotor.controls.map(c => [c.id, c.default])) };
+    simMotor.init(st);
+    const dt = 1 / fps;
+    for (let i = 0; i < fps * 2; i++) {
+      st.t += dt;
+      simMotor.update(st, dt);
+    }
+    return st.theta;
+  };
+  const theta30 = runAtFps(30);
+  const theta144 = runAtFps(144);
+  assert.ok(Math.abs(theta30 - theta144) / Math.max(1e-6, Math.abs(theta144)) < 0.002, `Motor FPS drift too high: ${theta30} vs ${theta144}`);
+
+  // Verify 1kg water phase reaches full steam above 1800 kJ (BUL-005)
+  const phaseFull = solveWaterPhase(1.0, 3500);
+  assert.equal(phaseFull.fSteam, 1);
+  assert.ok(phaseFull.T > 100);
+
+  // Verify enrichment & FBAB skill tags (BUL-012, BUL-013, BUL-014)
+  assert.equal(byCode.get('FİZ.10.3-joule').enrichment, true);
+  assert.equal(byCode.get('FİZ.12.4.9').enrichment, true);
+  assert.equal(byCode.get('FİZ.9.2.4').advancedModel, true);
+  assert.ok(byCode.get('FİZ.9.2.4').skill.startsWith('FBAB'));
+
   console.log('✓ Curriculum bindings, corrected models and 3D measurement consistency passed.');
 }
 

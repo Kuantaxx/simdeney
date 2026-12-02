@@ -28,6 +28,17 @@ export const LEGACY_SIM_CODES = new Map([
   ['FİZ.11.3.8', 'FİZ.11.3.8-tayf']
 ]);
 
+// Modules not listed as compulsory outcomes in the 2024 TYMM PDF (marked as enrichment).
+const ENRICHMENT_EXTRA_CODES = new Set(['FİZ.10.3-joule', 'FİZ.12.4.9']);
+
+// Modules containing advanced mathematical models beyond grade-level TYMM restrictions.
+const ENRICHMENT_ADVANCED_CODES = new Set([
+  'FİZ.9.2.4', 'FİZ.9.2.6', 'FİZ.9.2.7', 'FİZ.9.3.7',
+  'FİZ.10.4.1', 'FİZ.10.4.5',
+  'FİZ.11.2.13', 'FİZ.11.3.6',
+  'FİZ.12.1.6', 'FİZ.12.4.7'
+]);
+
 const OFFICIAL_TYMM_THEME = {
   '9.1': 'Fizik Bilimi ve Kariyer Keşfi',
   '9.2': 'Kuvvet ve Hareket',
@@ -56,7 +67,14 @@ function normalizeTymmMeta(sim) {
   const [g, u] = parseTymmCode(sim.outcomeCode || sim.code);
   const officialTheme = OFFICIAL_TYMM_THEME[`${g}.${u}`];
   if (officialTheme) sim.theme = officialTheme;
-  if (sim.skill?.startsWith('FBAB • ')) sim.skill = sim.skill.slice(7);
+  if (ENRICHMENT_EXTRA_CODES.has(sim.code)) {
+    sim.enrichment = true;
+    sim.enrichmentBadge = 'Zenginleştirme / Ek';
+  } else if (ENRICHMENT_ADVANCED_CODES.has(sim.code)) {
+    sim.enrichment = true;
+    sim.advancedModel = true;
+    sim.enrichmentBadge = 'Zenginleştirme / İleri Model';
+  }
   return attachDefault3DRig(sim);
 }
 

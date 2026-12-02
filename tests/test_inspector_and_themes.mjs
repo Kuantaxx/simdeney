@@ -171,7 +171,13 @@ async function waitForTab() {
     const themesToTest = [
       { id: 'okul-lab', name: 'Okul Laboratuvarı', sim: 'FİZ.10.2.1', file: 'theme_okul_lab.png' },
       { id: 'midnight', name: 'Koyu Görünüm', sim: 'FİZ.12.4.1', file: 'theme_midnight.png' },
-      { id: 'projector', name: 'Projeksiyon', sim: 'FİZ.9.3.4', file: 'theme_projector.png' }
+      { id: 'projector', name: 'Projeksiyon', sim: 'FİZ.9.3.4', file: 'theme_projector.png' },
+      { id: 'chalkboard', name: 'Kara Tahta', sim: 'FİZ.10.1.4', file: 'theme_chalkboard.png' },
+      { id: 'blueprint', name: 'Teknik Çizim', sim: 'FİZ.11.2.1', file: 'theme_blueprint.png' },
+      { id: 'sepia', name: 'Laboratuvar Defteri', sim: 'FİZ.9.4.3', file: 'theme_sepia.png' },
+      { id: 'nordic', name: 'Kuzey Aydınlık', sim: 'FİZ.10.3.2', file: 'theme_nordic.png' },
+      { id: 'daylight', name: 'Aydınlık Stüdyo', sim: 'FİZ.11.3.2', file: 'theme_daylight.png' },
+      { id: 'amber-solar', name: 'Güneş Kehribarı', sim: 'FİZ.12.1.1', file: 'theme_amber_solar.png' }
     ];
 
     await send('Emulation.setDeviceMetricsOverride', {

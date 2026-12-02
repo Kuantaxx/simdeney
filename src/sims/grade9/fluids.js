@@ -65,7 +65,7 @@ export const GRADE9_FLUIDS = [
       state.finished = false;
     },
     update(state, dt) {
-      if (state.suspendMode === 'free' && !state.finished) {
+      if (!state.finished) {
         state.settleU = Math.min(1, (state.settleU || 0) + dt * 1.15);
         if (state.settleU >= 1) state.finished = true;
       }
@@ -693,7 +693,7 @@ export const GRADE9_FLUIDS = [
       'Sıvı türünü Cıva yerine Su seçerek 1 atm basıncı dengelemek için neden 10.3 m uzunluğunda boru gerektiğini tartışın.'
     ],
     misconception: 'Barometre borusu yana eğildiğinde dikey cıva yüksekliğinin de azalacağı veya artacağı sanılır; oysa hidrostatik denge yalnızca dikey yüksekliğe bağlıdır.',
-    boundary: 'İzotermal atmosfer modeli kullanılır; cıva buhar basıncı ve sıcaklık genleşmesi ihmal edilir.',
+    boundary: 'İzotermal atmosfer modeli kullanılır; cıva buhar basıncı ve sıcaklık genleşmesi ihmal edilir. Deniz seviyesinde ρ_Hg = 13 600 kg/m³ ve g = 9,81 m/s² için h = 75,9 cm ölçülür (0 °C gerçek cıva yoğunluğu 13 595 kg/m³ ile ≈ 76,0 cm).',
     legend: [
       { color: PALETTE.blue, label: 'Açık Hava Basıncı' },
       { color: PALETTE.slate, label: 'Sıvı Sütunu' },
@@ -738,7 +738,7 @@ export const GRADE9_FLUIDS = [
       state.finished = false;
     },
     update(state, dt) {
-      if (state.suspendMode === 'free' && !state.finished) {
+      if (!state.finished) {
         state.settleU = Math.min(1, (state.settleU || 0) + dt * 1.15);
         if (state.settleU >= 1) state.finished = true;
       }
@@ -1308,17 +1308,17 @@ export const GRADE9_FLUIDS = [
         label: `${state.rhoObj}`
       });
 
-      // Force vectors
+      // Force vectors offset cleanly from center density text
       const fScale = 0.045;
-      lab.drawVector(tankCX - 0.22, objCenterY, 0, -G * fScale, { color: PALETTE.orange, label: 'G', width: 3.0 });
+      lab.drawVector(tankCX - bSize * 0.36, objCenterY, 0, -G * fScale, { color: PALETTE.orange, label: 'G', width: 3.0 });
       if (Fk > 0.1) {
-        lab.drawVector(tankCX + 0.22, objCenterY, 0, Fk * fScale, { color: PALETTE.cyan, label: 'F_k', width: 3.0 });
+        lab.drawVector(tankCX + bSize * 0.36, objCenterY, 0, Fk * fScale, { color: PALETTE.cyan, label: 'F_k', width: 3.0 });
       }
       if (T > 0.1) {
         lab.drawVector(tankCX, objCenterY + bSize * 0.5, 0, T * fScale, { color: PALETTE.emerald, label: 'T', width: 2.8 });
       }
       if (Nfloor > 0.1) {
-        lab.drawVector(tankCX - 0.55, groundY, 0, Nfloor * fScale, { color: PALETTE.slate, label: 'N', width: 2.6 });
+        lab.drawVector(tankCX - bSize * 0.52, groundY, 0, Nfloor * fScale, { color: PALETTE.slate, label: 'N', width: 2.6 });
       }
 
       // Direct drag handle on the object block to submerge into fluid or lift out directly on canvas

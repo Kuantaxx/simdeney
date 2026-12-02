@@ -406,8 +406,8 @@ const PRISM_SYSTEM_SIM = {
     const exit = result.exitAngle == null ? '—' : fmt(result.exitAngle, 1);
     return {
       metrics: [
-        { label: 'Girilen prizma sayısı', value: result.visited },
-        { label: 'Tam yansıma sayısı', value: result.reflections },
+        { label: 'Girilen prizma sayısı', value: result.visited, unit: 'adet' },
+        { label: 'Tam yansıma sayısı', value: result.reflections, unit: 'adet' },
         { label: 'Son çıkış yönü', value: exit, unit: '°' }
       ],
       headers: ['Düzen', 'Giriş yönü (°)', 'n', 'Prizma sayısı', 'Tam yansıma', 'Çıkış yönü (°)'],

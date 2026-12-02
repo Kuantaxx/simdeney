@@ -133,6 +133,7 @@ export class LabViewport3D {
     this.controls = null;
     this.simRoot = null;
     this.theme = 'daylight';
+    this.reducedMotion = Boolean(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     this._disposables = [];
 
     // Internal studio resources (persisted across sim clear(), cleaned on theme swap/dispose)
@@ -1678,7 +1679,10 @@ export class LabViewport3D {
   }
 
   render() {
-    if (this.controls) this.controls.update();
+    if (this.controls) {
+      if (this.reducedMotion) this.controls.enableDamping = false;
+      this.controls.update();
+    }
     if (this.renderer && this.scene && this.camera) {
       this.renderer.render(this.scene, this.camera);
     }

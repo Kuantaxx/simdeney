@@ -1,0 +1,222 @@
+{
+  "RT01_skillBadge": {
+    "verified": true,
+    "line": 2475,
+    "code": "if (dom.skillBadge) dom.skillBadge.textContent = sim.theme || '';"
+  },
+  "RT02_barometerDeadUpdate": {
+    "verified": true,
+    "hasSuspendCtrl": false,
+    "snippet": "    update(state, dt) {\n      if (state.suspendMode === 'free' && !state.finished) {\n        state.settleU = Math.min(1, (state.settleU || 0) + dt * 1.15);\n        if (state.settleU >= 1) state.finished = true;\n      }\n    },\n    render2D(lab, state) {"
+  },
+  "RT03_waterPhase1800Cap": {
+    "verified": true,
+    "massRange": [
+      0.2,
+      1.5
+    ],
+    "energyMaxKJ": 1800,
+    "at1kgMaxE": {
+      "T": 100,
+      "fSteam": 0.445,
+      "phase": "Kaynama Platosu (Su + Buhar)",
+      "QTotalNeededKJ": 3054.4
+    },
+    "atDefaultMassMaxE": {
+      "mass": 0.5,
+      "T": 200,
+      "phase": "Gaz (Su Buharı)"
+    }
+  },
+  "RT04_pendulumSmallAngle": {
+    "sliderMin": 3,
+    "sliderMax": 15,
+    "maxErrorWithinSliderPct": 0.43,
+    "isFalsePositiveAbove1PctInNormalUI": true,
+    "note": "Slider max=15° -> gerçek fark %0.43 (<%1 eşiği). Yalnızca URL/kod müdahalesiyle 60° yapılırsa %6.7 olur."
+  },
+  "RT05_motorFpsDrift": {
+    "verified": true,
+    "t30": 1.562,
+    "t144": 1.625,
+    "relErrPct": 3.877
+  },
+  "RT06_orbital2sFalseAlarm": {
+    "availableOptions": [
+      "1s",
+      "2pz",
+      "3dz2",
+      "3dxy"
+    ],
+    "has2sOption": false,
+    "verifiedFalsePositive": true,
+    "note": "Simülasyon yalnızca l=n-1 orbitalleri (1s, 2pz, 3dz2, 3dxy) sunar; bu orbitallerin hepsi için r_max=n^2*a0 analitik olarak tamdır."
+  },
+  "RT07_hubbleDoppler": {
+    "maxSliderD_Mpc": 400,
+    "maxSliderH0": 75,
+    "vMaxKms": 30000,
+    "betaMax": 0.1001,
+    "zClassicalMax": 0.1001,
+    "zRelativisticMax": 0.1056,
+    "relErrAtSliderMaxPct": 5.25,
+    "verified": true
+  },
+  "RT08_sandboxIceThermal": {
+    "verified": true,
+    "after2sBlockTempC": -5,
+    "fluidTempC": 40
+  },
+  "RT09_socraticYksBug": {
+    "verified": true,
+    "noInitOrUpdateInLines281_340": true,
+    "provenWrongQuestionsAtT0": 11,
+    "samples": [
+      {
+        "code": "FİZ.9.2.6",
+        "metric": "Alınan Yol",
+        "quizAns": "Yaklaşık 2 katına çıkar (doğru orantılı artar)",
+        "trueAt1s": "10.89 -> 19.27"
+      },
+      {
+        "code": "FİZ.10.1.2",
+        "metric": "Anlık Hız",
+        "quizAns": "Yaklaşık 2 katına çıkar (doğru orantılı artar)",
+        "trueAt1s": "4.50 -> 6.50"
+      },
+      {
+        "code": "FİZ.10.1.2",
+        "metric": "Ortalama Hız",
+        "quizAns": "Değişmez (bu değişkene bağlı değildir)",
+        "trueAt1s": "3.25 -> 4.50"
+      },
+      {
+        "code": "FİZ.10.1.3",
+        "metric": "Anlık Hız",
+        "quizAns": "Yaklaşık 2 katına çıkar (doğru orantılı artar)",
+        "trueAt1s": "6.00 -> 10.00"
+      },
+      {
+        "code": "FİZ.10.1.5-düşey",
+        "metric": "Anlık Yükseklik",
+        "quizAns": "Yaklaşık 2 katına çıkar (doğru orantılı artar)",
+        "trueAt1s": "25.00 -> 35.00"
+      }
+    ]
+  },
+  "RT10_deadControlsCheck": {
+    "verifiedZeroTrulyDeadControls": true,
+    "note": "Önceki betiklerin bayrakladığı 5 kontrolün tamamı (FİZ.9.1.4 beamTeV/radarKm/shieldCm, FİZ.10.3.7 ground, FİZ.11.1.7 muS) modül-içi yardımcı fonksiyonlarda veya math.js içinde aktif kullanılmaktadır."
+  },
+  "RT11_themeContrastAfter800ms": {
+    "okul-lab": {
+      "lowCount": 0,
+      "sample": []
+    },
+    "midnight": {
+      "lowCount": 0,
+      "sample": []
+    },
+    "projector": {
+      "lowCount": 15,
+      "sample": [
+        {
+          "text": "Ders planına ekle / çıkar",
+          "contrast": 2.57,
+          "req": 4.5,
+          "fg": "rgb(161, 161, 166)",
+          "bg": [
+            255,
+            255,
+            255,
+            1
+          ]
+        },
+        {
+          "text": "Karekod ve bağlantı",
+          "contrast": 2.57,
+          "req": 4.5,
+          "fg": "rgb(161, 161, 166)",
+          "bg": [
+            255,
+            255,
+            255,
+            1
+          ]
+        },
+        {
+          "text": "Akıllı tahta",
+          "contrast": 2.57,
+          "req": 4.5,
+          "fg": "rgb(161, 161, 166)",
+          "bg": [
+            255,
+            255,
+            255,
+            1
+          ]
+        },
+        {
+          "text": "Çizim kalemi",
+          "contrast": 2.57,
+          "req": 4.5,
+          "fg": "rgb(161, 161, 166)",
+          "bg": [
+            255,
+            255,
+            255,
+            1
+          ]
+        },
+        {
+          "text": "Sahne görüntüsünü indir",
+          "contrast": 2.57,
+          "req": 4.5,
+          "fg": "rgb(161, 161, 166)",
+          "bg": [
+            255,
+            255,
+            255,
+            1
+          ]
+        },
+        {
+          "text": "Deney yönergesi",
+          "contrast": 2.57,
+          "req": 4.5,
+          "fg": "rgb(161, 161, 166)",
+          "bg": [
+            255,
+            255,
+            255,
+            1
+          ]
+        },
+        {
+          "text": "Serbest deney",
+          "contrast": 2.57,
+          "req": 4.5,
+          "fg": "rgb(161, 161, 166)",
+          "bg": [
+            255,
+            255,
+            255,
+            1
+          ]
+        },
+        {
+          "text": "Görevler ve testler",
+          "contrast": 2.57,
+          "req": 4.5,
+          "fg": "rgb(161, 161, 166)",
+          "bg": [
+            255,
+            255,
+            255,
+            1
+          ]
+        }
+      ]
+    }
+  }
+}

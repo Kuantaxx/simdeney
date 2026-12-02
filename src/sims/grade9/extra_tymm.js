@@ -3077,7 +3077,7 @@ export const GRADE9_EXTRA_TYMM = [
       'Kütle m’yi değiştirdiğinizde plato uzunluklarının kütleyle doğru orantılı uzadığını doğrulayın.'
     ],
     misconception: 'Hâl değişimi sırasında maddeye ısı verilmesine rağmen sıcaklık artmadığı için iç enerjinin değişmediği sanılır; oysa alınan ısı moleküller arası bağları koparmaya (potansiyel enerjiye) harcanır ve iç enerji artar.',
-    boundary: 'Saf su için 1 atm ve sabit öz ısılar kabul edilir. Model, −20 °C buzdan başlayıp 200 °C buhar sınırında veya 1800 kJ enerji sınırında durur. Kap ve faz hacimleri şematiktir.',
+    boundary: 'Saf su için 1 atm ve sabit öz ısılar kabul edilir. Model, −20 °C buzdan başlayıp seçilen kütleye bağlı olarak 200 °C buhar sınırında durur. Kap ve faz hacimleri şematiktir.',
     legend: [
       { color: PALETTE.cyan, label: 'Katı (Buz)' },
       { color: PALETTE.blue, label: 'Sıvı (Su)' },
@@ -3085,7 +3085,7 @@ export const GRADE9_EXTRA_TYMM = [
     ],
     controls: [
       { id: 'mass', label: 'Su / Buz Kütlesi', min: 0.2, max: 1.5, step: 0.1, default: 0.5, unit: 'kg' },
-      { id: 'qKJ', label: 'Hedef Isı', min: 0, max: 1800, step: 1, default: 240, unit: 'kJ' }
+      { id: 'qKJ', label: 'Hedef Isı', min: 0, max: 5000, step: 1, default: 240, unit: 'kJ' }
     ],
     presets: [
       { label: 'Erime (0 °C)', values: { mass: 0.5, qKJ: 105 } },

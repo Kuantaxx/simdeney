@@ -1,0 +1,315 @@
+{
+  "fpsDivergences": [
+    {
+      "simId": "SIM_070",
+      "code": "FİZ.11.2.9",
+      "title": "Manyetik Alanda Motor Torku",
+      "metric": "Anlık Tork",
+      "val30": "1.562",
+      "val144": "1.625",
+      "relErrPct": 3.877
+    }
+  ],
+  "boundaryErrors": [],
+  "deadControlTriage": [
+    {
+      "simId": "SIM_004",
+      "code": "FİZ.9.1.4",
+      "ctrlId": "beamTeV",
+      "label": "Çarpışma Enerjisi",
+      "status": "UNUSED_ANYWHERE"
+    },
+    {
+      "simId": "SIM_004",
+      "code": "FİZ.9.1.4",
+      "ctrlId": "radarKm",
+      "label": "Radar Menzili",
+      "status": "UNUSED_ANYWHERE"
+    },
+    {
+      "simId": "SIM_004",
+      "code": "FİZ.9.1.4",
+      "ctrlId": "shieldCm",
+      "label": "Kurşun Zırh Kalınlığı",
+      "status": "UNUSED_ANYWHERE"
+    },
+    {
+      "simId": "SIM_008",
+      "code": "FİZ.9.2.4",
+      "ctrlId": "viewMode",
+      "label": "Gösterim",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_015",
+      "code": "FİZ.9.3.4",
+      "ctrlId": "fluidRho",
+      "label": "Barometre Sıvısı",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_022",
+      "code": "FİZ.9.4.4",
+      "ctrlId": "m1",
+      "label": "Sıcak Cisim Kütlesi",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_022",
+      "code": "FİZ.9.4.4",
+      "ctrlId": "m2",
+      "label": "Soğuk Su Kütlesi",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_022",
+      "code": "FİZ.9.4.4",
+      "ctrlId": "c1",
+      "label": "Sıcak Madde",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_034",
+      "code": "FİZ.10.2.1",
+      "ctrlId": "theta",
+      "label": "Çekme Açısı",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_034",
+      "code": "FİZ.10.2.1",
+      "ctrlId": "mu",
+      "label": "Sürtünme Katsayısı",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_042",
+      "code": "FİZ.10.3.4",
+      "ctrlId": "R1",
+      "label": "1. Direnç",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_042",
+      "code": "FİZ.10.3.4",
+      "ctrlId": "R2",
+      "label": "2. Direnç",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_042",
+      "code": "FİZ.10.3.4",
+      "ctrlId": "R3",
+      "label": "3. Direnç",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_046",
+      "code": "FİZ.10.3.7",
+      "ctrlId": "fault",
+      "label": "Yalıtım Arızası",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_046",
+      "code": "FİZ.10.3.7",
+      "ctrlId": "ground",
+      "label": "Topraklama",
+      "status": "UNUSED_ANYWHERE"
+    },
+    {
+      "simId": "SIM_046",
+      "code": "FİZ.10.3.7",
+      "ctrlId": "rcd",
+      "label": "Kaçak Akım Rölesi",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_061",
+      "code": "FİZ.11.1.7",
+      "ctrlId": "muS",
+      "label": "Sürtünme Katsayısı",
+      "status": "UNUSED_ANYWHERE"
+    },
+    {
+      "simId": "SIM_066",
+      "code": "FİZ.11.2.5",
+      "ctrlId": "angleDeg",
+      "label": "Pusula Açısı",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_078",
+      "code": "FİZ.11.3.3",
+      "ctrlId": "rayMode",
+      "label": "Özel Işın",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_090",
+      "code": "FİZ.12.1.4",
+      "ctrlId": "impactB",
+      "label": "Sapma Mesafesi (b)",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_093",
+      "code": "FİZ.12.2.1",
+      "ctrlId": "cekme",
+      "label": "Ek Kuvvet",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "ctrlId": "viewMode",
+      "label": "Görünüm Modu",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "ctrlId": "rPct",
+      "label": "Kırmızı Şiddet",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "ctrlId": "gPct",
+      "label": "Yeşil Şiddet",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "ctrlId": "bPct",
+      "label": "Mavi Şiddet",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_108",
+      "code": "FİZ.12.4.3",
+      "ctrlId": "engelKonum",
+      "label": "Engel Konumu",
+      "status": "VISUAL_OR_MODE_ONLY"
+    },
+    {
+      "simId": "SIM_114",
+      "code": "FİZ.12.4.9",
+      "ctrlId": "lambda0",
+      "label": "Durgun Çizgi (λ_0)",
+      "status": "VISUAL_OR_MODE_ONLY"
+    }
+  ],
+  "probeIssues": [],
+  "untracked3D": [
+    {
+      "simId": "SIM_004",
+      "code": "FİZ.9.1.4",
+      "untrackedCalls": 9,
+      "totalNewCalls": 34
+    },
+    {
+      "simId": "SIM_008",
+      "code": "FİZ.9.2.4",
+      "untrackedCalls": 1,
+      "totalNewCalls": 13
+    },
+    {
+      "simId": "SIM_018",
+      "code": "FİZ.9.3.7",
+      "untrackedCalls": 12,
+      "totalNewCalls": 16
+    },
+    {
+      "simId": "SIM_032",
+      "code": "FİZ.10.1.6",
+      "untrackedCalls": 1,
+      "totalNewCalls": 8
+    },
+    {
+      "simId": "SIM_033",
+      "code": "FİZ.10.1.6-eğik",
+      "untrackedCalls": 1,
+      "totalNewCalls": 11
+    },
+    {
+      "simId": "SIM_060",
+      "code": "FİZ.11.1.6",
+      "untrackedCalls": 1,
+      "totalNewCalls": 16
+    },
+    {
+      "simId": "SIM_091",
+      "code": "FİZ.12.1.5",
+      "untrackedCalls": 1,
+      "totalNewCalls": 13
+    },
+    {
+      "simId": "SIM_103",
+      "code": "FİZ.12.3.5",
+      "untrackedCalls": 3,
+      "totalNewCalls": 15
+    },
+    {
+      "simId": "SIM_112",
+      "code": "FİZ.12.4.7",
+      "untrackedCalls": 2,
+      "totalNewCalls": 11
+    }
+  ],
+  "rigsAudit": [
+    {
+      "file": "src/core/rigs3d_g10.js",
+      "untrackedLinesCount": 2,
+      "sampleLines": [
+        1137,
+        1422
+      ]
+    },
+    {
+      "file": "src/core/rigs3d_g11.js",
+      "untrackedLinesCount": 2,
+      "sampleLines": [
+        740,
+        853
+      ]
+    },
+    {
+      "file": "src/core/rigs3d_g12.js",
+      "untrackedLinesCount": 2,
+      "sampleLines": [
+        1589,
+        1590
+      ]
+    },
+    {
+      "file": "src/core/rigs3d_g9.js",
+      "untrackedLinesCount": 3,
+      "sampleLines": [
+        915,
+        1176,
+        1275
+      ]
+    }
+  ],
+  "missionBrokenRefs": [],
+  "sandboxChecks": [
+    {
+      "check": "Sandbox MNA Seri Devre (12V, 10+20 ohm)",
+      "I_exp": 0.4,
+      "fault": false
+    },
+    {
+      "check": "Sandbox Wien 5800K",
+      "peakNm": 499.61585431034484,
+      "expectedNm": 499.61585431034484
+    },
+    {
+      "check": "Sandbox Fotoelektrik 400nm Na",
+      "ekMax_eV": 0.81960495,
+      "expected": 0.81960495
+    }
+  ]
+}

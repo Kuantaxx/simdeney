@@ -376,7 +376,7 @@ export function solveWaterPhase(massKg, qKJ) {
   const Q3 = m * cWater * 100;   // 0 -> 100
   const Q4 = m * Lv;             // boiling at 100
 
-  const limitKJ = Math.min(1800, (Q1 + Q2 + Q3 + Q4 + 100 * m * cSteam) / 1000);
+  const limitKJ = (Q1 + Q2 + Q3 + Q4 + 100 * m * cSteam) / 1000;
   const heatKJ = clamp(qKJ, 0, limitKJ);
   const Q = heatKJ * 1000;
 

@@ -840,7 +840,7 @@ export const GRADE10_KINEMATICS = [
   },
 
   /* =========================================================================
-   * FİZ.10.1.6 — İki Boyutta Sabit İvmeli Hareket: Yatay Atış & Serbest Düşme
+   * FİZ.10.1.6 — İki Boyutta Sabit İvmeli Hareket (Yatay Atış)
    * ========================================================================= */
   {
     code: 'FİZ.10.1.6',
@@ -848,7 +848,7 @@ export const GRADE10_KINEMATICS = [
     theme: 'Kuvvet ve Hareket',
     mode: '2d',
     supports3D: true,
-    title: 'Yatay Atış Hareketi',
+    title: 'Yatay Atış (İki Boyutta Sabit İvmeli Hareket)',
     skill: 'FBAB • İki Boyutta Hareketin Bağımsızlığı',
     outcome: 'Yatay atış hareketini yatayda sabit hızlı ve düşeyde serbest düşme hareketlerinin bileşimi olarak modeller.',
     context: 'Aynı yükseklikten biri yatay v_0x hızıyla fırlatılan (A), diğeri serbest bırakılan (B) iki kürenin her an aynı yatay hizada kaldığını ve yere aynı anda ulaştığını kanıtlamak.',

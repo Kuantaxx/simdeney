@@ -940,7 +940,7 @@ export const GRADE10_EXTRA_TYMM = [
       question: '10 kW gücündeki bir kule vinç, 500 kg kütleli bir yükü sabit hızla 20 m yüksekliğe kaç saniyede çıkarır? (g = 10 m/s^2 alınız)',
       options: ['5 s', '10 s', '20 s', '25 s'],
       correct: 1,
-      explanation: '500 kg kütleli yükün ağırlığı 5000 N olup 20 m yükseltildiğinde 5000 · 20 = 100 000 J (100 kJ) potansiyel enerji kazanır. Saniyede 10 kJ iş yapan 10 kW gücündeki motor bu işlemi 100 / 10 = 10 s içinde tamamlar.'
+      explanation: '500 kg kütleli yükün ağırlığı 5000 N olup 20 m yükseltildiğinde 5000 · 20 = 100 000 J (100 kJ) potansiyel enerji kazanır. Saniyede 10 kJ iş yapan 10 kW gücündeki motor bu işlemi 100 / 10 = 10 s içinde tamamlar. (Not: Simülasyon sahnesi g = 9,81 m/s² ile çalıştığından gerçek süre ≈ 9,81 s ölçülür.)'
     },
     onControlChange(state) {
       state.simT = 0;

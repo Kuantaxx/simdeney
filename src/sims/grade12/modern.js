@@ -1450,9 +1450,9 @@ export const GRADE12_MODERN = [
         default: '2pz',
         options: [
           { value: '1s', label: '1s (Küresel)' },
-          { value: '2pz', label: '2p_z (Çift Lob)' },
-          { value: '3dz2', label: '3d_z² (Halka ve Lob)' },
-          { value: '3dxy', label: '3d_xy (Yonca)' }
+          { value: '2pz', label: '2pz (Çift Lob)' },
+          { value: '3dz2', label: '3dz² (Halka ve Lob)' },
+          { value: '3dxy', label: '3dxy (Yonca)' }
         ]
       },
       { id: 'spinSpeed', label: 'Görünüm Dönüş Hızı', min: 0.0, max: 1.5, step: 0.1, default: 0.4, unit: 'rad/s' }
@@ -1675,7 +1675,7 @@ export const GRADE12_MODERN = [
       }));
       const points = new THREE.Points(ptsGeo, ptsMat);
       cloudGroup.add(points);
-      const readout=addInstrumentDisplay(vp,vp.simRoot,[0,4.62,-0.59],2.08,0.55);
+      const readout=addInstrumentDisplay(vp,vp.simRoot,[0,4.62,-0.59],2.48,0.58);
       return { cloudGroup, ptsGeo, orbital: state.orbital, readout };
     },
     update3D(vp, ctx3D, state) {
@@ -1693,11 +1693,11 @@ export const GRADE12_MODERN = [
       const meta=ORBITALS[state.orbital] || ORBITALS['1s'];
       ctx3D.readout?.paint(state.orbital, g=>{
         g.fillStyle='#e7f8ff';
-        g.font='650 40px system-ui';
-        g.fillText('Elektron olasılık yoğunluğu',24,60);
+        g.font='650 34px system-ui';
+        g.fillText('Elektron olasılık yoğunluğu',24,58);
         g.fillStyle='#a0e2ee';
-        g.font='500 34px system-ui';
-        g.fillText(`n = ${meta.n}   ℓ = ${meta.l}   ·   ${meta.nodes} düğüm yüzeyi`,24,111);
+        g.font='500 30px system-ui';
+        g.fillText(`n = ${meta.n}   ℓ = ${meta.l}   ·   ${meta.nodes} düğüm yüzeyi`,24,109);
       });
     },
     measure(state) {

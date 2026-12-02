@@ -175,6 +175,7 @@ export class LabCanvas2D {
     this.showRuler = false;
     this.showProtractor = false;
     this.theme = 'midnight';
+    this.reducedMotion = Boolean(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
     // Interactive Zoom & Pan state
     this.zoom = 1.0;
@@ -2101,16 +2102,16 @@ export class LabCanvas2D {
     ctx.arc(p.x, p.y + r * 0.18, 3.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Fit the value to the width of the lower dial, including on narrow screens.
+    // Fit both numeric readout and gauge title cleanly in the lower dial (never colliding with needle sweep).
     ctx.fillStyle = this.colors.text;
-    const valueSize = clamp(r * 0.37, 8, 11.5);
+    const valueSize = clamp(r * 0.34, 8, 11);
     ctx.font = `700 ${valueSize}px "JetBrains Mono", monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`${Number(value).toFixed(1)} ${unit}`, p.x, p.y + r * 0.56, r * 1.55);
+    ctx.fillText(`${Number(value).toFixed(1)} ${unit}`, p.x, p.y + r * 0.44, r * 1.55);
 
     ctx.fillStyle = this.colors.textMuted;
-    drawRichText(ctx, label, p.x, p.y - r * 0.16, clamp(r * 0.37, 8, 10), '700', 'center');
+    drawRichText(ctx, label, p.x, p.y + r * 0.72, clamp(r * 0.28, 7.5, 9.5), '700', 'center');
     ctx.restore();
   }
 

@@ -1,8 +1,8 @@
 import { drawApparatusBench } from './sandbox_apparatus.js';
 
 // Constant-property classroom values. Temperatures are in °C, masses in kg, and conductances in W/K.
-// OpenStax University Physics Vol. 2, sections 1.4–1.5.
-const WATER_C = 4186;
+// Matches CONST.c_water in src/core/math.js (4184 J/(kg·K)).
+const WATER_C = 4184;
 const ICE_FUSION = 334000;
 const WATER_VAPORIZATION = 2256000;
 const BOILING_POINT = 100;

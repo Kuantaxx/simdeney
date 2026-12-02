@@ -162,7 +162,7 @@ const SM_PARTICLES = {
       { sym: 'd', q: -1 / 3, colorCharge: '#3b82f6' }
     ],
     chargeStr: '+1 e',
-    massMeV: 938.3,
+    massMeV: 938.272,
     spin: '1/2',
     force: 'Güçlü Nükleer (Gluon)'
   },
@@ -281,7 +281,7 @@ export const GRADE12_EXTRA_TYMM = [
       question: '6 m uzunluğundaki kütlesi ihmal edilen bir kirişin uçlarında iki destek vardır. Sol destekten 2 m uzağa 30 kg kütle konursa sağ desteğin tepki kuvveti N_2 kaç N olur? (g ≈ 10 m/s²)',
       options: ['100 N', '150 N', '200 N', '300 N'],
       correct: 0,
-      explanation: 'Sol desteğe göre tork dengesinden sağ destek tepkisi 100 N, kuvvet dengesinden sol destek tepkisi 200 N olur.'
+      explanation: 'Sol desteğe göre tork dengesinden sağ destek tepkisi 100 N, kuvvet dengesinden sol destek tepkisi 200 N olur. (Not: Simülasyon sahnesi laboratuvar standardı g = 9,81 m/s² ile ölçtüğü için gerçek okumada ~%1,9 küçük fark oluşur.)'
     },
     init(state) {
       state.beamLen = 6.0;
@@ -1735,7 +1735,7 @@ export const GRADE12_EXTRA_TYMM = [
       question: 'Sürtünme katsayısı μ_k = 0,25 olan yatay zeminde 10 m/s hızla kaymaya başlayan bir bloğun durma mesafesi kaç metredir? (g ≈ 10 m/s²)',
       options: ['10 m', '20 m', '25 m', '40 m'],
       correct: 1,
-      explanation: 'Durma mesafesi ilk hızın karesiyle doğru, sürtünme katsayısıyla ters orantılıdır; verilen değerler için 20 m bulunur.'
+      explanation: 'Durma mesafesi ilk hızın karesiyle doğru, sürtünme katsayısıyla ters orantılıdır; verilen değerler için 20 m bulunur. (Not: Simülasyon sahnesi laboratuvar standardı g = 9,81 m/s² ile çalıştığı için sahne ölçümü ≈ 20,4 m çıkar.)'
     },
     init(state) {
       state.tSlide = 0;
@@ -4197,7 +4197,7 @@ export const GRADE12_EXTRA_TYMM = [
     },
     measure(state) {
       const p = this._particle(state);
-      const masses = [0.511, 139.6, 938.3, 939.6, 125100];
+      const masses = [0.511, 139.6, 938.272, 939.565, 125100];
       const keys = ['electron', 'pion', 'proton', 'neutron', 'bosons'];
       const idx = Math.max(1, keys.indexOf(state.particle) + 1);
       const logs = masses.map((m) => Math.log10(m));
@@ -4625,7 +4625,7 @@ export const GRADE12_EXTRA_TYMM = [
       'c) Çıkarım Yapma: Hubble sabiti H_0 değerini değiştirerek uzayın genişleme hızı ile Hubble zamanı (1/H₀) arasındaki ters orantıyı genelleştirin.'
     ],
     misconception: 'Galaksilerin sabit bir uzay içinde Samanyolu’ndan dışarı doğru fırlatıldığı düşünülür; oysa genişleyen şey uzay dokusunun kendisidir ve her galaksi diğerlerini uzaklaşıyor görür.',
-    boundary: 'Yakın evren için v = H₀d ve z ≈ v/c yaklaşımı kullanılır. Hubble zamanı 1/H₀ bir genişleme zaman ölçeğidir. Galaksi konumları ve dalga sayısı görsel olarak ölçeklenmiştir.',
+    boundary: 'Kozmolojik uzaklaşma hızı v = H₀d ve özel göreli boyuna Doppler formülü z = √((1 + β)/(1 − β)) − 1 (β = v/c) kullanılır; düşük hızlarda (v ≪ c) z ≈ v/c ile örtüşür. Galaksi konumları görsel olarak ölçeklenmiştir.',
     legend: [
       { color: PALETTE.cyan, label: 'Samanyolu (Gözlemci)' },
       { color: PALETTE.red, label: 'Hedef Galaksi' },
@@ -4655,7 +4655,8 @@ export const GRADE12_EXTRA_TYMM = [
     },
     _redshift(state) {
       const vKms = state.H0 * state.dMpc;
-      const z = vKms * 1000 / CONST.c;
+      const beta = clamp(vKms * 1000 / CONST.c, -0.9999, 0.9999);
+      const z = Math.sqrt((1 + beta) / (1 - beta)) - 1;
       return { vKms, z, lambdaObs: state.lambda0 * (1 + z) };
     },
     _photonPhase(state, z, fraction) {
