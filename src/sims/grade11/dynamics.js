@@ -4,6 +4,7 @@
  */
 import { CONST, clamp, deg2rad, rad2deg, fmt, solveDryFriction } from '../../core/math.js';
 import { PALETTE } from '../../core/canvas2d.js';
+import { addInstrumentDisplay, pbrMat } from '../../core/rigs3d_helpers.js';
 
 /* ============================================================================
  * PhET-Grade Laboratory Apparatus Helpers (Grade 11 Dynamics)
@@ -1251,25 +1252,31 @@ export const GRADE11_DYNAMICS = [
       }
     },
     render2D(lab, st) {
-      lab.setView(0, 0, 12.5);
+      const portrait = lab.width - lab.insets.left - lab.insets.right < 560;
+      if (portrait) lab.setView(0, -0.35, 9.7, 'm', 11.1);
+      else lab.setView(0.65, 0, 12.5, 'm', 9.15);
       const ctx = lab.ctx;
-      const c = lab.colors;
 
       const p0 = lab.toScreen(0, 0);
       const rPx = st.r * lab.scale;
 
-      // Machined brushed-aluminum turntable platter
+      // Top view of the instrument mounted to a square case with visible screws.
+      lab.drawCircuitPanel(-4.32, 4.32, 4.32, -4.32);
       const diskR = 4.0 * lab.scale;
       ctx.save();
+      ctx.fillStyle = lab.isDark ? '#070f19' : '#344754';
+      ctx.beginPath();
+      ctx.arc(p0.x, p0.y, diskR + clamp(diskR * 0.035, 2, 10), 0, Math.PI * 2);
+      ctx.fill();
       const platterGrad = ctx.createRadialGradient(p0.x - diskR * 0.25, p0.y - diskR * 0.25, diskR * 0.08, p0.x, p0.y, diskR);
       if (lab.isDark) {
-        platterGrad.addColorStop(0, 'rgba(71, 85, 105, 0.58)');
-        platterGrad.addColorStop(0.65, 'rgba(30, 41, 59, 0.68)');
-        platterGrad.addColorStop(1, 'rgba(15, 23, 42, 0.82)');
+        platterGrad.addColorStop(0, '#3f5664');
+        platterGrad.addColorStop(0.65, '#253b4a');
+        platterGrad.addColorStop(1, '#162838');
       } else {
-        platterGrad.addColorStop(0, 'rgba(248, 250, 252, 0.90)');
-        platterGrad.addColorStop(0.7, 'rgba(226, 232, 240, 0.85)');
-        platterGrad.addColorStop(1, 'rgba(148, 163, 184, 0.72)');
+        platterGrad.addColorStop(0, '#f0fafb');
+        platterGrad.addColorStop(0.7, '#d1dfe5');
+        platterGrad.addColorStop(1, '#9eafb9');
       }
       ctx.fillStyle = platterGrad;
       ctx.beginPath();
@@ -1277,15 +1284,27 @@ export const GRADE11_DYNAMICS = [
       ctx.fill();
 
       // Machined outer bezel ring & concentric lathe rings
-      ctx.strokeStyle = lab.isDark ? 'rgba(148, 163, 184, 0.55)' : 'rgba(71, 85, 105, 0.5)';
-      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = lab.isDark ? '#718e9d' : '#627e89';
+      ctx.lineWidth = clamp(diskR * 0.012, 1.5, 3.2);
       ctx.stroke();
 
-      ctx.strokeStyle = lab.isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.07)';
+      ctx.strokeStyle = lab.isDark ? '#637b88' : '#8ba6b2';
       ctx.lineWidth = 1;
       for (const ringW of [1.0, 2.0, 3.0]) {
         ctx.beginPath();
         ctx.arc(p0.x, p0.y, ringW * lab.scale, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Radial graduation marks on the edge leave the moving puck area clear.
+      for (let i = 0; i < 48; i++) {
+        const a = i * Math.PI / 24;
+        const inner = diskR * (i % 4 === 0 ? 0.917 : 0.95);
+        const outer = diskR * 0.984;
+        ctx.lineWidth = i % 4 === 0 ? 1.5 : 0.8;
+        ctx.beginPath();
+        ctx.moveTo(p0.x + Math.cos(a) * inner, p0.y + Math.sin(a) * inner);
+        ctx.lineTo(p0.x + Math.cos(a) * outer, p0.y + Math.sin(a) * outer);
         ctx.stroke();
       }
 
@@ -1320,7 +1339,7 @@ export const GRADE11_DYNAMICS = [
       } else {
         // Short broken cord stub from center
         lab.drawCord(0, 0, Math.cos(st.angle) * 0.45, Math.sin(st.angle) * 0.45, PALETTE.red);
-        lab.queueLabel('İp Koptu: Teğet Hareket', 0, -4.3, { color: PALETTE.red });
+        lab.queueLabel('İp koptu · Teğet hareket', 0, portrait ? 4.67 : 4.37, { color: PALETTE.red });
       }
 
       // Machined brass central spindle & bearing collar
@@ -1368,7 +1387,11 @@ export const GRADE11_DYNAMICS = [
 
       // Live centripetal force analog dynamometer outside turntable
       const fmNow = isCut ? 0 : st.m * st.omega * st.omega * st.r;
-      lab.drawAnalogGauge(4.9, 2.35, 0.82, fmNow, 150, 'F_m', 'N', PALETTE.red, false);
+      if (portrait) {
+        lab.queueLabel(`Merkezcil kuvvet ${fmt(fmNow, 1)} N`, 0, -4.82, { color: PALETTE.red });
+      } else {
+        lab.drawAnalogGauge(5.20, 2.35, 0.74, fmNow, 150, 'F_m', 'N', PALETTE.red, false);
+      }
 
       if (!isCut) {
         lab.registerHandle('orbit_r', st.x, st.y, (wx, wy) => {
@@ -1412,12 +1435,38 @@ export const GRADE11_DYNAMICS = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([0, 6.2, 6.4], [0, 0, 0]);
-      const table = new THREE.Mesh(
-        vp.track(new THREE.CylinderGeometry(4.2, 4.2, 0.14, 48)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 }))
-      );
-      table.position.y = -0.07;
+      vp.setCamera([0, 11.8, 7.7], [0, 0.05, 0], 1.08);
+      const deck = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(7.8, 7.8, 0.24, 96)), pbrMat(vp, 'darkSteel', 0x284756));
+      deck.position.y = -0.125;
+      deck.receiveShadow = true;
+      const turntable = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(4.14, 4.14, 0.024, 72)), pbrMat(vp, 'steel', 0x3e6574));
+      turntable.position.y = -0.012;
+      turntable.receiveShadow = true;
+      const graduationMat = vp.track(new THREE.LineBasicMaterial({ color: 0x8ea8b5, transparent: true, opacity: 0.74 }));
+      const tickPoints = [];
+      for (let i = 0; i < 72; i++) {
+        const angle = i * Math.PI / 36;
+        const inner = i % 6 === 0 ? 3.79 : 3.93;
+        tickPoints.push(new THREE.Vector3(inner * Math.cos(angle), 0.012, inner * Math.sin(angle)),
+          new THREE.Vector3(4.10 * Math.cos(angle), 0.012, 4.10 * Math.sin(angle)));
+      }
+      const ticks = new THREE.LineSegments(vp.track(new THREE.BufferGeometry().setFromPoints(tickPoints)), graduationMat);
+      const ref = new THREE.Mesh(vp.track(new THREE.RingGeometry(4.11, 4.16, 72)),
+        vp.track(new THREE.MeshBasicMaterial({ color: 0x83b2bf, side: THREE.DoubleSide })));
+      ref.rotation.x = -Math.PI / 2;
+      ref.position.y = 0.014;
+      const orbit = new THREE.Mesh(vp.track(new THREE.RingGeometry(0.987, 1.013, 72)),
+        vp.track(new THREE.MeshBasicMaterial({ color: 0x7cdeea, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })));
+      orbit.rotation.x = -Math.PI / 2;
+      orbit.position.y = 0.018;
+      const trailPositions = new Float32Array(90 * 3);
+      const trailGeo = vp.track(new THREE.BufferGeometry());
+      trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+      const trail = new THREE.Line(trailGeo, vp.track(new THREE.LineBasicMaterial({ color: 0xffbf66 })));
+      trail.frustumCulled = false;
+      trailGeo.setDrawRange(0, 0);
+      const readout = addInstrumentDisplay(vp, vp.simRoot, [0, 0.32, -4.92], 3.7, 1.05);
+      vp.simRoot.add(deck, turntable, ticks, ref, orbit, trail);
       const spindle = new THREE.Mesh(
         vp.track(new THREE.CylinderGeometry(0.14, 0.18, 0.5, 20)),
         vp.track(new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.6, roughness: 0.3 }))
@@ -1435,8 +1484,13 @@ export const GRADE11_DYNAMICS = [
       const cord = new THREE.Line(cordGeo, cordMat);
       const vArrow = vp.makeArrow3D(0x10b981, 0.032);
       const fArrow = vp.makeArrow3D(0xef4444, 0.032);
-      vp.simRoot.add(table, spindle, puck, cord);
-      return { puck, cord, cordGeo, vArrow, fArrow };
+      puck.castShadow = true;
+      const puckRing = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.22, 0.025, 10, 32)), pbrMat(vp, 'brass'));
+      puckRing.position.y = 0.111;
+      puckRing.rotation.x = Math.PI / 2;
+      puck.add(puckRing);
+      vp.simRoot.add(spindle, puck, cord);
+      return { puck, cord, cordGeo, vArrow, fArrow, orbit, trailGeo, readout };
     },
     update3D(vp, ctx, st) {
       if (!ctx || !ctx.puck) return;
@@ -1445,6 +1499,26 @@ export const GRADE11_DYNAMICS = [
       const pz = -st.y;
       ctx.puck.position.set(px, 0.12, pz);
       ctx.cord.visible = !isCut;
+      ctx.orbit.scale.set(st.r, st.r, 1);
+      ctx.orbit.visible = !isCut;
+      const trace = st.trail || [];
+      const positions = ctx.trailGeo.attributes.position;
+      trace.forEach((point, i) => positions.setXYZ(i, point.x, 0.030, -point.y));
+      positions.needsUpdate = true;
+      ctx.trailGeo.setDrawRange(0, isCut ? trace.length : 0);
+      const speed = fmt(Math.hypot(st.vx, st.vy), 2);
+      const force = fmt(isCut ? 0 : st.m * st.r * st.omega ** 2, 2);
+      ctx.readout.paint(isCut + '|' + speed + '|' + force, g => {
+        g.textAlign = 'left';
+        g.font = '700 35px system-ui';
+        g.fillStyle = '#e3f9fb';
+        g.fillText(isCut ? 'Teğet hareket' : 'Düzgün çembersel hareket', 21, 49);
+        g.font = '650 33px system-ui';
+        g.fillStyle = '#a5e7f4';
+        g.fillText('Sürat  ' + speed + ' m/s', 21, 102);
+        g.textAlign = 'right';
+        g.fillText('Kuvvet  ' + force + ' N', 490, 102);
+      });
       if (!isCut) {
         const pos = ctx.cordGeo.attributes.position;
         pos.setXYZ(0, 0, 0.18, 0);

@@ -2,8 +2,9 @@
  * 9. Sınıf Fizik — Akışkanlar (Katı Basıncı, Sıvı Basıncı, Açık Hava, Arşimet, Bernoulli)
  * TYMM: FİZ.9.3.1, FİZ.9.3.2, FİZ.9.3.4, FİZ.9.3.5, FİZ.9.3.7
  */
-import { CONST, clamp, deg2rad, lerp, fmt } from '../../core/math.js';
+import { CONST, clamp, deg2rad, lerp, fmt, barometerColumn } from '../../core/math.js';
 import { PALETTE } from '../../core/canvas2d.js';
+import { addBench, addBeakerWithFluid, addInstrumentDisplay, customMat, makeHelixSpring, orientCylinderSegment, pbrMat } from '../../core/rigs3d_helpers.js';
 
 const VENTURI_INLET_DIAMETER = 0.20;
 const WATER_VAPOR_PRESSURE_20C = 2340; // Pa, absolute
@@ -621,8 +622,13 @@ export const GRADE9_FLUIDS = [
 
       lab.drawAnalogGauge(gaugeX, gaugeY, 1.32, pLiquid / 1000, maxGaugeKPa, 'P_sıvı', 'kPa', PALETTE.red, false);
 
-      lab.queueLabel(`Derinlik: ${fmt(state.depth, 2)} m`, probeX + 0.9, (surfaceY + probeY) * 0.5, { color: PALETTE.amber });
-      lab.queueLabel(`Sıvı Basıncı: ${fmt(pLiquid / 1000, 2)} kPa`, probeX, probeY - 0.75, { color: PALETTE.red });
+      if (lab.scale < 27) {
+        lab.queueLabel(`Sonda · ${fmt(state.depth, 2)} m · ${fmt(pLiquid / 1000, 2)} kPa`,
+          0, baseBottom - 0.70, { color: PALETTE.amber });
+      } else {
+        lab.queueLabel(`Derinlik: ${fmt(state.depth, 2)} m`, probeX + 0.9, (surfaceY + probeY) * 0.5, { color: PALETTE.amber });
+        lab.queueLabel(`Sıvı basıncı: ${fmt(pLiquid / 1000, 2)} kPa`, probeX, probeY - 0.75, { color: PALETTE.red });
+      }
 
       // Draggable pressure probe handle (snapped inside the 4 communicating vessels so it never reads liquid pressure in empty air)
       lab.registerHandle('depthProbe', probeX, probeY, (wx, wy) => {
@@ -742,8 +748,7 @@ export const GRADE9_FLUIDS = [
       const ctx = lab.ctx;
       const c = lab.colors;
 
-      const P0 = CONST.P_atm * Math.exp(-state.altitude / 8400);
-      const hMeters = P0 / (state.fluidRho * CONST.g); // ~0.76 m for Hg, ~10.33 m for water
+      const { pressure: P0, height: hMeters } = barometerColumn(state);
       const tiltRad = deg2rad(state.tiltDeg);
       const tubeLenM = 1.15; // 115 cm glass tube (accommodates 76 cm Hg tilted up to 45 deg = 107.5 cm)
       const colLenM = Math.min(tubeLenM, hMeters / Math.cos(tiltRad));
@@ -961,10 +966,8 @@ export const GRADE9_FLUIDS = [
       }
     },
     measure(state) {
-      const P0 = CONST.P_atm * Math.exp(-state.altitude / 8400);
-      const hMeters = P0 / (state.fluidRho * CONST.g);
-      const tiltRad = deg2rad(state.tiltDeg);
-      const colLenCm = (hMeters / Math.cos(tiltRad)) * 100;
+      const { pressure: P0, height: hMeters, length } = barometerColumn(state);
+      const colLenCm = length * 100;
       return {
         metrics: [
           { label: 'Açık Hava Basıncı', value: fmt(P0 / 1000, 2), unit: 'kPa' },
@@ -983,7 +986,7 @@ export const GRADE9_FLUIDS = [
           yMin: 50,
           yMax: 105,
           color: PALETTE.blue,
-          curveFn: (z) => (CONST.P_atm * Math.exp(-z / 8400)) / 1000,
+          curveFn: (altitude) => barometerColumn({ ...state, altitude }).pressure / 1000,
           point: { x: state.altitude, y: P0 / 1000 }
         }
       };
@@ -1335,85 +1338,152 @@ export const GRADE9_FLUIDS = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([4.8, 3.5, 5.8], [0, 1.2, 0]);
+      vp.setCamera([2.7, 3.4, 7.1], [0, 1.55, 0]);
+      addBench(vp, 6.6, 2.65, 0);
+      const frame = pbrMat(vp, 'darkSteel');
+      const steel = pbrMat(vp, 'steel');
+      const brass = pbrMat(vp, 'brass');
+      const glass = customMat(vp, { color: 0x8bb9cd, transparent: true, opacity: 0.13, roughness: 0.13, depthWrite: false });
+      const liquid = customMat(vp, { color: 0x0ea5e9, transparent: true, opacity: 0.47, roughness: 0.08, depthWrite: false });
+      const meniscus = customMat(vp, { color: 0x69d6eb, transparent: true, opacity: 0.6, roughness: 0.06, depthWrite: false });
+      const box = (material, size, position, parent = vp.simRoot) => {
+        const m = new THREE.Mesh(vp.track(new THREE.BoxGeometry(...size)), material);
+        m.position.set(...position);
+        m.castShadow = !material.transparent;
+        m.receiveShadow = true;
+        parent.add(m);
+        return m;
+      };
 
-      // Glass water tank walls (translucent)
-      const tankMat = vp.track(new THREE.MeshStandardMaterial({
-        color: 0x94a3b8,
-        transparent: true,
-        opacity: 0.16,
-        roughness: 0.15,
-        metalness: 0.1,
-        depthWrite: false
-      }));
-      const tank = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3.2, 2.8, 2.4)), tankMat);
-      tank.position.set(0, 1.4, 0);
-      vp.simRoot.add(tank);
+      const tankX = -1.08;
+      const tankW = 2.85;
+      const tankD = 1.62;
+      const waterTop = 1.6;
+      const tankFloor = 0.19;
+      const tankTop = 1.92;
+      box(frame, [3.06, 0.16, 1.82], [tankX, 0.09, 0]);
+      box(glass, [tankW, 0.04, tankD], [tankX, tankFloor - 0.02, 0]);
+      for (const z of [-tankD / 2, tankD / 2]) {
+        box(glass, [tankW, tankTop - tankFloor, 0.035], [tankX, (tankTop + tankFloor) / 2, z]);
+        box(steel, [tankW + 0.07, 0.045, 0.06], [tankX, tankTop, z]);
+        for (const x of [tankX - tankW / 2, tankX + tankW / 2]) {
+          box(frame, [0.06, tankTop - 0.12, 0.06], [x, (tankTop + 0.12) / 2, z]);
+        }
+      }
+      for (const x of [tankX - tankW / 2, tankX + tankW / 2]) {
+        box(glass, [0.035, tankTop - tankFloor, tankD], [x, (tankTop + tankFloor) / 2, 0]);
+        box(steel, [0.06, 0.045, tankD], [x, tankTop, 0]);
+      }
+      const water = box(liquid, [tankW - 0.065, waterTop - tankFloor, tankD - 0.065], [tankX, (waterTop + tankFloor) / 2, 0]);
+      water.renderOrder = 1;
+      const surface = box(meniscus, [tankW - 0.068, 0.012, tankD - 0.068], [tankX, waterTop, 0]);
+      surface.renderOrder = 2;
 
-      // Liquid volume inside tank
-      const fluidMat = vp.track(new THREE.MeshStandardMaterial({
-        color: 0x06b6d4,
-        transparent: true,
-        opacity: 0.42,
-        roughness: 0.2,
-        depthWrite: false
-      }));
-      const fluid = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3.12, 2.1, 2.32)), fluidMat);
-      fluid.position.set(0, 1.05, 0);
-      vp.simRoot.add(fluid);
+      const cupX = 1.72;
+      const cupY = 0.08;
+      const cup = addBeakerWithFluid(vp, vp.simRoot, cupX, cupY, 0, 0.46, 1.34, 0x0ea5e9);
+      box(frame, [1.10, 0.08, 1.12], [cupX, cupY / 2, 0]);
+      const spoutStart = tankX + tankW / 2;
+      const spout = box(steel, [1.28, 0.045, 0.25], [(spoutStart + cupX) / 2 - 0.04, waterTop - 0.10, 0]);
+      spout.rotation.z = -0.14;
+      for (const z of [-0.125, 0.125]) {
+        const edge = box(steel, [1.28, 0.075, 0.028], [spout.position.x, spout.position.y + 0.045, z]);
+        edge.rotation.z = spout.rotation.z;
+      }
+      const drip = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.025, 0.025, 1, 10)), meniscus);
+      vp.simRoot.add(drip);
 
-      // Submerged/floating object block
-      const blockMat = vp.track(new THREE.MeshStandardMaterial({
-        color: 0xd97706,
-        roughness: 0.45,
-        metalness: 0.25
-      }));
-      const block = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1, 1, 1)), blockMat);
-      vp.simRoot.add(block);
-
-      // Force vectors: Weight G (down), Buoyancy Fk (up), Tension T (up)
-      const arrowG = vp.makeArrow3D(0xf97316, 0.04);
-      const arrowFk = vp.makeArrow3D(0x06b6d4, 0.04);
-      const arrowT = vp.makeArrow3D(0x10b981, 0.036);
-
-      return { fluidMat, block, blockMat, arrowG, arrowFk, arrowT };
+      const blockMat = pbrMat(vp, 'steel', 0x64748b);
+      const block = box(blockMat, [1, 1, 1], [tankX, waterTop + 0.4, 0]);
+      const badge = box(brass, [0.28, 0.10, 0.014], [0, 0, 0.507], block);
+      badge.castShadow = false;
+      const rack = new THREE.Group();
+      vp.simRoot.add(rack);
+      box(frame, [0.40, 0.08, 0.65], [tankX - 1.63, 0.04, -0.68], rack);
+      box(steel, [0.06, 3.65, 0.06], [tankX - 1.63, 1.86, -0.68], rack);
+      box(steel, [1.63, 0.06, 0.06], [tankX - 0.815, 3.62, -0.68], rack);
+      box(steel, [0.06, 0.06, 0.71], [tankX, 3.62, -0.325], rack);
+      const housing = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.11, 0.11, 0.6, 20, 1, true)), glass);
+      housing.position.set(tankX, 3.27, 0);
+      rack.add(housing);
+      box(brass, [0.23, 0.055, 0.23], [tankX, 3.58, 0], rack);
+      const spring = makeHelixSpring(vp, 9, 0.071, 0.012, 0xfbbf24);
+      rack.add(spring);
+      const cord = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.013, 0.013, 1, 10)), frame);
+      rack.add(cord);
+      const display = addInstrumentDisplay(vp, vp.simRoot, [1.55, 2.70, -0.38], 2.15, 0.82);
+      return {
+        tankX, tankFloor, waterTop, cup, cupX, cupY, water, surface, block, blockMat, rack, spring, cord, drip, display,
+        arrowG: vp.makeArrow3D(0xf97316, 0.04),
+        arrowFk: vp.makeArrow3D(0x06b6d4, 0.04),
+        arrowT: vp.makeArrow3D(0x10b981, 0.036),
+        arrowN: vp.makeArrow3D(0xa78bfa, 0.036)
+      };
     },
     update3D(vp, ctx, state) {
-      if (!ctx || !ctx.block) return;
-      const Vm3 = state.volL * 0.001;
-      const G = Vm3 * state.rhoObj * CONST.g;
-      const maxFloatFrac = state.rhoObj < state.rhoFluid ? state.rhoObj / state.rhoFluid : 1.0;
-      const subFrac = state.suspendMode === 'free'
-        ? maxFloatFrac
-        : Math.min(state.immersion / 100, maxFloatFrac);
-      const Fk = Vm3 * subFrac * state.rhoFluid * CONST.g;
-      const T = state.suspendMode === 'dynamo' ? Math.max(0, G - Fk) : 0;
-
-      // Fluid color by density
-      if (state.rhoFluid >= 1400) ctx.fluidMat.color.setHex(0x6366f1);
-      else if (state.rhoFluid >= 1200) ctx.fluidMat.color.setHex(0xf59e0b);
-      else ctx.fluidMat.color.setHex(0x06b6d4);
-
-      // Block size & color
-      const side = clamp(0.65 + state.volL * 0.14, 0.72, 1.22);
-      ctx.block.scale.set(side, side, side);
-      if (state.rhoObj < 900) ctx.blockMat.color.setHex(0xd97706);
-      else if (state.rhoObj <= 1200) ctx.blockMat.color.setHex(0x10b981);
-      else ctx.blockMat.color.setHex(0x64748b);
-
-      const waterTopY = 2.1;
-      let blockCY = waterTopY - subFrac * side + side * 0.5;
-      if (state.suspendMode === 'free' && state.rhoObj > state.rhoFluid) {
-        blockCY = side * 0.5 + 0.02; // rests on tank bottom
-      } else if (state.suspendMode === 'free' && state.rhoObj === state.rhoFluid) {
-        blockCY = 1.15; // suspended mid-fluid
+      if (!ctx?.block) return;
+      const volume = state.volL * 0.001;
+      const weight = volume * state.rhoObj * CONST.g;
+      const floatingFraction = Math.min(1, state.rhoObj / state.rhoFluid);
+      const suspended = state.suspendMode === 'dynamo';
+      const targetFraction = suspended ? Math.min(state.immersion / 100, floatingFraction) : floatingFraction;
+      const side = Math.cbrt(state.volL / 2) * 0.84;
+      const { tankX, tankFloor, waterTop } = ctx;
+      const sinks = state.rhoObj > state.rhoFluid;
+      let targetY = waterTop + (0.5 - targetFraction) * side;
+      if (suspended && state.immersion === 0) targetY += 0.26;
+      if (!suspended && sinks) targetY = tankFloor + side * 0.5;
+      if (!suspended && state.rhoObj === state.rhoFluid) targetY = (waterTop + tankFloor) / 2;
+      const u = clamp(state.settleU ?? 1, 0, 1);
+      const cy = suspended ? targetY : lerp(waterTop + side * 0.51, targetY, 1 - (1 - u) ** 3);
+      const subFraction = clamp((waterTop - (cy - side / 2)) / side, 0, 1);
+      const displaced = state.volL * subFraction;
+      const buoyancy = displaced * 0.001 * state.rhoFluid * CONST.g;
+      const tension = suspended ? Math.max(0, weight - buoyancy) : 0;
+      const normal = !suspended && sinks && cy - side / 2 <= tankFloor + 0.005 ? Math.max(0, weight - buoyancy) : 0;
+      const fluidColor = state.rhoFluid >= 1500 ? 0x6366f1 : state.rhoFluid <= 800 ? 0xeab308 : 0x0ea5e9;
+      ctx.water.material.color.setHex(fluidColor);
+      ctx.surface.material.color.setHex(fluidColor);
+      ctx.cup.fluidMat.color.setHex(fluidColor);
+      ctx.cup.fluid.visible = displaced > 0.005;
+      const receivedHeight = displaced / 4 * 1.16;
+      ctx.cup.fluid.position.y = ctx.cupY + 0.07 + receivedHeight * 0.5;
+      ctx.cup.fluid.scale.y = Math.max(0.001, receivedHeight);
+      const overflow = !suspended && u > 0 && u < 0.99 && displaced > 0.01;
+      ctx.drip.visible = overflow;
+      if (overflow) orientCylinderSegment(vp.THREE, ctx.drip, ctx.cupX - 0.10, waterTop - 0.20, 0, ctx.cupX - 0.10, ctx.cupY + 0.07 + receivedHeight, 0);
+      ctx.block.scale.setScalar(side);
+      ctx.block.position.set(tankX, cy, 0);
+      ctx.blockMat.color.setHex(state.rhoObj < 900 ? 0xb87429 : state.rhoObj <= 1200 ? 0x438d80 : 0x566377);
+      ctx.rack.visible = suspended;
+      if (suspended) {
+        const springLength = 0.31 + clamp(tension / 130, 0, 1) * 0.24;
+        const springEnd = 3.53 - springLength;
+        ctx.spring.position.set(tankX, 3.53 - springLength / 2, 0);
+        ctx.spring.scale.y = springLength;
+        ctx.cord.visible = tension > 0.01;
+        if (ctx.cord.visible) orientCylinderSegment(vp.THREE, ctx.cord, tankX, springEnd, 0, tankX, cy + side / 2, 0);
       }
-      ctx.block.position.set(0, blockCY, 0);
-
-      const fScale = 0.032;
-      ctx.arrowG.set([0, blockCY, 0], [0, -clamp(G * fScale, 0.35, 1.8), 0]);
-      ctx.arrowFk.set([0.22, blockCY, 0], [0, Fk > 0.1 ? clamp(Fk * fScale, 0.25, 1.8) : 0, 0]);
-      ctx.arrowT.set([-0.22, blockCY + side * 0.5, 0], [0, T > 0.1 ? clamp(T * fScale, 0.25, 1.6) : 0, 0]);
+      const scaled = force => force > 0.02 ? clamp(force * 0.022, 0.16, 0.86) : 0;
+      const vectors = vp.showVectors !== false;
+      ctx.arrowG.set([tankX - side * 0.21, cy, 0.86], [0, vectors ? -scaled(weight) : 0, 0]);
+      ctx.arrowFk.set([tankX + side * 0.10, cy, 0.86], [0, vectors ? scaled(buoyancy) : 0, 0]);
+      ctx.arrowT.set([tankX + side * 0.42, cy, 0.86], [0, vectors ? scaled(tension) : 0, 0]);
+      ctx.arrowN.set([tankX + side * 0.42, cy, 0.86], [0, vectors ? scaled(normal) : 0, 0]);
+      const reading = `${fmt(displaced, 2)} L   ·   ${fmt(buoyancy, 1)} N`;
+      const support = suspended ? `Dinamometre  ${fmt(tension, 1)} N` : sinks ? `Taban tepkisi  ${fmt(normal, 1)} N` : 'Serbest cisim';
+      ctx.display.paint(`${reading}|${support}`, g => {
+        g.textAlign = 'center';
+        g.fillStyle = '#a5e8f7';
+        g.font = '600 31px system-ui';
+        g.fillText('Taşan hacim ve kaldırma', 256, 48);
+        g.fillStyle = '#f4f8ff';
+        g.font = '600 40px system-ui';
+        g.fillText(reading, 256, 107);
+        g.fillStyle = '#b5c5db';
+        g.font = '500 30px system-ui';
+        g.fillText(support, 256, 160);
+      });
     },
     render3D(vp, ctx, state) {
       return this.update3D(vp, ctx, state);
@@ -1729,7 +1799,9 @@ export const GRADE9_FLUIDS = [
         ctx.lineTo(br.x, br.y);
         ctx.stroke();
 
-        lab.queueLabel(`${tag}: ${fmt(pPa / 1000, 1)} kPa`, mx, freeSurfY + 0.55, { color: PALETTE.cyan });
+        const compact = lab.scale < 27;
+        const reading = compact ? tag : `${tag}: ${fmt(pPa / 1000, 1)} kPa`;
+        lab.queueLabel(reading, mx, freeSurfY + 0.55, { color: PALETTE.cyan, size: compact ? 10 : undefined });
       };
 
       drawManometer(-4.6, P1, 'P₁');
@@ -1760,6 +1832,10 @@ export const GRADE9_FLUIDS = [
         return;
       }
       lab.drawAnalogGauge(g2X, gY, 1.12, P2 / 1000, 240, 'P_2', 'kPa', PALETTE.red, false);
+      if (lab.scale < 27) {
+        lab.queueLabel(`P₁ = P₃ ${fmt(P1 / 1000, 1)} · P₂ ${fmt(P2 / 1000, 1)} kPa`,
+          0, 4.58, { color: c.text, bold: true });
+      }
 
       // Streamlined velocity vectors inside pipe (inlet v₁, throat v₂, outlet v₃)
       const vScale = 0.55;
@@ -1770,94 +1846,179 @@ export const GRADE9_FLUIDS = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([0.8, 3.4, 7.6], [0, 1.2, 0]);
-
-      const glassMat = vp.track(new THREE.MeshStandardMaterial({
-        color: 0x94a3b8,
-        transparent: true,
-        opacity: 0.28,
-        roughness: 0.15,
-        metalness: 0.15,
-        side: THREE.DoubleSide,
-        depthWrite: false
+      vp.setCamera([0.85, 3.55, 8.2], [0, 1.47, 0]);
+      addBench(vp, 7.1, 2.55, 0);
+      const root = vp.simRoot;
+      const yCenter = 0.83;
+      const halfSpan = 3.04;
+      const steel = pbrMat(vp, 'steel');
+      const frame = pbrMat(vp, 'darkSteel');
+      const brass = pbrMat(vp, 'brass');
+      const glass = customMat(vp, {
+        color: 0xb7d7ed, transparent: true, opacity: 0.21, roughness: 0.12, depthWrite: false, side: THREE.DoubleSide
+      });
+      const water = customMat(vp, {
+        color: 0x269dbf, transparent: true, opacity: 0.41, roughness: 0.23, depthWrite: false
+      });
+      const meniscusMat = customMat(vp, { color: 0x087895, roughness: 0.24 });
+      const mesh = (geometry, material, xyz = [0, 0, 0]) => {
+        const part = new THREE.Mesh(vp.track(geometry), material);
+        part.position.set(...xyz);
+        part.castShadow = !material.transparent;
+        part.receiveShadow = true;
+        root.add(part);
+        return part;
+      };
+      const box = (size, material, xyz) => mesh(new THREE.BoxGeometry(...size), material, xyz);
+      box([6.54, 0.085, 1.54], frame, [0, 0.047, 0]);
+      const rail = box([6.2, 0.034, 0.07], steel, [0, 0.106, 0.57]);
+      rail.castShadow = false;
+      for (const x of [-2.57, 2.57]) {
+        box([0.6, 0.1, 0.84], steel, [x, 0.13, 0]);
+        box([0.19, 0.45, 0.26], frame, [x, 0.38, 0]);
+        const collar = mesh(new THREE.TorusGeometry(0.5, 0.045, 12, 36), brass, [x, yCenter, 0]);
+        collar.rotation.y = Math.PI / 2;
+      }
+      for (const x of [-halfSpan, halfSpan]) {
+        const fitting = mesh(new THREE.TorusGeometry(0.48, 0.064, 12, 36), brass, [x, yCenter, 0]);
+        fitting.rotation.y = Math.PI / 2;
+        const rim = mesh(new THREE.TorusGeometry(0.53, 0.023, 10, 32), frame, [x, yCenter, 0]);
+        rim.rotation.y = Math.PI / 2;
+        for (let i = 0; i < 6; i++) {
+          const angle = i * Math.PI / 3;
+          const bolt = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.028, 6), steel,
+            [x, yCenter + 0.52 * Math.sin(angle), 0.52 * Math.cos(angle)]);
+          bolt.rotation.z = Math.PI / 2;
+        }
+      }
+      const axial = 52;
+      const radial = 32;
+      const makeSurface = (material, order) => {
+        const vertices = new Float32Array((axial + 1) * (radial + 1) * 3);
+        const indices = [];
+        for (let i = 0; i < axial; i++) {
+          for (let j = 0; j < radial; j++) {
+            const a = i * (radial + 1) + j;
+            const b = a + radial + 1;
+            indices.push(a, b, a + 1, b, b + 1, a + 1);
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+        geo.setIndex(indices);
+        const surface = mesh(geo, material, [0, yCenter, 0]);
+        surface.frustumCulled = false;
+        surface.renderOrder = order;
+        return surface;
+      };
+      const pipe = makeSurface(glass, 4);
+      const fluid = makeSurface(water, 2);
+      const edgeMat = vp.track(new THREE.LineBasicMaterial({
+        color: 0x216b86, transparent: true, opacity: 0.65, toneMapped: false
       }));
-
-      // Placeholder Venturi tube segments (updated dynamically)
-      const pipeIn = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.65, 0.65, 2.4, 24, 1, true)), glassMat);
-      pipeIn.rotation.z = Math.PI / 2;
-      pipeIn.position.set(-2.6, 0.7, 0);
-
-      const pipeOut = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.65, 0.65, 2.4, 24, 1, true)), glassMat);
-      pipeOut.rotation.z = Math.PI / 2;
-      pipeOut.position.set(2.6, 0.7, 0);
-
-      const pipeThroat = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.65, 0.65, 1.4, 24, 1, true)), glassMat);
-      pipeThroat.rotation.z = Math.PI / 2;
-      pipeThroat.position.set(0, 0.7, 0);
-
-      const coneL = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.65, 0.65, 0.8, 24, 1, true)), glassMat);
-      coneL.rotation.z = Math.PI / 2;
-      coneL.position.set(-1.05, 0.7, 0);
-
-      const coneR = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.65, 0.65, 0.8, 24, 1, true)), glassMat);
-      coneR.rotation.z = Math.PI / 2;
-      coneR.position.set(1.05, 0.7, 0);
-
-      vp.simRoot.add(pipeIn, pipeOut, pipeThroat, coneL, coneR);
-
-      // 3 Vertical Manometer tubes & fluid columns
-      const colMat = vp.track(new THREE.MeshStandardMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.82, roughness: 0.2 }));
-      const cols = [-2.6, 0, 2.6].map((mx) => {
-        const tube = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.14, 0.14, 2.6, 16, 1, true)), glassMat);
-        tube.position.set(mx, 2.3, 0);
-        vp.simRoot.add(tube);
-
-        const col = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.11, 0.11, 1, 16)), colMat);
-        vp.simRoot.add(col);
-        return col;
+      const sheenMat = vp.track(new THREE.LineBasicMaterial({
+        color: 0xdaf7ff, transparent: true, opacity: 0.84, toneMapped: false
+      }));
+      const outlines = [1.26, -1.26, 0.62].map((angle, i) => {
+        const geometry = vp.track(new THREE.BufferGeometry());
+        geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array((axial + 1) * 3), 3));
+        const line = new THREE.Line(geometry, i === 2 ? sheenMat : edgeMat);
+        line.frustumCulled = false;
+        line.renderOrder = 5;
+        line.position.y = yCenter;
+        root.add(line);
+        return { geometry, angle };
       });
-
-      // Flowing fluid tracer spheres
-      const pMat = vp.track(new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35 }));
-      const pGeo = vp.track(new THREE.SphereGeometry(0.08, 12, 10));
-      const tracers = Array.from({ length: 18 }, () => {
-        const m = new THREE.Mesh(pGeo, pMat);
-        vp.simRoot.add(m);
-        return m;
+      const tracks = [-2.19, 0, 2.19].map(x => {
+        box([0.39, 2.49, 0.065], frame, [x + 0.045, 2.0, -0.16]);
+        for (let i = 0; i <= 10; i++) {
+          box([i % 5 === 0 ? 0.113 : 0.058, 0.011, 0.013], steel,
+            [x + 0.182, 0.91 + 0.205 * i, -0.115]);
+        }
+        const tube = mesh(new THREE.CylinderGeometry(0.105, 0.105, 2.38, 22, 1, true), glass, [x, 2.02, 0]);
+        tube.renderOrder = 4;
+        const fitting = mesh(new THREE.CylinderGeometry(0.12, 0.12, 1, 18), brass, [x, 1.3, 0]);
+        const column = mesh(new THREE.CylinderGeometry(0.08, 0.08, 1, 20), water, [x, 1, 0]);
+        column.renderOrder = 3;
+        const top = mesh(new THREE.CylinderGeometry(0.083, 0.083, 0.012, 20), meniscusMat, [x, 1, 0]);
+        return { x, fitting, column, top };
       });
-
-      return { pipeThroat, coneL, coneR, cols, tracers };
+      const tracerGeo = vp.track(new THREE.SphereGeometry(0.038, 10, 7));
+      const tracerMat = customMat(vp, { color: 0x086d92, emissive: 0x1da1c2, emissiveIntensity: 0.26 });
+      const tracers = Array.from({ length: 28 }, () => {
+        const dot = new THREE.Mesh(tracerGeo, tracerMat);
+        root.add(dot);
+        return dot;
+      });
+      const display = addInstrumentDisplay(vp, root, [0, 3.52, -0.3], 3.29, 0.74);
+      return { pipe, fluid, outlines, tracks, tracers, display, axial, radial, yCenter, halfSpan, lastDiameter: null };
     },
-    update3D(vp, ctx, state) {
-      if (!ctx || !ctx.cols) return;
-      const D1 = VENTURI_INLET_DIAMETER;
-      const { pressure: P2, valid } = venturiThroat(state);
-      const P1 = state.p1kPa * 1000;
+    update3D(_vp, ctx, state) {
+      if (!ctx?.pipe) return;
+      const throat = venturiThroat(state);
+      const inputPressure = state.p1kPa * 1000;
+      const ratio = state.d2 / VENTURI_INLET_DIAMETER;
+      const radiusAt = x => 0.47 * lerp(1, ratio, Math.exp(-(x * x) / 4.2));
+      const { yCenter, halfSpan, axial, radial } = ctx;
+      if (ctx.lastDiameter !== state.d2) {
+        for (const [surface, clearance] of [[ctx.pipe, 0], [ctx.fluid, 0.018]]) {
+          const xyz = surface.geometry.attributes.position;
+          for (let i = 0; i <= axial; i++) {
+            const fraction = i / axial;
+            const radius = radiusAt(15 * fraction - 7.5) - clearance;
+            for (let j = 0; j <= radial; j++) {
+              const theta = j * Math.PI * 2 / radial;
+              xyz.setXYZ(i * (radial + 1) + j, (2 * fraction - 1) * halfSpan,
+                Math.sin(theta) * radius, Math.cos(theta) * radius);
+            }
+          }
+          xyz.needsUpdate = true;
+          surface.geometry.computeVertexNormals();
+        }
+        for (const { geometry, angle } of ctx.outlines) {
+          const xyz = geometry.attributes.position;
+          for (let i = 0; i <= axial; i++) {
+            const fraction = i / axial;
+            const radius = radiusAt(15 * fraction - 7.5) + 0.004;
+            xyz.setXYZ(i, (2 * fraction - 1) * halfSpan, Math.sin(angle) * radius, Math.cos(angle) * radius);
+          }
+          xyz.needsUpdate = true;
+        }
+        ctx.lastDiameter = state.d2;
+      }
 
-      const rScale = state.d2 / D1;
-      ctx.pipeThroat.scale.set(rScale, 1, rScale);
-      const midScale = (1 + rScale) * 0.5;
-      if (ctx.coneL) ctx.coneL.scale.set(midScale, 1, midScale);
-      if (ctx.coneR) ctx.coneR.scale.set(midScale, 1, midScale);
-
-      const pToH = (pPa) => clamp(((pPa - 10000) / 210000) * 2.3, 0.12, 2.45);
-      const heights = [pToH(P1), pToH(P2), pToH(P1)];
-      ctx.cols[1].visible = valid;
-      const xs = [-2.6, 0, 2.6];
-      ctx.cols.forEach((col, i) => {
-        const h = heights[i];
-        col.scale.set(1, h, 1);
-        col.position.set(xs[i], 1.0 + h * 0.5, 0);
+      ctx.tracks.forEach(({ x, column, fitting, top }, i) => {
+        const tapY = yCenter + radiusAt(x / halfSpan * 7.5);
+        const lineStart = 1.32;
+        fitting.scale.y = Math.max(0.075, lineStart - tapY + 0.075);
+        fitting.position.y = (tapY + lineStart) / 2;
+        const pressure = i === 1 ? throat.pressure : inputPressure;
+        const level = 1.32 + clamp(pressure / 220000, 0, 1) * 1.65;
+        column.visible = top.visible = i !== 1 || throat.valid;
+        column.scale.y = Math.max(0.01, level - 0.83);
+        column.position.y = (level + 0.83) / 2;
+        top.position.y = level;
       });
 
-      const particles = state.particles || [];
-      ctx.tracers.forEach((mesh, i) => {
-        const pt = particles[i];
-        if (!pt) return;
-        const x3 = (pt.x / 7.5) * 3.7;
-        const t = Math.exp(-(pt.x * pt.x) / 4.2);
-        const rLocal = lerp(0.55, 0.55 * rScale, t);
-        mesh.position.set(x3, 0.7 + pt.lane * rLocal * 0.7, ((i % 3) - 1) * 0.16 * rLocal);
+      ctx.tracers.forEach((dot, i) => {
+        const p = state.particles?.[i];
+        dot.visible = Boolean(p) && throat.valid;
+        if (!dot.visible) return;
+        const radius = radiusAt(p.x);
+        dot.position.set(p.x / 7.5 * halfSpan, yCenter + p.lane * radius * 0.81, ((i % 3) - 1) * radius * 0.29);
+      });
+      const pressures = throat.valid
+        ? `P₁ ${fmt(inputPressure / 1000, 1)}  ·  P₂ ${fmt(throat.pressure / 1000, 1)} kPa`
+        : `P₁ ${fmt(inputPressure / 1000, 1)} kPa  ·  Kavitasyon sınırı`;
+      const sizes = `D₂ ${fmt(state.d2, 2)} m   ·   v₁ ${fmt(state.v1, 2)} m/s`;
+      ctx.display.paint(`${pressures}|${sizes}`, g => {
+        g.textAlign = 'center';
+        g.fillStyle = '#ddf6ff';
+        g.font = '600 27px system-ui';
+        g.fillText(pressures, 256, 44);
+        g.fillStyle = '#90c4e3';
+        g.font = '500 24px system-ui';
+        g.fillText(sizes, 256, 85);
       });
     },
     render3D(vp, ctx, state) {

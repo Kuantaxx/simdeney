@@ -1,0 +1,2054 @@
+[
+  {
+    "simId": "SIM_001",
+    "code": "FİZ.9.1.1",
+    "title": "Fizik Biliminin Doğası",
+    "misconception": "Fiziğin yalnızca cansız cisimlerin itilip çekilmesiyle veya soyut hesaplamalarla ilgili olduğu sanılır; oysa fizik, doğadaki madde ve enerjinin uzay-zaman içindeki tüm etkileşimlerini deney ve gözlemle açıklar.",
+    "boundary": "Olaylar temel enerji dönüşümü, sesin 20 °C dolayındaki havada 343 m/s ile yayılması ve ısınan gazın genleşmesi ilkeleriyle görsel olarak modellenmiştir.",
+    "probe": {
+      "question": "Güneş panelinin elektrik üretmesi, yıldırımın gök gürültüsünden önce görülmesi ve sıcak hava balonunun yükselmesi olaylarının tamamı hangi ortak temel kapsamda fizik biliminin konusudur?",
+      "options": [
+        "Yalnızca canlı metabolizması",
+        "Madde, enerji, uzay ve zaman arasındaki etkileşimler",
+        "Yalnızca kimyasal bağ tepkimeleri",
+        "Yalnızca gök cisimlerinin yörüngeleri"
+      ],
+      "correct": 1,
+      "explanation": "Fizik bilimi; madde, enerji, uzay ve zaman arasındaki ilişkileri ve doğadaki olayların işleyiş yasalarını gözlem ve deney yoluyla inceler."
+    }
+  },
+  {
+    "simId": "SIM_002",
+    "code": "FİZ.9.1.2",
+    "title": "Fiziğin Alt Dalları",
+    "misconception": "Atom fiziği ile nükleer fiziğin aynı olduğu sanılır; oysa lazer gibi elektron geçişlerine dayalı teknolojiler atom fiziğinin, tıbbi tarama gibi çekirdek ışımasına dayalı sistemler ise nükleer fiziğin alanıdır.",
+    "boundary": "Her teknolojik cihaz lise 9. sınıf düzeyinde temel fiziksel çalışma prensibiyle görsel olarak modellenmiştir.",
+    "probe": {
+      "question": "Süper iletken mıknatıslarla raylara değmeden havada giden manyetik hızlı trenler doğrudan fiziğin hangi alt dalının uygulama alanıdır?",
+      "options": [
+        "Termodinamik",
+        "Elektromanyetizma",
+        "Optik",
+        "Nükleer Fizik"
+      ],
+      "correct": 1,
+      "explanation": "Manyetik alan, elektrik akımı ve manyetik kaldırma prensipleri Elektromanyetizma alt dalının konusudur."
+    }
+  },
+  {
+    "simId": "SIM_003",
+    "code": "FİZ.9.1.3",
+    "title": "Bilime Yön Verenler",
+    "misconception": "Bilimsel yasaların tek seferde değişmez kurallar olarak bulunduğu sanılır; oysa fizik bilgisi gözlem, hipotez ve tekrarlanabilir kontrollü deneylerle sürekli gelişir.",
+    "boundary": "Küre rampada kaymadan yuvarlanır. Yuvarlanma direnci ihmal edilir. Su akışı sabit kabul edilir ve prizma için camın kırılma modeli kullanılır.",
+    "probe": {
+      "question": "Galileo’nun eğik düzlem deneyinde küre serbest bırakıldığında eşit zaman aralıklarında aldığı yolların giderek artması (1, 3, 5...) neyi kanıtlar?",
+      "options": [
+        "Cisimlerin sabit hızla yuvarlandığını",
+        "Serbest bırakılan cisimlerin düzgün hızlandığını (ivmelendiğini)",
+        "Ağır cisimlerin hareket edemediğini",
+        "Eğimin harekete etkisi olmadığını"
+      ],
+      "correct": 1,
+      "explanation": "Eşit zaman aralıklarında alınan yolların 1, 3, 5 oranında artması cismin hızının zamanla düzgün arttığının (ivmeli hareketin) doğrudan deneysel kanıtıdır."
+    }
+  },
+  {
+    "simId": "SIM_004",
+    "code": "FİZ.9.1.4",
+    "title": "Bilim Araştırma Merkezleri",
+    "misconception": "Fizik okuyanların yalnızca teorik masa başı işler yaptığı sanılır; oysa uydu mühendisliği, radar sistemleri, tıbbi radyasyon güvenliği ve parçacık dedektörleri doğrudan uygulamalı fizik kariyerleridir.",
+    "boundary": "Yörünge dairesel kabul edilir. Tarama genişliği, iz sayısı, radar hedefleri ve doz hızı temsili değerlerdir; gerçek aygıt verisi veya güvenlik eşiği değildir.",
+    "probe": {
+      "question": "TENMAK radyasyon güvenliği laboratuvarında kaynağın önüne konulan kurşun zırh kalınlığı artırıldığında dedektörün ölçtüğü doz hızı nasıl değişir?",
+      "options": [
+        "Hızla artar",
+        "Belirgin biçimde azalır",
+        "Hiç değişmez",
+        "Önce artar sonra sabitlenir"
+      ],
+      "correct": 1,
+      "explanation": "Yoğun kurşun zırh tabakası yüksek enerjili ışınların büyük kısmını soğurduğu için kalınlık arttıkça dedektöre ulaşan radyasyon dozu hızla azalır."
+    }
+  },
+  {
+    "simId": "SIM_005",
+    "code": "FİZ.9.2.1",
+    "title": "Temel ve Türetilmiş Nicelikler",
+    "misconception": "Kuvvet (Newton) ve ağırlığın temel büyüklük olduğu sanılır; oysa temel büyüklük kütle (kg) olup kuvvet; kütle, uzunluk ve zaman ölçümlerinden türetilmiş bir niceliktir.",
+    "boundary": "SI birim sisteminde 7 temel büyüklük tanımlıdır; bu tezgâhta mekanik türetilmiş nicelikler kütle, uzunluk ve zaman ölçümleri üzerinden incelenir.",
+    "probe": {
+      "question": "Aşağıdaki fiziksel niceliklerden hangisi SI birim sisteminde doğrudan tek bir temel ölçü aletiyle ölçülen temel bir büyüklüktür?",
+      "options": [
+        "Kuvvet (Newton)",
+        "Elektrik Akım Şiddeti (Amper)",
+        "Enerji (Joule)",
+        "Basınç (Pascal)"
+      ],
+      "correct": 1,
+      "explanation": "SI sistemindeki 7 temel büyüklükten biri Elektrik Akım Şiddeti (Ampermetre ile ölçülür); Kuvvet, Enerji ve Basınç ise türetilmiş büyüklüklerdir."
+    }
+  },
+  {
+    "simId": "SIM_006",
+    "code": "FİZ.9.2.2",
+    "title": "Skaler ve Vektörel Büyüklükler",
+    "misconception": "Kütle, sıcaklık ve zaman gibi skaler büyüklüklere yön atfetmek veya vektörel kuvvetleri açıya bakmadan doğrudan toplamak yaygın bir kavram yanılgısıdır.",
+    "boundary": "Kütleler klasik mekanik sınırında sabit kabul edilir; kuvvet masası yatay düzlemde sürtünmesiz ve eşmerkezli halka modeliyle ele alınır.",
+    "probe": {
+      "question": "Aşağıdaki büyüklük çiftlerinden hangisi sırasıyla SKALER ve VEKTÖREL olarak doğru sınıflandırılmıştır?",
+      "options": [
+        "Kuvvet — Kütle",
+        "Kütle — Yer Değiştirme",
+        "Hız — İvme",
+        "Sürat — Sıcaklık"
+      ],
+      "correct": 1,
+      "explanation": "Kütle yalnızca sayı ve birimle ifade edilen skaler bir büyüklüktür; yer değiştirme ise başlangıçtan bitişe yönlü bir vektördür."
+    }
+  },
+  {
+    "simId": "SIM_007",
+    "code": "FİZ.9.2.3",
+    "title": "Aynı Doğrultulu Vektörler",
+    "misconception": "Bir vektör negatif bir skaler (k < 0) ile çarpıldığında yalnızca büyüklüğünün küçüldüğü sanılır; oysa negatif skaler vektörün yönünü 180° ters çevirir.",
+    "boundary": "Ray sürtünmesizdir. Ray uçlarındaki tampon çarpışmalarında geri sekme hızının büyüklüğü, çarpma hızının %45’idir. Kuvvet ve ivme grafiği tampon teması dışındaki hareketi gösterir.",
+    "probe": {
+      "question": "Doğu (+x) yönünde 6 N büyüklüğündeki F₁ vektörü k = −2 skaler sayısı ile çarpılırsa oluşan vektör nasıl olur?",
+      "options": [
+        "Doğu yönünde 12 N",
+        "Batı yönünde 12 N",
+        "Batı yönünde 3 N",
+        "Doğu yönünde 4 N"
+      ],
+      "correct": 1,
+      "explanation": "Vektör bir skaler ile çarpıldığında büyüklüğü katsayının mutlak değeri katına (12 N) çıkar; skaler negatif olduğu için vektör 180° ters dönerek Batı (−x) yönünü gösterir."
+    }
+  },
+  {
+    "simId": "SIM_008",
+    "code": "FİZ.9.2.4",
+    "title": "2B Vektör Toplama",
+    "misconception": "Öğrenciler sıklıkla bileşke vektör büyüklüğünün her zaman iki vektörün doğrudan toplamına eşit olduğunu sanır; oysa aralarındaki açı farkı arttıkça bileşke küçülür.",
+    "boundary": "İki boyutlu Öklid düzleminde statik eşzamanlı vektörler için geçerlidir; üç boyutlu z-ekseni ve dönme momentleri (tork) kapsam dışındadır.",
+    "probe": {
+      "question": "Büyüklükleri 6 N ve 8 N olan iki kuvvet arasındaki açı 90° ise bileşke kuvvetin büyüklüğü kaç N olur?",
+      "options": [
+        "2 N",
+        "10 N",
+        "14 N",
+        "48 N"
+      ],
+      "correct": 1,
+      "explanation": "Aralarında 90° bulunan dik vektörlerin bileşkesi dik üçgenin hipotenüs uzunluğuna karşılık gelir; 6-8-10 özel dik üçgeninden bileşke 10 N bulunur."
+    }
+  },
+  {
+    "simId": "SIM_009",
+    "code": "FİZ.9.2.5",
+    "title": "Doğadaki Dört Temel Kuvvet",
+    "misconception": "Kütle çekim kuvvetinin en güçlü kuvvet olduğu sanılır; oysa iki proton arasındaki kütle çekimi güçlü nükleer kuvvetten yaklaşık 10^38 kat daha zayıftır, ancak sonsuz menzilli ve daima çekici olduğu için kozmik ölçekte baskındır.",
+    "boundary": "Bağıl şiddetler logaritmik (log_10) ölçekte, kısa menzilli nükleer kuvvetler ise Yukawa sönümlenme yaklaşımıyla gösterilir.",
+    "probe": {
+      "question": "Atom çekirdeğindeki pozitif yüklü protonların elektriksel itmeye rağmen dağılmadan bir arada kalmasını sağlayan temel kuvvet hangisidir?",
+      "options": [
+        "Kütle Çekim Kuvveti",
+        "Zayıf Nükleer Kuvvet",
+        "Güçlü Nükleer Kuvvet",
+        "Elektromanyetik Kuvvet"
+      ],
+      "correct": 2,
+      "explanation": "Güçlü nükleer kuvvet çekirdek ölçeğinde (~10^-15 m) elektromanyetik itmeden yaklaşık 137 kat daha güçlüdür ve nükleonları bir arada tutar."
+    }
+  },
+  {
+    "simId": "SIM_010",
+    "code": "FİZ.9.2.6",
+    "title": "Yol, Yer Değiştirme ve Hız",
+    "misconception": "Alınan yol ile yer değiştirmenin her zaman eşit olduğu veya tam tur atan bir aracın ortalama hızının sıfırdan farklı olduğu düşünülür.",
+    "boundary": "Düzlemsel dairesel yörünge boyunca tek yönlü hareket varsayılır; merkez noktası O konum vektörlerinin referans noktasıdır.",
+    "probe": {
+      "question": "Yarıçapı 10 m olan dairesel pistte 10 saniyede tam 1 tur (360°) atan bir koşucunun ortalama hızının büyüklüğü kaç m/s’dir?",
+      "options": [
+        "0 m/s",
+        "2 m/s",
+        "3.14 m/s",
+        "6.28 m/s"
+      ],
+      "correct": 0,
+      "explanation": "Tam tur sonunda koşucu başlangıç noktasına döndüğü için yer değiştirmesi sıfır olur; dolayısıyla birim zamandaki yer değiştirme olan ortalama hız da 0 m/s’dir."
+    }
+  },
+  {
+    "simId": "SIM_011",
+    "code": "FİZ.9.2.7",
+    "title": "Hareket Türleri ve Yuvarlanma",
+    "misconception": "Yuvarlanan tekerleğin üzerindeki her noktanın yere göre aynı hızda hareket ettiği sanılır; oysa öteleme ve dönme hızlarının vektörel toplamı nedeniyle yerle temas noktasının anlık hızı sıfır, tepe noktasının hızı ise merkez hızının iki katı olur.",
+    "boundary": "Tekerlek yatay düzlemde kaymadan yuvarlanır; sarkaç küçük açılı sönümsüz harmonik titreşim yapar.",
+    "probe": {
+      "question": "Kaymadan yuvarlanan bir tekerleğin kütle merkezi v süratiyle ilerlerken, tekerleğin en üst noktasının ve yere değen en alt noktasının yere göre anlık süratleri sırasıyla nedir?",
+      "options": [
+        "v ve v",
+        "2v ve 0",
+        "0 ve 2v",
+        "2v ve v"
+      ],
+      "correct": 1,
+      "explanation": "Üst noktada öteleme (v) ve dönme (v) hızları aynı yönlü toplanır (2v); yere değen alt noktada ise zıt yönlü olduklarından birbirini sıfırlar (0)."
+    }
+  },
+  {
+    "simId": "SIM_012",
+    "code": "FİZ.9.3.1",
+    "title": "Katı Basıncı ve Zemin Çökmesi",
+    "misconception": "Katı basıncının ağırlıkla aynı kavram olduğu sanılır; oysa aynı ağırlıktaki bir cisim daha dar bir yüzey üzerine konulduğunda ağırlığı değişmezken basıncı artar.",
+    "boundary": "Rijit homojen blok ve doğrusal elastik sünger zemin varsayılır; eğik düzlemde bloğun kaymaması için yeterli statik sürtünme bulunduğu kabul edilir.",
+    "probe": {
+      "question": "Yatay sünger zemin üzerindeki bir bloğun kütlesi 2 katına çıkarılıp temas yüzey alanı yarıya indirilirse zemine uyguladığı basınç nasıl değişir?",
+      "options": [
+        "Değişmez",
+        "2 katına çıkar",
+        "4 katına çıkar",
+        "Yarıya iner"
+      ],
+      "correct": 2,
+      "explanation": "Katı basıncı yüzeye dik kuvvet ile doğru, temas yüzey alanı ile ters orantılıdır. Ağırlık iki katına çıkıp temas alanı yarıya indiğinde basınç 4 katına çıkar."
+    }
+  },
+  {
+    "simId": "SIM_013",
+    "code": "FİZ.9.3.2",
+    "title": "Sıvı Basıncı ve Bileşik Kaplar",
+    "misconception": "Geniş kapta daha fazla sıvı bulunduğu için aynı derinlikteki sıvı basıncının daha büyük olduğu sanılır (Hidrostatik Paradoks); oysa basınç yalnızca derinliğe, sıvı özkütlesine ve yer çekimine bağlıdır.",
+    "boundary": "Sıkıştırılamaz, homojen ve durgun (statik) sıvı varsayılır; kılcallık ve yüzey gerilimi ihmal edilir.",
+    "probe": {
+      "question": "Tabanları birleşik 4 farklı şekilli kap aynı seviyeye kadar suyla doludur. Kapların tabanlarındaki sıvı basınçları nasıl sıralanır?",
+      "options": [
+        "En geniş kapta en büyüktür",
+        "En dar boruda en büyüktür",
+        "Eğik boruda en küçüktür",
+        "Dört kabın tabanında da birbirine eşittir"
+      ],
+      "correct": 3,
+      "explanation": "Durgun sıvılarda basınç yalnızca derinlik, sıvı özkütlesi ve yer çekimi ivmesine bağlıdır; kabın şekline veya sıvı miktarına bağlı değildir. Dört kolda da dikey sıvı derinliği ve özkütle aynı olduğundan taban basınçları eşittir."
+    }
+  },
+  {
+    "simId": "SIM_014",
+    "code": "FİZ.9.3.3",
+    "title": "Pascal İlkesi ve Hidrolik",
+    "misconception": "Hidrolik sistemlerin enerjiden veya işten kazanç sağladığı sanılır; oysa kuvvetten sağlanan kazanç oranında yoldan kayıp vardır, dolayısıyla toplam iş değişmez.",
+    "boundary": "Sıvı sıkıştırılamaz, pistonlar sürtünmesiz ve aynı yatay referans seviyesinde dengede kabul edilir.",
+    "probe": {
+      "question": "Bir hidrolik krikoda 0.02 m² alana sahip küçük pistona 300 N kuvvet uygulanıyor. Büyük pistonun alanı 0.50 m² ise büyük pistondaki kaldırma kuvveti kaç N olur?",
+      "options": [
+        "1500 N",
+        "3000 N",
+        "7500 N",
+        "15000 N"
+      ],
+      "correct": 2,
+      "explanation": "Pascal ilkesine göre sıvı basıncı her iki pistonda eşittir. Büyük pistonun alanı küçük pistonun 25 katı olduğundan çıkış kuvveti de giriş kuvvetinin 25 katı (7500 N) olur."
+    }
+  },
+  {
+    "simId": "SIM_015",
+    "code": "FİZ.9.3.4",
+    "title": "Açık Hava Basıncı ve Barometre",
+    "misconception": "Barometre borusu yana eğildiğinde dikey cıva yüksekliğinin de azalacağı veya artacağı sanılır; oysa hidrostatik denge yalnızca dikey yüksekliğe bağlıdır.",
+    "boundary": "İzotermal atmosfer modeli kullanılır; cıva buhar basıncı ve sıcaklık genleşmesi ihmal edilir.",
+    "probe": {
+      "question": "Deniz seviyesinde dikey duran 100 cm’lik Torricelli barometre borusu düşeyle 30° açı yapacak biçimde eğilirse cıva sütununun dikey yüksekliği (h) nasıl değişir?",
+      "options": [
+        "Azalır",
+        "Artar",
+        "Değişmez (76 cm kalır), ancak boru içindeki sıvı uzunluğu artar",
+        "Tümüyle çanağa boşalır"
+      ],
+      "correct": 2,
+      "explanation": "Açık hava basıncını dengeleyen sıvı basıncı yalnızca dikey yüksekliğe bağlıdır. Boru eğildiğinde dikey yükseklik (76 cm) sabit kalır, ancak aynı dikey yüksekliği sağlamak için boru içindeki sıvı sütununun uzunluğu artar."
+    }
+  },
+  {
+    "simId": "SIM_016",
+    "code": "FİZ.9.3.5",
+    "title": "Arşimet Kaldırma Kuvveti",
+    "misconception": "Yüzen bir cisme etki eden kaldırma kuvvetinin ağırlığından büyük olduğu sanılır; oysa yüzen ve askıda kalan cisimlerde dengeden dolayı kaldırma kuvveti ağırlığa eşittir.",
+    "boundary": "Sürtünmesiz durgun akışkan ve homojen cisim kabul edilir; taşma kabı başlangıçta tam taşma seviyesine kadar doludur.",
+    "probe": {
+      "question": "Ağırlığı 20 N olan bir tahta blok su yüzeyinde dengede yüzmektedir. Suyun bloğa uyguladığı kaldırma kuvveti kaç N’dur?",
+      "options": [
+        "0 N",
+        "10 N",
+        "20 N",
+        "20 N’dan büyüktür"
+      ],
+      "correct": 2,
+      "explanation": "Yüzen bir cisim düşey doğrultuda dengede olduğundan yukarı yönlü kaldırma kuvveti, aşağı yönlü ağırlık kuvvetine büyüklükçe tam eşittir (20 N)."
+    }
+  },
+  {
+    "simId": "SIM_017",
+    "code": "FİZ.9.3.6",
+    "title": "Kaldırma Kuvvetinin Kökeni",
+    "misconception": "Tamamen sıvı içindeki bir cisim derine indikçe kaldırma kuvvetinin arttığı sanılır; oysa derinlik arttıkça alt ve üst yüzey basınçları eşit miktarda arttığından aralarındaki basınç kuvveti farkı sabit kalır.",
+    "boundary": "Sıvı sıkıştırılamaz ve homojen özkütleli kabul edilir; prizma tamamen sıvı içindedir.",
+    "probe": {
+      "question": "Tamamen su içinde bulunan bir dikdörtgen prizma daha derine itildiğinde F_üst, F_alt ve net kaldırma kuvveti F_k nasıl değişir?",
+      "options": [
+        "Üçü de artar",
+        "F_üst ve F_alt artar, F_k değişmez",
+        "F_alt artar, F_üst ve F_k değişmez",
+        "Üçü de değişmez"
+      ],
+      "correct": 1,
+      "explanation": "Prizma daha derine indiğinde üst ve alt yüzeylerdeki sıvı basınçları eşit miktarda artar; dolayısıyla F_üst ve F_alt kuvvetleri büyür ancak aralarındaki fark olan net kaldırma kuvveti F_k sabit kalır."
+    }
+  },
+  {
+    "simId": "SIM_018",
+    "code": "FİZ.9.3.7",
+    "title": "Bernoulli ve Venturi Borusu",
+    "misconception": "Borunun daralan kısmında suyun sıkıştığı için basıncın artacağı sanılır; oysa Bernoulli ilkesine göre akış hızı arttığı için statik basınç düşer.",
+    "boundary": "20 °C’de yatay, kararlı ve sürtünmesiz su akışı varsayılır. Basınçlar mutlaktır. Darboğaz basıncı buhar basıncının altına düştüğünde tek fazlı model geçersizdir.",
+    "probe": {
+      "question": "Yatay bir Venturi borusunda kesit alanı yarıya düşürüldüğünde akışkanın hızı ve statik basıncı nasıl değişir?",
+      "options": [
+        "Hızı yarıya iner, basıncı artar",
+        "Hızı 2 katına çıkar, basıncı artar",
+        "Hızı 2 katına çıkar, basıncı düşer",
+        "Hızı ve basıncı değişmez"
+      ],
+      "correct": 2,
+      "explanation": "Sıkıştırılamaz akışkanda birim zamanda geçen hacim korunduğundan kesit alanı yarıya indiğinde akış hızı 2 katına çıkar; Bernoulli ilkesine göre akışkanın hızının arttığı bölgede statik basıncı düşer."
+    }
+  },
+  {
+    "simId": "SIM_019",
+    "code": "FİZ.9.4.1",
+    "title": "Isı, Sıcaklık ve Öz Isı",
+    "misconception": "Eşit ısı verilen iki cismin son sıcaklıklarının eşit olacağı veya \"cismin ısısı\" ifadesinin doğru olduğu sanılır; oysa ısı yalnızca aktarılan enerjidir, cismin sahip olduğu enerji iç enerjidir.",
+    "boundary": "Kaplara eşit enerji verilir. İlk numune sıvı modelinin üst sıcaklık sınırına ulaştığında iki kap da ısıtmayı bitirir. Çevreye ısı kaybı ihmal edilir. Yağ için model sınırı 200 °C alınır.",
+    "probe": {
+      "question": "Başlangıç sıcaklıkları 20 °C olan 1 kg su ile 2 kg suya özdeş ısıtıcılarla eşit miktarda ısı veriliyor. Son durum için hangisi doğrudur?",
+      "options": [
+        "İkisinin de son sıcaklığı eşit olur",
+        "1 kg suyun sıcaklık artışı 2 kg suyun 2 katı olur",
+        "2 kg suyun sıcaklık artışı 1 kg suyun 2 katı olur",
+        "İç enerjileri değişmez"
+      ],
+      "correct": 1,
+      "explanation": "Eşit miktarda ısı aktarıldığında aynı öz ısıya sahip maddelerden kütlesi yarıya düşenin sıcaklık artışı 2 katına çıkar."
+    }
+  },
+  {
+    "simId": "SIM_020",
+    "code": "FİZ.9.4.2",
+    "title": "Öz Isı ve Isı Sığası",
+    "misconception": "Aynı süre ısıtılan farklı maddelerin eşit sıcaklığa ulaşacağı veya ısı sığasının öz ısı ile aynı (ayırt edici) olduğu sanılır; oysa ısı sığası kütleye bağlıdır.",
+    "boundary": "Isıtıcı verimi %100 kabul edilir, çevreye ısı kaybı ve hal değişimi sınırları ihmal edilir (başlangıç T_0 = 20 °C).",
+    "probe": {
+      "question": "Başlangıç sıcaklıkları 20 °C olan 1 kg su (c = 4184 J/kg·K) ve 1 kg bakır (c = 385 J/kg·K) özdeş ısıtıcılarla eşit süre ısıtılıyor. Hangisi doğrudur?",
+      "options": [
+        "Suyun sıcaklığı daha fazla artar",
+        "İkisinin de sıcaklığı aynı miktarda artar",
+        "Bakırın sıcaklık artışı suyun yaklaşık 11 katı olur",
+        "Bakır suya göre daha fazla ısı almıştır"
+      ],
+      "correct": 2,
+      "explanation": "Özdeş ısıtıcılarla eşit süre ısıtılan iki madde eşit miktarda ısı alır. Eşit kütlede öz ısısı küçük olan maddenin sıcaklık artışı öz ısısıyla ters orantılı olarak daha büyük (~11 kat) olur."
+    }
+  },
+  {
+    "simId": "SIM_021",
+    "code": "FİZ.9.4.3",
+    "title": "Hâl Değişimi ve Isınma Eğrisi",
+    "misconception": "Hâl değişimi sırasında maddeye ısı verilmesine rağmen sıcaklık artmadığı için iç enerjinin değişmediği sanılır; oysa alınan ısı moleküller arası bağları koparmaya (potansiyel enerjiye) harcanır ve iç enerji artar.",
+    "boundary": "Saf su için 1 atm ve sabit öz ısılar kabul edilir. Model, −20 °C buzdan başlayıp 200 °C buhar sınırında veya 1800 kJ enerji sınırında durur. Kap ve faz hacimleri şematiktir.",
+    "probe": {
+      "question": "1 atm basınçta 0 °C’deki buz tamamen eriyene kadar ısıtılırken aşağıdakilerden hangisi gerçekleşir?",
+      "options": [
+        "Sıcaklık artar, iç enerji sabit kalır",
+        "Sıcaklık sabit kalır, moleküllerin potansiyel enerjisi ve iç enerji artar",
+        "Hem sıcaklık hem iç enerji sabit kalır",
+        "Buzun kütlesi artar"
+      ],
+      "correct": 1,
+      "explanation": "Erime sırasında sıcaklık 0 °C’de sabit kalır; ancak alınan erime ısısı kristal bağları kırmak için moleküller arası potansiyel enerjiye dönüşür, dolayısıyla iç enerji artar."
+    }
+  },
+  {
+    "simId": "SIM_022",
+    "code": "FİZ.9.4.4",
+    "title": "Isıl Denge ve Kalorimetre",
+    "misconception": "Farklı maddeler karıştırıldığında denge sıcaklığının her zaman başlangıç sıcaklıklarının tam ortası olacağı sanılır; oysa denge sıcaklığı ısı sığası (kütle ile öz ısı çarpımı) büyük olan maddenin sıcaklığına daha yakındır.",
+    "boundary": "Kap yalıtımlıdır. İki numune kendi içinde eş sıcaklıklı kabul edilir ve aralarında sabit 950 W/K ısıl iletkenlik kullanılır. Kap çeperinin ısı sığası ihmal edilir.",
+    "probe": {
+      "question": "Isıca yalıtılmış bir kapta 80 °C’deki 1 kg demir blok (c = 450 J/kg·K), 20 °C’deki 1 kg su (c = 4184 J/kg·K) içine bırakılıyor. Denge sıcaklığı hangi aralıkta olur?",
+      "options": [
+        "Tam 50 °C",
+        "50 °C ile 80 °C arasında (demire yakın)",
+        "20 °C ile 50 °C arasında (suya çok yakın)",
+        "80 °C’nin üzerinde"
+      ],
+      "correct": 2,
+      "explanation": "Suyun ısı sığası (m·c) demirin yaklaşık 9.3 katı olduğu için denge sıcaklığı suya çok yakın (~25.8 °C) olur."
+    }
+  },
+  {
+    "simId": "SIM_023",
+    "code": "FİZ.9.4.5",
+    "title": "Isı Aktarım Yolları",
+    "misconception": "Isının boşlukta (uzayda) iletim veya konveksiyonla yayılabileceği sanılır; oysa boşlukta maddesel ortam bulunmadığından Güneş’ten Dünya’ya ısı yalnızca ışıma (elektromanyetik dalga) yoluyla ulaşır.",
+    "boundary": "Çevre 300 K kabul edilir. Çubuk kararlı rejimdedir. Konveksiyon için sabit etkin ısı taşınım katsayısı kullanılır ve akış çizgileri şematiktir. Işıma grafiği 300 K çevreye net ısı aktarımını gösterir.",
+    "probe": {
+      "question": "Güneş’ten gelen enerjinin uzay boşluğunu geçerek Dünya’yı ısıtması hangi ısı aktarım yoluyla gerçekleşir?",
+      "options": [
+        "İletim",
+        "Konveksiyon",
+        "Işıma (Radyasyon)",
+        "İletim ve Konveksiyon"
+      ],
+      "correct": 2,
+      "explanation": "İletim ve konveksiyon maddesel ortam gerektirir; ışıma ise elektromanyetik dalgalarla boşlukta da yayılabilir."
+    }
+  },
+  {
+    "simId": "SIM_024",
+    "code": "FİZ.9.4.6",
+    "title": "Katılarda Isı İletimi",
+    "misconception": "Kışın metal kapı kolunun ahşap kapıdan daha soğuk hissedilmesinin nedeni sıcaklığının daha düşük olması sanılır; oysa ikisi de oda sıcaklığındadır, metalin ısı iletim hızı çok yüksek olduğu için elimizden hızla ısı çeker.",
+    "boundary": "Tek boyutlu kararlı ısı iletimi varsayılır; taşınım (konveksiyon) ve ışınım kayıpları kapsam dışındadır.",
+    "probe": {
+      "question": "Aynı sıcaklık farkı ve aynı yüzey alanına sahip duvarlardan hangisinde birim zamandaki ısı kaybı EN AZ olur?",
+      "options": [
+        "İnce çelik levha",
+        "Kalın beton duvar",
+        "İnce cam pencere",
+        "Kalın yalıtım köpüğü paneli"
+      ],
+      "correct": 3,
+      "explanation": "Birim zamandaki ısı iletim hızı iletim katsayısı ve yüzey alanıyla doğru, duvar kalınlığıyla ters orantılıdır. Bu nedenle iletim katsayısı en küçük (yalıtım köpüğü) ve kalınlığı en büyük olan panel ısı kaybını en aza indirir."
+    }
+  },
+  {
+    "simId": "SIM_025",
+    "code": "FİZ.10.1.1",
+    "title": "Sabit Hızlı Doğrusal Hareket",
+    "misconception": "Önde başlayan araç her zaman önde kalır ya da konum-zaman grafiğinin yüksekliği hızı gösterir yanılgısı; oysa hız konum-zaman doğrusunun eğimidir.",
+    "boundary": "Hızlar başlangıç anından itibaren sabittir. Araç çizimleri şematiktir; araç merkezleri pist ölçeğini izler.",
+    "probe": {
+      "question": "x_A0 = 0 m konumundan v_A = 12 m/s hızla ve x_B0 = 36 m konumundan v_B = 6 m/s hızla aynı yönde harekete başlayan iki araç kaç saniye sonra yan yana gelir?",
+      "options": [
+        "3 s",
+        "4 s",
+        "6 s",
+        "9 s"
+      ],
+      "correct": 2,
+      "explanation": "Aradaki bağıl hız farkı saniyede 6 m (12 − 6 = 6 m/s) olduğundan 36 m mesafe 36 / 6 = 6 s içinde kapanır ve iki araç 72 m konumunda yan yana gelir."
+    }
+  },
+  {
+    "simId": "SIM_026",
+    "code": "FİZ.10.1.2",
+    "title": "Sabit İvmeli Doğrusal Hareket",
+    "misconception": "Negatif ivme her zaman yavaşlama anlamına gelir yanılgısı; cismin hızı da negatifse negatif ivme cismin negatif yönde hızlanmasını sağlar.",
+    "boundary": "İvme sabittir ve hava direnci ihmal edilir. Aracın boyu şematiktir; merkez konumu pist ölçeğini izler.",
+    "probe": {
+      "question": "İlk hızı v_0 = 4 m/s ve sabit ivmesi a = 3 m/s² olan bir araç t = 4 s sonunda toplam kaç metre yer değiştirir?",
+      "options": [
+        "16 m",
+        "24 m",
+        "40 m",
+        "64 m"
+      ],
+      "correct": 2,
+      "explanation": "Aracın hızı her saniye 3 m/s arttığından 4 s sonunda hızı 4 m/s değerinden 16 m/s değerine çıkar. Ortalama hız (4 + 16)/2 = 10 m/s olduğundan 4 s boyunca 10 · 4 = 40 m yer değiştirir."
+    }
+  },
+  {
+    "simId": "SIM_027",
+    "code": "FİZ.10.1.3",
+    "title": "Sabit İvmeli Hareket Grafikleri",
+    "misconception": "v-t grafiği altında kalan alan her zaman pozitif yol verir yanılgısı; hız negatifken zaman ekseni altında kalan alan negatif yer değiştirmeyi temsil eder.",
+    "boundary": "İvme tüm hareket boyunca sabit kabul edilir; sürtünme ve hava direnci ihmal edilmiştir.",
+    "probe": {
+      "question": "İlk hızı v_0 = 4 m/s ve sabit ivmesi a = 2 m/s^2 olan bir aracın 0-6 s aralığında v-t grafiği altında kalan alan (yer değiştirme Δx) kaç metredir?",
+      "options": [
+        "36 m",
+        "48 m",
+        "60 m",
+        "72 m"
+      ],
+      "correct": 2,
+      "explanation": "Aracın hızı her saniye 2 m/s arttığından 6 s sonunda hızı 16 m/s değerine ulaşır. 0-6 s aralığında ortalama hız (4 + 16)/2 = 10 m/s olduğundan v-t grafiği altında kalan yamuk alanı 10 · 6 = 60 m bulunur."
+    }
+  },
+  {
+    "simId": "SIM_028",
+    "code": "FİZ.10.1.4",
+    "title": "Serbest Düşme (h–t ve v–t Analizi)",
+    "misconception": "Ağır cisimler hafif cisimlerden daha hızlı düşer yanılgısı; hava direnci yoksa tüm cisimler kütleden bağımsız aynı g ivmesiyle düşer.",
+    "boundary": "Hava direnci ve Dünya’nın dönmesinden kaynaklanan Coriolis etkisi ihmal edilmiştir; g yükseklik boyunca sabit alınır.",
+    "probe": {
+      "question": "Hava direncinin ihmal edildiği ortamda (g = 10 m/s²) 45 m yükseklikten serbest bırakılan bir küre yere kaç saniyede ve hangi hızla çarpar?",
+      "options": [
+        "2 s, 20 m/s",
+        "3 s, 30 m/s",
+        "4.5 s, 45 m/s",
+        "9 s, 90 m/s"
+      ],
+      "correct": 1,
+      "explanation": "Serbest düşen cisim ardışık saniyelerde 5 m, 15 m ve 25 m yol alarak toplam 45 m yolu 3 saniyede tamamlar; hızı her saniye 10 m/s arttığından yere 30 m/s hızla çarpar."
+    }
+  },
+  {
+    "simId": "SIM_029",
+    "code": "FİZ.10.1.4-vakum",
+    "title": "Vakum Tüpünde Tüy–Gülle Deneyi",
+    "misconception": "Ağır cisimlerin her zaman hafif cisimlerden daha hızlı düştüğü sanılır. Oysa kütleler arası farkı oluşturan hava direncidir; vakumda tüm cisimler kütlelerinden bağımsız olarak aynı g ivmesiyle düşer.",
+    "boundary": "Vakumda basınç 0 Pa kabul edilir; hava dolu durumda karesel sürüklenme modeli uygulanır.",
+    "probe": {
+      "question": "Havası tamamen boşaltılmış bir cam tüpün tepesinden aynı anda serbest bırakılan 1 kg demir bilye ile 1 g kuş tüyü için hangisi doğrudur?",
+      "options": [
+        "Demir bilye daha büyük ivmeyle düşer ve önce yere ulaşır.",
+        "Her ikisi de aynı yerçekimi ivmesiyle düşer ve tabana aynı anda ulaşır.",
+        "Tüy havasız ortamda süzülür ve aşağı inmez.",
+        "İkisinin de yere çarpma momentumu eşittir."
+      ],
+      "correct": 1,
+      "explanation": "Vakumda hava direnci yoktur. Serbest düşmede ivme kütleden bağımsız olarak yerçekimi ivmesine eşittir; bu nedenle ikisi de aynı anda tabana ulaşır."
+    }
+  },
+  {
+    "simId": "SIM_030",
+    "code": "FİZ.10.1.5",
+    "title": "Yer Çekimi İvmesi (g) Ölçümü ve h–t²",
+    "misconception": "Ağır cisimler serbest düşmede fotokapılardan daha kısa sürede geçer yanılgısı; hava direnci ihmal edildiğinde tüm cisimler aynı g ivmesiyle düşer.",
+    "boundary": "Hava direnci ve küre yarıçapı ihmal edilir; yer çekimi ivmesi g kule boyunca sabit kabul edilir.",
+    "probe": {
+      "question": "Serbest düşme deneyinde çizilen h - t^2 doğrusallaştırma grafiğinin eğimi 4.9 m/s^2 ölçüldüğüne göre ortamın yer çekimi ivmesi g kaç m/s^2 dir?",
+      "options": [
+        "2.45 m/s^2",
+        "4.90 m/s^2",
+        "9.80 m/s^2",
+        "19.60 m/s^2"
+      ],
+      "correct": 2,
+      "explanation": "Serbest düşmede ilk 1 saniyede alınan yol (t^2 = 1 s^2 için h = 4.9 m) yer çekimi ivmesinin yarısına eşittir; dolayısıyla doğrunun eğiminin iki katı ortamın yer çekimi ivmesini (2 · 4.9 = 9.80 m/s^2) verir."
+    }
+  },
+  {
+    "simId": "SIM_031",
+    "code": "FİZ.10.1.5-düşey",
+    "title": "Yukarı ve Aşağı Düşey Atış",
+    "misconception": "Yukarı atılan cismin tepe noktasında ivmesinin de sıfır olduğu sanılır. Oysa tepe noktasında yalnızca hız sıfırdır; yerçekimi ivmesi g her an aşağı yönde sabittir.",
+    "boundary": "Hava direnci ihmal edilir; yerçekimi ivmesi kule yüksekliği boyunca sabit kabul edilir.",
+    "probe": {
+      "question": "Hava direncinin ihmal edildiği ortamda yerden 20 m/s ilk hızla düşey yukarı atılan cisim tepe noktasına ulaştığında hızı ve ivmesi nedir? (Yerçekimi ivmesi 10 m/s²)",
+      "options": [
+        "Hızı 0 m/s, ivmesi 0 m/s²",
+        "Hızı 0 m/s, ivmesi 10 m/s² (aşağı yönlü)",
+        "Hızı 10 m/s, ivmesi 10 m/s² (yukarı yönlü)",
+        "Hızı 20 m/s, ivmesi 10 m/s² (aşağı yönlü)"
+      ],
+      "correct": 1,
+      "explanation": "Tepe noktasında cismin anlık hızı sıfır olur; ancak Dünya'nın çekim kuvveti kesilmediği için ivme her an aşağı yönlü ve sabit kalır."
+    }
+  },
+  {
+    "simId": "SIM_032",
+    "code": "FİZ.10.1.6",
+    "title": "Yatay Atış Hareketi",
+    "misconception": "Yatayda daha hızlı fırlatılan cisim havada daha uzun süre kalır yanılgısı; uçuş süresi yalnızca düşey yüksekliğe ve yer çekimi ivmesine bağlıdır.",
+    "boundary": "Hava sürtünmesi ve Dünya’nın eğriliği ihmal edilmiştir; yatayda ivme sıfır, düşeyde yer çekimi ivmesi etkilidir.",
+    "probe": {
+      "question": "Aynı H yüksekliğinden A cismi 20 m/s yatay hızla fırlatılırken B cismi serbest bırakılıyor. Hava direnci önemsizse yere ulaşma süreleri t_A ve t_B nasıl ilişkilidir?",
+      "options": [
+        "t_A > t_B",
+        "t_A < t_B",
+        "t_A = t_B",
+        "Kütlelere bağlıdır"
+      ],
+      "correct": 2,
+      "explanation": "Yatay ve düşey hareketler birbirinden bağımsızdır. Her iki cismin de düşey ilk hızı sıfır ve düşey ivmesi aynı olduğundan yere aynı sürede ulaşırlar."
+    }
+  },
+  {
+    "simId": "SIM_033",
+    "code": "FİZ.10.1.6-eğik",
+    "title": "Eğik Atış Hareketi",
+    "misconception": "Tepe noktasında cismin hızı ve ivmesi sıfır olur sanılır. Oysa tepe noktasında yalnızca düşey hız sıfır olur; yatay hız ve yerçekimi ivmesi sabit olarak devam eder.",
+    "boundary": "Hava direnci ve Dünya eğriliği ihmal edilir; yerçekimi ivmesi g = 9.81 m/s² sabit alınır.",
+    "probe": {
+      "question": "Sürtünmesiz ortamda yatayla θ açısı yaparak eğik atılan bir cisim yörüngesinin en üst (tepe) noktasına ulaştığında hızı ve ivmesi hakkında ne söylenebilir?",
+      "options": [
+        "Hem hızı hem de ivmesi sıfırdır.",
+        "Hızı sıfırdır, ivmesi aşağı yönlüdür.",
+        "Yatay hızı korunur, ivmesi aşağı yönlüdür.",
+        "Yalnızca düşey hızı vardır, ivmesi sıfırdır."
+      ],
+      "correct": 2,
+      "explanation": "Tepe noktasında yalnızca düşey hız bileşeni sıfır olur. Yatay hız bileşeni korunur ve yerçekimi ivmesi her an aşağı yönlüdür."
+    }
+  },
+  {
+    "simId": "SIM_034",
+    "code": "FİZ.10.2.1",
+    "title": "Mekanik İş ve Net Kuvvet",
+    "misconception": "Uygulanan kuvvetin tamamı iş yapar yanılgısı; yalnızca yer değiştirme doğrultusundaki kuvvet bileşeni mekanik iş yapar, yola dik kuvvet bileşenleri iş yapmaz.",
+    "boundary": "F_y < G olduğu sürece blok yatay yüzeyle temasını korur; hava direnci ve halat kütlesi ihmal edilmiştir.",
+    "probe": {
+      "question": "Yatayla 60° açı yapan 40 N büyüklüğündeki sabit kuvvetle sürtünmesiz yatay düzlemde 5 m çekilen bir blok üzerinde yapılan mekanik iş kaç Joule olur? (cos60° = 0.5)",
+      "options": [
+        "50 J",
+        "100 J",
+        "173 J",
+        "200 J"
+      ],
+      "correct": 1,
+      "explanation": "Hareket doğrultusundaki yatay kuvvet bileşeni 40 · 0.5 = 20 N olduğundan 5 m boyunca yapılan mekanik iş 20 · 5 = 100 J olur."
+    }
+  },
+  {
+    "simId": "SIM_035",
+    "code": "FİZ.10.2.2",
+    "title": "Kule Vinçte İş ve Güç",
+    "misconception": "Daha güçlü vinç aynı yükü aynı yüksekliğe çıkarırken daha fazla iş yapar yanılgısı; yapılan iş aynıdır, güçlü vinç aynı işi daha kısa sürede tamamlar.",
+    "boundary": "Yükün kalkış ve duruş ivmelenme süreleri ile makara sürtünmeleri ihmal edilir; motor verimi %100 kabul edilir.",
+    "probe": {
+      "question": "10 kW gücündeki bir kule vinç, 500 kg kütleli bir yükü sabit hızla 20 m yüksekliğe kaç saniyede çıkarır? (g = 10 m/s^2 alınız)",
+      "options": [
+        "5 s",
+        "10 s",
+        "20 s",
+        "25 s"
+      ],
+      "correct": 1,
+      "explanation": "500 kg kütleli yükün ağırlığı 5000 N olup 20 m yükseltildiğinde 5000 · 20 = 100 000 J (100 kJ) potansiyel enerji kazanır. Saniyede 10 kJ iş yapan 10 kW gücündeki motor bu işlemi 100 / 10 = 10 s içinde tamamlar."
+    }
+  },
+  {
+    "simId": "SIM_036",
+    "code": "FİZ.10.2.3",
+    "title": "Enerji Dönüşüm Zinciri",
+    "misconception": "Dönüşüm sırasında ısıya dönüşen enerji yok olur yanılgısı; enerji asla yok olmaz, yalnızca mekanik/ışık dışındaki ısı biçimine dönüşerek çevreye yayılır.",
+    "boundary": "Kararlı hal (sürekli akış) rejimi incelenir; iletim hattı direnci jeneratör verimi içine dahil edilmiştir.",
+    "probe": {
+      "question": "Giriş gücü 500 W olan bir sistemde %75 verimle elektrik üretilip %80 verimli bir ışık diyodu lambaya aktarılırsa, ışık gücü ve toplam ısı kaybı sırasıyla kaç W olur?",
+      "options": [
+        "300 W ışık, 200 W ısı",
+        "375 W ışık, 125 W ısı",
+        "400 W ışık, 100 W ısı",
+        "250 W ışık, 250 W ısı"
+      ],
+      "correct": 0,
+      "explanation": "Elektrik gücü P_el = 500·0.75 = 375 W. Işık diyodu gücü P_ışık = 375·0.80 = 300 W. Toplam ısı kaybı = 500 - 300 = 200 W (enerji korunur)."
+    }
+  },
+  {
+    "simId": "SIM_037",
+    "code": "FİZ.10.2.4",
+    "title": "Mekanik Enerjinin Korunumu",
+    "misconception": "Sürtünmeli ortamda toplam enerji yok olur yanılgısı; mekanik enerji azalır ancak sürtünme yoluyla ısı enerjisine dönüşerek toplam enerji daima korunur.",
+    "boundary": "Ray parabolik profildedir; dönme kinetik enerjisi ve hava direnci ihmal edilerek noktasal kütle modellenmiştir.",
+    "probe": {
+      "question": "Sürtünmesiz eğrisel bir rayda 3.2 m yükseklikten serbest bırakılan bir cismin en alt noktadaki (y = 0) sürati yaklaşık kaç m/s olur? (g ≈ 10 m/s²)",
+      "options": [
+        "4 m/s",
+        "6.4 m/s",
+        "8 m/s",
+        "16 m/s"
+      ],
+      "correct": 2,
+      "explanation": "Sürtünmesiz ortamda başlangıçtaki yer çekimi potansiyel enerjisinin tamamı en alt noktada kinetik enerjiye dönüşür ve kütleden bağımsız olarak cismin en alt noktadaki sürati 8 m/s olur."
+    }
+  },
+  {
+    "simId": "SIM_038",
+    "code": "FİZ.10.2.5",
+    "title": "Enerji Kaynakları ve Verim",
+    "misconception": "Rüzgar hızı 2 katına çıkarsa türbin gücü de 2 katına çıkar yanılgısı; hava kütlesi ve kinetik enerji birlikte arttığı için türbin gücü çok daha hızlı (8 kat) artar.",
+    "boundary": "Rüzgar türbini için hava yoğunluğu ρ = 1.225 kg/m^3, rotor yarıçapı R = 25 m ve Betz altı güç katsayısı C_p = 0.42 alınmıştır.",
+    "probe": {
+      "question": "Bir rüzgar türbininde rüzgar hızı 5 m/s değerinden 10 m/s değerine çıkarsa türbinin ürettiği elektriksel güç kaç katına çıkar?",
+      "options": [
+        "2 katına",
+        "4 katına",
+        "8 katına",
+        "16 katına"
+      ],
+      "correct": 2,
+      "explanation": "Rüzgar hızı 2 katına çıktığında birim zamanda kanatlardan geçen hava kütlesi 2 katına ve birim kütlenin kinetik enerjisi 4 katına çıktığından türbin gücü 2 · 4 = 8 katına çıkar."
+    }
+  },
+  {
+    "simId": "SIM_039",
+    "code": "FİZ.10.3.1",
+    "title": "Basit Devre ve Su Tesisatı",
+    "misconception": "Dirençten sonra akımın azaldığı düşünülür. Kararlı, dallanmayan devrede her kesitte aynı akım vardır.",
+    "boundary": "Tesisat doğrusal hidrolik dirençle modellenir. Boru çapı şematiktir. Debi ile akımın sayısal ölçekleri karşılaştırma için seçilmiştir.",
+    "probe": {
+      "question": "Kapalı su tesisatında elektriksel potansiyel farka hangi nicelik karşılık gelir?",
+      "options": [
+        "Borudaki su miktarı",
+        "Debi",
+        "Basınç farkı",
+        "Boru uzunluğu"
+      ],
+      "correct": 2,
+      "explanation": "Basınç farkı suyu, potansiyel fark ise elektrik yüklerini hareket ettiren etkidir."
+    }
+  },
+  {
+    "simId": "SIM_040",
+    "code": "FİZ.10.3.2",
+    "title": "İletken ve İyonik Akım",
+    "misconception": "Metal telde elektrik akımı ışık hızıyla giden elektronlardan oluşur yanılgısı; elektrik alanı çok hızlı yayılır ancak elektronların sürüklenme hızı v_d saniyede milimetrenin kesri kadardır.",
+    "boundary": "Bakır tel için kesit alanı A = 1 mm^2 ve serbest elektron yoğunluğu n = 8.5×10^28 m^-3 alınmıştır.",
+    "probe": {
+      "question": "Bir iyonik elektrolit çözeltisinde 2 saniye boyunca kesitten sağa doğru 4 C pozitif iyon ve sola doğru 6 C negatif iyon geçerse, devredeki elektrik akımı kaç Amperdir?",
+      "options": [
+        "1 A",
+        "2 A",
+        "5 A",
+        "10 A"
+      ],
+      "correct": 2,
+      "explanation": "Zıt yönlerde hareket eden zıt işaretli iyonlar aynı yönde elektrik akımı katkısı oluşturur. 2 saniyede toplam 4 + 6 = 10 C yük taşındığından birim zamandaki yük geçişi (akım şiddeti) 10 / 2 = 5 A olur."
+    }
+  },
+  {
+    "simId": "SIM_041",
+    "code": "FİZ.10.3.3",
+    "title": "Elektrik Akımı ve Ohm Yasası",
+    "misconception": "Akım dirençten geçtikten sonra tükenir veya azalır yanılgısı; seri bir devrede akım şiddeti devrenin her noktasında aynıdır (yük korunumu).",
+    "boundary": "Omik iletken kabul edilir (sıcaklıkla direnç değişimi ihmal edilir); ampermetre ve voltmetre ideal varsayılır.",
+    "probe": {
+      "question": "Uçları arasındaki potansiyel fark 18 V iken üzerinden 3 A akım geçen omik bir dirence 12 V uygulanırsa akım şiddeti kaç Amper olur?",
+      "options": [
+        "1 A",
+        "2 A",
+        "3 A",
+        "6 A"
+      ],
+      "correct": 1,
+      "explanation": "Omik iletkenin gerilimin akıma oranı (direnci) 18 / 3 = 6 Ω değerinde sabittir. 12 V uygulandığında akım şiddeti 12 / 6 = 2 A olur."
+    }
+  },
+  {
+    "simId": "SIM_042",
+    "code": "FİZ.10.3.4",
+    "title": "Seri, Paralel ve Karışık Devre",
+    "misconception": "Paralel kola yeni bir direnç eklemek devrenin toplam direncini artırır yanılgısı; paralel eklenen her yeni yol akıma ek geçit açtığı için eşdeğer direnci azaltır.",
+    "boundary": "Üretecin iç direnci ve bağlantı kablolarının direnci sıfır kabul edilmiştir.",
+    "probe": {
+      "question": "24 V ideal bir üretece R_1 = 4 Ω direnci seri, R_2 = 6 Ω ve R_3 = 12 Ω dirençleri kendi aralarında paralel bağlanmıştır. R_eş ve ana kol akımı I nedir?",
+      "options": [
+        "22 Ω ve 1.09 A",
+        "8 Ω ve 3 A",
+        "6 Ω ve 4 A",
+        "10 Ω ve 2.4 A"
+      ],
+      "correct": 1,
+      "explanation": "Paralel kol R_23 = (6·12)/(6+12) = 4 Ω. Toplam eşdeğer direnç R_eş = 4 + 4 = 8 Ω ve ana kol akımı I = 24 / 8 = 3 A olur."
+    }
+  },
+  {
+    "simId": "SIM_043",
+    "code": "FİZ.10.3.4-lamba",
+    "title": "Seri-Paralel Lamba Parlaklığı",
+    "misconception": "Seri devrede pilin artı kutbuna daha yakın olan lamba daha parlak yanar yanılgısı; seri devrede akım her yerde eşittir, parlaklık yalnızca lambanın direncine ve üzerinden geçen akıma bağlıdır.",
+    "boundary": "Üretecin iç direnci sıfır (ideal gerilim kaynağı) ve lamba filament dirençleri sıcaklıktan bağımsız sabit kabul edilir.",
+    "probe": {
+      "question": "12 V gerilimli ideal bir pile paralel bağlanan 4 Ω ve 12 Ω dirençli iki lambanın eşdeğer direnci ve ana kol akımı nedir?",
+      "options": [
+        "16 Ω ve 0.75 A",
+        "3 Ω ve 4 A",
+        "8 Ω ve 1.5 A",
+        "3 Ω ve 2 A"
+      ],
+      "correct": 1,
+      "explanation": "Paralel bağlı kollardan 12 / 4 = 3 A ve 12 / 12 = 1 A akım geçer; ana kol akımı toplam 3 + 1 = 4 A ve eşdeğer direnç 12 / 4 = 3 Ω olur."
+    }
+  },
+  {
+    "simId": "SIM_044",
+    "code": "FİZ.10.3.5",
+    "title": "Üreteçleri Seri ve Paralel Bağlama",
+    "misconception": "Paralel bağlanan özdeş pillerin gerilimlerinin toplandığı düşünülür. Paralel bağlantıda kapasite artar, gerilim tek pilinkiyle aynıdır.",
+    "boundary": "Piller özdeş ve idealdir. Her pil 1,5 V ve 2 Ah kabul edilir. Gerilim tükenme anına kadar sabittir.",
+    "probe": {
+      "question": "Aynı yük direnci ile iki özdeş pil hangi bağlantıda daha yüksek gerilim sağlar?",
+      "options": [
+        "Seri",
+        "Paralel",
+        "Her ikisinde eşit",
+        "Yük direnci olmadan belirlenemez"
+      ],
+      "correct": 0,
+      "explanation": "Seri bağlanan ideal, aynı yönlü pillerin gerilimleri toplanır. Paralelde tek pilin gerilimi korunur."
+    }
+  },
+  {
+    "simId": "SIM_045",
+    "code": "FİZ.10.3.6",
+    "title": "Aşırı Yük ve Sigorta Koruması",
+    "misconception": "Sigorta prizlerdeki cihazlara paralel bağlanır yanılgısı; sigorta ana kola seri bağlanır ki attığında tüm paralel kollardaki akımı kesebilsin.",
+    "boundary": "Etkin gerilim 220 V, yükler omik kabul edilir. Kısa devre kolu 120 A beklenen akımla temsil edilir. Kesici ideal eşiktir, açma süresi ve ısınma eğrisi modellenmez.",
+    "probe": {
+      "question": "220 V şebekeye bağlı 16 A lik bir sigorta hattında aynı anda en fazla kaç Watt toplam güçte cihaz güvenle çalıştırılabilir?",
+      "options": [
+        "1760 W",
+        "2200 W",
+        "3520 W",
+        "4400 W"
+      ],
+      "correct": 2,
+      "explanation": "220 V şebekede 16 A akım sınırına ulaşana kadar çekilebilecek en yüksek toplam güç 220 · 16 = 3520 W olur. Bu değer aşılırsa sigorta devreyi keser."
+    }
+  },
+  {
+    "simId": "SIM_046",
+    "code": "FİZ.10.3.7",
+    "title": "Topraklama ve Kaçak Akım Rölesi",
+    "misconception": "Topraklama varsa kaçak akım rölesine gerek yoktur yanılgısı; topraklama gövde gerilimini düşürür ve kaçağı toprağa yönlendirir, kaçak akım rölesi ise fark akımına tepki veren ayrı bir koruma katmanıdır.",
+    "boundary": "Model 220 V etkin gerilim, 10 Ω arıza direnci, 4 Ω toprak hattı ve 30 mA röle eşiği kullanır. Kişi gövdeye temas eder. Rölenin açma süresi ve insan vücudunun fizyolojik tepkisi modellenmez.",
+    "probe": {
+      "question": "Kaçak akım rölesi devredeki bir elektrik kaçağını hangi fiziksel büyüklüğü izleyerek milisaniyeler içinde algılar?",
+      "options": [
+        "Yalnızca faz telindeki gerilim artışını",
+        "Faz telinden giden akım ile nötr telinden dönen akım arasındaki farkı (I_faz - I_nötr)",
+        "Cihazın çalışma sıcaklığını",
+        "Şebeke frekansındaki değişimi"
+      ],
+      "correct": 1,
+      "explanation": "Kaçak akım rölesinin toroid bobini fazdan giden ve nötrden dönen akımları karşılaştırır. Toprağa veya insana kaçak oluştuğunda akımlar farklı olur. Bu ideal modelde röle 30 mA fark akımında açar."
+    }
+  },
+  {
+    "simId": "SIM_047",
+    "code": "FİZ.10.3-joule",
+    "title": "Elektrik Gücü ve Joule Isısı",
+    "misconception": "Direnç büyüdükçe sabit gerilim altında ısıtıcı her zaman daha çok ısı üretir yanılgısı; sabit gerilim altında direnç küçüldükçe akım ve elektriksel güç artar, sabit akım altında ise direnç büyüdükçe güç artar.",
+    "boundary": "Isı kaybı ihmal edilir. Suyun öz ısısı 4184 J/(kg·K) alınır. Ölçüm 100 °C’de tamamlanır ve buharlaşma evresi kapsam dışıdır.",
+    "probe": {
+      "question": "Sabit 120 V gerilim kaynağına bağlı 20 Ω dirençli bir su ısıtıcısı 10 saniyede kaç Joule elektrik enerjisini ısıya dönüştürür?",
+      "options": [
+        "600 J",
+        "2400 J",
+        "7200 J",
+        "14400 J"
+      ],
+      "correct": 2,
+      "explanation": "Rezistanstan 120 / 20 = 6 A akım geçer; saniyede 120 · 6 = 720 W güç harcandığından 10 s içinde 720 · 10 = 7200 J elektrik enerjisi ısıya dönüşür."
+    }
+  },
+  {
+    "simId": "SIM_048",
+    "code": "FİZ.10.4.1",
+    "title": "Basit Sarkaç ve Yaylı Sistem",
+    "misconception": "Basit sarkacın periyodu ucuna asılan kütleye bağlıdır yanılgısı; küçük açılarda sarkaç periyodu kütleden bağımsızdır, oysa yaylı osilatörde periyot kütle ve yay sabitine bağlıdır.",
+    "boundary": "Sarkaç küçük açı yaklaşımıyla, yay ideal Hooke yasasıyla modellenmiştir. Sarkaç uzanımı yay boyunca ölçülen işaretli mesafedir. Sönümleme ihmal edilir.",
+    "probe": {
+      "question": "Periyodu T = 0.25 s olan periyodik bir salınım hareketinin frekansı kaç Hertz (Hz) olur?",
+      "options": [
+        "0.25 Hz",
+        "2 Hz",
+        "4 Hz",
+        "8 Hz"
+      ],
+      "correct": 2,
+      "explanation": "Bir tam salınım 0.25 s sürdüğüne göre 1 saniye içinde 1 / 0.25 = 4 tam salınım gerçekleşir; dolayısıyla frekans 4 Hz olur."
+    }
+  },
+  {
+    "simId": "SIM_049",
+    "code": "FİZ.10.4.2",
+    "title": "Enine ve Boyuna Dalgalar",
+    "misconception": "Dalga ilerlerken ortam tanecikleri de dalga ile birlikte taşınır yanılgısı; dalga enerji taşır, ortam tanecikleri yalnızca denge konumları etrafında titreşir.",
+    "boundary": "Homojen ve dağılımsız ideal ortam varsayılır. Boyuna dalganın etkin genliği, sarımların birbirini geçmesini önleyecek şekilde sınırlanır.",
+    "probe": {
+      "question": "Sabit derinlikli bir ortamda 8 m/s hızla yayılan periyodik bir dalganın frekansı 2 Hz ise ardışık iki tepe arası uzaklık (dalga boyu λ) kaç metredir?",
+      "options": [
+        "2 m",
+        "4 m",
+        "6 m",
+        "16 m"
+      ],
+      "correct": 1,
+      "explanation": "Kaynak saniyede 2 tam dalga ürettiğine ve dalga saniyede 8 m ilerlediğine göre, 1 saniyelik 8 m mesafeye 2 tam dalga sığar ve her bir dalganın boyu 8 / 2 = 4 m olur."
+    }
+  },
+  {
+    "simId": "SIM_050",
+    "code": "FİZ.10.4.3",
+    "title": "Dalga Türleri ve Enerjisi",
+    "misconception": "Dalga ilerlerken ortam tanecikleri de dalga hızıyla ileri taşınır yanılgısı; dalga madde değil enerji taşır, tanecikler sadece denge konumları etrafında titreşir.",
+    "boundary": "İdeal, sürtünmesiz ortamda harmonik dalgalar kullanılır. Boyuna hareketin genliği gösterimde küçültülür. Enerji göstergesi, sabit ortam özelliklerinde A²f² ile orantılı bağıl bir değerdir.",
+    "probe": {
+      "question": "Boyuna bir dalgada (örneğin havadaki ses dalgasında) ortam taneciklerinin titreşim doğrultusu ile dalganın yayılma doğrultusu arasındaki açı kaç derecedir?",
+      "options": [
+        "0° (Paralel)",
+        "45°",
+        "90° (Dik)",
+        "180° (Yalnızca ters)"
+      ],
+      "correct": 0,
+      "explanation": "Boyuna dalgalarda tanecikler dalganın ilerleme doğrultusuna paralel (0° / 180° boyunca ileri-geri) titreşerek sıkışma ve seyrelme bölgeleri oluşturur."
+    }
+  },
+  {
+    "simId": "SIM_051",
+    "code": "FİZ.10.4.4",
+    "title": "Yay Dalgaları ve Yansıma",
+    "misconception": "Kalın yaya geçen atma ters döner yanılgısı; iki yay ekleminde iletilen atma hiçbir zaman ters dönmez, yalnızca ince yaydan kalın yaya çarpıp geri yansıyan atma ters döner.",
+    "boundary": "Sönüm ihmal edilir; tüm yay boyunca germe kuvveti F sabit ve atma genliği küçük (doğrusal dalga denklemi) kabul edilir.",
+    "probe": {
+      "question": "Germe kuvveti F = 36 N ve birim uzunluk kütlesi μ = 0.25 kg/m olan türdeş bir yayda oluşturulan atmanın yayılma sürati kaç m/s dir?",
+      "options": [
+        "6 m/s",
+        "9 m/s",
+        "12 m/s",
+        "14.4 m/s"
+      ],
+      "correct": 2,
+      "explanation": "Germe kuvvetinin birim uzunluk kütlesine oranı 36 / 0.25 = 144 m^2/s^2 olup bu değerin karekökü yaydaki atmanın yayılma süratini (12 m/s) verir."
+    }
+  },
+  {
+    "simId": "SIM_052",
+    "code": "FİZ.10.4.5",
+    "title": "Su Dalgalarında Kırılma",
+    "misconception": "Su dalgası sığ ortama geçince frekansı azalır yanılgısı; frekans yalnızca dalga kaynağına bağlıdır ve ortam değişse de sabit kalır, değişen sürat ve dalga boyudur.",
+    "boundary": "Küçük genlikli yerçekimi dalgaları için sonlu derinlik modeli kullanılır. Yüzey gerilimi ve viskoz sönüm ihmal edilir. Dalga cepheleri ortak bir büyütmeyle çizilir. 3B yüzeyin dalga genliği şematiktir.",
+    "probe": {
+      "question": "Dalga boyu her iki derinlikten de çok büyükken derinlik 36 cm’den 9 cm’ye düşerse sürat v ve dalga boyu λ yaklaşık nasıl değişir?",
+      "options": [
+        "İkisi de 4 katına çıkar",
+        "İkisi de yarıya iner (v/2, λ/2), frekans sabit kalır",
+        "Frekans yarıya iner, dalga boyu sabit kalır",
+        "Sürat yarıya iner, dalga boyu 2 katına çıkar"
+      ],
+      "correct": 1,
+      "explanation": "Uzun dalga sınırında v ≈ √(gh) olur. Derinlik dörtte bire düştüğünde sürat yaklaşık yarıya iner. Kaynak değişmediği için frekans sabit kalır; sürat yarıya indiğinden dalga boyu da yarıya iner."
+    }
+  },
+  {
+    "simId": "SIM_053",
+    "code": "FİZ.10.4.6",
+    "title": "Bina Rezonansı ve İzolatör",
+    "misconception": "Depremlerde her zaman en yüksek bina en çok sallanır yanılgısı; hasarı belirleyen temel etkenlerden biri zemin dalga frekansının binanın doğal frekansıyla çakışmasıdır (rezonans).",
+    "boundary": "Her bina birinci eğilme modu (tek serbestlik dereceli sönümlü osilatör) ile modellenmiştir; doğrusal olmayan yapısal kırılma/plastik mafsal ihmal edilmiştir.",
+    "probe": {
+      "question": "Doğal frekansı f_0 = 1.8 Hz olan 5 katlı bir bina, aşağıdaki hangi zemin deprem dalgası frekansında en büyük genlikle (rezonans) sallanır?",
+      "options": [
+        "0.5 Hz",
+        "1.8 Hz",
+        "3.6 Hz",
+        "5.0 Hz"
+      ],
+      "correct": 1,
+      "explanation": "Zorlayıcı zemin deprem dalgasının frekansı, binanın kendi doğal salınım frekansı (1.8 Hz) ile tam çakıştığında enerji aktarımı en üst düzeye çıkar ve bina rezonansa girerek en büyük genlikle sallanır."
+    }
+  },
+  {
+    "simId": "SIM_054",
+    "code": "FİZ.10.4.7",
+    "title": "Deprem Dalgaları ve Sismograf",
+    "misconception": "Deprem dalgaları yalnızca yer yüzeyinden (merkez üssünden) yayılır yanılgısı; deprem dalgaları yer altındaki odak noktasından (hiposantr) küresel olarak yayılır, merkez üssü odağın yüzeydeki izdüşümüdür.",
+    "boundary": "Yer kabuğu homojen kabul edilir; P ve S dalga hızları derinliğe bağlı sabit alınmıştır.",
+    "probe": {
+      "question": "P dalgası hızı v_P = 6 km/s ve S dalgası hızı v_S = 3 km/s olan bir bölgede sismograf, P ve S dalgaları arasında Δt = 15 s gecikme ölçerse odak uzaklığı R kaç km dir?",
+      "options": [
+        "45 km",
+        "60 km",
+        "90 km",
+        "135 km"
+      ],
+      "correct": 2,
+      "explanation": "Her 6 km mesafeyi P dalgası 1 saniyede, S dalgası ise 2 saniyede alır; yani her 6 km uzaklık için 1 s gecikme oluşur. 15 s gecikme ölçüldüğüne göre odak uzaklığı 15 · 6 = 90 km bulunur."
+    }
+  },
+  {
+    "simId": "SIM_055",
+    "code": "FİZ.11.1.1",
+    "title": "Değiştirilmiş Atwood Düzeneği",
+    "misconception": "İp gerilmesi her zaman asılı cismin ağırlığına eşittir sanılır. Oysa sistem aşağı doğru ivmelenirken net kuvvet aşağı yönlü olduğundan ip gerilmesi ağırlıktan küçük olur.",
+    "boundary": "İp esnemez ve kütlesiz, makara sürtünmesiz ve kütlesiz kabul edilir.",
+    "probe": {
+      "question": "Sürtünmesiz yatay masadaki m₁ kütlesi, makaradan geçen iple asılı m₂ kütlesine bağlıdır. Sistem serbest bırakıldığında ip gerilmesi T için hangisi doğrudur?",
+      "options": [
+        "Asılı cismin ağırlığına eşittir.",
+        "Asılı cismin ağırlığından büyüktür.",
+        "Sıfırdan büyük, asılı cismin ağırlığından küçüktür.",
+        "Toplam kütlelerin ağırlığına eşittir."
+      ],
+      "correct": 2,
+      "explanation": "Asılı kütle aşağı doğru ivmelendiği için aşağı yönlü ağırlık yukarı yönlü ip gerilmesinden büyük olmalıdır; dolayısıyla ip gerilmesi ağırlıktan küçüktür."
+    }
+  },
+  {
+    "simId": "SIM_056",
+    "code": "FİZ.11.1.2",
+    "title": "Eğik Düzlem ve Kuvvet Şeması",
+    "misconception": "Eğik düzlemde tepki kuvveti her zaman ağırlığa eşit sanılır. Oysa normal kuvvet yüzeye dik bileşeni dengelediğinden eğim açısı arttıkça küçülür.",
+    "boundary": "Hava direnci ihmal edilir; cisim dönmeden öteleme hareketi yapar.",
+    "probe": {
+      "question": "Sürtünmesiz bir eğik düzlemden serbest bırakılan cismin ivmesi aşağıdakilerden hangisine bağlı DEĞİLDİR?",
+      "options": [
+        "Eğik düzlemin eğim açısına",
+        "Yerçekimi ivmesine",
+        "Cismin kütlesine",
+        "Yüzeyin eğimine"
+      ],
+      "correct": 2,
+      "explanation": "Net kuvvet cismin kütlesiyle orantılı olduğu için ivme hesaplanırken kütleler birbirini dengeler; dolayısıyla sürtünmesiz eğik düzlemde ivme kütleden bağımsızdır."
+    }
+  },
+  {
+    "simId": "SIM_057",
+    "code": "FİZ.11.1.3",
+    "title": "Statik ve Kinetik Sürtünme",
+    "misconception": "Statik sürtünme kuvvetinin daima maksimum sınır değerinde olduğu sanılır. Oysa statik sürtünme uygulanan kuvvete eşit ve zıt olup yalnızca kopma eşiğinde maksimum değerine ulaşır.",
+    "boundary": "Coulomb kuru sürtünme modeli geçerlidir; kinetik sürtünme katsayısı statik katsayıdan küçük veya eşit kabul edilir.",
+    "probe": {
+      "question": "Yatay düzlemdeki 5 kg'lık cisme (statik katsayı 0.6, kinetik katsayı 0.4, yerçekimi ivmesi 10 m/s²) yatay 20 N kuvvet uygulanıyor. Cisme etki eden sürtünme kuvveti kaç Newton'dur?",
+      "options": [
+        "0 N",
+        "20 N",
+        "30 N",
+        "50 N"
+      ],
+      "correct": 1,
+      "explanation": "Statik sürtünmenin maksimum değeri 30 N'dur. Uygulanan 20 N kuvvet eşiği aşamadığı için cisim durur ve statik sürtünme kuvveti uygulanan kuvvete eşit (20 N) olur."
+    }
+  },
+  {
+    "simId": "SIM_058",
+    "code": "FİZ.11.1.4",
+    "title": "Sürtünme ve Temas Alanı",
+    "misconception": "Yüzey alanı genişledikçe sürtünme kuvvetinin artacağı sanılır. Oysa alan büyüdükçe birim alana düşen basınç aynı oranda azalır; toplam gerçek mikroskopik temas alanı ve kinetik sürtünme kuvveti sabit kalır.",
+    "boundary": "Sert kuru yüzeyler için Amontons-Coulomb kuru sürtünme modeli geçerlidir.",
+    "probe": {
+      "question": "Özdeş yüzeyde sabit hızla çekilen dikdörtgenler prizması blok, geniş yüzeyinden dar yüzeyine çevrilerek tekrar sabit hızla çekilirse kinetik sürtünme kuvveti ve taban basıncı nasıl değişir?",
+      "options": [
+        "Kinetik sürtünme azalır, basınç artar.",
+        "Kinetik sürtünme artar, basınç azalır.",
+        "Kinetik sürtünme değişmez, basınç artar.",
+        "Hem kinetik sürtünme hem basınç değişmez."
+      ],
+      "correct": 2,
+      "explanation": "Kinetik sürtünme temas alanından bağımsızdır ve değişmez. Basınç ise temas alanı küçüldükçe artar."
+    }
+  },
+  {
+    "simId": "SIM_059",
+    "code": "FİZ.11.1.5",
+    "title": "Düşey Rüzgar Tüneli ve Limit Hız",
+    "misconception": "Limit hıza ulaşan cismin havada durduğu veya hızının sıfırlandığı sanılır. Oysa limit hızda net kuvvet ve ivme sıfırlanır; cisim sabit maksimum hızla (v_lim) aşağı inmeye devam eder.",
+    "boundary": "Hava yoğunluğu 1.225 kg/m³ sabit kabul edilir; yüksek hızlarda karesel hava direnci modeli geçerlidir.",
+    "probe": {
+      "question": "Hava ortamında serbest bırakılan bir cisim limit hıza ulaştığı anda cismin ivmesi ve etki eden hava direnci kuvveti için hangisi doğrudur?",
+      "options": [
+        "İvmesi yerçekimi ivmesine eşittir, hava direnci sıfırdır.",
+        "İvmesi sıfırdır, hava direnci cismin ağırlığına eşittir.",
+        "Hem ivmesi hem de hava direnci sıfırdır.",
+        "İvmesi yerçekimi ivmesinin yarısıdır, hava direnci ağırlığın yarısıdır."
+      ],
+      "correct": 1,
+      "explanation": "Limit hızda yukarı yönlü hava direnci aşağı yönlü ağırlığa eşitlenir. Böylece net kuvvet ve ivme sıfırlanır, cisim sabit limit hızla düşer."
+    }
+  },
+  {
+    "simId": "SIM_060",
+    "code": "FİZ.11.1.6",
+    "title": "Çembersel Hareket ve İp Kopması",
+    "misconception": "İp koptuğunda cismin merkezden dışa doğru (radyal) fırlayacağı sanılır. Oysa \"merkezkaç kuvveti\" gerçek bir kuvvet değildir; ip koptuğunda net kuvvet sıfır olur ve cisim eylemsizlikle teğet doğrultuda sabit hızla gider.",
+    "boundary": "Üstten görünüm yatay düzlemdir; masa sürtünmesi ve hava direnci ihmal edilir.",
+    "probe": {
+      "question": "Yatay sürtünmesiz düzlemde ipin ucunda düzgün çembersel hareket yapan cismin ipi bir anda koparsa, cisim nasıl bir yörünge izler?",
+      "options": [
+        "Merkezden dışarıya doğru radyal doğrultuda fırlar.",
+        "Koptuğu noktadaki hız vektörü yönünde (çembere teğet) sabit hızla düz gider.",
+        "Spiral çizerek yavaşça durur.",
+        "Çembersel hareketine daha büyük yarıçapla devam eder."
+      ],
+      "correct": 1,
+      "explanation": "İp koptuğunda cisim üzerindeki yatay net kuvvet sıfır olur. Newton'un I. Yasası gereği cisim o andaki teğetsel hızıyla doğrusal hareketine devam eder."
+    }
+  },
+  {
+    "simId": "SIM_061",
+    "code": "FİZ.11.1.7",
+    "title": "Eğimli Viraj ve Merkezcil Kuvvet",
+    "misconception": "Virajda araca dışa doğru gerçek bir \"merkezkaç kuvveti\" etki ettiği sanılır. Oysa eylemsiz gözlem çerçevesinde dışa doğru kuvvet yoktur; merkeze doğru net merkezcil kuvvet aracı dairesel yörüngede tutar.",
+    "boundary": "Kesitte, seçilen hızda dairesel hareket için gereken kuvvetler gösterilir. Kayma başladıktan sonraki araç yörüngesi çözümlenmez.",
+    "probe": {
+      "question": "Sürtünmesiz, θ eğim açılı ve r yarıçaplı bir virajı kaymadan güvenle dönebilmek için gerekli ideal hızda merkezcil kuvveti hangi kuvvet bileşeni sağlar?",
+      "options": [
+        "Ağırlığın eğime paralel bileşeni",
+        "Normal kuvvetin yatay bileşeni",
+        "Normal kuvvetin düşey bileşeni",
+        "Dışa doğru merkezkaç kuvveti"
+      ],
+      "correct": 1,
+      "explanation": "Sürtünmesiz eğimli virajda normal kuvvetin düşey bileşeni ağırlığı dengeler, yatay bileşeni ise doğrudan merkeze yönelerek merkezcil kuvveti sağlar."
+    }
+  },
+  {
+    "simId": "SIM_062",
+    "code": "FİZ.11.2.1",
+    "title": "Coulomb Yasası ve Yükler",
+    "misconception": "Büyük yükün küçük yüke daha büyük kuvvet uyguladığı sanılır. Oysa Coulomb kuvveti bir etki-tepki çiftidir; iki yük birbirine daima eşit büyüklükte ve zıt yönde kuvvet uygular.",
+    "boundary": "Yükler vakum/hava ortamında (k_e ≈ 8.99×10⁹ N·m²/C²) ve noktasal kabul edilir.",
+    "probe": {
+      "question": "+2 μC ve +8 μC büyüklüğündeki iki noktasal yük arasında d uzaklığı vardır. +8 μC'luk yükün +2 μC'luk yüke uyguladığı kuvvet F ise, +2 μC'luk yükün +8 μC'luk yüke uyguladığı kuvvetin büyüklüğü nedir?",
+      "options": [
+        "F / 4",
+        "F / 2",
+        "F",
+        "4F"
+      ],
+      "correct": 2,
+      "explanation": "Etki-tepki yasası gereği iki yük birbirine eşit büyüklükte ve zıt yönde Coulomb kuvveti uygular."
+    }
+  },
+  {
+    "simId": "SIM_063",
+    "code": "FİZ.11.2.2",
+    "title": "Bileşke Elektrik Alanı (2B)",
+    "misconception": "İki yük arasındaki elektrik alan büyüklüklerinin skaler toplanabileceği sanılır. Oysa elektrik alan vektöreldir; aynı yönlü bileşenler toplanır, zıt yönlüler çıkarılır.",
+    "boundary": "İdeal noktasal yükler kullanılır. Probun yüklü elektrotlara 0,50 m’den yakın olduğu konumlarda ölçüm yapılmaz.",
+    "probe": {
+      "question": "Aralarında d uzaklığı bulunan eşit büyüklüklü +q ve +q yüklerinin tam orta noktasında bileşke elektrik alan şiddeti nedir?",
+      "options": [
+        "Sıfırdır.",
+        "Bir yükün oluşturduğu alanın iki katı kadardır.",
+        "Bir yükün tam d uzaklığında oluşturduğu alan kadardır.",
+        "Yüklerden birine doğru yönelmiştir."
+      ],
+      "correct": 0,
+      "explanation": "Her iki +q yükü orta noktada eşit büyüklükte ve zıt yönlü elektrik alan oluşturduğundan vektörel toplam sıfır olur."
+    }
+  },
+  {
+    "simId": "SIM_064",
+    "code": "FİZ.11.2.3",
+    "title": "Faraday Kafesi ve Zırhlama",
+    "misconception": "Faraday kafesinin elektrik alanı duvar kalınlığıyla soğurduğu sanılır. Oysa zırhlama, iletken yüzeydeki serbest elektronların anlık yer değiştirip dış alana eşit ve zıt bir iç alan üretmesiyle gerçekleşir.",
+    "boundary": "İdeal iletken silindirik kabuk ve elektrostatik denge durumu kabul edilir.",
+    "probe": {
+      "question": "Şiddetli bir düzgün dış elektrik alan (E_0) içine yerleştirilen kapalı, içi boş metal bir kürenin iç boşluğundaki net elektrik alan kaçtır?",
+      "options": [
+        "E_0",
+        "E_0 / 2",
+        "2·E_0",
+        "0"
+      ],
+      "correct": 3,
+      "explanation": "İletken yüzeydeki serbest yükler dış alana karşı koyacak biçimde yeniden dağılır ve elektrostatik dengede kapalı iletken boşluğun içinde net elektrik alan daima sıfır olur."
+    }
+  },
+  {
+    "simId": "SIM_065",
+    "code": "FİZ.11.2.4",
+    "title": "Mıknatıs ve Manyetik Alan",
+    "misconception": "Manyetik alan çizgilerinin birbirini kesebileceği veya yalnızca mıknatısların dışında var olduğu sanılır. Oysa alan çizgileri asla kesişmez ve mıknatıs içinde S'den N'ye kapalı döngüler oluşturur.",
+    "boundary": "İki boyutlu dipol kutup modeli kullanılır; ortam hava (μ_r ≈ 1) kabul edilir.",
+    "probe": {
+      "question": "İki özdeş çubuk mıknatısın N kutupları birbirine bakacak şekilde yaklaştırıldığında tam orta noktadaki bileşke manyetik alan hakkında ne söylenebilir?",
+      "options": [
+        "İki mıknatısın alanları toplanarak maksimum olur.",
+        "İki mıknatısın alanları eşit ve zıt yönlü olduğu için bileşke alan sıfırdır.",
+        "Alan çizgileri dik kesişerek yukarı yönelir.",
+        "Alan yalnızca sol mıknatısın kutbuna bağlıdır."
+      ],
+      "correct": 1,
+      "explanation": "İki özdeş N kutbundan çıkan manyetik alan vektörleri tam orta noktada eşit büyüklükte ve zıt yönlüdür; bu nedenle bileşke manyetik alan sıfır olur."
+    }
+  },
+  {
+    "simId": "SIM_066",
+    "code": "FİZ.11.2.5",
+    "title": "Düz Telin Manyetik Alanı",
+    "misconception": "Manyetik alan çizgilerinin elektrik alan gibi telden dışarı doğru ışınsal (radyal) yayıldığı sanılır. Oysa akım geçen telin manyetik alanı kapalı eşmerkezli çemberlerdir.",
+    "boundary": "Tel sonsuz uzunlukta ve ince kabul edilir; yer manyetik alanı ihmal edilmiştir.",
+    "probe": {
+      "question": "Sayfa düzleminden dışarı doğru (⊙) sabit I akımı geçen düz telin sağ tarafındaki bir noktada manyetik alan hangi yöndedir?",
+      "options": [
+        "Sağa doğru (+x)",
+        "Sola doğru (−x)",
+        "Yukarı doğru (+y)",
+        "Aşağı doğru (−y)"
+      ],
+      "correct": 2,
+      "explanation": "Sağ el kuralında başparmak dışa (⊙) tutulduğunda dört parmak saat yönünün tersine döner; telin sağ tarafında teğet yön yukarı (+y) olur."
+    }
+  },
+  {
+    "simId": "SIM_067",
+    "code": "FİZ.11.2.6",
+    "title": "Akım Makarası Manyetik Alanı",
+    "misconception": "Selenoidin manyetik alanının yalnızca toplam sarım sayısına bağlı olduğu sanılır; oysa belirleyici olan birim uzunluğa düşen sarım sıklığıdır.",
+    "boundary": "Uzun ideal selenoid yaklaşımı kullanılır; merkez eksenindeki düzgün alan hesaplanır.",
+    "probe": {
+      "question": "Uzunluğu L, sarım sayısı N olan bir selenoidden sabit akım geçerken merkezdeki manyetik alan ölçülüyor. Hem sarım sayısı hem makara uzunluğu iki katına çıkarılırsa merkezdeki manyetik alan nasıl değişir?",
+      "options": [
+        "Yarıya iner.",
+        "Sabit kalır, değişmez.",
+        "İki katına çıkar.",
+        "Dört katına çıkar."
+      ],
+      "correct": 1,
+      "explanation": "Selenoidin merkezindeki manyetik alan birim uzunluktaki sarım sayısına (sarım yoğunluğuna) bağlıdır. Hem sarım sayısı hem uzunluk iki katına çıkarsa sarım yoğunluğu değişmez; dolayısıyla manyetik alan sabit kalır."
+    }
+  },
+  {
+    "simId": "SIM_068",
+    "code": "FİZ.11.2.7",
+    "title": "Elektromıknatısların Kullanım Alanları",
+    "misconception": "Her elektromıknatıs aynı görevi yapar düşüncesi. Alanın oluşturduğu hareket vince yük kaldırma, röleye kontak açıp kapama olanağı verir.",
+    "boundary": "Zaman gecikmeleri ve artık mıknatıslanma ihmal edilir. Röle normalde açık kontaklıdır.",
+    "probe": {
+      "question": "Normalde açık bir elektromekanik rölenin kontağını ne hareket ettirir?",
+      "options": [
+        "Kontak üzerindeki su basıncı",
+        "Bobinin ürettiği manyetik kuvvet",
+        "Yükün tükettiği ışık",
+        "Bobin telinin ağırlığı"
+      ],
+      "correct": 1,
+      "explanation": "Bobinden akım geçtiğinde oluşan alan hareketli demir parçayı çeker. Bu hareket kontağı kapatır."
+    }
+  },
+  {
+    "simId": "SIM_069",
+    "code": "FİZ.11.2.8",
+    "title": "Akım Geçen Tele Manyetik Kuvvet",
+    "misconception": "Manyetik alan çizgileri yönünde akım geçen tele de kuvvet etki ettiği sanılır; oysa tel manyetik alan çizgilerine paralel konuma geldiğinde tele etki eden manyetik kuvvet sıfır olur.",
+    "boundary": "Tel düzgün ve homojen manyetik alan bölgesinde yer alır; yerçekimi ve temas sürtünmesi kuvvet ölçümünden ayrıştırılmıştır.",
+    "probe": {
+      "question": "Düzgün manyetik alan içinde sabit akım taşıyan düz bir tel, alan çizgilerine dik konumdan paralel konuma getirilirse tele etki eden manyetik kuvvet nasıl değişir?",
+      "options": [
+        "Artarak iki katına çıkar.",
+        "Değişmez, aynı kalır.",
+        "Azalarak sıfıra iner.",
+        "Yönü tersine döner ama büyüklüğü değişmez."
+      ],
+      "correct": 2,
+      "explanation": "Tele etki eden manyetik kuvvet telin manyetik alana dik bileşeniyle oluşur; tel alan çizgilerine paralel konuma yaklaştıkça dik bileşen küçülür ve tam paralelde kuvvet sıfırlanır."
+    }
+  },
+  {
+    "simId": "SIM_070",
+    "code": "FİZ.11.2.9",
+    "title": "Manyetik Alanda Motor Torku",
+    "misconception": "Akım geçen bir çerçevenin komütatör olmadan da manyetik alanda sürekli aynı yönde dönebileceği sanılır; oysa her yarım turda akım yönü ters çevrilmezse kuvvet çifti çerçeveyi geri döndürür.",
+    "boundary": "Düzgün manyetik alan ve sabit çerçeve alanı (0,02 m²) varsayılmıştır; fırça sürtünmesi yerine doğrusal sönüm modellenmiştir.",
+    "probe": {
+      "question": "Düzgün manyetik alan içindeki akım geçen çerçevede komütatör devre dışı bırakılırsa çerçevenin hareketi nasıl değişir?",
+      "options": [
+        "Sürekli daha hızlı döner.",
+        "Düzlemi manyetik alana dik konum çevresinde salınım yaparak yavaşlar ve durur.",
+        "Manyetik alana paralel konumda sabitlenir.",
+        "Hiçbir kuvvet etki etmez."
+      ],
+      "correct": 1,
+      "explanation": "Komütatör olmadığında çerçeve alana dik konumu geçtikten sonra aynı sabit akım zıt yönde tork oluşturur; bu nedenle çerçeve dik konum çevresinde salınır."
+    }
+  },
+  {
+    "simId": "SIM_071",
+    "code": "FİZ.11.2.10",
+    "title": "Manyetik Akı ve Yüzey Açısı",
+    "misconception": "Çerçeve düzlemi manyetik alan çizgilerine paralel olduğunda akının en büyük olacağı sanılır; oysa bu konumda alan çizgileri çerçevenin içinden geçmediği için manyetik akı sıfırdır.",
+    "boundary": "Mıknatıs kutupları arasındaki manyetik alan düzgün kabul edilmiştir; çerçeve tek sarımlı düzlemsel yüzey olarak modellenmiştir.",
+    "probe": {
+      "question": "Düzgün manyetik alan içindeki iletken bir çerçeve, yüzey normali manyetik alan çizgilerine paralel konumdan dik konuma döndürülürse çerçeveden geçen manyetik akı nasıl değişir?",
+      "options": [
+        "Sıfırdan en büyük değerine yükselir.",
+        "En büyük değerinden sıfıra iner.",
+        "Değişmez, sabit kalır.",
+        "Önce azalır, sonra artar."
+      ],
+      "correct": 1,
+      "explanation": "Yüzey normali alana paralelken çerçeve düzlemi alana diktir ve en fazla sayıda alan çizgisi yüzeyden geçer; normal alana dik olduğunda ise çizgiler çerçeveye teğet geçer ve akı sıfırlanır."
+    }
+  },
+  {
+    "simId": "SIM_072",
+    "code": "FİZ.11.2.11",
+    "title": "Faraday ve Lenz İndüksiyonu",
+    "misconception": "Bobin içinde güçlü bir manyetik alan bulunmasının tek başına indüksiyon akımı üreteceği sanılır. Oysa indüksiyon için alanın varlığı değil, zamana göre akı değişimi (dΦ/dt ≠ 0) şarttır.",
+    "boundary": "Bobin alanı 0,01 m² ve devre direnci 5 Ω alınır. Özindüksiyon ihmal edilir. Mıknatısın hızını dış kuvvet sabit tutar.",
+    "probe": {
+      "question": "Bir çubuk mıknatısın N kutbu iletken bir bobine doğru yaklaştırılırken Lenz Yasası'na göre bobinin mıknatısa bakan ucunda hangi manyetik kutup indüklenir?",
+      "options": [
+        "S kutbu (mıknatısı çeker)",
+        "N kutbu (mıknatısın yaklaşmasına karşı koyup iter)",
+        "Hiçbir kutup oluşmaz",
+        "Kutup yalnızca mıknatıs durunca oluşur"
+      ],
+      "correct": 1,
+      "explanation": "Lenz Yasası gereği indüklenen akım, kendisini doğuran akı artışına karşı koyar. N kutbunun yaklaşmasını engellemek için bobinin yakın ucunda N kutbu oluşur ve itme (frenleme) kuvveti uygular."
+    }
+  },
+  {
+    "simId": "SIM_073",
+    "code": "FİZ.11.2.11-faz",
+    "title": "Manyetik Akı ve İndüksiyon",
+    "misconception": "Manyetik akı en büyük olduğunda indüksiyon EMK'sının da en büyük olacağı sanılır. Oysa Faraday Yasası gereği EMK akının kendisine değil, zamana göre değişim hızına bağlıdır.",
+    "boundary": "Bobinin öz indüksiyonu ve iç direnci ihmal edilir; manyetik alan homojendir.",
+    "probe": {
+      "question": "Düzgün B manyetik alanı içinde sabit ω açısal hızıyla dönen bobinde indüksiyon EMK'sının büyüklüğü hangi anda MAKSİMUM olur?",
+      "options": [
+        "Bobin düzlemi B alanına dik iken (Φ maksimum)",
+        "Bobin düzlemi B alanına paralel iken (Φ = 0)",
+        "Bobin durgun iken",
+        "Her açıda sabittir."
+      ],
+      "correct": 1,
+      "explanation": "Bobin düzlemi manyetik alana paralel konumdan geçerken manyetik akı sıfır olur ancak akı değişim hızı en büyük değere ulaştığı için indüksiyon EMK'sı maksimumdur."
+    }
+  },
+  {
+    "simId": "SIM_074",
+    "code": "FİZ.11.2.12",
+    "title": "Alternatör ve Sinüs Dalgası",
+    "misconception": "Alternatörün frekansı artırıldığında yalnızca dalganın sıklığının arttığı, genliğin sabit kalacağı sanılır. Oysa akı değişim hızı dönme sıklığıyla doğrudan arttığından frekans artışı gerilimin genliğini de doğrusal olarak artırır.",
+    "boundary": "Düzgün manyetik alan, sabit yük direnci R = 10 Ω ve bobin alanı A = 0.025 m² kabul edilir.",
+    "probe": {
+      "question": "Düzgün manyetik alanda dönen bir alternatör bobininin dönme frekansı 2 katına çıkarılırsa üretilen en büyük gerilim (ε_tepe) nasıl değişir?",
+      "options": [
+        "Yarıya iner",
+        "Değişmez",
+        "2 katına çıkar",
+        "4 katına çıkar"
+      ],
+      "correct": 2,
+      "explanation": "Alternatör bobininin dönme frekansı iki katına çıktığında manyetik akı değişim hızı da iki katına çıkar; dolayısıyla maksimum indüksiyon gerilimi 2 katına yükselir."
+    }
+  },
+  {
+    "simId": "SIM_075",
+    "code": "FİZ.11.2.13",
+    "title": "İdeal Transformatör",
+    "misconception": "Yükseltici transformatörün enerji veya güç ürettiği sanılır. Oysa ideal transformatörde giriş ve çıkış gücü eşittir; gerilim artarken akım aynı oranda azalır.",
+    "boundary": "İdeal transformatörde çekirdek fuko akımı, histerezis ve bakır direnç kayıpları (%100 verim) ihmal edilir; yalnızca alternatif akımla çalışır.",
+    "probe": {
+      "question": "İdeal bir transformatörde primer sarım sayısı N_p = 200, sekonder sarım sayısı N_s = 600'dür. Primerden 6 A akım geçtiğine göre sekonderden geçen akım kaç A olur?",
+      "options": [
+        "2 A",
+        "6 A",
+        "12 A",
+        "18 A"
+      ],
+      "correct": 0,
+      "explanation": "İdeal transformatörde güç korunduğu için sarım sayısı 3 katına çıkınca gerilim 3 kat artar, akım ise üçte birine (2 A) düşer."
+    }
+  },
+  {
+    "simId": "SIM_076",
+    "code": "FİZ.11.3.1",
+    "title": "Işık Akısı ve Aydınlanma",
+    "misconception": "Işık kaynağından uzaklaştıkça toplam ışık akısının azaldığı sanılır. Oysa noktasal kaynağın tüm uzaya yaydığı toplam ışık akısı mesafeye bağlı olmadan sabittir; uzaklaştıkça yalnızca birim yüzeye düşen aydınlanma şiddeti azalır.",
+    "boundary": "Noktasal izotropik ışık kaynağı ve soğurmasız hava ortamı kabul edilir.",
+    "probe": {
+      "question": "Işık şiddeti 200 cd olan noktasal kaynağa 2 m uzaklıktaki dik bir perde üzerinde oluşan aydınlanma şiddeti kaç lüks (lx) olur?",
+      "options": [
+        "25 lx",
+        "50 lx",
+        "100 lx",
+        "200 lx"
+      ],
+      "correct": 1,
+      "explanation": "Aydınlanma şiddeti ışık şiddetiyle doğru, uzaklığın karesiyle ters orantılıdır. 200 cd kaynak 2 m uzaklıkta dik olarak 50 lx aydınlanma oluşturur."
+    }
+  },
+  {
+    "simId": "SIM_077",
+    "code": "FİZ.11.3.2",
+    "title": "Düzlem Aynada Yansıma",
+    "misconception": "Görüntünün ayna yüzeyinin üzerinde oluştuğu sanılır. Oysa sanal görüntü ayna yüzeyinde değil, aynanın arkasında cismin simetriğinde algılanır.",
+    "boundary": "Ayna ideal düzlem ve %100 yansıtıcı kabul edilir; geometrik optik yaklaşımı geçerlidir.",
+    "probe": {
+      "question": "Düzlem aynaya 2.5 m uzaklıkta duran bir kişi aynaya 0.8 m yaklaşırsa, kendisi ile sanal görüntüsü arasındaki uzaklık kaç metre olur?",
+      "options": [
+        "1.7 m",
+        "2.5 m",
+        "3.4 m",
+        "5.0 m"
+      ],
+      "correct": 2,
+      "explanation": "Kişinin aynaya olan yeni uzaklığı 1.7 m olur. Görüntü de ayna arkasında 1.7 m uzakta olacağından aralarındaki toplam mesafe 3.4 m'dir."
+    }
+  },
+  {
+    "simId": "SIM_078",
+    "code": "FİZ.11.3.3",
+    "title": "Küresel Aynalarda Özel Işınlar",
+    "misconception": "Tümsek aynada ışınların gerçekten ayna arkasındaki odak noktasından geçtiği sanılır. Oysa ışınlar ayna ön yüzeyinden ıraksayarak yansır; yalnızca kesikli geri uzantıları sanal odakta kesişir.",
+    "boundary": "Paraksiyel (küçük açıklık açılı) küresel ayna yaklaşımı geçerlidir; küresel sapma ihmal edilir.",
+    "probe": {
+      "question": "Eğrilik yarıçapı R = 40 cm olan bir çukur aynanın asal eksenine paralel gelen ışın, aynadan yansıdıktan sonra tepe noktasından kaç cm uzakta asal ekseni keser?",
+      "options": [
+        "10 cm",
+        "20 cm",
+        "40 cm",
+        "80 cm"
+      ],
+      "correct": 1,
+      "explanation": "Küresel aynalarda odak uzaklığı eğrilik yarıçapının yarısıdır (20 cm). Paralel gelen ışın odaktan geçer."
+    }
+  },
+  {
+    "simId": "SIM_079",
+    "code": "FİZ.11.3.4",
+    "title": "Küresel Aynalar ve Görüntü",
+    "misconception": "Çukur aynanın her zaman büyütülmüş ve düz görüntü verdiği sanılır. Oysa cisim odak dışındayken (d_o > f) çukur ayna gerçek ve ters görüntü oluşturur.",
+    "boundary": "Paraksiyel (ince açıklık) yaklaşımı geçerlidir; küresel sapma ihmal edilir.",
+    "probe": {
+      "question": "Odak uzaklığı f olan bir çukur aynanın önüne yerleştirilen cismin görüntüsünün SANAL ve DÜZ oluşması için cisim nereye konulmalıdır?",
+      "options": [
+        "Merkez (M) dışına (d_o > 2f)",
+        "Odak ile Merkez arasına (f < d_o < 2f)",
+        "Odak ile Tepe noktası arasına (d_o < f)",
+        "Tam Merkez noktasına (d_o = 2f)"
+      ],
+      "correct": 2,
+      "explanation": "Cisim odak ile tepe noktası arasındayken yansıyan ışınlar aynanın önünde kesişmez; ayna arkasındaki uzantıları kesişerek sanal, düz ve büyük görüntü oluşturur."
+    }
+  },
+  {
+    "simId": "SIM_080",
+    "code": "FİZ.11.3.5",
+    "title": "Snell Yasası ve Tam Yansıma",
+    "misconception": "Tam yansımanın her iki ortam geçişinde de oluşabileceği sanılır. Oysa tam yansıma yalnızca ışın kırıcılık indisi büyük ortamdan küçük ortama geçerken ve gelme açısı sınır açısına ulaştığında gerçekleşir.",
+    "boundary": "Tek renkli ışık kabul edilir; renk ayrışması ihmal edilmiştir.",
+    "probe": {
+      "question": "Kırıcılık indisi n₁ = 1.50 olan cam ortamından hava ortamına (n₂ = 1.00) gönderilen bir ışık ışını hangi koşulda tam yansımaya uğrar?",
+      "options": [
+        "Gelme açısı 0° olduğunda",
+        "Gelme açısı sınır açısı θ_s ≈ 41.8° değerini aştığında",
+        "Gelme açısı 41.8°'den küçük olduğunda",
+        "Camdan havaya geçerken tam yansıma olmaz."
+      ],
+      "correct": 1,
+      "explanation": "Camdan havaya geçişte sınır açısı yaklaşık 41.8°'dir. Gelme açısı bu değeri aştığında ışık ikinci ortama geçemez ve tam yansıma yapar."
+    }
+  },
+  {
+    "simId": "SIM_081",
+    "code": "FİZ.11.3.6",
+    "title": "Görünür Derinlik ve Kırılma",
+    "misconception": "Su içindeki cismin ışığın yavaşlaması yüzünden daha derinde göründüğü sanılır. Oysa az yoğun ortama geçen ışın normalden uzaklaşarak kırılır ve uzantısı yüzeye daha yakın bir noktada kesişir.",
+    "boundary": "Ölçüm düşeye yakın bakışın küçük açı limitidir. Çizilen ışınlar Snell yasasıyla kırılır.",
+    "probe": {
+      "question": "Kırıcılık indisi n = 1.33 olan su dolu havuzun tabanında 2.66 m derinlikte duran bir taş, havadan (n = 1.0) dik olarak bakan gözlemciye kaç metre derinlikte görünür?",
+      "options": [
+        "1.33 m",
+        "2.00 m",
+        "2.66 m",
+        "3.54 m"
+      ],
+      "correct": 1,
+      "explanation": "Havadan suya dik bakan gözlemci cismi 2.00 m derinlikte görür."
+    }
+  },
+  {
+    "simId": "SIM_082",
+    "code": "FİZ.11.3.7",
+    "title": "Fiber Optik Kablo ve Tam Yansıma",
+    "misconception": "Fiber optik kablonun iç duvarlarının ayna ile kaplandığı sanılır. Oysa yansıma metal kaplamadan değil, çekirdek indisinin kabuk indisinden büyük olmasından doğan %100 verimli tam yansımadan kaynaklanır.",
+    "boundary": "Basamak indisli, kayıpsız ve sonlu uzunlukta bir fiber modellenir. Sınırda kısmi yansıma ihmal edilir. Duvara ulaşmayan ışın doğrudan alıcıya çıkar.",
+    "probe": {
+      "question": "Bir fiber optik kabloda lazer ışınının çekirdek içinde tam iç yansımayla ilerleyebilmesi için hangi koşul mutlaka sağlanmalıdır?",
+      "options": [
+        "n_çekirdek < n_kabuk ve duvar gelme açısı θ < θ_c",
+        "n_çekirdek > n_kabuk ve duvar gelme açısı θ > θ_c",
+        "n_çekirdek = n_kabuk",
+        "Işın duvara tam dik (θ = 0°) gelmelidir"
+      ],
+      "correct": 1,
+      "explanation": "Tam yansıma yalnızca ışın daha yoğun ortamdan daha az yoğun ortama geçerken ve gelme açısı sınır açısından büyük olduğunda gerçekleşir."
+    }
+  },
+  {
+    "simId": "SIM_083",
+    "code": "FİZ.11.3.8",
+    "title": "Tek ve Birleşik Prizmalarda Işın Yolu",
+    "misconception": "Bir prizma düzeninde her sınırda ışığın diğer ortama geçeceği düşünülür. Yoğun ortamdan az yoğun ortama geçişte tam yansıma gerçekleşebilir.",
+    "boundary": "Prizma kesitleri iki boyutlu, yüzeyler düz ve cam homojen kabul edilir. Kısmi yansıma ve soğurma çizilmez.",
+    "probe": {
+      "question": "Camdan havaya giden ışın cam-hava sınırına kritik açıdan büyük açıyla gelirse ne olur?",
+      "options": [
+        "Tam yansıma",
+        "Normal boyunca geçiş",
+        "Renk ayrışması",
+        "Işın hızının sıfırlanması"
+      ],
+      "correct": 0,
+      "explanation": "Camdan havaya geçişte kritik açı aşıldığında ışın cam içinde tam yansır."
+    }
+  },
+  {
+    "simId": "SIM_084",
+    "code": "FİZ.11.3.8-tayf",
+    "title": "Prizmada Renk Ayrışması",
+    "misconception": "Prizmanın beyaz ışığa yeni renkler eklediği sanılır. Oysa beyaz ışık zaten tüm görünür dalga boylarının bileşimidir; prizma yalnızca dalga boyuna göre farklı açılarda kırarak renkleri ayırır.",
+    "boundary": "Işığın dalga boyu küçüldükçe (mavi-mor uca gidildikçe) ortamın kırılma indisinin arttığı renk ayrışması modeli kullanılır.",
+    "probe": {
+      "question": "Cam prizmaya gelen beyaz ışık renklere ayrıldığında kırmızı ve mor ışık için hangisi doğrudur?",
+      "options": [
+        "Kırmızı ışık daha çok kırılır, camdaki hızı daha küçüktür.",
+        "Mor ışık daha çok kırılır, çünkü camın kırıcılık indisi kısa dalga boyunda daha büyüktür.",
+        "Her iki renk prizmadan aynı açıyla çıkar.",
+        "Prizma beyaz ışığı soğurup yeni fotonlar üretir."
+      ],
+      "correct": 1,
+      "explanation": "Camda kırıcılık indisi dalga boyu küçüldükçe artar; mor ışığın kırıcılık indisi kırmızıdan büyüktür. Bu nedenle mor ışık en büyük sapma açısına uğrar."
+    }
+  },
+  {
+    "simId": "SIM_085",
+    "code": "FİZ.11.3.9",
+    "title": "İnce ve Kalın Kenarlı Mercekler",
+    "misconception": "Merceğin yarısı kapatıldığında görüntünün de yarısının kaybolacağı sanılır. Oysa cismin her noktasından merceğin tüm yüzeyine ışın gittiğinden görüntü tam kalır, yalnızca parlaklığı azalır.",
+    "boundary": "İnce mercek ve paraksiyel yaklaşım geçerlidir; renk sapması ihmal edilir.",
+    "probe": {
+      "question": "Odak uzaklığı f = 20 cm olan ince kenarlı bir merceğin 30 cm uzağına konulan cismin görüntüsü merceğin diğer tarafında kaç cm uzakta oluşur?",
+      "options": [
+        "12 cm",
+        "30 cm",
+        "60 cm",
+        "90 cm"
+      ],
+      "correct": 2,
+      "explanation": "İnce kenarlı mercekte 20 cm odak uzaklığı için 30 cm uzağa konulan cismin görüntüsü merceğin diğer tarafında 60 cm uzakta, gerçek ve ters olarak oluşur."
+    }
+  },
+  {
+    "simId": "SIM_086",
+    "code": "FİZ.11.3.10",
+    "title": "Merceklerde Görüntü ve Büyüteç",
+    "misconception": "İnce kenarlı merceğin her zaman büyütülmüş ve düz görüntü oluşturduğu sanılır. Oysa düz ve büyütülmüş büyüteç görüntüsü yalnızca cisim odak uzaklığı içindeyken (d_o < f) oluşur.",
+    "boundary": "İnce mercek yaklaşımı geçerlidir; mercek kalınlığı ihmal edilir ve asal eksene yakın ışınlar tek odakta toplanır.",
+    "probe": {
+      "question": "Odak uzaklığı f = 15 cm olan ince kenarlı bir merceği büyüteç olarak kullanmak için cisim merceğe hangi mesafede tutulmalıdır?",
+      "options": [
+        "d_o > 30 cm",
+        "d_o = 30 cm",
+        "15 cm < d_o < 30 cm",
+        "d_o < 15 cm"
+      ],
+      "correct": 3,
+      "explanation": "İnce kenarlı mercekte düz, sanal ve büyütülmüş (büyüteç) görüntü yalnızca cisim odak ile mercek arasındayken (15 cm'den yakında) elde edilir."
+    }
+  },
+  {
+    "simId": "SIM_087",
+    "code": "FİZ.12.1.1",
+    "title": "Tork ve Dönme Dengesi",
+    "misconception": "Daha büyük kuvvet her zaman daha büyük tork üretmez; kuvvet dönme ekseninden geçiyorsa (θ = 0° veya 180°) tork sıfırdır.",
+    "boundary": "Kiriş homojen ve kütlesiz kabul edilmiştir; mesnet sürtünmesi ihmal edilmiştir. Kiriş eğimi ±22° mekanik durdurucularla sınırlıdır.",
+    "probe": {
+      "question": "Dönme ekseninden r = 2 m uzaklıkta kirişe 30° açıyla 40 N kuvvet uygulanıyor. Bu kuvvetin oluşturduğu torkun büyüklüğü kaç N·m dir?",
+      "options": [
+        "20 N·m",
+        "40 N·m",
+        "69,3 N·m",
+        "80 N·m"
+      ],
+      "correct": 1,
+      "explanation": "Tork; kuvvetin dönme eksenine dik bileşeni ile moment kolunun çarpımıdır. 30° açıda dik bileşen 40 N’un yarısı (20 N) olduğundan 2 m kolda tork 40 N·m olur."
+    }
+  },
+  {
+    "simId": "SIM_088",
+    "code": "FİZ.12.1.2",
+    "title": "Statik Denge ve Kütle Merkezi",
+    "misconception": "Yükler hangi tarafta olursa olsun iki desteğin ağırlığı her zaman eşit paylaştığı düşünülür; oysa tork dengesi gereği kütle merkezine yakın destek daha büyük tepki uygular.",
+    "boundary": "Kiriş homojen ve rijit kabul edilmiştir (L = 6,0 m); yer çekimi ivmesi g = 9,81 m/s² üniform olduğundan kütle merkezi ile ağırlık merkezi çakışıktır.",
+    "probe": {
+      "question": "6 m uzunluğundaki kütlesi ihmal edilen bir kirişin uçlarında iki destek vardır. Sol destekten 2 m uzağa 30 kg kütle konursa sağ desteğin tepki kuvveti N_2 kaç N olur? (g ≈ 10 m/s²)",
+      "options": [
+        "100 N",
+        "150 N",
+        "200 N",
+        "300 N"
+      ],
+      "correct": 0,
+      "explanation": "Sol desteğe göre tork dengesinden sağ destek tepkisi 100 N, kuvvet dengesinden sol destek tepkisi 200 N olur."
+    }
+  },
+  {
+    "simId": "SIM_089",
+    "code": "FİZ.12.1.3",
+    "title": "İtme ve Çizgisel Momentum",
+    "misconception": "Esnek olmayan çarpışmalarda kinetik enerji korunmaz; ancak dış net kuvvet sıfırsa toplam çizgisel momentum HER ZAMAN korunur.",
+    "boundary": "Hava rayı sürtünmesiz ve çarpışma anlık kabul edilmiştir; dönme ve ses/ısı yayılımı enerji farkı ΔE_k içinde toplanmıştır.",
+    "probe": {
+      "question": "Sürtünmesiz yatay düzlemde 2 kg kütleli araba 6 m/s hızla durgun 4 kg kütleli arabaya çarpıp kenetleniyor (e = 0). Ortak hız kaç m/s olur?",
+      "options": [
+        "1 m/s",
+        "2 m/s",
+        "3 m/s",
+        "4 m/s"
+      ],
+      "correct": 1,
+      "explanation": "Çarpışma öncesinde toplam momentum 12 kg·m/s’dir; kenetlenme sonrası toplam kütle 6 kg olduğundan ortak hız 2 m/s olur."
+    }
+  },
+  {
+    "simId": "SIM_090",
+    "code": "FİZ.12.1.4",
+    "title": "İki Boyutta Çarpışma ve Patlama",
+    "misconception": "Çarpışmadan sonra cisimler farklı yönlere saçıldığında momentumun yön değiştirdiği sanılır; oysa y-eksenindeki momentumlar birbirini sıfırlar ve vektörel toplam momentum sabit kalır.",
+    "boundary": "Sürtünmesiz yatay hava masası kabul edilmiştir; dış net kuvvet sıfırdır. Diskler homojendir. Esnek çarpışmada itme temas normali doğrultusundadır. Kenetlenen diskler kütle merkezi çevresinde birlikte dönebilir.",
+    "probe": {
+      "question": "Sürtünmesiz yatay düzlemde durgun halde bulunan bir cisim iç patlama sonucu üç parçaya ayrılıyor. Parçaların çizgisel momentum vektörlerinin toplamı (p_1 + p_2 + p_3) nedir?",
+      "options": [
+        "Sıfırdır",
+        "En ağır parçanın momentumuna eşittir",
+        "Patlama enerjisine eşittir",
+        "Pozitif x yönündedir"
+      ],
+      "correct": 0,
+      "explanation": "İç patlama sırasında dış net kuvvet sıfır olduğundan toplam momentum korunur ve başlangıçtaki gibi sıfır kalır."
+    }
+  },
+  {
+    "simId": "SIM_091",
+    "code": "FİZ.12.1.5",
+    "title": "Eylemsizlik ve Yuvarlanma",
+    "misconception": "Daha ağır veya daha büyük yarıçaplı cismin eğik düzlemden daha hızlı ineceği sanılır; oysa kaymadan yuvarlanmada kütle ve yarıçap sonucu etkilemez, belirleyici olan kütle dağılımıdır.",
+    "boundary": "Tüm cisimler kaymadan yuvarlanır; statik sürtünme iş yapmaz ve mekanik enerji korunur.",
+    "probe": {
+      "question": "Aynı eğik düzlemden aynı anda serbest bırakılıp kaymadan yuvarlanan dolu küre, dolu silindir ve ince halka bitiş çizgisine hangi sırayla ulaşır?",
+      "options": [
+        "İnce halka → Dolu silindir → Dolu küre",
+        "Dolu küre → Dolu silindir → İnce halka",
+        "Hepsi aynı anda ulaşır",
+        "Dolu silindir → Dolu küre → İnce halka"
+      ],
+      "correct": 1,
+      "explanation": "Kütlesi dönme eksenine en yakın toplanmış olan dolu küre en küçük eylemsizlik momentine sahip olduğundan en büyük ivmeyle ilk sırada, ince halka ise son sırada ulaşır."
+    }
+  },
+  {
+    "simId": "SIM_092",
+    "code": "FİZ.12.1.6",
+    "title": "Açısal Momentumun Korunumu",
+    "misconception": "Açısal momentum korunurken dönme kinetik enerjisinin de sabit kaldığı sanılır; oysa kütleleri içeri çekmek için iş yapıldığından dönme kinetik enerjisi artar.",
+    "boundary": "Platform yatak sürtünmesi ve hava direnci sıfır kabul edilmiştir; platformun kendi eylemsizlik momenti I₀ = 0,80 kg·m² sabittir.",
+    "probe": {
+      "question": "Sürtünmesiz dönen bir sistemde dış tork sıfırken eylemsizlik momenti I yarıya indirilirse açısal hız ω ve dönme kinetik enerjisi E_dön nasıl değişir?",
+      "options": [
+        "ω iki katına çıkar, E_dön değişmez",
+        "ω iki katına çıkar, E_dön iki katına çıkar",
+        "ω yarıya iner, E_dön yarıya iner",
+        "ω dört katına çıkar, E_dön iki katına çıkar"
+      ],
+      "correct": 1,
+      "explanation": "Açısal momentum sabitken eylemsizlik momenti yarıya inerse açısal hız iki katına çıkar; iç kuvvetler iş yaptığı için dönme kinetik enerjisi de iki katına çıkar."
+    }
+  },
+  {
+    "simId": "SIM_093",
+    "code": "FİZ.12.2.1",
+    "title": "Yay Sabiti ve Sertlik Deneyi",
+    "misconception": "Aynı kuvvet altında daha çok uzayan yayın daha sert veya yay sabitinin daha büyük olduğu sanılır; oysa sert yay aynı kuvvette daha az uzar ve grafiği daha diktir.",
+    "boundary": "Tüm yaylar esneklik sınırları içinde ve kütlesiz kabul edilmiştir; hava direnci ihmal edilir ve sistem denge konumuna sönümlü salınımla yerleşir.",
+    "probe": {
+      "question": "Aynı kütle asıldığında Yay A, Yay B’den daha fazla uzuyorsa hangi yayın sertliği (yay sabiti) daha büyüktür ve grafiği nasıldır?",
+      "options": [
+        "Yay A daha serttir; grafiği daha yataydır.",
+        "Yay B daha serttir; kuvvet-uzanım grafiği daha diktir.",
+        "İki yayın yay sabiti eşittir; yalnızca boyları farklıdır.",
+        "Yay sabiti asılan kütleye göre değişir."
+      ],
+      "correct": 1,
+      "explanation": "Aynı kuvvette daha az uzayan Yay B şekil değiştirmeye karşı daha dirençlidir; bu nedenle kuvvet-uzanım grafiğinin eğimi daha diktir."
+    }
+  },
+  {
+    "simId": "SIM_094",
+    "code": "FİZ.12.2.2",
+    "title": "Hooke Yasası ve Yay Kuvveti",
+    "misconception": "Geri çağırıcı kuvvet ifadesindeki eksi işaretinin kuvvetin küçük olduğu anlamına geldiği sanılır; oysa eksi işareti geri çağırıcı kuvvetin uzama vektörüne daima zıt yönlü olduğunu gösterir.",
+    "boundary": "Yay kütlesiz ve ideal kabul edilmiştir; uzama miktarı yayın esneklik sınırı içinde kalır.",
+    "probe": {
+      "question": "Yay sabiti k = 150 N/m olan ideal bir yay denge konumundan 0,20 m sıkıştırılıyor. Yayın cisme uyguladığı geri çağırıcı kuvvetin büyüklüğü kaç N’dir?",
+      "options": [
+        "15 N",
+        "30 N",
+        "75 N",
+        "300 N"
+      ],
+      "correct": 1,
+      "explanation": "Yay kuvvetinin büyüklüğü yay sabiti ile uzama miktarının çarpımına eşittir (150 · 0,20 = 30 N) ve yönü denge konumuna doğrudur."
+    }
+  },
+  {
+    "simId": "SIM_095",
+    "code": "FİZ.12.2.3",
+    "title": "Esneklik Potansiyel Enerjisi",
+    "misconception": "Esneklik enerjisinin uzamayla doğrusal arttığı sanılır; oysa kuvvet uzamayla birlikte arttığı için yapılan iş F-x grafiği altındaki üçgen alanına eşittir ve uzamanın karesiyle orantılı artar.",
+    "boundary": "Yatay düzlem sürtünmesizdir; blok yaydan x = 0 noktasında ayrılarak sabit hızla yoluna devam eder.",
+    "probe": {
+      "question": "Yay sabiti k = 200 N/m olan bir yay 0,30 m sıkıştırılarak önüne 2 kg kütleli blok konuyor. Sürtünmesiz ortamda blok yaydan ayrıldığında hızı kaç m/s olur?",
+      "options": [
+        "1,5 m/s",
+        "3,0 m/s",
+        "4,5 m/s",
+        "9,0 m/s"
+      ],
+      "correct": 1,
+      "explanation": "F-x grafiği altındaki üçgen alanından yayda depolanan enerji 9 J bulunur; bu enerji tamamen 2 kg kütleli bloğa kinetik enerji olarak aktarıldığında ayrılma hızı 3,0 m/s olur."
+    }
+  },
+  {
+    "simId": "SIM_096",
+    "code": "FİZ.12.2.4",
+    "title": "Sürtünme İşi ve Isıl Kayıp",
+    "misconception": "Daha ağır araçların aynı hız ve aynı sürtünme katsayısında daha uzun mesafede duracağı sanılır; oysa durma mesafesi kütleden bağımsızdır.",
+    "boundary": "Yatay yüzeyde kinetik sürtünme katsayısı μ_k sabit kabul edilmiştir; hava direnci ihmal edilmiştir.",
+    "probe": {
+      "question": "Sürtünme katsayısı μ_k = 0,25 olan yatay zeminde 10 m/s hızla kaymaya başlayan bir bloğun durma mesafesi kaç metredir? (g ≈ 10 m/s²)",
+      "options": [
+        "10 m",
+        "20 m",
+        "25 m",
+        "40 m"
+      ],
+      "correct": 1,
+      "explanation": "Durma mesafesi ilk hızın karesiyle doğru, sürtünme katsayısıyla ters orantılıdır; verilen değerler için 20 m bulunur."
+    }
+  },
+  {
+    "simId": "SIM_097",
+    "code": "FİZ.12.2.5",
+    "title": "Mekanik Enerjinin Korunumu",
+    "misconception": "Cisim aşağı inip hızlandıkça toplam enerjisinin de arttığı ya da sürtünme olduğunda enerjinin tamamen yok olduğu sanılır; oysa enerji yalnızca potansiyel, kinetik ve ısıl biçimler arasında dönüşür.",
+    "boundary": "Parabolik ray profili ve noktasal kütle modeli RK4 sayısal integrasyonu ile çözülür; hava direnci ihmal edilip yalnızca yüzey sürtünmesi modellenmiştir.",
+    "probe": {
+      "question": "Sürtünmesiz eğrisel rayda belirli bir yükseklikten ilk hızsız bırakılan bir cisim, karşı yamaçta durduğu anda hangi sonuca ulaşılır?",
+      "options": [
+        "Bırakıldığı yükseklikten daha yukarı çıkar.",
+        "Bırakıldığı yükseklikle aynı seviyeye ulaşır; potansiyel ve kinetik enerji dönüşümü toplam mekanik enerjiyi korur.",
+        "Kütlesi büyükse daha yüksek bir noktaya çıkar.",
+        "En alt noktada mekanik enerjisi sıfırlanır."
+      ],
+      "correct": 1,
+      "explanation": "Sürtünme olmadığında tüm başlangıç potansiyel enerjisi en alt noktada kinetik enerjiye, karşı tarafta ise yeniden aynı yükseklikteki potansiyel enerjiye dönüşür."
+    }
+  },
+  {
+    "simId": "SIM_098",
+    "code": "FİZ.12.2.6",
+    "title": "Mekanik Sistemlerin Verimi",
+    "misconception": "Basit makinelerin işten veya enerjiden kazanç sağladığı düşünülür; oysa ideal bir makinede dahi alınan iş harcanan işi geçemez (η ≤ %100).",
+    "boundary": "Yük sabit hızla kaldırılır (ΔE_k = 0); alınan faydalı iş yükün kazandığı potansiyel enerji, harcanan iş ise çekme kuvvetinin yaptığı iş olarak hesaplanır.",
+    "probe": {
+      "question": "30° eğimli bir eğik düzlemde 100 N ağırlığındaki bir yük sabit hızla çekiliyor. Uygulanan kuvvet F = 62,5 N ise sistemin verimi yüzde kaçtır?",
+      "options": [
+        "%50",
+        "%62,5",
+        "%80",
+        "%100"
+      ],
+      "correct": 2,
+      "explanation": "Alınan yararlı iş yükün yükseltilmesine harcanan potansiyel enerjidir (50·L), harcanan iş ise uygulanan kuvvetin yaptığı iştir (62,5·L); oranları %80 verim verir."
+    }
+  },
+  {
+    "simId": "SIM_099",
+    "code": "FİZ.12.3.1",
+    "title": "Su Dalgalarında Kırınım",
+    "misconception": "Yarıktan geçen su dalgalarının dalga boyunun veya frekansının değiştiği sanılır; oysa aynı derinlikteki leğende yalnızca dalga cephelerinin biçimi ve yayılma doğrultusu değişir.",
+    "boundary": "Her ayarda derinlik ve sürat leğen boyunca sabittir. Dalga boyu ve frekans seçilen ortamın v = λf süratini belirler. 2B görünüm Huygens dalgacıklarını, grafik uzak alanın bağıl şiddetini gösterir.",
+    "probe": {
+      "question": "Sabit derinlikli dalga leğeninde doğrusal su dalgaları engeldeki yarıktan geçerken çok az bükülüyor. Kırınımın daha belirgin olması için ne yapılmalıdır?",
+      "options": [
+        "Yarık genişliği büyütülmeli ve dalga boyu küçültülmelidir.",
+        "Yarık genişliği küçültülmeli veya dalga boyu büyütülmelidir.",
+        "Kaynak frekansı çok artırılmalıdır.",
+        "Dalga genliği artırılmalıdır."
+      ],
+      "correct": 1,
+      "explanation": "Dalga boyu yarık genişliğine yaklaştıkça veya yarık genişliğini aştıkça dalgalar yarıktan sonra daha geniş açılara bükülür."
+    }
+  },
+  {
+    "simId": "SIM_100",
+    "code": "FİZ.12.3.2",
+    "title": "Su Dalgalarında Girişim",
+    "misconception": "İki dalga tepesi karşılaştığında dalgaların birbirini durdurduğu düşünülür; oysa dalgalar üst üste binerek genliklerini toplar ve geçip gitmeye devam ederler.",
+    "boundary": "İki kaynak eş fazlıdır. Model dalgaların geometrik zayıflamasını ihmal eder ve derinliği sabit kabul eder.",
+    "probe": {
+      "question": "Aynı fazlı iki özdeş su dalgası kaynağının dalga boyu λ = 4 cm’dir. Kaynaklara uzaklıkları r_1 = 18 cm ve r_2 = 12 cm olan bir P noktası hangi girişim çizgisi üzerindedir?",
+      "options": [
+        "1. Dalga Katarı",
+        "2. Dalga Katarı",
+        "2. Düğüm Çizgisi",
+        "1. Düğüm Çizgisi"
+      ],
+      "correct": 2,
+      "explanation": "Yol farkı 6 cm olup dalga boyunun 1,5 katıdır; yarım tam katlı yol farkı yıkıcı girişim oluşturduğundan P noktası 2. Düğüm Çizgisi üzerindedir."
+    }
+  },
+  {
+    "simId": "SIM_101",
+    "code": "FİZ.12.3.3",
+    "title": "Çift Yarıkta Girişim (Young)",
+    "misconception": "Yarıklar arası uzaklık artırıldığında ekrandaki saçakların da genişleyeceği sanılır; oysa yarıklar birbirinden uzaklaştıkça girişim saçakları sıklaşır ve saçak aralığı küçülür.",
+    "boundary": "Fraunhofer uzak alan modeli eş şiddetli, ihmal edilebilir genişlikte iki yarık kullanır. Düzenek çizimi şematiktir.",
+    "probe": {
+      "question": "Çift yarıkta girişim deneyinde kullanılan ışığın dalga boyu sabit tutulurken yarık aralığı yarıya düşürülür ve ekran uzaklığı iki katına çıkarılırsa saçak aralığı nasıl değişir?",
+      "options": [
+        "Değişmez.",
+        "2 katına çıkar.",
+        "4 katına çıkar.",
+        "Dörtte birine iner."
+      ],
+      "correct": 2,
+      "explanation": "Saçak aralığı ekran uzaklığı ile doğru, yarık aralığı ile ters orantılıdır; ekran uzaklığını iki katına çıkarıp yarık aralığını yarıya indirmek saçak aralığını dört kat büyütür."
+    }
+  },
+  {
+    "simId": "SIM_102",
+    "code": "FİZ.12.3.4",
+    "title": "Tek Yarıkta Işık Kırınımı",
+    "misconception": "Yarık daraltıldıkça ekrandaki aydınlık bölgenin de daralacağı düşünülür; oysa ışık dalga özelliği gereği dar yarıktan daha geniş açıya kırılarak merkezî saçağı büyütür.",
+    "boundary": "Fraunhofer uzak alan kırınım modeli kullanılmıştır. Düzenek çizimi şematiktir.",
+    "probe": {
+      "question": "Tek yarıkta kırınım deneyinde yarık genişliği yarıya indirilirse merkezî aydınlık saçağın genişliği nasıl değişir?",
+      "options": [
+        "Yarıya iner.",
+        "Değişmez.",
+        "İki katına çıkar.",
+        "Dört katına çıkar."
+      ],
+      "correct": 2,
+      "explanation": "Işıkta tek yarık kırınımında saçak genişliği yarık genişliğiyle ters orantılıdır; yarık yarıya daraltıldığında kırınım artar ve merkezî saçak iki katına genişler."
+    }
+  },
+  {
+    "simId": "SIM_103",
+    "code": "FİZ.12.3.5",
+    "title": "Elektromanyetik Dalga Tayfı",
+    "misconception": "Radyo dalgalarının X ışınlarından daha yavaş yayıldığı veya elektrik ve manyetik alanların faz farkı taşıdığı sanılır; oysa boşlukta tüm elektromanyetik dalgalar aynı ışık süratiyle ilerler ve alanlar eş fazlıdır.",
+    "boundary": "Boşlukta yayılan doğrusal kutuplanmış düzlem elektromanyetik dalga modeli kullanılmıştır; 3B görselleştirmede dalga boyları okunabilir ölçeğe sıkıştırılmıştır.",
+    "probe": {
+      "question": "Elektromanyetik tayf Radyo dalgalarından Gama ışınlarına doğru sıralandığında boşluktaki yayılma sürati, frekans ve foton enerjisi nasıl değişir?",
+      "options": [
+        "Sürat artar, frekans ve enerji azalır.",
+        "Sürat değişmez, frekans ve foton enerjisi artar.",
+        "Dalga boyu büyür, frekans sabit kalır.",
+        "Elektrik alan kaybolur, yalnızca manyetik alan kalır."
+      ],
+      "correct": 1,
+      "explanation": "Tüm elektromanyetik dalgalar boşlukta aynı ışık süratiyle ilerler; tayfta radyo bölgesinden gama bölgesine gidildikçe dalga boyu kısalır, frekans ve foton enerjisi artar."
+    }
+  },
+  {
+    "simId": "SIM_104",
+    "code": "FİZ.12.3.6",
+    "title": "Işık Renkleri ve Renk Ayrışması",
+    "misconception": "Işık renklerinin boya renkleri gibi (sarı + mavi = yeşil) karıştığı sanılır; oysa ışık toplamsal karışır ve kırmızı ile yeşil ışık sarı rengi üretir.",
+    "boundary": "Cam prizmada kırılma indisi dalga boyu küçüldükçe artan renk ayrışması modeliyle hesaplanmıştır.",
+    "probe": {
+      "question": "Beyaz ışık cam prizmadan geçirildiğinde mor ışığın kırmızı ışığa göre daha fazla sapmasının temel fiziksel nedeni nedir?",
+      "options": [
+        "Mor ışığın boşluktaki hızının daha küçük olması",
+        "Camın kırılma indisinin kısa dalga boylu (mor) ışık için daha büyük olması",
+        "Kırmızı ışığın frekansının daha yüksek olması",
+        "Prizmanın yalnızca mor ışığı yansıtması"
+      ],
+      "correct": 1,
+      "explanation": "Renk ayrışması nedeniyle camın kırılma indisi dalga boyu küçüldükçe artar (n_mor > n_kırmızı); bu yüzden mor ışık daha çok kırılır."
+    }
+  },
+  {
+    "simId": "SIM_105",
+    "code": "FİZ.12.3.7",
+    "title": "Görüntüleme Teknolojileri",
+    "misconception": "MR ve Ultrason cihazlarının da röntgen gibi X ışını (iyonlaştırıcı radyasyon) yaydığı sanılır; oysa MR radyo dalgaları ve manyetik alan, Ultrason ise ses dalgası kullanır.",
+    "boundary": "Frekans ve dalga boyları her cihazın tipik klinik/mühendislik çalışma bandının merkez değerlerini temsil eder.",
+    "probe": {
+      "question": "Aşağıdaki tıbbi görüntüleme cihazlarından hangisi elektromanyetik dalga yerine yüksek frekanslı mekanik ses dalgası kullanır?",
+      "options": [
+        "Bilgisayarlı Tomografi (BT)",
+        "Manyetik Rezonans (MR)",
+        "Ultrasonografi (USG)",
+        "PET Tarayıcı"
+      ],
+      "correct": 2,
+      "explanation": "Ultrasonografi 2–15 MHz frekanslı yüksek frekanslı mekanik ses dalgalarının dokulardan yankılanması (eko) ile görüntü oluşturur."
+    }
+  },
+  {
+    "simId": "SIM_106",
+    "code": "FİZ.12.4.1",
+    "title": "Siyah Cisim Işıması ve Planck",
+    "misconception": "Siyah cismin siyah renkte olduğu veya yalnızca görünür ışık yaydığı sanılır; oysa ideal siyah cisim üzerine düşen tüm ışınımı soğurur ve sıcaklığına bağlı sürekli bir tayfta ışıma yapar.",
+    "boundary": "İdeal oyuk siyah cisim ışıyıcısı (yayıcılık 1) modellenmiştir; tayf şiddeti eğrileri seçilen sıcaklıktaki tepe değerine göre normalize edilmiştir.",
+    "probe": {
+      "question": "Bir siyah cisim oyuk fırınının sıcaklığı 2500 K’den 6000 K’ye çıkarıldığında ışıma tayfında ne gözlenir?",
+      "options": [
+        "Tepe dalga boyu kızılötesine kayar ve toplam ışıma azalır.",
+        "Tepe dalga boyu daha kısa dalga boylarına kayar, cisim beyazlaşır ve ışıma şiddeti hızla artar.",
+        "Klasik kuram morötesi bölgede sıfıra iner.",
+        "Yalnızca tek bir dalga boyunda kesikli çizgi yayınlanır."
+      ],
+      "correct": 1,
+      "explanation": "Sıcaklık arttıkça siyah cismin yaydığı toplam enerji çok hızlı artar ve maksimum ışımanın dalga boyu kızılötesinden görünür/morötesi bölgeye doğru kısalır."
+    }
+  },
+  {
+    "simId": "SIM_107",
+    "code": "FİZ.12.4.2",
+    "title": "Fotoelektrik Olayı Deneyi",
+    "misconception": "Işık şiddetini artırmanın sökülen elektronların kinetik enerjisini artıracağı sanılır; oysa E_k,max yalnızca foton frekansına (λ) ve metalin bağlanma enerjisine (W₀) bağlıdır.",
+    "boundary": "Tek renkli ışık ve düzgün elektrik alan kullanılır. Fotoelektronların başlangıç enerjileri 0 ile E_k,max arasında düzgün dağılır ve hareket elektrotlara dik kabul edilir. Fotoakım ölçeği şematiktir.",
+    "probe": {
+      "question": "Bağlanma enerjisi W₀ = 2,3 eV olan sodyum metale 4,1 eV enerjili fotonlar düşürülüyor. Fotoelektrik akımı tamamen durdurmak için gereken kesme gerilimi kaç Volt’tur?",
+      "options": [
+        "1,8 V",
+        "2,3 V",
+        "4,1 V",
+        "6,4 V"
+      ],
+      "correct": 0,
+      "explanation": "Foton enerjisinin bağlanma enerjisini aşan kısmı fotoelektronlara maksimum kinetik enerji olarak aktarılır (4,1 − 2,3 = 1,8 eV); bu elektronları durdurmak için 1,8 V kesme gerilimi gerekir."
+    }
+  },
+  {
+    "simId": "SIM_108",
+    "code": "FİZ.12.4.3",
+    "title": "Fotoelektrik Uygulamaları",
+    "misconception": "Güneş pillerinin çalışması için güneşin yalnızca ısıtmasının yeterli olduğu veya sokak lambalarının her ışık renginde aynı elektrik sinyalini ürettiği sanılır; oysa cihazlar yalnızca eşik enerjiyi aşan fotonlara yanıt verir.",
+    "boundary": "Silisyum için yaklaşık 1100 nm kesim dalga boyu ve şematik tayf yanıtı kullanılır. Röleler algılayıcı akımını karşılaştırır. Kapı ve lamba harici kaynaktan, panel sabit gerilimli yük modelinden beslenir.",
+    "probe": {
+      "question": "Otomatik fotoselli bir sokak aydınlatması gündüz kapalı kalıp hava karardığında kendiliğinden yanmaktadır. Bu sistemde ışık şiddeti eşik değerin altına düştüğünde ne olur?",
+      "options": [
+        "Sensör akımı artar ve lamba devresini keser.",
+        "Sensör üzerindeki fotoelektrik akım eşik altına iner ve röle lamba devresini kapatarak lambayı yakar.",
+        "Sokak lambası doğrudan güneş ışığından elektrik üretmeye başlar.",
+        "Işık hızı azaldığı için lamba ısınarak yanar."
+      ],
+      "correct": 1,
+      "explanation": "Ortam aydınlığı düştüğünde fotoselde oluşan akım azalır; kontrol rölesi bu düşüşü algılayarak sokak lambasının güç devresini otomatik olarak açar."
+    }
+  },
+  {
+    "simId": "SIM_109",
+    "code": "FİZ.12.4.4",
+    "title": "Yarı İletkenler ve Işık Diyodu",
+    "misconception": "Diyotun her iki yönde de doğrusal akım geçirdiği sanılır; oysa diyot tek yönlü iletim yapan doğrusal olmayan bir yarı iletken devre elemanıdır.",
+    "boundary": "300 K’de kalibre edilmiş Shockley diyodu ve 100 Ω seri direnç kullanılır. Ters kaçak ve ters kırılma ihmal edilir. Tükenme bölgesi, sıfır gerilimdeki genişliğine göre şematik verilir.",
+    "probe": {
+      "question": "Yasak enerji aralığı E_g = 2,48 eV olan bir yarı iletken ışık diyodu doğru kutuplandığında yaydığı ışığın dalga boyu yaklaşık kaç nm olur? (hc ≈ 1240 eV·nm)",
+      "options": [
+        "400 nm (Mor)",
+        "500 nm (Yeşil)",
+        "620 nm (Kırmızı)",
+        "750 nm (Kızılötesi)"
+      ],
+      "correct": 1,
+      "explanation": "Yasak enerji aralığı 2,48 eV olan ışık diyodunun yaydığı fotonun dalga boyu 500 nm olup yeşil görünür ışığa karşılık gelir."
+    }
+  },
+  {
+    "simId": "SIM_110",
+    "code": "FİZ.12.4.5",
+    "title": "Süper İletkenlik ve Meissner",
+    "misconception": "Süper iletkenlerin yalnızca çok düşük dirençli iyi iletkenler olduğu sanılır; oysa süper iletkenlikte direnç tam sıfırdır ve ek olarak Meissner manyetik dışlaması gerçekleşir.",
+    "boundary": "Kritik alan eğrileri temsili ve izotropiktir. Tip II malzemelerde B_c1 ile B_c2 arasında manyetik akı kısmen nüfuz eder. Karma hâlde düşük ölçüm akımı ve sabit akı girdapları varsayılır. Normal direnç ve levitasyon yüksekliği şematiktir.",
+    "probe": {
+      "question": "Zayıf manyetik alanda bir malzeme Meissner hâline geçtiğinde aşağıdakilerden hangisi gerçekleşir?",
+      "options": [
+        "Elektrik direnci artar ve manyetik alanı içine çeker",
+        "Elektrik direnci sıfırlanır ve manyetik alan çizgilerini dışlar (Meissner etkisi)",
+        "Sadece alternatif akımı iletir",
+        "Kütlesi sıfıra düşer"
+      ],
+      "correct": 1,
+      "explanation": "T < T_c ve B < B_c(T) koşullarında elektrik direnci tam olarak R = 0 Ω olur ve iç manyetik alan sıfırlanarak alan çizgileri dışlanır."
+    }
+  },
+  {
+    "simId": "SIM_111",
+    "code": "FİZ.12.4.6",
+    "title": "Standart Model ve Parçacıklar",
+    "misconception": "Proton ve nötronun bölünemez temel parçacıklar olduğu düşünülür; oysa proton ve nötron üçer kuarktan oluşan bileşik hadronlardır, elektron ise temel bir leptondur.",
+    "boundary": "Kuark renk yükleri ve bağları şematiktir. Durgun kütle MeV/c² birimindedir. γ ve g kütlesizdir. W, Z ve Higgs farklı kütlelere sahiptir.",
+    "probe": {
+      "question": "Yukarı kuarkın yükü +2/3 e, aşağı kuarkın yükü −1/3 e olduğuna göre bir nötronun (udd) toplam elektrik yükü nedir?",
+      "options": [
+        "+1 e",
+        "0",
+        "−1 e",
+        "+2/3 e"
+      ],
+      "correct": 1,
+      "explanation": "Nötron udd kuarklarından oluşur: (+2/3) + (−1/3) + (−1/3) = 0."
+    }
+  },
+  {
+    "simId": "SIM_112",
+    "code": "FİZ.12.4.7",
+    "title": "Kuantum Elektron Bulutu",
+    "misconception": "Elektron bulutundaki her noktanın ayrı bir elektron olduğu sanılır; oysa tüm bulut TEK bir elektronun farklı anlarda bulunma olasılık dağılımını (|ψ|²) temsil eder.",
+    "boundary": "Hidrojen orbitalleri kullanılır. 2B kesitte parlaklık olasılık yoğunluğunu, iki renk dalga fonksiyonunun faz işaretini temsil eder. 3B bulut olasılık yoğunluğundan örneklenir. Büyütme orbital seçimine bağlıdır.",
+    "probe": {
+      "question": "Modern kuantum atom modelinde |ψ(r,θ,φ)|² ifadesi fiziksel olarak neyi temsil eder?",
+      "options": [
+        "Elektronun yörünge hızını",
+        "Elektronun belirli bir hacim elemanında bulunma olasılık yoğunluğunu",
+        "Çekirdeğin elektrik yük yoğunluğunu",
+        "Fotonun dalga boyunu"
+      ],
+      "correct": 1,
+      "explanation": "Born yorumuna göre dalga fonksiyonunun genliğinin karesi |ψ|², elektronun o noktada bulunma olasılık yoğunluğunu verir."
+    }
+  },
+  {
+    "simId": "SIM_113",
+    "code": "FİZ.12.4.8",
+    "title": "Nükleer Fisyon ve Füzyon",
+    "misconception": "Nükleer enerjide toplam nükleon (proton + nötron) sayısının azaldığı sanılır; oysa nükleon sayısı korunur, enerji bağlanma enerjisi farkından doğan kütle açığından gelir.",
+    "boundary": "Zincir tepkimesi ve çekirdek çizimleri şematiktir. Fisyon enerjisi ürünlere göre değişir. D-T tepkimesinde tek olay başına yaklaşık 17,6 MeV açığa çıkar.",
+    "probe": {
+      "question": "Bir nükleer reaktörde kontrol çubukları reaktör kalbine daha derin daldırıldığında nötron çoğalma faktörü k ve reaksiyon hızı nasıl değişir?",
+      "options": [
+        "Daha fazla nötron soğurulur, k azalır ve reaksiyon yavaşlar",
+        "Daha fazla nötron üretilir, k artar",
+        "Kütle açığı Δm iki katına çıkar",
+        "Fisyon füzyona dönüşür"
+      ],
+      "correct": 0,
+      "explanation": "Bor veya kadmiyum içeren kontrol çubukları serbest nötronları soğurarak k_eff faktörünü düşürür ve zincirleme reaksiyonu kontrol altında tutar."
+    }
+  },
+  {
+    "simId": "SIM_114",
+    "code": "FİZ.12.4.9",
+    "title": "Büyük Patlama ve Hubble Yasası",
+    "misconception": "Galaksilerin sabit bir uzay içinde Samanyolu’ndan dışarı doğru fırlatıldığı düşünülür; oysa genişleyen şey uzay dokusunun kendisidir ve her galaksi diğerlerini uzaklaşıyor görür.",
+    "boundary": "Yakın evren için v = H₀d ve z ≈ v/c yaklaşımı kullanılır. Hubble zamanı 1/H₀ bir genişleme zaman ölçeğidir. Galaksi konumları ve dalga sayısı görsel olarak ölçeklenmiştir.",
+    "probe": {
+      "question": "Hubble sabiti H_0 = 70 km/(s·Mpc) alındığında Dünya’dan d = 100 Mpc uzaklıktaki bir galaksinin uzaklaşma hızı kaç km/s olur?",
+      "options": [
+        "700 km/s",
+        "3 500 km/s",
+        "7 000 km/s",
+        "70 000 km/s"
+      ],
+      "correct": 2,
+      "explanation": "Hubble Yasası’na göre uzaklaşma hızı mesafe ile doğru orantılıdır; 100 Mpc uzaklıkta 7 000 km/s bulunur."
+    }
+  }
+]

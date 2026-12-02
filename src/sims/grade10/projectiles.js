@@ -1206,15 +1206,14 @@ export const TERMINAL_SPEED_SIM = {
     st.flowOffset = (st.flowOffset + (1.5 + st.v * 0.18) * dt) % 1.0;
   },
   render2D(lab, st) {
-    lab.setView(0, 0, 11.5);
+    lab.setView(0, -0.15, 11.5, '', 9.5);
     const ctx = lab.ctx;
-    const c = lab.colors;
     const rho = 1.225;
     const G = st.m * CONST.g;
     const Fd = 0.5 * rho * st.Cd * st.A * st.v * st.v;
     const vLim = Math.sqrt((2 * G) / Math.max(1e-4, rho * st.Cd * st.A));
 
-    // Vertical Wind Tunnel Machined Duct Walls & Honeycomb Bottom Grille
+    // Glass observation chamber on a visible intake fan and mounting rail.
     const wallX = 3.2;
     const pL1 = lab.toScreen(-wallX, 3.4);
     const pL2 = lab.toScreen(-wallX, -3.4);
@@ -1222,6 +1221,46 @@ export const TERMINAL_SPEED_SIM = {
     const pR2 = lab.toScreen(wallX, -3.4);
     const wPx = pR1.x - pL1.x;
     const hPx = pL2.y - pL1.y;
+    const s = lab.scale;
+    const vFraction = clamp(st.v / vLim, 0, 1);
+
+    lab.drawLabBench(-4.48, -4.10, 4.10, { thickness: 0.27, material: 'steel' });
+    lab.drawBlock(-2.72, -4.27, 0.82, 0.41, { color: '#3d5265' });
+    lab.drawBlock(2.72, -4.27, 0.82, 0.41, { color: '#3d5265' });
+    lab.drawBlock(0, -3.88, 6.30, 0.98, { color: '#35495d' });
+    lab.drawBlock(0, 3.56, 6.60, 0.35, { color: '#526b7e' });
+
+    const fan = lab.toScreen(0, -3.89);
+    const fanR = 0.37 * s;
+    ctx.save();
+    ctx.fillStyle = '#162638';
+    ctx.strokeStyle = '#8aa7b6';
+    ctx.lineWidth = Math.max(1.5, 0.045 * s);
+    ctx.beginPath();
+    ctx.arc(fan.x, fan.y, fanR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.translate(fan.x, fan.y);
+    ctx.rotate(st.flowOffset * Math.PI * 2);
+    ctx.strokeStyle = '#72aeba';
+    ctx.lineWidth = Math.max(1.5, 0.075 * s);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {
+      ctx.rotate(Math.PI * 2 / 5);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(fanR * 0.60, -fanR * 0.23, fanR * 0.70, fanR * 0.14);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    for (const side of [-1, 1]) {
+      for (let slot = 0; slot < 4; slot++) {
+        const vent = lab.toScreen(side * (1.32 + slot * 0.34), -3.88);
+        ctx.fillStyle = '#142436';
+        ctx.fillRect(vent.x - 0.055 * s, vent.y - 0.22 * s, 0.11 * s, 0.44 * s);
+      }
+    }
 
     ctx.save();
     // Subtle glass wind-tunnel test section tint
@@ -1235,25 +1274,31 @@ export const TERMINAL_SPEED_SIM = {
     ctx.fillRect(pL1.x, pL1.y, wPx, hPx);
 
     // Anodized steel tunnel walls
+    const frameWidth = clamp(0.14 * s, 3.5, 13);
     [-wallX, wallX].forEach((wxPos) => {
       const pw = lab.toScreen(wxPos, 3.4);
-      const wallGrad = ctx.createLinearGradient(pw.x - 7, 0, pw.x + 7, 0);
+      const wallGrad = ctx.createLinearGradient(pw.x - frameWidth * 0.5, 0, pw.x + frameWidth * 0.5, 0);
       wallGrad.addColorStop(0, '#1e293b');
       wallGrad.addColorStop(0.45, '#94a3b8');
       wallGrad.addColorStop(1, '#0f172a');
       ctx.fillStyle = wallGrad;
-      ctx.fillRect(pw.x - 6, pL1.y, 12, hPx);
+      ctx.fillRect(pw.x - frameWidth * 0.5, pL1.y, frameWidth, hPx);
+      for (const wy of [-2.75, -1.8, -0.9, 0, 0.9, 1.8, 2.75]) {
+        const tick = lab.toScreen(wxPos, wy);
+        ctx.fillStyle = lab.isDark ? '#99c9dd' : '#385166';
+        ctx.fillRect(tick.x, tick.y, -Math.sign(wxPos) * 0.19 * s, 1);
+      }
     });
 
     // Bottom turbine fan honeycomb grille
     ctx.fillStyle = '#1e293b';
     ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 1.4;
-    ctx.fillRect(pL2.x - 6, pL2.y - 10, wPx + 12, 12);
-    ctx.strokeRect(pL2.x - 6, pL2.y - 10, wPx + 12, 12);
+    ctx.fillRect(pL2.x - frameWidth * 0.5, pL2.y - 0.14 * s, wPx + frameWidth, 0.14 * s);
+    ctx.strokeRect(pL2.x - frameWidth * 0.5, pL2.y - 0.14 * s, wPx + frameWidth, 0.14 * s);
 
     // Upward animated airflow streamlines & glowing air particles
-    for (let xi = -2.4; xi <= 2.41; xi += 0.8) {
+    for (let xi = -2.4; st.v > 0.01 && xi <= 2.41; xi += 0.8) {
       for (let k = -3; k <= 3; k++) {
         const wy = k * 1.05 + st.flowOffset * 1.05 - 0.52;
         if (wy < -3.1 || wy > 2.9) continue;
@@ -1261,7 +1306,7 @@ export const TERMINAL_SPEED_SIM = {
         const sp2 = lab.toScreen(xi, wy + 0.52);
         const sGrad = ctx.createLinearGradient(sp1.x, sp1.y, sp2.x, sp2.y);
         sGrad.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
-        sGrad.addColorStop(1, 'rgba(56, 189, 248, 0.45)');
+        sGrad.addColorStop(1, lab.isDark ? `rgba(103, 220, 241, ${0.30 + 0.35 * vFraction})` : `rgba(4, 114, 144, ${0.24 + 0.30 * vFraction})`);
         ctx.strokeStyle = sGrad;
         ctx.lineWidth = 1.8;
         ctx.beginPath();
@@ -1321,8 +1366,8 @@ export const TERMINAL_SPEED_SIM = {
     }
 
     // Live Anemometer (v) and Drag Force (F_hava) Analog Dials outside tunnel walls
-    lab.drawAnalogGauge(-4.55, 1.6, 0.78, st.v, Math.max(40, Math.ceil(vLim * 1.15)), 'Hız (v)', 'm/s', PALETTE.emerald, false);
-    lab.drawAnalogGauge(4.55, 1.6, 0.78, Fd, Math.max(200, Math.ceil(G * 1.15)), 'F_hava', 'N', PALETTE.cyan, false);
+    lab.drawAnalogGauge(-4.55, 1.55, 0.79, st.v, Math.max(40, Math.ceil(vLim * 1.15)), 'Hız', 'm/s', PALETTE.emerald, false);
+    lab.drawAnalogGauge(4.55, 1.55, 0.79, Fd, Math.max(200, Math.ceil(G * 1.15)), 'F_hava', 'N', PALETTE.cyan, false);
 
     // Direct drag handle on parachute canopy edge to resize cross-sectional area A
     lab.registerHandle('canopy_area', canopyW * 0.5, 0.6, (wx) => {

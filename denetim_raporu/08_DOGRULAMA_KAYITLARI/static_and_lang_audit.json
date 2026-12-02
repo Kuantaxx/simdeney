@@ -1,0 +1,1507 @@
+{
+  "file_sizes": [
+    {
+      "file": "src/core/app.js",
+      "lines": 4095,
+      "bytes": 166623
+    },
+    {
+      "file": "src/core/canvas2d.js",
+      "lines": 3298,
+      "bytes": 111343
+    },
+    {
+      "file": "src/core/engine3d.js",
+      "lines": 1686,
+      "bytes": 64524
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "lines": 5632,
+      "bytes": 222103
+    },
+    {
+      "file": "src/core/rigs3d_g10.js",
+      "lines": 1508,
+      "bytes": 74670
+    },
+    {
+      "file": "src/core/rigs3d_g11.js",
+      "lines": 1095,
+      "bytes": 54096
+    },
+    {
+      "file": "src/core/rigs3d_g12.js",
+      "lines": 1639,
+      "bytes": 84428
+    },
+    {
+      "file": "src/core/rigs3d_g9.js",
+      "lines": 2087,
+      "bytes": 103149
+    },
+    {
+      "file": "src/core/sandbox_lab.js",
+      "lines": 5103,
+      "bytes": 202791
+    },
+    {
+      "file": "src/core/school_lab_scene.js",
+      "lines": 5117,
+      "bytes": 193219
+    },
+    {
+      "file": "src/core/socratic_missions.js",
+      "lines": 1383,
+      "bytes": 50904
+    },
+    {
+      "file": "src/sims/grade10/electricity.js",
+      "lines": 1436,
+      "bytes": 63565
+    },
+    {
+      "file": "src/sims/grade10/extra_tymm.js",
+      "lines": 3711,
+      "bytes": 162810
+    },
+    {
+      "file": "src/sims/grade10/kinematics.js",
+      "lines": 1210,
+      "bytes": 51360
+    },
+    {
+      "file": "src/sims/grade10/projectiles.js",
+      "lines": 1413,
+      "bytes": 55469
+    },
+    {
+      "file": "src/sims/grade10/waves.js",
+      "lines": 1122,
+      "bytes": 47927
+    },
+    {
+      "file": "src/sims/grade11/dynamics.js",
+      "lines": 1540,
+      "bytes": 57895
+    },
+    {
+      "file": "src/sims/grade11/electromagnetism.js",
+      "lines": 2168,
+      "bytes": 89952
+    },
+    {
+      "file": "src/sims/grade11/extra_tymm_a.js",
+      "lines": 3114,
+      "bytes": 133969
+    },
+    {
+      "file": "src/sims/grade11/extra_tymm_b.js",
+      "lines": 2145,
+      "bytes": 95341
+    },
+    {
+      "file": "src/sims/grade11/optics.js",
+      "lines": 1596,
+      "bytes": 68116
+    },
+    {
+      "file": "src/sims/grade12/extra_tymm.js",
+      "lines": 4909,
+      "bytes": 216517
+    },
+    {
+      "file": "src/sims/grade12/mechanics.js",
+      "lines": 1767,
+      "bytes": 72972
+    },
+    {
+      "file": "src/sims/grade12/modern.js",
+      "lines": 1732,
+      "bytes": 76674
+    },
+    {
+      "file": "src/sims/grade12/waves_em.js",
+      "lines": 1284,
+      "bytes": 54490
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "lines": 3989,
+      "bytes": 182414
+    },
+    {
+      "file": "src/sims/grade9/fluids.js",
+      "lines": 2061,
+      "bytes": 90572
+    },
+    {
+      "file": "src/sims/grade9/heat_science.js",
+      "lines": 1198,
+      "bytes": 53031
+    },
+    {
+      "file": "src/sims/grade9/vectors_motion.js",
+      "lines": 1291,
+      "bytes": 53554
+    }
+  ],
+  "security_innerhtml": [
+    {
+      "file": "src/core/advanced_features.js",
+      "line": 53,
+      "code": "holder.innerHTML = formatReportMath(text);"
+    },
+    {
+      "file": "src/core/advanced_features.js",
+      "line": 116,
+      "code": "hudEl.innerHTML = `"
+    },
+    {
+      "file": "src/core/advanced_features.js",
+      "line": 202,
+      "code": "bodyEl.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 382,
+      "code": "dom.catalogThemeFilter.innerHTML = '<option value=\"all\">Tüm Üniteler</option>';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 399,
+      "code": "dom.catalogList.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 405,
+      "code": "empty.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 439,
+      "code": "btn.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 493,
+      "code": "dom.playPauseIcon.innerHTML = appState.playing ? SVG_PAUSE : SVG_PLAY;"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 539,
+      "code": "dom.homePlanStrip.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 543,
+      "code": "dom.homePlanStrip.innerHTML = '<span class=\"home-plan-label\">Ders planı akışı</span>';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 548,
+      "code": "chip.innerHTML = `<span>${i + 1}. ${escapeHTML(sim.code)}</span>`;"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 568,
+      "code": "dom.homeThemeFilter.innerHTML = '<option value=\"all\">Tüm Üniteler</option>';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 745,
+      "code": "dom.homeFeaturedGrid.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 751,
+      "code": "card.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 779,
+      "code": "dom.homeUnitPills.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 795,
+      "code": "dom.homeUnitPills.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 850,
+      "code": "dom.homeGrid.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 855,
+      "code": "banner.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 874,
+      "code": "empty.innerHTML = appState.homeGrade === 'plan' && !q"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 909,
+      "code": "head.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 928,
+      "code": "card.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1001,
+      "code": "pill.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1008,
+      "code": "pill.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1084,
+      "code": "titleEl.innerHTML = formatMathHTML(sim.title);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1128,
+      "code": "host.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1136,
+      "code": "host.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1140,
+      "code": "row.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1168,
+      "code": "modal.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1234,
+      "code": "modal.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1438,
+      "code": "resultsBox.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1448,
+      "code": "meta.innerHTML = `<span>${allMatches.length} DENEY</span><span>GİRİŞ: AÇ • SINIF: İSTASYON</span>`;"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1621,
+      "code": "if (dom.guideTitle) dom.guideTitle.innerHTML = formatMathHTML(sim.title);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1625,
+      "code": "dom.guideContext.innerHTML = formatMathHTML(sim.context || 'Bu deneyde değişkenleri değiştirerek fiziksel yasaları ve korunum ilkelerini keş"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1630,
+      "code": "dom.guideMisconception.innerHTML = formatMathHTML(sim.misconception);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1643,
+      "code": "dom.guideGravityText.innerHTML = is10"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1653,
+      "code": "dom.guideSteps.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1665,
+      "code": "li.innerHTML = formatMathHTML(st);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1700,
+      "code": "dom.guideScreenCards.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1709,
+      "code": "card.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1744,
+      "code": "dom.guidePoeQuestion.innerHTML = formatMathHTML(p.question);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1745,
+      "code": "dom.guidePoeOptions.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1752,
+      "code": "b.innerHTML = `${String.fromCharCode(65 + idx)}) ${formatMathHTML(opt)}`;"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1856,
+      "code": "dom.stageTouchControls.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1875,
+      "code": "chip.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1897,
+      "code": "chip.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1943,
+      "code": "dom.controlsList.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1963,
+      "code": "row.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1976,
+      "code": "row.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 1996,
+      "code": "dom.presetsRow.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2004,
+      "code": "b.innerHTML = formatMathHTML(pr.label);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2037,
+      "code": "if (badge) badge.innerHTML = formatControlValue(appState.simState[c.id], c.unit);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2050,
+      "code": "tVal.innerHTML = formatControlValue(appState.simState[c.id], c.unit);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2062,
+      "code": "dom.legendDock.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2078,
+      "code": "pill.innerHTML = `<span class=\"legend-dot\" style=\"background:${item.color};color:${item.color}\"></span><span>${formatMathHTML(item.label)}</"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2086,
+      "code": "dom.modalTitle.innerHTML = formatMathHTML(sim.title);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2087,
+      "code": "dom.modalOutcome.innerHTML = formatMathHTML(sim.outcome || '');"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2088,
+      "code": "dom.modalContext.innerHTML = formatMathHTML(sim.context || '');"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2089,
+      "code": "dom.modalMisconception.innerHTML = formatMathHTML(sim.misconception || '');"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2090,
+      "code": "dom.modalBoundary.innerHTML = formatMathHTML(sim.boundary || '');"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2091,
+      "code": "dom.modalSteps.innerHTML = (sim.steps || []).map((s) => `<li>${formatMathHTML(s)}</li>`).join('');"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2096,
+      "code": "dom.probeQuestion.innerHTML = formatMathHTML(p.question);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2097,
+      "code": "dom.probeOptions.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2103,
+      "code": "btn.innerHTML = `${String.fromCharCode(65 + idx)}) ${formatMathHTML(opt)}`;"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2112,
+      "code": "dom.probeFeedback.innerHTML = (idx === p.correct ? '✓ Doğru! ' : '✕ Tekrar değerlendir: ') + formatMathHTML(p.explanation || '');"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2141,
+      "code": "dom.dataTableHead.innerHTML = `<tr>${(m.headers || []).map((h) => `<th scope=\"col\">${formatMathHTML(h)}</th>`).join('')}</tr>`;"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2142,
+      "code": "dom.dataTableBody.innerHTML = appState.recordedRows"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2156,
+      "code": "dom.regressionSummary.innerHTML = `"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2165,
+      "code": "dom.modelDiscoveryStrip.innerHTML = `<strong>${escapeHTML(pattern)}</strong> (%${pct} uyum) — ${escapeHTML(reg.hint || '')}`;"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2312,
+      "code": "dom.mysteryInputWrap.innerHTML = `<select aria-label=\"Gizli numune tahmini\">${challenge.options.map((o) => `<option value=\"${escapeHTML(o.va"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2314,
+      "code": "dom.mysteryInputWrap.innerHTML = `<input type=\"number\" step=\"any\" placeholder=\"Tahminin (${challenge.min}–${challenge.max})\" aria-label=\"Giz"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2387,
+      "code": "dom.simScreenTabs.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2391,
+      "code": "dom.simScreenTabs.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2402,
+      "code": "btn.innerHTML = `<span class=\"screen-tab-icon\">${scr.icon || '🔬'}</span> <span>${escapeHTML(scr.label)}</span>`;"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2473,
+      "code": "dom.activeTitlePill.innerHTML = formatMathHTML(sim.title);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2614,
+      "code": "dom.metricsGrid.innerHTML = '';"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2621,
+      "code": "lbl.innerHTML = formatMathHTML(it.label);"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 2643,
+      "code": "node.valEl.innerHTML = `${formatMathHTML(it.value)}${it.unit ? ` <span class=\"metric-unit\">${formatMathHTML(it.unit)}</span>` : ''}${deltaHT"
+    },
+    {
+      "file": "src/core/app.js",
+      "line": 3023,
+      "code": "dom.qrSvgWrap.innerHTML = reachable && fits ? renderQRCodeSVG(url) : '';"
+    },
+    {
+      "file": "src/core/companion_ekin_fiz.js",
+      "line": 331,
+      "code": "dock.innerHTML = `"
+    },
+    {
+      "file": "src/core/companion_ekin_fiz.js",
+      "line": 367,
+      "code": "bodyEl.innerHTML = `"
+    },
+    {
+      "file": "src/core/companion_ekin_fiz.js",
+      "line": 379,
+      "code": "bodyEl.innerHTML = `"
+    },
+    {
+      "file": "src/core/companion_ekin_fiz.js",
+      "line": 413,
+      "code": "homeOverlay.innerHTML = `"
+    },
+    {
+      "file": "src/core/extra_lab_tools.js",
+      "line": 187,
+      "code": "catSel.innerHTML = Object.entries(UNIT_CATEGORIES)"
+    },
+    {
+      "file": "src/core/extra_lab_tools.js",
+      "line": 197,
+      "code": "fromSel.innerHTML = opts;"
+    },
+    {
+      "file": "src/core/extra_lab_tools.js",
+      "line": 198,
+      "code": "toSel.innerHTML = opts;"
+    },
+    {
+      "file": "src/core/home_hero_sim.js",
+      "line": 244,
+      "code": "readoutEl.innerHTML = `<span>Menzil <b>${range.toFixed(1)} m</b></span><span>Tepe <b>${hMax.toFixed(1)} m</b></span><span>Süre <b>${tFlight."
+    },
+    {
+      "file": "src/core/home_hero_sim.js",
+      "line": 320,
+      "code": "readoutEl.innerHTML = `<span>n (Kırmızı) <b>1,51</b></span><span>n (Mor) <b>1,54</b></span><span>Sapma <b>${devDeg}°</b></span>`;"
+    },
+    {
+      "file": "src/core/home_hero_sim.js",
+      "line": 348,
+      "code": "readoutEl.innerHTML = `<span>Frekans <b>${paramVal.toFixed(1).replace('.', ',')} Hz</b></span><span>Dalga boyu <b>${lamCm} cm</b></span><spa"
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "line": 1204,
+      "code": "this.viewportEl.innerHTML = '';"
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "line": 1221,
+      "code": "this.viewportEl.innerHTML = '';"
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "line": 4377,
+      "code": "this.hoverTooltipEl.innerHTML = `<span class=\"ldt-code\">${escapeHtmlLab(sim.code)}</span><span class=\"ldt-title\">${escapeHtmlLab(sim.title)}"
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "line": 4388,
+      "code": "this.hoverTooltipEl.innerHTML = `<span class=\"ldt-title\">${escapeHtmlLab(target.title || '')}</span><span class=\"ldt-arrow\">▸</span>`;"
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "line": 4399,
+      "code": "this.hoverTooltipEl.innerHTML = `<span class=\"ldt-title\">${escapeHtmlLab(st.title)}</span><span class=\"ldt-arrow\">▸</span>`;"
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "line": 4587,
+      "code": "this.hudDockEl.innerHTML = '';"
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "line": 4593,
+      "code": "btn.innerHTML = `<span class=\"lab3d-dock-dot\" style=\"background:${st.colorHex}\"></span><span>${st.title}</span>`;"
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "line": 4645,
+      "code": "this.drawerEl.innerHTML = `"
+    },
+    {
+      "file": "src/core/sandbox_lab.js",
+      "line": 2941,
+      "code": "panel.innerHTML = `"
+    },
+    {
+      "file": "src/core/sandbox_lab.js",
+      "line": 3069,
+      "code": "paletteEl.innerHTML = '';"
+    },
+    {
+      "file": "src/core/sandbox_lab.js",
+      "line": 4121,
+      "code": "panel.innerHTML=`"
+    },
+    {
+      "file": "src/core/sandbox_lab.js",
+      "line": 4821,
+      "code": "modalEl.innerHTML = `"
+    },
+    {
+      "file": "src/core/socratic_missions.js",
+      "line": 1174,
+      "code": "el.innerHTML = `"
+    }
+  ],
+  "threejs_dispose_check": [
+    {
+      "file": "src/core/advanced_features.js",
+      "newGeometry": 0,
+      "newMaterial": 0,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/core/engine3d.js",
+      "newGeometry": 26,
+      "newMaterial": 10,
+      "newTexture": 5,
+      "disposeCalls": 5
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "newGeometry": 274,
+      "newMaterial": 69,
+      "newTexture": 17,
+      "disposeCalls": 7
+    },
+    {
+      "file": "src/core/rigs3d_em_optics_modern.js",
+      "newGeometry": 36,
+      "newMaterial": 6,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/core/rigs3d_g10.js",
+      "newGeometry": 126,
+      "newMaterial": 4,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/core/rigs3d_g11.js",
+      "newGeometry": 96,
+      "newMaterial": 2,
+      "newTexture": 0,
+      "disposeCalls": 1
+    },
+    {
+      "file": "src/core/rigs3d_g12.js",
+      "newGeometry": 131,
+      "newMaterial": 19,
+      "newTexture": 1,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/core/rigs3d_g9.js",
+      "newGeometry": 214,
+      "newMaterial": 3,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/core/rigs3d_helpers.js",
+      "newGeometry": 61,
+      "newMaterial": 4,
+      "newTexture": 2,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/core/rigs3d_mechanics_fluids.js",
+      "newGeometry": 53,
+      "newMaterial": 3,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/core/rigs3d_registry.js",
+      "newGeometry": 0,
+      "newMaterial": 0,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/core/school_lab_scene.js",
+      "newGeometry": 231,
+      "newMaterial": 83,
+      "newTexture": 45,
+      "disposeCalls": 5
+    },
+    {
+      "file": "src/sims/grade10/electricity.js",
+      "newGeometry": 13,
+      "newMaterial": 8,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade10/energy.js",
+      "newGeometry": 6,
+      "newMaterial": 3,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade10/kinematics.js",
+      "newGeometry": 5,
+      "newMaterial": 2,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade10/projectiles.js",
+      "newGeometry": 7,
+      "newMaterial": 3,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade10/waves.js",
+      "newGeometry": 14,
+      "newMaterial": 4,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade11/dynamics.js",
+      "newGeometry": 17,
+      "newMaterial": 9,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade11/electromagnetism.js",
+      "newGeometry": 30,
+      "newMaterial": 15,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade11/extra_tymm_a.js",
+      "newGeometry": 13,
+      "newMaterial": 6,
+      "newTexture": 0,
+      "disposeCalls": 1
+    },
+    {
+      "file": "src/sims/grade11/extra_tymm_b.js",
+      "newGeometry": 15,
+      "newMaterial": 10,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade11/optics.js",
+      "newGeometry": 19,
+      "newMaterial": 17,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade12/extra_tymm.js",
+      "newGeometry": 13,
+      "newMaterial": 10,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade12/mechanics.js",
+      "newGeometry": 16,
+      "newMaterial": 8,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade12/modern.js",
+      "newGeometry": 12,
+      "newMaterial": 8,
+      "newTexture": 1,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "newGeometry": 7,
+      "newMaterial": 3,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade12/waves_em.js",
+      "newGeometry": 23,
+      "newMaterial": 16,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "newGeometry": 21,
+      "newMaterial": 12,
+      "newTexture": 1,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade9/fluids.js",
+      "newGeometry": 16,
+      "newMaterial": 2,
+      "newTexture": 0,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade9/heat_science.js",
+      "newGeometry": 1,
+      "newMaterial": 0,
+      "newTexture": 1,
+      "disposeCalls": 0
+    },
+    {
+      "file": "src/sims/grade9/vectors_motion.js",
+      "newGeometry": 7,
+      "newMaterial": 6,
+      "newTexture": 0,
+      "disposeCalls": 0
+    }
+  ],
+  "event_listener_balance": [
+    {
+      "file": "src/core/advanced_features.js",
+      "add": 8,
+      "remove": 0
+    },
+    {
+      "file": "src/core/app.js",
+      "add": 155,
+      "remove": 0
+    },
+    {
+      "file": "src/core/canvas2d.js",
+      "add": 6,
+      "remove": 0
+    },
+    {
+      "file": "src/core/companion_ekin_fiz.js",
+      "add": 8,
+      "remove": 0
+    },
+    {
+      "file": "src/core/engine3d.js",
+      "add": 6,
+      "remove": 0
+    },
+    {
+      "file": "src/core/extra_lab_tools.js",
+      "add": 14,
+      "remove": 0
+    },
+    {
+      "file": "src/core/home_hero_sim.js",
+      "add": 3,
+      "remove": 0
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "add": 19,
+      "remove": 13
+    },
+    {
+      "file": "src/core/lab_tools.js",
+      "add": 4,
+      "remove": 0
+    },
+    {
+      "file": "src/core/sandbox_lab.js",
+      "add": 27,
+      "remove": 0
+    },
+    {
+      "file": "src/core/socratic_missions.js",
+      "add": 16,
+      "remove": 0
+    }
+  ],
+  "external_urls": [
+    {
+      "file": "src/sims/grade11/extra_tymm_a.js",
+      "line": 185,
+      "url": "https://openstax.org/books/college-physics-ap-courses/pages/22-2-ferromagnets-and-electromagnets"
+    },
+    {
+      "file": "src/sims/grade11/extra_tymm_a.js",
+      "line": 186,
+      "url": "https://www.ia.omron.com/support/guide/36/introduction.html"
+    },
+    {
+      "file": "index.html",
+      "line": 10,
+      "url": "https://fonts.googleapis.com"
+    },
+    {
+      "file": "index.html",
+      "line": 11,
+      "url": "https://fonts.gstatic.com"
+    },
+    {
+      "file": "index.html",
+      "line": 12,
+      "url": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600&display=swap"
+    }
+  ],
+  "sw_missing_files": {
+    "on_disk_but_not_cached_by_sw": [],
+    "in_sw_but_missing_on_disk": []
+  },
+  "bundle_sync_issues": [],
+  "terminology_and_units": [
+    {
+      "file": "src/core/extra_lab_tools.js",
+      "line": 93,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "J: { name: 'Joule (J)', factor: 1 },"
+    },
+    {
+      "file": "src/core/extra_lab_tools.js",
+      "line": 96,
+      "issue": "Birim gösterimi kontrolü (kW·h / kWh)",
+      "snippet": "kWh: { name: 'Kilovatsaat (kWh)', factor: 3.6e6 },"
+    },
+    {
+      "file": "src/core/extra_lab_tools.js",
+      "line": 105,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "Pa: { name: 'Pascal (Pa)', factor: 1 },"
+    },
+    {
+      "file": "src/core/extra_lab_tools.js",
+      "line": 128,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "K: { name: 'Kelvin (K)', isTemp: true },"
+    },
+    {
+      "file": "src/core/extra_lab_tools.js",
+      "line": 137,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "Hz: { name: 'Hertz (Hz / dev/s)', factor: 1 },"
+    },
+    {
+      "file": "src/core/extra_lab_tools.js",
+      "line": 147,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "V: { name: 'Volt (V)', factor: 1 },"
+    },
+    {
+      "file": "src/core/lab3d_home.js",
+      "line": 3668,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "{ x: -0.68, y: surfaceY + 0.32, z: 0.06, w: 0.78, h: 0.66, d: 0.44, code: 'FİZ.12.1.4', label: 'Newton Beşiği' },"
+    },
+    {
+      "file": "src/core/rigs3d_mechanics_fluids.js",
+      "line": 281,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "const r0 = readParam(sim, state, 0, ['kuvvet', 'hız', 'kütle', 'ivme', 'f1'], 0.55, used);"
+    },
+    {
+      "file": "src/core/rigs3d_mechanics_fluids.js",
+      "line": 347,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "/** 3. Grade 9 Unit 3: Fluids, Pressure, Pascal Hydraulic Lift, Barometer, Archimedes */"
+    },
+    {
+      "file": "src/core/sandbox_heat.js",
+      "line": 34,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "title: 'Newton’un soğuma yasası',"
+    },
+    {
+      "file": "src/core/sandbox_lab.js",
+      "line": 288,
+      "issue": "SI birim hatası: saniye için \"sec\" yerine \"s\" kullanılmalı",
+      "snippet": ".sb-sec-title {"
+    },
+    {
+      "file": "src/core/sandbox_lab.js",
+      "line": 3073,
+      "issue": "SI birim hatası: saniye için \"sec\" yerine \"s\" kullanılmalı",
+      "snippet": "d.className = 'sb-sec-title';"
+    },
+    {
+      "file": "src/core/sandbox_lab.js",
+      "line": 3606,
+      "issue": "SI birim hatası: saniye için \"sec\" yerine \"s\" kullanılmalı",
+      "snippet": "d.className = 'sb-sec-title';"
+    },
+    {
+      "file": "src/core/sandbox_lab.js",
+      "line": 3776,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "{ label: 'Ortalama ivme |a|', val: '0.00 m/s²', id: 'm_a' },"
+    },
+    {
+      "file": "src/core/sandbox_lab.js",
+      "line": 3872,
+      "issue": "SI birim hatası: saniye için \"sec\" yerine \"s\" kullanılmalı",
+      "snippet": "label.className='sb-sec-title';"
+    },
+    {
+      "file": "src/core/socratic_missions.js",
+      "line": 92,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "badgeName: 'Pascal Presi',"
+    },
+    {
+      "file": "src/sims/grade10/electricity.js",
+      "line": 660,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "question: 'Uçları arasındaki potansiyel fark 18 V iken üzerinden 3 A akım geçen omik bir dirence 12 V uygulanırsa akım şiddeti kaç Amper olu"
+    },
+    {
+      "file": "src/sims/grade10/electricity.js",
+      "line": 1237,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "* FİZ.10.3-joule — Elektriksel Güç ve Joule Isınması"
+    },
+    {
+      "file": "src/sims/grade10/electricity.js",
+      "line": 1245,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "title: 'Elektrik Gücü ve Joule Isısı',"
+    },
+    {
+      "file": "src/sims/grade10/electricity.js",
+      "line": 1248,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "context: 'Bir elektrikli su ısıtıcısının rezistansından geçen akımın oluşturduğu Joule ısısının suyu ısıtma hızına etkisini kalorimetre kabı"
+    },
+    {
+      "file": "src/sims/grade10/electricity.js",
+      "line": 1272,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "question: 'Sabit 120 V gerilim kaynağına bağlı 20 Ω dirençli bir su ısıtıcısı 10 saniyede kaç Joule elektrik enerjisini ısıya dönüştürür?',"
+    },
+    {
+      "file": "src/sims/grade10/energy.js",
+      "line": 48,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "question: 'Yatayla 60° açı yapan 40 N büyüklüğündeki sabit kuvvetle sürtünmesiz yatay düzlemde 5 m çekilen bir blok üzerinde yapılan mekanik"
+    },
+    {
+      "file": "src/sims/grade10/extra_tymm.js",
+      "line": 353,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "outcome: 'Sabit ivmeli hareket eden cismin konum-zaman, hız-zaman ve ivme-zaman grafiklerini eşzamanlı olarak çizer; eğim ve alan ilişkileri"
+    },
+    {
+      "file": "src/sims/grade10/extra_tymm.js",
+      "line": 356,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "'İlk hız (v_0) ve sabit ivme (a) değerlerini ayarlayarak aracın pist üzerindeki hareketini başlatın.',"
+    },
+    {
+      "file": "src/sims/grade10/extra_tymm.js",
+      "line": 359,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "'Negatif ivme seçerek yavaşlama ve yön değiştirme anında v-t grafiğinin zaman eksenini kestiği noktayı inceleyin.'"
+    },
+    {
+      "file": "src/sims/grade10/extra_tymm.js",
+      "line": 1359,
+      "issue": "Birim gösterimi kontrolü (kW·h / kWh)",
+      "snippet": "'Sağdaki karşılaştırma çubuklarında 4 santralin verim (%) ve CO_2 emisyon değerlerini (g/kWh) kıyaslayın.',"
+    },
+    {
+      "file": "src/sims/grade10/extra_tymm.js",
+      "line": 1733,
+      "issue": "Birim gösterimi kontrolü (kW·h / kWh)",
+      "snippet": "{ label: 'Karbon Salımı', value: fmt(co2, 0), unit: 'g/kWh' },"
+    },
+    {
+      "file": "src/sims/grade10/extra_tymm.js",
+      "line": 1738,
+      "issue": "Birim gösterimi kontrolü (kW·h / kWh)",
+      "snippet": "headers: ['Santral', 'Şiddet', 'Ünite', 'P (kW)', 'Verim (%)', 'CO_2 (g/kWh)'],"
+    },
+    {
+      "file": "src/sims/grade10/extra_tymm.js",
+      "line": 2192,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "question: '220 V şebekeye bağlı 16 A lik bir sigorta hattında aynı anda en fazla kaç Watt toplam güçte cihaz güvenle çalıştırılabilir?',"
+    },
+    {
+      "file": "src/sims/grade10/kinematics.js",
+      "line": 256,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "outcome: 'Sabit ivmeli doğrusal harekette konum-zaman, hız-zaman ve ivme-zaman denklemlerini ve grafiklerini ilişkilendirir.',"
+    },
+    {
+      "file": "src/sims/grade10/kinematics.js",
+      "line": 259,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "'İlk hız 0 m/s ve ivme 2 m/s² iken aracın 0.5 s aralıklı bıraktığı iz noktalarının arasının giderek açıldığını gözlemleyin.',"
+    },
+    {
+      "file": "src/sims/grade10/kinematics.js",
+      "line": 260,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "'İlk hız 14 m/s ve ivme -3 m/s² (frenleme) ön ayarını seçerek hız ve ivme vektörlerinin zıt yönlü olduğu durumu inceleyin.',"
+    },
+    {
+      "file": "src/sims/grade10/kinematics.js",
+      "line": 263,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "misconception: 'Negatif ivme her zaman yavaşlama anlamına gelir yanılgısı; cismin hızı da negatifse negatif ivme cismin negatif yönde hızlan"
+    },
+    {
+      "file": "src/sims/grade10/kinematics.js",
+      "line": 861,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "boundary: 'Hava sürtünmesi ve Dünya’nın eğriliği ihmal edilmiştir; yatayda ivme sıfır, düşeyde yer çekimi ivmesi etkilidir.',"
+    },
+    {
+      "file": "src/sims/grade10/projectiles.js",
+      "line": 291,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "context: 'İvme kulesinden yukarı fırlatılan, serbest bırakılan veya aşağı atılan cismin konum, hız ve ivme vektörleri.',"
+    },
+    {
+      "file": "src/sims/grade10/projectiles.js",
+      "line": 324,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "explanation: 'Tepe noktasında cismin anlık hızı sıfır olur; ancak Dünya\\'nın çekim kuvveti kesilmediği için ivme her an aşağı yönlü ve sabit"
+    },
+    {
+      "file": "src/sims/grade10/projectiles.js",
+      "line": 582,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "explanation: 'Vakumda hava direnci yoktur. Serbest düşmede ivme kütleden bağımsız olarak yerçekimi ivmesine eşittir; bu nedenle ikisi de ayn"
+    },
+    {
+      "file": "src/sims/grade10/projectiles.js",
+      "line": 1163,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "misconception: 'Limit hıza ulaşan cismin havada durduğu veya hızının sıfırlandığı sanılır. Oysa limit hızda net kuvvet ve ivme sıfırlanır; c"
+    },
+    {
+      "file": "src/sims/grade10/projectiles.js",
+      "line": 1189,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "explanation: 'Limit hızda yukarı yönlü hava direnci aşağı yönlü ağırlığa eşitlenir. Böylece net kuvvet ve ivme sıfırlanır, cisim sabit limit"
+    },
+    {
+      "file": "src/sims/grade10/waves.js",
+      "line": 53,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "question: 'Periyodu T = 0.25 s olan periyodik bir salınım hareketinin frekansı kaç Hertz (Hz) olur?',"
+    },
+    {
+      "file": "src/sims/grade11/dynamics.js",
+      "line": 459,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "* FİZ.11.1.1 — Değiştirilmiş Atwood Düzeneği ve Newton'un II. Yasası"
+    },
+    {
+      "file": "src/sims/grade11/dynamics.js",
+      "line": 468,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "outcome: 'Birbirine iple bağlı kütlelerden oluşan sistemde sürtünme, ivme ve ip gerilmesini Newton\\'un II. Yasası ile belirler.',"
+    },
+    {
+      "file": "src/sims/grade11/dynamics.js",
+      "line": 468,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "outcome: 'Birbirine iple bağlı kütlelerden oluşan sistemde sürtünme, ivme ve ip gerilmesini Newton\\'un II. Yasası ile belirler.',"
+    },
+    {
+      "file": "src/sims/grade11/dynamics.js",
+      "line": 796,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "explanation: 'Net kuvvet cismin kütlesiyle orantılı olduğu için ivme hesaplanırken kütleler birbirini dengeler; dolayısıyla sürtünmesiz eğik"
+    },
+    {
+      "file": "src/sims/grade11/dynamics.js",
+      "line": 1160,
+      "issue": "Kavram yanılgısı riski: \"merkezkaç\" terimi kullanımı (bağlam kontrol edilmeli)",
+      "snippet": "misconception: 'İp koptuğunda cismin merkezden dışa doğru (radyal) fırlayacağı sanılır. Oysa \"merkezkaç kuvveti\" gerçek bir kuvvet değildir;"
+    },
+    {
+      "file": "src/sims/grade11/dynamics.js",
+      "line": 1196,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "explanation: 'İp koptuğunda cisim üzerindeki yatay net kuvvet sıfır olur. Newton\\'un I. Yasası gereği cisim o andaki teğetsel hızıyla doğrus"
+    },
+    {
+      "file": "src/sims/grade11/electromagnetism.js",
+      "line": 280,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "'q₁ ≠ q₂ olsa bile F₁₂ ve F₂₁ kuvvetlerinin büyüklükçe daima eşit, yönce zıt olduğunu (Newton III. Yasası) incele.'"
+    },
+    {
+      "file": "src/sims/grade11/electromagnetism.js",
+      "line": 1524,
+      "issue": "Birim kontrolü: dakika kısaltması (TDK/SI \"dk.\" veya \"min/s\")",
+      "snippet": "{ label: 'Dönme Hızı', value: fmt(rpm, 1), unit: 'dev/dk' },"
+    },
+    {
+      "file": "src/sims/grade11/electromagnetism.js",
+      "line": 1527,
+      "issue": "Birim kontrolü: dakika kısaltması (TDK/SI \"dk.\" veya \"min/s\")",
+      "snippet": "headers: ['Akım (A)', 'Alan (T)', 'Sarım', 'Açı (°)', 'Tork (N·m)', 'Hız (dev/dk)'],"
+    },
+    {
+      "file": "src/sims/grade11/extra_tymm_a.js",
+      "line": 348,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "question: 'Yatay düzlemdeki 5 kg\\'lık cisme (statik katsayı 0.6, kinetik katsayı 0.4, yerçekimi ivmesi 10 m/s²) yatay 20 N kuvvet uygulanıyo"
+    },
+    {
+      "file": "src/sims/grade11/extra_tymm_a.js",
+      "line": 716,
+      "issue": "Kavram yanılgısı riski: \"merkezkaç\" terimi kullanımı (bağlam kontrol edilmeli)",
+      "snippet": "misconception: 'Virajda araca dışa doğru gerçek bir \"merkezkaç kuvveti\" etki ettiği sanılır. Oysa eylemsiz gözlem çerçevesinde dışa doğru ku"
+    },
+    {
+      "file": "src/sims/grade11/extra_tymm_a.js",
+      "line": 741,
+      "issue": "Kavram yanılgısı riski: \"merkezkaç\" terimi kullanımı (bağlam kontrol edilmeli)",
+      "snippet": "'Dışa doğru merkezkaç kuvveti'"
+    },
+    {
+      "file": "src/sims/grade11/extra_tymm_b.js",
+      "line": 1484,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "context: 'Newton\\'un prizma deneyi: beyaz ışığın kırmızıdan mora 7 tayf rengine ayrılması.',"
+    },
+    {
+      "file": "src/sims/grade11/extra_tymm_b.js",
+      "line": 1513,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "{ label: 'Newton Deneyi (60°)', values: { theta1: 48, apexDeg: 60, glassType: 'flint' } },"
+    },
+    {
+      "file": "src/sims/grade12/modern.js",
+      "line": 644,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "question: 'Bağlanma enerjisi W₀ = 2,3 eV olan sodyum metale 4,1 eV enerjili fotonlar düşürülüyor. Fotoelektrik akımı tamamen durdurmak için "
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 15,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "return (state.kutle || 1.0) * CONST.g + (state.cekme || 0);"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 54,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "{ id: 'kutle', label: 'Asılan Kütle', min: 0.2, max: 3.0, step: 0.1, default: 1.0, unit: 'kg' },"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 58,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "{ label: 'Yay A (Standart)', values: { yay: 'a', kutle: 1.0, cekme: 0 } },"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 59,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "{ label: 'Yay B (Karşılaştır)', values: { yay: 'b', kutle: 1.0, cekme: 0 } },"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 60,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "{ label: 'Yay C (Ağır Yük)', values: { yay: 'c', kutle: 2.5, cekme: 10 } }"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 78,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "state._lastKey = `${state.yay}|${state.kutle}|${state.cekme}`;"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 82,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "const key = `${state.yay}|${state.kutle}|${state.cekme}`;"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 93,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "const m = Math.max(0.2, state.kutle || 1.0);"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 236,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "label: `${fmt(state.kutle, 1)} kg`"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 244,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "const extraForce = clamp(Math.round(totalReqForce - state.kutle * CONST.g), 0, 20);"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 246,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "state.ext = clamp((state.kutle * CONST.g + extraForce) / activeSpring.k, 0, 2.8);"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 446,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "const mScale = 0.78 + (state.kutle / 3.0) * 0.45;"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 447,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "item.massMesh.scale.set(mScale, 0.9 + (state.kutle / 3.0) * 0.3, mScale);"
+    },
+    {
+      "file": "src/sims/grade12/shm.js",
+      "line": 474,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "row: [sp.name, fmt(state.kutle, 1), fmt(force, 2), fmt(eqExt, 3), fmt(sp.k, 0)],"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 582,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "outcome: 'Galileo, El-Cezeri ve Newton gibi bilime yön veren bilim insanlarının kontrollü deneylerle doğa yasalarını nasıl keşfettiklerini u"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 583,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "context: 'Bilimsel bilgi masa başında değil kontrollü deneylerle büyür. Galileo’nun çanlı eğik düzlemini, El-Cezeri’nin mekanik su çarkını v"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 587,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "'c) Çıkarım Yapma: Newton’ın karanlık oda deneyinde prizma açısını değiştirerek beyaz güneş ışığının renklere ayrıldığını deneysel kanıtla d"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 605,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "{ value: 2, label: 'Newton (1666) — Prizma' }"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 614,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "{ label: 'Newton Prizma Tayfı', values: { scientist: 2, angleDeg: 45, driveLevel: 90 } }"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 805,
+      "issue": "Birim kontrolü: dakika kısaltması (TDK/SI \"dk.\" veya \"min/s\")",
+      "snippet": "lab.drawAnalogGauge(4.5, 0.3, 1.35, (wheelAng * 12) % 60, 60, 'Su Saati', 'dk', PALETTE.cyan, false);"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 839,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "lab.queueLabel('Newton (1666): Beyaz Işığın Renkleri', 0, 3.65, { color: PALETTE.emerald });"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 875,
+      "issue": "Birim kontrolü: dakika kısaltması (TDK/SI \"dk.\" veya \"min/s\")",
+      "snippet": "{ label: 'Çark Hızı', value: fmt(rpm, 1), unit: 'dev/dk' },"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 879,
+      "issue": "Birim kontrolü: dakika kısaltması (TDK/SI \"dk.\" veya \"min/s\")",
+      "snippet": "headers: ['Su Akışı (%)', 'Çark Hızı (dev/dk)'],"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 884,
+      "issue": "Birim kontrolü: dakika kısaltması (TDK/SI \"dk.\" veya \"min/s\")",
+      "snippet": "yLabel: 'Çark hızı (dev/dk)',"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 898,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "{ label: 'Bilim İnsanı', value: 'Newton', unit: '' },"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 1814,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "misconception: 'Kuvvet (Newton) ve ağırlığın temel büyüklük olduğu sanılır; oysa temel büyüklük kütle (kg) olup kuvvet; kütle, uzunluk ve za"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 1841,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "options: ['Kuvvet (Newton)', 'Elektrik Akım Şiddeti (Amper)', 'Enerji (Joule)', 'Basınç (Pascal)'],"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 2522,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "* 7. FİZ.9.3.3 — Pascal İlkesi ve Hidrolik Kaldırma Sistemi"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 2529,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "title: 'Pascal İlkesi ve Hidrolik',"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 2531,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "outcome: 'Kapalı bir kaptaki sıkıştırılamaz sıvıya uygulanan basıncın sıvının her noktasına aynen iletildiğini (Pascal İlkesi) ve hidrolik s"
+    },
+    {
+      "file": "src/sims/grade9/extra_tymm.js",
+      "line": 2560,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "explanation: 'Pascal ilkesine göre sıvı basıncı her iki pistonda eşittir. Büyük pistonun alanı küçük pistonun 25 katı olduğundan çıkış kuvve"
+    },
+    {
+      "file": "src/sims/grade9/fluids.js",
+      "line": 316,
+      "issue": "Birim adı büyük harfle yazılmış olabilir (tam ad küçük harfle: newton, joule, volt, amper; sembol büyük: N, J, V, A)",
+      "snippet": "* 2. FİZ.9.3.2 — Durgun Sıvılarda Basınç ve Pascal Bileşik Kabı"
+    },
+    {
+      "file": "src/sims/grade9/heat_science.js",
+      "line": 382,
+      "issue": "Birim kontrolü: dakika kısaltması (TDK/SI \"dk.\" veya \"min/s\")",
+      "snippet": "{ label: 'Türbin Devri', value: String(rpm), unit: 'dev/dk' },"
+    },
+    {
+      "file": "src/sims/grade9/heat_science.js",
+      "line": 386,
+      "issue": "Birim kontrolü: dakika kısaltması (TDK/SI \"dk.\" veya \"min/s\")",
+      "snippet": "headers: ['Şiddet (%)', 'Güç (W)', 'Devir (dev/dk)'],"
+    },
+    {
+      "file": "src/sims/grade9/vectors_motion.js",
+      "line": 799,
+      "issue": "ASCII Türkçe karakter eksikliği (ı/ş/ü)",
+      "snippet": "boundary: 'Ray sürtünmesizdir. Ray uçlarındaki tampon çarpışmalarında geri sekme hızının büyüklüğü, çarpma hızının %45’idir. Kuvvet ve ivme "
+    }
+  ],
+  "decimal_dot_in_turkish_text": []
+}

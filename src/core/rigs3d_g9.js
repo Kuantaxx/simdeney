@@ -1,13 +1,13 @@
 /**
  * Bespoke, 100% Content-Matched 3D Apparatus Rigs — 9. Sınıf (19 non-native codes)
  */
-import { CONST, liquidHeating, solveWaterPhase, calorimeter } from './math.js';
+import { CONST, liquidHeating, solveWaterPhase, calorimeter, barometerColumn, fmt } from './math.js';
 import {
   clamp, lerp, deg2rad, pbrMat, customMat, addBench,
   makeHelixSpring, makeWheel3D, addBeakerWithFluid, addContactAO,
   addRetortStand, addOpticalPost, addInsulatedPedestal, addNucleonCluster,
   addDialGauge, addCalibratedMass, addLabPowerSupply, addJumperCable,
-  addOpticalLantern, addBindingPostPair, makeDragKnob
+  addOpticalLantern, addBindingPostPair, makeDragKnob, addInstrumentDisplay
 } from './rigs3d_helpers.js';
 
 /** Machined anodized aluminum & steel optical/dynamics track rail with ruler scale and end-stops */
@@ -1522,7 +1522,7 @@ export function createGrade9Rig3D(sim) {
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([0, 3.0, 6.2], [0, 1.0, 0]);
+        vp.setCamera([0.70, 3.34, 6.64], [0, 1.39, 0]);
         addBench(vp, 6.4, 2.6, 0);
         const root = new THREE.Group();
         vp.simRoot.add(root);
@@ -1531,27 +1531,62 @@ export function createGrade9Rig3D(sim) {
         pressFrame.position.y = 0.05;
         addContactAO(vp, root, 0, 0.004, 0, 4.5, 1.6);
 
-        const basePipe = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3.4, 0.30, 0.7)), pbrMat(vp, 'glass'));
-        basePipe.position.y = 0.22;
+        const pipeGlass = customMat(vp, {
+          color: 0x90c1d9, transparent: true, opacity: 0.21, roughness: 0.16, depthWrite: false, side: THREE.DoubleSide
+        });
+        const basePipe = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.168, 0.168, 2.65, 24)), pipeGlass);
+        basePipe.rotation.z = Math.PI / 2;
+        basePipe.position.set(-0.05, 0.25, 0);
+        basePipe.renderOrder = 4;
         const liqMat = customMat(vp, { color: 0x06b6d4, transparent: true, opacity: 0.72, roughness: 0.08 });
-        const baseLiq = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3.32, 0.24, 0.62)), liqMat);
-        baseLiq.position.y = 0.22;
+        const baseLiq = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.14, 0.14, 2.60, 24)), liqMat);
+        baseLiq.rotation.z = Math.PI / 2;
+        baseLiq.position.copy(basePipe.position);
+        baseLiq.renderOrder = 3;
 
         const flangeL = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.52, 0.54, 0.08, 24)), pbrMat(vp, 'brass'));
         flangeL.position.set(-1.3, 0.28, 0);
         const flangeR = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(1.04, 1.06, 0.08, 28)), pbrMat(vp, 'brass'));
         flangeR.position.set(1.2, 0.28, 0);
 
-        const cL = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.45, 0.45, 1.9, 24, 1, true)), pbrMat(vp, 'glass'));
+        const cL = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.45, 0.45, 1.9, 24, 1, true)), pipeGlass);
         cL.position.set(-1.3, 1.18, 0);
-        const cR = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.95, 0.95, 1.9, 28, 1, true)), pbrMat(vp, 'glass'));
+        const cR = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.95, 0.95, 1.9, 28, 1, true)), pipeGlass);
         cR.position.set(1.2, 1.18, 0);
+        cL.renderOrder = cR.renderOrder = 4;
+        const machined = pbrMat(vp, 'steel');
+        const brass = pbrMat(vp, 'brass');
+        const wheelMat = pbrMat(vp, 'darkSteel');
+        const caps = [
+          { x: -1.3, radius: 0.45, tank: cL, base: flangeL },
+          { x: 1.2, radius: 0.95, tank: cR, base: flangeR }
+        ].map(({ x, radius, tank, base }) => {
+          const rim = new THREE.Mesh(vp.track(new THREE.TorusGeometry(radius, 0.037, 10, 36)), brass);
+          rim.rotation.x = Math.PI / 2;
+          rim.position.set(x, 2.13, 0);
+          const foot = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(radius * 1.1, radius * 1.16, 0.16, 24)), wheelMat);
+          foot.position.set(x, 0.17, 0);
+          const marks = [];
+          for (let i = 0; i < 5; i++) {
+            const mark = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.09, 0.012, 0.026)), machined);
+            mark.position.set(x, 0.54 + i * 0.30, radius);
+            root.add(mark);
+            marks.push(mark);
+          }
+          root.add(rim, foot);
+          return { rim, foot, x, radius, marks, tank, base };
+        });
+        const plunger = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.058, 0.058, 0.68, 16)), machined);
+        const lever = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.12, 0.12, 0.29, 18)), brass);
+        lever.rotation.x = Math.PI / 2;
+        root.add(plunger, lever);
         const liqL = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.41, 0.41, 1, 20)), liqMat);
         const liqR = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.91, 0.91, 1, 24)), liqMat);
         const pistL = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.42, 0.42, 0.14, 20)), pbrMat(vp, 'steel'));
         const pistR = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.92, 0.92, 0.16, 24)), pbrMat(vp, 'steel'));
         const loadCartObj = makeLabCart(vp, 0x2563eb, 0.96, 0.26, 0.62, 0.11);
-        addDialGauge(vp, root, -0.05, 0.62, 0.42, 0.26, 0);
+        const meter = addDialGauge(vp, root, -0.05, 0.68, 0.42, 0.26, 0);
+        const display = addInstrumentDisplay(vp, root, [-0.36, 2.60, -0.59], 3.26, 0.73);
 
         root.add(pressFrame, basePipe, baseLiq, flangeL, flangeR, cL, cR, liqL, liqR, pistL, pistR, loadCartObj.group);
 
@@ -1565,30 +1600,56 @@ export function createGrade9Rig3D(sim) {
             min: 0.05,
             max: 0.5,
             step: 0.05,
-            onDrag: (pt) => clamp(Math.round(((1.45 - pt.y) / 0.65) * 0.5 * 20) / 20, 0.05, 0.5)
+            onDrag: (pt) => clamp(Math.round((1.75 - pt.y) / 1.55 * 20) / 20, 0.05, 0.5)
           });
         }
 
         const arrF1 = vp.makeArrow3D(0xef4444, 0.036);
         const arrF2 = vp.makeArrow3D(0x10b981, 0.044);
-        return { root, cL, cR, liqL, liqR, pistL, pistR, loadCar: loadCartObj.group, arrF1, arrF2 };
+        return { root, caps, meter, display, plunger, lever, liqL, liqR, pistL, pistR, loadCar: loadCartObj.group, arrF1, arrF2 };
       },
       update3D(vp, ctx, st) {
         if (!ctx?.pistL) return;
-        const gain = (st.a2 || 0.25) / Math.max(0.01, st.a1 || 0.05);
-        const h1Frac = clamp((st.h1 || 0.2) / 0.5, 0, 1);
-        const yL = 1.45 - h1Frac * 0.65;
-        const yR = 0.85 + Math.min(0.85, (h1Frac / Math.max(1, gain)) * 2.5);
-        ctx.liqL.scale.y = yL - 0.15;
-        ctx.liqL.position.set(-1.3, 0.15 + (yL - 0.15) * 0.5, 0);
-        ctx.liqR.scale.y = yR - 0.15;
-        ctx.liqR.position.set(1.2, 0.15 + (yR - 0.15) * 0.5, 0);
-        ctx.pistL.position.set(-1.3, yL, 0);
-        ctx.pistR.position.set(1.2, yR, 0);
-        ctx.loadCar.position.set(1.2, yR + 0.08, 0);
-        const f1Scale = clamp(0.45 + Number(st.f1 || 200) / 500, 0.45, 1.45);
-        ctx.arrF1.set([-1.3, yL + 0.9, 0], [0, -0.75 * f1Scale, 0]);
-        ctx.arrF2.set([1.2, yR + 0.62, 0], [0, clamp((0.55 + Math.log10(Math.max(1, gain)) * 0.65) * f1Scale, 0.5, 2.0), 0]);
+        const gain = st.a2 / st.a1;
+        const yL = 1.75 - st.h1 * 1.55;
+        const rise = st.h1 / gain;
+        const yR = 0.82 + rise * 1.55;
+        const pressure = st.f1 / st.a1;
+        const output = pressure * st.a2;
+        const side = [[st.a1, yL, ctx.liqL, ctx.pistL], [st.a2, yR, ctx.liqR, ctx.pistR]];
+        ctx.caps.forEach(({ rim, foot, x, radius, marks, tank, base }, i) => {
+          const [area, y, liquid, piston] = side[i];
+          const scale = 1.23 * Math.sqrt(area) / radius;
+          for (const part of [rim, foot, tank, base, piston, liquid]) {
+            part.scale.x = scale;
+            part.scale.z = scale;
+          }
+          liquid.scale.y = y - 0.32;
+          liquid.position.set(x, (0.32 + y) * 0.5, 0);
+          piston.position.set(x, y, 0);
+          marks.forEach(mark => { mark.position.z = radius * scale + 0.013; });
+        });
+        const smallX = ctx.caps[0].x;
+        const largeX = ctx.caps[1].x;
+        ctx.plunger.position.set(smallX, yL + 0.4, 0);
+        ctx.lever.position.set(smallX, yL + 0.76, 0);
+        ctx.loadCar.position.set(largeX, yR + 0.08, 0);
+        ctx.meter.needle.rotation.z = lerp(-Math.PI * 0.64, Math.PI * 0.64, clamp(pressure / 120000, 0, 1));
+        const fScale = clamp((st.f1 || 200) / 500, 0.14, 1.4);
+        const vectors = vp.showVectors !== false;
+        ctx.arrF1.set([smallX, yL + 1.22, 0], [0, vectors ? -Math.min(0.69, 0.40 * fScale) : 0, 0]);
+        ctx.arrF2.set([largeX, yR + 0.60, 0], [0, vectors ? clamp(Math.log10(1 + output) * 0.25, 0.28, 1.03) : 0, 0]);
+        const reading = `P = ${fmt(pressure / 1000, 1)} kPa   ·   F₂ = ${fmt(output, 0)} N`;
+        const travel = `h₂ = ${fmt(rise * 100, 2)} cm   ·   A₂/A₁ = ${fmt(gain, 1)}`;
+        ctx.display.paint(`${reading}|${travel}`, g => {
+          g.textAlign = 'center';
+          g.fillStyle = '#e9fbff';
+          g.font = '600 32px system-ui';
+          g.fillText(reading, 256, 41);
+          g.fillStyle = '#acd9e9';
+          g.font = '500 27px system-ui';
+          g.fillText(travel, 256, 83);
+        });
       },
       render3D(vp, ctx, st) { return this.update3D(vp, ctx, st); }
     };
@@ -1630,20 +1691,31 @@ export function createGrade9Rig3D(sim) {
         const col = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.11, 0.11, 1, 18)), poolMat);
         pivot.add(tube, tubeCap, scaleStrip, col);
         root.add(tray, basin, basinRim, pool, pivot);
-        return { root, poolMat, pivot, col };
+        const readout = addInstrumentDisplay(vp, root, [1.57, 1.43, 0.2], 1.52);
+        return { root, poolMat, pivot, col, readout };
       },
       update3D(vp, ctx, st) {
         if (!ctx?.pivot) return;
         const isWater = Number(st.fluidRho) === 1000;
         ctx.poolMat.color.setHex(isWater ? 0x06b6d4 : 0xcbd5e1);
         ctx.poolMat.metalness = isWater ? 0.15 : 0.85;
-        const P0 = 101325 * Math.exp(-(st.altitude || 0) / 8400);
-        const hFrac = isWater ? 1.0 : clamp((P0 / (13600 * 9.81)) / 0.76, 0.35, 1.0);
-        const rad = deg2rad(st.tiltDeg || 0);
-        ctx.pivot.rotation.z = -rad;
-        const colH = Math.min(2.45, (1.65 * hFrac) / Math.max(0.5, Math.cos(rad)));
-        ctx.col.scale.y = colH;
-        ctx.col.position.y = colH * 0.5;
+        const { pressure, height, length } = barometerColumn(st);
+        // Scale the tube to its own fluid so both fluid columns remain readable.
+        const referenceHeight = CONST.P_atm / (st.fluidRho * CONST.g);
+        ctx.pivot.rotation.z = -deg2rad(st.tiltDeg);
+        const columnLength = 1.65 * length / referenceHeight;
+        ctx.col.scale.y = columnLength;
+        ctx.col.position.y = columnLength * 0.5;
+        const label = `${fmt(height, 2)} m • ${fmt(pressure / 1000, 1)} kPa`;
+        ctx.readout?.paint(label, canvas => {
+          canvas.textAlign = 'center';
+          canvas.fillStyle = '#b6c7df';
+          canvas.font = '600 30px system-ui';
+          canvas.fillText(isWater ? 'Su · dikey yükseklik' : 'Cıva · dikey yükseklik', 256, 80);
+          canvas.fillStyle = '#f8fafc';
+          canvas.font = '600 42px system-ui';
+          canvas.fillText(label, 256, 150);
+        });
       },
       render3D(vp, ctx, st) { return this.update3D(vp, ctx, st); }
     };

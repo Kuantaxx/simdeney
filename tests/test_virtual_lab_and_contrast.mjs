@@ -19,7 +19,7 @@ const chrome = spawn(chromeBin, [
   '--no-first-run',
   `--user-data-dir=${chromeProfile}`,
   'about:blank'
-]);
+], { stdio: 'ignore' });
 
 async function waitForTab() {
   for (let i = 0; i < 30; i++) {
@@ -36,9 +36,10 @@ async function waitForTab() {
 }
 
 (async () => {
+  let ws;
   try {
     const tab = await waitForTab();
-    const ws = new WebSocket(tab.webSocketDebuggerUrl);
+    ws = new WebSocket(tab.webSocketDebuggerUrl);
     let id = 1;
     const pending = new Map();
     const send = (method, params = {}) => new Promise((resolve, reject) => {
@@ -80,7 +81,7 @@ async function waitForTab() {
     }
 
     async function waitForAppReady() {
-      for (let i = 0; i < 50; i++) {
+      for (let i = 0; i < 120; i++) {
         try {
           const docState = await evaluate(`({ hasAppState: Boolean(window.__appState__ && window.__selectSimulation__) })`);
           if (docState && docState.hasAppState) return true;
@@ -406,7 +407,48 @@ async function waitForTab() {
     })()`);
     if (badge.earnedAtDefault || !badge.earnedAfterChange) throw new Error(`Mission evidence check failed: ${JSON.stringify(badge)}`);
 
-    console.log('--- TEST 9: Unknown link notice and service-worker offline startup ---');
+    console.log('--- TEST 9: Hydraulic constriction follows the resistance control ---');
+    const pipeCheck = await evaluate(`(async () => {
+      const sim = __ALL_SIMS__.find(item => item.code === 'FİZ.10.3.1');
+      __loadSimulation__(sim, null, '2d');
+      const lab = __lab2D__;
+      const slider = document.querySelector('[data-ctrl-id=resistance]');
+      const geometry = async (resistance) => {
+        slider.value = resistance;
+        slider.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const {left,right,top,bottom} = lab.insets;
+        const stacked = (lab.width-left-right) / Math.max(1, lab.height-top-bottom) < 1.15;
+        const center = stacked ? 0 : -3.35;
+        const level = (stacked ? 2.3 : 0) + 0.68;
+        const wallSpan = (worldX) => {
+          const p = lab.toScreen(worldX, level);
+          const halfColumn = Math.ceil(lab.scale * lab.dpr * 0.44);
+          const data = lab.ctx.getImageData(Math.round(p.x*lab.dpr), Math.round(p.y*lab.dpr)-halfColumn,
+            1, halfColumn*2+1).data;
+          const wallPixels = [];
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i] === 40 && data[i+1] === 75 && data[i+2] === 93) wallPixels.push(i/4);
+          }
+          return wallPixels.length ? wallPixels.at(-1) - wallPixels[0] + 1 : 0;
+        };
+        return { throat: wallSpan(center), straight: wallSpan(center+1.6), flow: Number(sim.measure(__appState__.simState).row[1]) };
+      };
+      const wide = await geometry('2');
+      const narrow = await geometry('12');
+      document.getElementById('btnOpenGraph').click();
+      const tableOpens = !document.getElementById('inquiryModal').classList.contains('hidden') &&
+        document.getElementById('tab-data').classList.contains('active');
+      document.getElementById('btnCloseInquiry').click();
+      return { wide, narrow, tableOpens };
+    })()`);
+    if (!(pipeCheck.wide.straight > pipeCheck.wide.throat && pipeCheck.wide.throat > pipeCheck.narrow.throat + 2 &&
+      pipeCheck.narrow.throat > 0 && pipeCheck.wide.straight === pipeCheck.narrow.straight &&
+      pipeCheck.wide.flow === 3 && pipeCheck.narrow.flow === 0.5 && pipeCheck.tableOpens)) {
+      throw new Error('Hydraulic pipe or data-table regression: ' + JSON.stringify(pipeCheck));
+    }
+
+    console.log('--- TEST 10: Unknown link notice and service-worker offline startup ---');
     await send('Page.navigate', { url: new URL('index.html?sim=FIZ.99.99.99', baseUrl).href });
     await waitForAppReady();
     if (!await evaluate(`(() => {
@@ -434,6 +476,7 @@ async function waitForTab() {
     console.error('Test failed with error:', err);
     process.exitCode = 1;
   } finally {
+    ws?.close();
     if (chrome.exitCode === null && chrome.signalCode === null) {
       const exited = new Promise(resolve => chrome.once('exit', resolve));
       chrome.kill('SIGTERM');

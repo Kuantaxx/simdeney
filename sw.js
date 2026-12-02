@@ -1,7 +1,7 @@
 // Keep the app shell, modules and classroom assets together for offline use.
 const scope = self.registration.scope;
 const cachePrefix = `tymm-fizik:${scope}:`;
-const cacheName = `${cachePrefix}8.9.8`;
+const cacheName = `${cachePrefix}8.12.0`;
 const OFFLINE_FILES = [
   './',
   './index.html',

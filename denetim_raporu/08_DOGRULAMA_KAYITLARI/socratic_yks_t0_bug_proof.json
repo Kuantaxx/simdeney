@@ -1,0 +1,90 @@
+[
+  {
+    "code": "FİZ.9.2.6",
+    "ctrl": "Taranan Açı",
+    "metric": "Alınan Yol",
+    "quizAns": "Yaklaşık 2 katına çıkar (doğru orantılı artar)",
+    "trueAt1s": "10.89 -> 19.27",
+    "question": "\"Yol, Yer Değiştirme ve Hız\" düzeneğinde diğer parametreler sabit tutulup \"Taranan Açı\" 2 katına çıkarılırsa, ölçülen \"Alınan Yol\" nasıl değişir?"
+  },
+  {
+    "code": "FİZ.10.1.2",
+    "ctrl": "İlk Hız",
+    "metric": "Anlık Hız",
+    "quizAns": "Yaklaşık 2 katına çıkar (doğru orantılı artar)",
+    "trueAt1s": "4.50 -> 6.50",
+    "question": "\"Sabit İvmeli Doğrusal Hareket\" düzeneğinde diğer parametreler sabit tutulup \"İlk Hız\" 2 katına çıkarılırsa, ölçülen \"Anlık Hız\" nasıl değişir?"
+  },
+  {
+    "code": "FİZ.10.1.2",
+    "ctrl": "İvme",
+    "metric": "Ortalama Hız",
+    "quizAns": "Değişmez (bu değişkene bağlı değildir)",
+    "trueAt1s": "3.25 -> 4.50",
+    "question": "\"Sabit İvmeli Doğrusal Hareket\" düzeneğinde diğer parametreler sabit tutulup \"İvme\" 2 katına çıkarılırsa, ölçülen \"Ortalama Hız\" nasıl değişir?"
+  },
+  {
+    "code": "FİZ.10.1.3",
+    "ctrl": "İlk Hız",
+    "metric": "Anlık Hız",
+    "quizAns": "Yaklaşık 2 katına çıkar (doğru orantılı artar)",
+    "trueAt1s": "6.00 -> 10.00",
+    "question": "\"Sabit İvmeli Hareket Grafikleri\" düzeneğinde diğer parametreler sabit tutulup \"İlk Hız\" 2 katına çıkarılırsa, ölçülen \"Anlık Hız\" nasıl değişir?"
+  },
+  {
+    "code": "FİZ.10.1.5-düşey",
+    "ctrl": "Kule Yüksekliği",
+    "metric": "Anlık Yükseklik",
+    "quizAns": "Yaklaşık 2 katına çıkar (doğru orantılı artar)",
+    "trueAt1s": "25.00 -> 35.00",
+    "question": "\"Yukarı ve Aşağı Düşey Atış\" düzeneğinde diğer parametreler sabit tutulup \"Kule Yüksekliği\" 2 katına çıkarılırsa, ölçülen \"Anlık Yükseklik\" nasıl değişir?"
+  },
+  {
+    "code": "FİZ.10.3.7",
+    "ctrl": "Vücut Direnci",
+    "metric": "Açma Öncesi Fark",
+    "quizAns": "Değişmez (bu değişkene bağlı değildir)",
+    "trueAt1s": "15726.2 -> 15720.3",
+    "question": "\"Topraklama ve Kaçak Akım Rölesi\" düzeneğinde diğer parametreler sabit tutulup \"Vücut Direnci\" 2 katına çıkarılırsa, ölçülen \"Açma Öncesi Fark\" nasıl değişir?"
+  },
+  {
+    "code": "FİZ.11.2.9",
+    "ctrl": "Çerçeve Akımı",
+    "metric": "Anlık Tork",
+    "quizAns": "Yaklaşık 2 katına çıkar (doğru orantılı artar)",
+    "trueAt1s": "3.217 -> 1.726",
+    "question": "\"Manyetik Alanda Motor Torku\" düzeneğinde diğer parametreler sabit tutulup \"Çerçeve Akımı\" 2 katına çıkarılırsa, ölçülen \"Anlık Tork\" nasıl değişir?"
+  },
+  {
+    "code": "FİZ.11.2.9",
+    "ctrl": "Manyetik Alan",
+    "metric": "Anlık Tork",
+    "quizAns": "Yaklaşık 2 katına çıkar (doğru orantılı artar)",
+    "trueAt1s": "3.217 -> 1.726",
+    "question": "\"Manyetik Alanda Motor Torku\" düzeneğinde diğer parametreler sabit tutulup \"Manyetik Alan\" 2 katına çıkarılırsa, ölçülen \"Anlık Tork\" nasıl değişir?"
+  },
+  {
+    "code": "FİZ.12.1.3",
+    "ctrl": "Kütle m₁",
+    "metric": "1. Momentum",
+    "quizAns": "Yaklaşık 2 katına çıkar (doğru orantılı artar)",
+    "trueAt1s": "0.0 -> 5.3",
+    "question": "\"İtme ve Çizgisel Momentum\" düzeneğinde diğer parametreler sabit tutulup \"Kütle m₁\" 2 katına çıkarılırsa, ölçülen \"1. Momentum\" nasıl değişir?"
+  },
+  {
+    "code": "FİZ.12.1.3",
+    "ctrl": "İlk Hız v₁",
+    "metric": "Kinetik Enerji",
+    "quizAns": "Değişmez",
+    "trueAt1s": "5.1 -> 10.6",
+    "question": "\"İtme ve Çizgisel Momentum\" düzeneğinde diğer parametreler sabit tutulup \"İlk Hız v₁\" -2.25 m/s değerinden 3.25 m/s değerine artırılırsa, ölçülen \"Kinetik Enerji\" nasıl değişir?"
+  },
+  {
+    "code": "FİZ.12.2.5",
+    "ctrl": "İlk Yükseklik",
+    "metric": "Anlık Sürat",
+    "quizAns": "Değişmez",
+    "trueAt1s": "4.57 -> 6.80",
+    "question": "\"Mekanik Enerjinin Korunumu\" düzeneğinde diğer parametreler sabit tutulup \"İlk Yükseklik\" 1.125 m değerinden 2.375 m değerine artırılırsa, ölçülen \"Anlık Sürat\" nasıl değişir?"
+  }
+]

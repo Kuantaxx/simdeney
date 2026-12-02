@@ -494,20 +494,20 @@ export class LabCanvas2D {
     }
     if (this.theme === 'okul-lab') {
       return {
-        bg: '#f5f0e5',
-        bgGrad: '#ebe3d3',
-        gridMinor: 'rgba(15, 118, 110, 0.08)',
-        gridMajor: 'rgba(15, 118, 110, 0.20)',
+        bg: '#f5f9f8',
+        bgGrad: '#e4efee',
+        gridMinor: 'rgba(37, 90, 93, 0.055)',
+        gridMajor: 'rgba(37, 90, 93, 0.13)',
         axis: 'rgba(19, 78, 74, 0.55)',
         text: '#0f172a',
         textMuted: '#334155',
         metal: '#475569',
         metalLight: '#cbd5e1',
         metalDark: '#0f172a',
-        groundFill: '#dfd6c5',
+        groundFill: '#cbdcda',
         groundLine: '#0f766e',
-        pillBg: 'rgba(255, 253, 248, 0.94)',
-        pillBorder: 'rgba(15, 118, 110, 0.35)',
+        pillBg: 'rgba(252, 255, 254, 0.96)',
+        pillBorder: 'rgba(42, 94, 96, 0.30)',
         pillText: '#0f172a',
         glassFill: 'rgba(15, 118, 110, 0.14)',
         glassStroke: 'rgba(15, 118, 110, 0.72)'
@@ -1212,24 +1212,28 @@ export class LabCanvas2D {
     const w = b.x - a.x;
     const h = b.y - a.y;
     const gradient = ctx.createLinearGradient(a.x, a.y, a.x, b.y);
-    gradient.addColorStop(0, this.isDark ? '#263545' : '#edf3f8');
-    gradient.addColorStop(1, this.isDark ? '#121c29' : '#c7d4df');
+    gradient.addColorStop(0, this.isDark ? '#243945' : '#f8fcfb');
+    gradient.addColorStop(1, this.isDark ? '#142631' : '#e2edee');
     ctx.save();
     ctx.fillStyle = gradient;
-    ctx.strokeStyle = this.isDark ? '#527086' : '#8199ac';
+    ctx.strokeStyle = this.isDark ? '#55747e' : '#90aaae';
     ctx.lineWidth = 1.15;
     ctx.beginPath();
-    ctx.roundRect(a.x, a.y, w, h, 9);
+    ctx.roundRect(a.x, a.y, w, h, Math.min(12, w / 12, h / 12));
+    ctx.shadowColor = this.isDark ? '#0005' : '#214c5026';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 4;
     ctx.fill();
+    ctx.shadowColor = 'transparent';
     ctx.stroke();
-    ctx.strokeStyle = this.isDark ? '#37495b' : '#f7fbff';
-    ctx.strokeRect(a.x + 5, a.y + 5, w - 10, h - 10);
-    for (const x of [a.x + 10, b.x - 10]) {
-      for (const y of [a.y + 10, b.y - 10]) {
-        ctx.fillStyle = '#9b773b';
-        ctx.strokeStyle = '#d2b270';
+    const inset = Math.min(12, w / 8, h / 8);
+    const fastenerRadius = Math.min(2.5, inset / 3);
+    for (const x of [a.x + inset, b.x - inset]) {
+      for (const y of [a.y + inset, b.y - inset]) {
+        ctx.fillStyle = this.isDark ? '#6c848d' : '#b1c5c9';
+        ctx.strokeStyle = this.isDark ? '#99b2b7' : '#7d989e';
         ctx.beginPath();
-        ctx.arc(x, y, 2.8, 0, 2 * Math.PI);
+        ctx.arc(x, y, fastenerRadius, 0, 2 * Math.PI);
         ctx.fill();
         ctx.stroke();
       }
@@ -2097,14 +2101,16 @@ export class LabCanvas2D {
     ctx.arc(p.x, p.y + r * 0.18, 3.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Crisp digital readout inside lower half of dial
-    ctx.fillStyle = color;
-    ctx.font = '700 10.5px "JetBrains Mono", monospace';
+    // Fit the value to the width of the lower dial, including on narrow screens.
+    ctx.fillStyle = this.colors.text;
+    const valueSize = clamp(r * 0.37, 8, 11.5);
+    ctx.font = `700 ${valueSize}px "JetBrains Mono", monospace`;
     ctx.textAlign = 'center';
-    ctx.fillText(`${Number(value).toFixed(1)} ${unit}`, p.x, p.y + r * 0.56);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${Number(value).toFixed(1)} ${unit}`, p.x, p.y + r * 0.56, r * 1.55);
 
     ctx.fillStyle = this.colors.textMuted;
-    drawRichText(ctx, label, p.x, p.y - r * 0.14, 10, '700', 'center');
+    drawRichText(ctx, label, p.x, p.y - r * 0.16, clamp(r * 0.37, 8, 10), '700', 'center');
     ctx.restore();
   }
 
@@ -2188,14 +2194,22 @@ export class LabCanvas2D {
   drawLabBench(yWorld, xMin = -8, xMax = 8, opts = {}) {
     const pL = this.toScreen(xMin, yWorld);
     const pR = this.toScreen(xMax, yWorld);
-    const thick = Math.max(14, (opts.thickness || 0.36) * this.scale);
+    const steel = opts.material === 'steel';
+    const thick = Math.max(steel ? 4 : 14, (opts.thickness || 0.36) * this.scale);
     const ctx = this.ctx;
     ctx.save();
     // Soft underside ambient shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
     ctx.fillRect(pL.x + 2, pL.y + thick, pR.x - pL.x - 4, 5);
 
-    if (this._oakPat) {
+    if (steel) {
+      const finish = ctx.createLinearGradient(0, pL.y, 0, pL.y + thick);
+      finish.addColorStop(0, '#a8c0c8');
+      finish.addColorStop(0.32, '#68838f');
+      finish.addColorStop(1, '#344d5a');
+      ctx.fillStyle = finish;
+      ctx.fillRect(pL.x, pL.y, pR.x - pL.x, thick);
+    } else if (this._oakPat) {
       ctx.save();
       ctx.translate(pL.x, pL.y);
       ctx.fillStyle = this._oakPat;
@@ -2380,12 +2394,13 @@ export class LabCanvas2D {
   /**
    * Realistic Anodized Laboratory Laser Diode Emitter Housing
    */
-  drawLaserHousing(wx, wy, angleRad = 0, beamColor = '#ef4444') {
+  drawLaserHousing(wx, wy, angleRad = 0, beamColor = '#ef4444', size = 1) {
     const p = this.toScreen(wx, wy);
     const ctx = this.ctx;
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(-angleRad);
+    ctx.scale(size, size);
 
     // Anodized dark chassis
     const bodyGrad = ctx.createLinearGradient(0, -11, 0, 11);
@@ -2888,6 +2903,7 @@ export class LabCanvas2D {
       anchorY: opts.anchorY ?? pos.y,
       color: opts.color || this.colors.text,
       customColor: Boolean(opts.color),
+      plain: Boolean(opts.plain),
       isVector: Boolean(opts.isVector),
       size: opts.size,
       bold: opts.bold
@@ -2980,9 +2996,9 @@ export class LabCanvas2D {
       const size = label.size || (label.isVector ? 12.5 : 11.5);
       const weight = label.bold || label.isVector ? '700' : '600';
       const textWidth = measureRichText(ctx, label.text, size, weight).width;
-      const padX = label.isVector ? 9 : 10;
+      const padX = label.plain ? 3 : label.isVector ? 7 : 8;
       const w = Math.min(Math.ceil(textWidth) + padX * 2, maxX - minX);
-      const h = Math.max(24, size + 12);
+      const h = size + (label.plain ? 4 : 8);
       const fit = Math.min(1, (w - padX * 2) / Math.max(1, textWidth));
       return { ...label, w, h, size, weight, fit };
     });
@@ -3064,29 +3080,34 @@ export class LabCanvas2D {
 
       const isVector = box.isVector;
       const colored = isVector || box.customColor;
-      const textColor = colored ? box.color : c.pillText;
-      const luminance = this._getColorLuminance(textColor);
-      const dark = '#070c14';
-      const light = '#fbfdff';
-      const darkContrast = (luminance + 0.05) / (this._getColorLuminance(dark) + 0.05);
-      const lightContrast = (this._getColorLuminance(light) + 0.05) / (luminance + 0.05);
-      const pillBg = colored ? (darkContrast >= lightContrast ? dark : light) : c.pillBg;
+      let textColor = colored ? box.color : c.pillText;
+      const backgroundLuminance = this._getColorLuminance(c.pillBg);
+      if (colored && !box.plain) {
+        const direction = this.isDark ? 1 : -1;
+        const readability = (ink) => {
+          const luminance = this._getColorLuminance(ink);
+          return (Math.max(luminance, backgroundLuminance) + 0.05) /
+            (Math.min(luminance, backgroundLuminance) + 0.05);
+        };
+        for (let step = 1; step <= 8 && readability(textColor) < 5; step++) {
+          textColor = this._shadeColor(box.color, direction * step * 7);
+        }
+        if (readability(textColor) < 5) textColor = c.pillText;
+      }
       const strokeColor = colored ? box.color : c.pillBorder;
 
       const rx = box.x - box.w * 0.5;
       const ry = box.y - box.h * 0.5;
-      const rad = isVector ? 12 : 8;
-      ctx.fillStyle = this.isDark ? 'rgba(0, 0, 0, 0.36)' : 'rgba(15, 23, 42, 0.14)';
-      this._roundRect(ctx, rx, ry + 2, box.w, box.h, rad);
-      ctx.fill();
-      ctx.fillStyle = pillBg;
-      this._roundRect(ctx, rx, ry, box.w, box.h, rad);
-      ctx.fill();
-
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = isVector ? 1.6 : 1.1;
-      this._roundRect(ctx, rx, ry, box.w, box.h, rad);
-      ctx.stroke();
+      if (!box.plain) {
+        ctx.fillStyle = c.pillBg;
+        this._roundRect(ctx, rx, ry, box.w, box.h, 5);
+        ctx.fill();
+        ctx.strokeStyle = strokeColor;
+        ctx.globalAlpha = isVector ? 0.64 : 0.36;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
 
       ctx.save();
       ctx.translate(box.x, box.y + 0.5);

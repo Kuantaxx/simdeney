@@ -4,6 +4,7 @@
  */
 import { CONST, clamp, deg2rad, rad2deg, fmt, sci, wavelengthToColor, sincSquared, screenSinTheta } from '../../core/math.js';
 import { PALETTE } from '../../core/canvas2d.js';
+import { addBench, addInstrumentDisplay, addOpticalFringePlate, pbrMat } from '../../core/rigs3d_helpers.js';
 
 function singleSlitProfile(state) {
   const lambdaMm = state.lambda * 1e-6;
@@ -641,7 +642,7 @@ export const GRADE12_WAVES_EM = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([1.2, 3.8, 6.2], [0.2, 0.75, 0]);
+      vp.setCamera([-2.9, 4.1, 6.6], [0.15, 0.75, 0]);
       vp.makeStudioBench(8.8, 3.8, 0);
 
       const rail = new THREE.Mesh(
@@ -661,11 +662,20 @@ export const GRADE12_WAVES_EM = [
       const laserEmit = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.11, 14, 12)), laserEmitMat);
       laserEmit.position.set(-2.45, 0.72, 0);
       vp.simRoot.add(laserBody, laserPost, laserEmit);
+      const inputBeamMat=vp.track(new THREE.MeshBasicMaterial({color:0x22c55e}));
+      const inputBeam=new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.83,0.024,0.12)),inputBeamMat);
+      inputBeam.position.set(-2.05,0.72,0);
+      vp.simRoot.add(inputBeam);
 
       const barMat = vp.pbr ? vp.pbr('brass') : vp.track(new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4, metalness: 0.5 }));
       const barrierTop = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.10, 1.35, 1.5)), barMat);
       const barrierBot = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.10, 1.35, 1.5)), barMat);
       vp.simRoot.add(barrierTop, barrierBot);
+      for(const z of [-0.78,0.78]) {
+        const foot=new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.45,0.09,0.48)),pbrMat(vp,'darkSteel'));
+        foot.position.set(-1.60,0.18,z);
+        vp.simRoot.add(foot);
+      }
 
       const nx = 44, nz = 36;
       const surfGeo = vp.track(new THREE.PlaneGeometry(4.2, 3.0, nx, nz));
@@ -677,15 +687,24 @@ export const GRADE12_WAVES_EM = [
       surf.position.set(0.6, 0.65, 0);
       vp.simRoot.add(surf);
 
-      const screen = new THREE.Mesh(
+      const screen = new THREE.Group();
+      const back = new THREE.Mesh(
         vp.track(new THREE.BoxGeometry(0.14, 1.65, 3.2)),
-        vp.pbr ? vp.pbr('ceramic') : vp.track(new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 }))
+        pbrMat(vp,'darkSteel')
       );
-      screen.position.set(2.85, 0.95, 0);
-      screen.castShadow = true;
+      back.castShadow=true;
+      screen.add(back);
+      for (const z of [-1.09,1.09]) {
+        const foot=new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.49,0.11,0.49)),pbrMat(vp,'darkSteel'));
+        foot.position.set(0,-0.79,z);
+        screen.add(foot);
+      }
+      const fringes=addOpticalFringePlate(vp,screen,2.99,1.45);
+      fringes.front.position.x=-0.073;
       vp.simRoot.add(screen);
+      const readout=addInstrumentDisplay(vp,vp.simRoot,[2.0,2.05,0.1],2.0,0.47);
 
-      const ctx3D = { surfGeo, surfMat, barrierTop, barrierBot, laserEmitMat };
+      const ctx3D = { surf, surfGeo, surfMat, barrierTop, barrierBot, laserEmitMat,inputBeamMat,screen,fringes,readout };
       this._ctx3D = ctx3D;
       return ctx3D;
     },
@@ -693,6 +712,7 @@ export const GRADE12_WAVES_EM = [
       if (!ctx3D || !ctx3D.surfGeo) return;
       const waveCol = wavelengthToColor(state.lambda);
       ctx3D.surfMat.color.set(waveCol);
+      ctx3D.inputBeamMat?.color.set(waveCol);
       if (ctx3D.laserEmitMat) {
         ctx3D.laserEmitMat.color.set(waveCol);
         ctx3D.laserEmitMat.emissive.set(waveCol);
@@ -700,6 +720,22 @@ export const GRADE12_WAVES_EM = [
       const halfSlit = 0.08 + state.w * 0.9;
       ctx3D.barrierTop.position.set(-1.6, 0.85, -(halfSlit + 0.75));
       ctx3D.barrierBot.position.set(-1.6, 0.85, (halfSlit + 0.75));
+      const screenX=1.12+0.68*state.L;
+      ctx3D.screen.position.set(screenX,0.95,0);
+      const length=screenX+1.52;
+      ctx3D.surf.position.x=-1.56+length/2;
+      ctx3D.surf.scale.x=length/4.2;
+      const profile=singleSlitProfile(state);
+      ctx3D.fringes.paint([state.lambda,state.w,state.L].join('/'),{
+        ...profile,markerMm:profile.minimumMm,color:waveCol
+      });
+      ctx3D.readout.sprite.position.x=screenX;
+      const value=fmt(2*profile.minimumMm,2);
+      ctx3D.readout.paint(value,g=>{
+        g.fillStyle='#d6f9ef';
+        g.font='650 42px system-ui';
+        g.fillText(`Merkezî saçak  ${value} mm`,25,78);
+      });
 
       const k = 9.0 / (0.6 + ((state.lambda - 380) / 340) * 0.7);
       const lScale = clamp(0.75 + Number(state.L || 1.6) * 0.22, 0.85, 1.35);
@@ -708,7 +744,7 @@ export const GRADE12_WAVES_EM = [
       for (let i = 0; i < pos.count; i++) {
         const lx = pos.getX(i);
         const lz = pos.getZ(i) / lScale;
-        const dx = lx + 2.15;
+        const dx = (lx + 2.1) * length / 4.2;
         let sum = 0;
         for (const sz of slitPts) {
           const r = Math.hypot(dx, lz - sz);
@@ -831,11 +867,33 @@ export const GRADE12_WAVES_EM = [
       const xMin = -4.2;
       const xMax = 4.2;
 
+      addBench(vp,9.38,3.72,0);
+      const frameMat=pbrMat(vp,'darkSteel');
+      const paneMat=vp.track(new THREE.MeshStandardMaterial({color:0x153743,roughness:0.83}));
+      const part=(sizes,x,y,z,mat) => {
+        const mesh=new THREE.Mesh(vp.track(new THREE.BoxGeometry(...sizes)),mat);
+        mesh.position.set(x,y,z);
+        vp.simRoot.add(mesh);
+      };
+      part([8.98,3.13,0.085],0,1.60,-1.63,paneMat);
+      for(const x of [-4.48,4.48]) {
+        part([0.105,3.26,0.16],x,1.65,-1.63,frameMat);
+        part([0.51,0.14,1.24],x,0.07,-1.22,frameMat);
+      }
+      for(const y of [0.08,3.21]) part([9.08,0.095,0.18],0,y,-1.63,frameMat);
+      const gridVertices=[];
+      for(let x=-4;x<=4;x++) gridVertices.push(x,0.18,-1.575,x,3.07,-1.575);
+      for(let y=0.31;y<3.07;y+=0.32) gridVertices.push(-4.38,y,-1.575,4.38,y,-1.575);
+      const gridGeometry=vp.track(new THREE.BufferGeometry());
+      gridGeometry.setAttribute('position',new THREE.Float32BufferAttribute(gridVertices,3));
+      vp.simRoot.add(new THREE.LineSegments(gridGeometry,vp.track(new THREE.LineBasicMaterial({color:0x466875,toneMapped:false}))));
+      const display=addInstrumentDisplay(vp,vp.simRoot,[0,3.51,-0.77],2.22,0.48);
+
       const axisGeo = vp.track(new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(xMin - 0.3, yCenter, 0),
         new THREE.Vector3(xMax + 0.5, yCenter, 0)
       ]));
-      const axisMat = vp.track(new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
+      const axisMat = vp.track(new THREE.LineBasicMaterial({ color: 0xc0d7e4, toneMapped:false }));
       vp.simRoot.add(new THREE.Line(axisGeo, axisMat));
 
       const arrowC = vp.makeArrow3D(0x10b981, 0.048);
@@ -870,11 +928,26 @@ export const GRADE12_WAVES_EM = [
       bLine.frustumCulled = false;
       vp.simRoot.add(eLine, bLine);
 
-      return { yCenter, xMin, xMax, xs, arrowsE, arrowsB, eGeo, bGeo, curvePts };
+      const sheets=[0xfd6f72,0x619fff].map(color=>{
+        const surface=vp.track(new THREE.BufferGeometry());
+        surface.setAttribute('position',new THREE.BufferAttribute(new Float32Array(curvePts*6),3));
+        const triangles=[];
+        for(let i=0;i<curvePts-1;i++) {
+          const k=2*i;
+          triangles.push(k,k+1,k+2,k+1,k+3,k+2);
+        }
+        surface.setIndex(triangles);
+        const m=vp.track(new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.25,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+        const mesh=new THREE.Mesh(surface,m);
+        mesh.frustumCulled=false;
+        vp.simRoot.add(mesh);
+        return surface;
+      });
+      return { yCenter, xMin, xMax, xs, arrowsE, arrowsB, eGeo, bGeo, curvePts, sheets, display };
     },
     update3D(vp, ctx3D, state) {
       if (!ctx3D || !ctx3D.arrowsE) return;
-      const { yCenter, xMin, xMax, xs, arrowsE, arrowsB, eGeo, bGeo, curvePts } = ctx3D;
+      const { yCenter, xMin, xMax, xs, arrowsE, arrowsB, eGeo, bGeo, curvePts, sheets, display } = ctx3D;
       const band = SPECTRUM_BANDS[state.spektrumBand] || SPECTRUM_BANDS.gorunur;
 
       const k = (2 * Math.PI) / band.visLambda;
@@ -900,9 +973,22 @@ export const GRADE12_WAVES_EM = [
         bArr[i * 3] = x;
         bArr[i * 3 + 1] = yCenter;
         bArr[i * 3 + 2] = val;
+        sheets?.[0].attributes.position.setXYZ(i*2,x,yCenter,0);
+        sheets?.[0].attributes.position.setXYZ(i*2+1,x,yCenter+val,0);
+        sheets?.[1].attributes.position.setXYZ(i*2,x,yCenter,0);
+        sheets?.[1].attributes.position.setXYZ(i*2+1,x,yCenter,val);
       }
       eGeo.attributes.position.needsUpdate = true;
       bGeo.attributes.position.needsUpdate = true;
+      sheets?.forEach(sheet=>sheet.attributes.position.needsUpdate=true);
+      display?.paint(band.name, g=>{
+        g.font='650 39px system-ui';
+        g.fillStyle='#effbfa';
+        g.fillText(band.name,26,66);
+        g.font='500 35px system-ui';
+        g.fillStyle='#9de2e9';
+        g.fillText(`λ ${band.lambdaStr}  ·  ${band.freqStr}`,26,127);
+      });
     },
     render2D(lab, state) {
       lab.setView(0, -0.1, 12.6);

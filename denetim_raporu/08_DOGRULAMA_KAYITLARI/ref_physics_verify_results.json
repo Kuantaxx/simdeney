@@ -1,0 +1,497 @@
+[
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 c",
+    "observed": 299792458,
+    "expected": 299792458.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 h",
+    "observed": 6.62607015e-34,
+    "expected": 6.62607015e-34,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 e",
+    "observed": 1.602176634e-19,
+    "expected": 1.602176634e-19,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 k_B",
+    "observed": 1.380649e-23,
+    "expected": 1.380649e-23,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 G",
+    "observed": 6.6743e-11,
+    "expected": 6.6743e-11,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 eps0",
+    "observed": 8.8541878e-12,
+    "expected": 8.8541878188e-12,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 mu0",
+    "observed": 1.2566370614359173e-06,
+    "expected": 1.25663706127e-06,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 k_e",
+    "observed": 8987551790,
+    "expected": 8987551786.2,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 m_e",
+    "observed": 9.1093837e-31,
+    "expected": 9.1093837139e-31,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 m_p",
+    "observed": 1.6726219e-27,
+    "expected": 1.67262192595e-27,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 h_eV",
+    "observed": 4.135667696e-15,
+    "expected": 4.135667696923859e-15,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 hc_eVnm",
+    "observed": 1239.84198,
+    "expected": 1239.8419843320028,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "CORE-CONST",
+    "check": "CODATA 2022 R_gas",
+    "observed": 8.3144626,
+    "expected": 8.31446261815324,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.9.2.4",
+    "check": "2B Vektör Bileşke |R|",
+    "observed": 7.81,
+    "expected": 7.810249675906655,
+    "relErrPct": 0.0032,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.9.2.4",
+    "check": "2B Vektör Açısı",
+    "observed": 64.8,
+    "expected": 64.8055710922652,
+    "relErrPct": 0.0086,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.9.3.1",
+    "check": "Eğik Zeminde Katı Basıncı",
+    "observed": 339.8,
+    "expected": 339.8283684450138,
+    "relErrPct": 0.00835,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.9.3.3",
+    "check": "Pascal Çıkış Kuvveti F2",
+    "observed": 8000.0,
+    "expected": 8000.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.9.3.3",
+    "check": "Pascal Enerji Korunumu W1=W2",
+    "observed": 100.0,
+    "expected": 100.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.9.3.4",
+    "check": "Torricelli 0m Cıva Yüksekliği (cm)",
+    "observed": 75.9,
+    "expected": 75.94666306889728,
+    "relErrPct": 0.06144,
+    "passed": true,
+    "note": "Standart 76,0 cm yerine rho=13600 ve g=9.81 nedeniyle 75,9 cm çıkıyor!"
+  },
+  {
+    "code": "FİZ.9.3.5",
+    "check": "Yüzen Cisim Kaldırma Kuvveti (Serbest)",
+    "observed": 11.77,
+    "expected": 11.772,
+    "relErrPct": 0.01699,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.9.3.7",
+    "check": "Venturi Darboğaz Hızı v2",
+    "observed": 4.96,
+    "expected": 4.958677685950414,
+    "relErrPct": 0.02667,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.9.3.7",
+    "check": "Venturi Darboğaz Basıncı P2",
+    "observed": 153.83,
+    "expected": 153.83075780342872,
+    "relErrPct": 0.00049,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.9.4.3",
+    "check": "1 kg Su 3500 kJ Isıtma Sonu Sıcaklık (math.js solveWaterPhase)",
+    "observed": 100,
+    "expected": 321.6915422885571,
+    "relErrPct": 68.91432,
+    "passed": false,
+    "note": "solveWaterPhase içinde Math.min(1800, ...) sınırı 1 kg suyun kaynamasını 1800 kJ de kilitliyor!"
+  },
+  {
+    "code": "FİZ.9.4.6",
+    "check": "Fourier Isı İletim Hızı",
+    "observed": 864.0,
+    "expected": 863.9999999999999,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.10.1.6-eğik",
+    "check": "Eğik Atış Menzil (h0=5m)",
+    "observed": 44.98,
+    "expected": 44.97738787480383,
+    "relErrPct": 0.00581,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.10.1.6-eğik",
+    "check": "Eğik Atış Maks Yükseklik (h0=5m)",
+    "observed": 12.38,
+    "expected": 12.383920939684003,
+    "relErrPct": 0.03166,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.10.3.4",
+    "check": "Karışık Devre Eşdeğer Direnç",
+    "observed": 8.0,
+    "expected": 8.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.10.3.4",
+    "check": "Karışık Devre Toplam Güç",
+    "observed": 72.0,
+    "expected": 72.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.10.4.1",
+    "check": "Sarkaç θ₀=60° Gerçek Periyot vs Küçük Açı Yaklaşımı",
+    "observed": 2.46,
+    "expected": 2.6367222070107874,
+    "relErrPct": 6.70234,
+    "passed": false,
+    "note": "Küçük açı formülü 2.457s verirken θ₀=60° gerçek eliptik periyodu 2.637s (%7.3 fark)!"
+  },
+  {
+    "code": "FİZ.11.1.1",
+    "check": "Atwood İvmesi",
+    "observed": 2.26,
+    "expected": 2.263846153846154,
+    "relErrPct": 0.16989,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.11.1.1",
+    "check": "Atwood İp Gerilmesi",
+    "observed": 18.87,
+    "expected": 18.865384615384617,
+    "relErrPct": 0.02446,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.11.1.5",
+    "check": "Limit Hız Değeri",
+    "observed": 38.75,
+    "expected": 38.74958854291098,
+    "relErrPct": 0.00106,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.11.1.5",
+    "check": "Hava Dirençli Düşme t=2.0s Hız (RK4 vs Sim)",
+    "observed": 18.1,
+    "expected": 18.09912635887763,
+    "relErrPct": 0.00483,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.11.2.1",
+    "check": "Coulomb Kuvveti (mN)",
+    "observed": 37.45,
+    "expected": 37.448132442500004,
+    "relErrPct": 0.00499,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.11.2.6",
+    "check": "Selenoid Manyetik Alanı (mT)",
+    "observed": 8.04,
+    "expected": 8.042477192128,
+    "relErrPct": 0.0308,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.11.2.9",
+    "check": "Motor Torku 30 FPS vs 240 FPS Tutarlılığı",
+    "observed": 1.562,
+    "expected": 1.632,
+    "relErrPct": 4.28922,
+    "passed": false,
+    "note": "Euler integrasyonu veya sönümlü açısal hız güncellemesi FPS bağımlılığı üretiyor!"
+  },
+  {
+    "code": "FİZ.11.3.1",
+    "check": "Eğimli Yüzey Aydınlanma Şiddeti (lx)",
+    "observed": 54.13,
+    "expected": 54.12658773652741,
+    "relErrPct": 0.0063,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.11.3.9",
+    "check": "İnce Kenarlı Mercek Görüntü Uzaklığı",
+    "observed": 3.67,
+    "expected": 3.6666666666666665,
+    "relErrPct": 0.09091,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.1.3",
+    "check": "1B Kısmen Esnek Çarpışma Momentum Korunumu",
+    "observed": 5.0,
+    "expected": 5.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.1.3",
+    "check": "1B Kısmen Esnek Çarpışma Son Kinetik Enerji",
+    "observed": 7.9,
+    "expected": 7.9,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.1.4",
+    "check": "2B Esnek Çarpışma p_x Korunumu",
+    "observed": 10.0,
+    "expected": 10.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.1.4",
+    "check": "2B Esnek Çarpışma p_y Korunumu",
+    "observed": 0.0,
+    "expected": 0.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.1.4",
+    "check": "2B Esnek Çarpışma Kinetik Enerji Korunumu",
+    "observed": 25.0,
+    "expected": 25.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.3.3",
+    "check": "Young Saçak Aralığı (mm)",
+    "observed": 3.53,
+    "expected": 3.5333333333333337,
+    "relErrPct": 0.09434,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.4.1",
+    "check": "Wien Tepe Dalga Boyu (nm)",
+    "observed": 906.0,
+    "expected": 905.5537359375,
+    "relErrPct": 0.04928,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.4.1",
+    "check": "Stefan-Boltzmann Işıma Akısı (kW/m²)",
+    "observed": 5946.0,
+    "expected": 5945.818526970732,
+    "relErrPct": 0.00305,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.4.2",
+    "check": "Foton Enerjisi (eV)",
+    "observed": 3.44,
+    "expected": 3.444005512033341,
+    "relErrPct": 0.1163,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.4.2",
+    "check": "Maksimum Kinetik Enerji (eV)",
+    "observed": 1.16,
+    "expected": 1.164005512033341,
+    "relErrPct": 0.34411,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.4.6",
+    "check": "Proton Durgun Kütlesi (MeV/c²)",
+    "observed": 938.3,
+    "expected": 938.27208943,
+    "relErrPct": 0.00297,
+    "passed": true,
+    "note": "938.300 MeV/c² olarak 3 ondalık gösteriliyor; gerçek CODATA değeri 938.272 MeV/c² (yanıltıcı anlamlı rakam)!"
+  },
+  {
+    "code": "FİZ.12.4.7",
+    "check": "1s En Olası Yarıçap (a0)",
+    "observed": 1.0,
+    "expected": 1.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.4.7",
+    "check": "2s En Olası Yarıçap (a0)",
+    "observed": 1.0,
+    "expected": 5.23606797749979,
+    "relErrPct": 80.9017,
+    "passed": false,
+    "note": "2s için r^2|R_20|^2 maksimumu (3+√5)a₀ ≈ 5.236 a₀ iken simülasyon kontrolü!"
+  },
+  {
+    "code": "FİZ.12.4.7",
+    "check": "2pz En Olası Yarıçap (a0)",
+    "observed": 4.0,
+    "expected": 4.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.4.7",
+    "check": "3dz² En Olası Yarıçap (a0)",
+    "observed": 9.0,
+    "expected": 9.0,
+    "relErrPct": 0.0,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "code": "FİZ.12.4.9",
+    "check": "Kozmolojik Yüksek Mesafe (d=3500 Mpc, v≈0.82c) Göreli/Klasik Kontrolü",
+    "observed": 0.8172,
+    "expected": 2.1532263828949394,
+    "relErrPct": 62.04765,
+    "passed": false,
+    "note": "d=3500 Mpc için v=245000.0 km/s (0.82c); klasik z=v/c=0.8172 vs özel göreli Doppler z=2.1532"
+  },
+  {
+    "code": "SANDBOX-LAB",
+    "check": "Sıvılar+Isıl Modda Buz-Su Isı Alışverişi (T_su=40°C, T_buz=-5°C)",
+    "observed": false,
+    "expected": true,
+    "relErrPct": 100.0,
+    "passed": false,
+    "note": "2s sonunda su=40°C, buz=-5°C (b.matKey !== 'ice' nedeniyle buz tamamen yalıtılmış kalıyor!)"
+  }
+]

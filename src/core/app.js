@@ -228,6 +228,7 @@ const dom = {
   presetsRow: document.getElementById('presetsRow'),
   metricsGrid: document.getElementById('metricsGrid'),
   scopeCanvas: document.getElementById('scopeCanvas'),
+  graphEmpty: document.getElementById('simGraphEmpty'),
   btnPlayPause: document.getElementById('btnPlayPause'),
   playPauseIcon: document.getElementById('playPauseIcon'),
   playPauseLabel: document.getElementById('playPauseLabel'),
@@ -1866,7 +1867,7 @@ function buildStageTouchControls(sim) {
     if (typeof c.visibleWhen === 'function') {
       chip.hidden = !c.visibleWhen(appState.simState);
     }
-    const shortLbl = c.label.replace(/\s*\([^)]*\)\s*/g, '').slice(0, 14).trim() || c.id;
+    const shortLbl = c.shortLabel || c.label.replace(/\s*\([^)]*\)\s*/g, '').slice(0, 14).trim() || c.id;
 
     if (c.type === 'select') {
       const opts = c.options || [];
@@ -2644,6 +2645,15 @@ function updateMetricsAndPlot(m, forceTimeSample = false) {
     }
   }
 
+  const hasPlot = Boolean(m.plot);
+  if (dom.graphEmpty.hidden !== hasPlot) {
+    dom.graphEmpty.hidden = hasPlot;
+    dom.scopeCanvas.closest('.graph-frame').hidden = !hasPlot;
+    const modeSelector = dom.graphEmpty.parentElement.querySelector('.graph-mode-seg');
+    modeSelector.hidden = !hasPlot;
+    document.getElementById('simGraphHeading').textContent = hasPlot ? 'Canlı grafik' : 'Veri tablosu';
+    document.getElementById('graphButtonLabel').textContent = hasPlot ? 'Grafik' : 'Veriler';
+  }
   if (m.plot) {
     const y = Number.isFinite(m.plot.point?.y) ? m.plot.point.y : NaN;
     const tNow = appState.simState.t || 0;
@@ -3336,7 +3346,13 @@ function bindEvents() {
     });
   }
 
+  const openMeasurementTable = () => openInquiryModal('data');
+  document.getElementById('btnOpenMeasurementTable').addEventListener('click', openMeasurementTable);
   document.getElementById('btnOpenGraph').addEventListener('click', () => {
+    if (!dom.graphEmpty.hidden) {
+      openMeasurementTable();
+      return;
+    }
     if (document.body.classList.contains('focus-mode')) dom.btnFocusMode.click();
     const graphOnly = window.matchMedia('(max-width: 900px)').matches;
     setInspectorGraphOnly(graphOnly);
@@ -3782,6 +3798,7 @@ let reportCtrl = null;
 let voiceNarrator = null;
 
 function initAdvancedStudioFeatures() {
+  document.getElementById('homeExperimentCount').textContent = `${ALL_SIMS.length} etkileşimli deney`;
   probe3DCtrl = create3DProbeController({
     viewportEl: dom.viewport3D,
     hudEl: document.getElementById('probe3DHud'),

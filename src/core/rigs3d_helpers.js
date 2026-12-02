@@ -533,6 +533,53 @@ export function wavelengthToHex(nm) {
   return 0xef4444;
 }
 
+export function addOpticalFringePlate(vp, group, width, height) {
+  const THREE = vp.THREE;
+  const canvas = document.createElement('canvas');
+  canvas.width = 448;
+  canvas.height = 224;
+  const ctx = canvas.getContext('2d');
+  const texture = vp.track(new THREE.CanvasTexture(canvas));
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const front = new THREE.Mesh(
+    vp.track(new THREE.PlaneGeometry(width, height)),
+    vp.track(new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }))
+  );
+  front.rotation.y = -Math.PI / 2;
+  group.add(front);
+  let prevKey;
+  return {
+    front,
+    paint(key, { extentMm, intensityAt, color, markerMm }) {
+      if (key === prevKey) return;
+      prevKey = key;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#101d24';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = color;
+      for (let x = 0; x < w; x++) {
+        const mm = (2 * (x + 0.5) / w - 1) * extentMm;
+        ctx.globalAlpha = Math.pow(clamp(intensityAt(mm), 0, 1), 0.64) * 0.96;
+        ctx.fillRect(x, h * 0.10, 1, h * 0.78);
+      }
+      ctx.globalAlpha = 0.82;
+      ctx.strokeStyle = '#bcd9de';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (const mm of [-markerMm, 0, markerMm]) {
+        const x = (mm / extentMm + 1) * w / 2;
+        ctx.moveTo(x, h * 0.90);
+        ctx.lineTo(x, h * 0.97);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      texture.needsUpdate = true;
+    }
+  };
+}
+
 
 // Camera-facing readout for instruments that can be examined from any angle.
 export function addInstrumentDisplay(vp, group, position, width, height = width / 2) {

@@ -1,0 +1,2655 @@
+{
+  "fpsDivergence": [
+    {
+      "simId": "SIM_070",
+      "code": "FİZ.11.2.9",
+      "metric": "Anlık Tork",
+      "val30fps": "1.562",
+      "val60fps": "1.602",
+      "val144fps": "1.625",
+      "relDiffPct": 3.88,
+      "stoppedEarly30": false,
+      "stoppedEarly144": false
+    }
+  ],
+  "extremeInputFailures": [
+    {
+      "simId": "SIM_007",
+      "code": "FİZ.9.2.3",
+      "control": "mass",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_012",
+      "code": "FİZ.9.3.1",
+      "control": "area",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_014",
+      "code": "FİZ.9.3.3",
+      "control": "a1",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_019",
+      "code": "FİZ.9.4.1",
+      "control": "mA",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_020",
+      "code": "FİZ.9.4.2",
+      "control": "mass",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_022",
+      "code": "FİZ.9.4.4",
+      "control": "m1",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_022",
+      "code": "FİZ.9.4.4",
+      "control": "m2",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_022",
+      "code": "FİZ.9.4.4",
+      "control": "m2",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_023",
+      "code": "FİZ.9.4.5",
+      "control": "length",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_024",
+      "code": "FİZ.9.4.6",
+      "control": "thickCm",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_029",
+      "code": "FİZ.10.1.4-vakum",
+      "control": "H",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_030",
+      "code": "FİZ.10.1.5",
+      "control": "H",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_035",
+      "code": "FİZ.10.2.2",
+      "control": "m",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_037",
+      "code": "FİZ.10.2.4",
+      "control": "h0",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_040",
+      "code": "FİZ.10.3.2",
+      "control": "R",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_041",
+      "code": "FİZ.10.3.3",
+      "control": "R",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_046",
+      "code": "FİZ.10.3.7",
+      "control": "R_body",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_047",
+      "code": "FİZ.10.3-joule",
+      "control": "R",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_047",
+      "code": "FİZ.10.3-joule",
+      "control": "mWater",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_048",
+      "code": "FİZ.10.4.1",
+      "control": "m",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_048",
+      "code": "FİZ.10.4.1",
+      "control": "m",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_048",
+      "code": "FİZ.10.4.1",
+      "control": "k",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_049",
+      "code": "FİZ.10.4.2",
+      "control": "v",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_050",
+      "code": "FİZ.10.4.3",
+      "control": "lambda",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_051",
+      "code": "FİZ.10.4.4",
+      "control": "F",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_051",
+      "code": "FİZ.10.4.4",
+      "control": "mu1",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_051",
+      "code": "FİZ.10.4.4",
+      "control": "mu1",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_052",
+      "code": "FİZ.10.4.5",
+      "control": "h1",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_052",
+      "code": "FİZ.10.4.5",
+      "control": "h2",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_052",
+      "code": "FİZ.10.4.5",
+      "control": "f",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_054",
+      "code": "FİZ.10.4.7",
+      "control": "vP",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_054",
+      "code": "FİZ.10.4.7",
+      "control": "vS",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_059",
+      "code": "FİZ.11.1.5",
+      "control": "m",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_059",
+      "code": "FİZ.11.1.5",
+      "control": "A",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_059",
+      "code": "FİZ.11.1.5",
+      "control": "A",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_059",
+      "code": "FİZ.11.1.5",
+      "control": "Cd",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_059",
+      "code": "FİZ.11.1.5",
+      "control": "Cd",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_061",
+      "code": "FİZ.11.1.7",
+      "control": "theta",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_061",
+      "code": "FİZ.11.1.7",
+      "control": "theta",
+      "injectedValue": 1000000,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_061",
+      "code": "FİZ.11.1.7",
+      "control": "r",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_062",
+      "code": "FİZ.11.2.1",
+      "control": "d",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_066",
+      "code": "FİZ.11.2.5",
+      "control": "r",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_067",
+      "code": "FİZ.11.2.6",
+      "control": "L",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_075",
+      "code": "FİZ.11.2.13",
+      "control": "Np",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_076",
+      "code": "FİZ.11.3.1",
+      "control": "d",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_096",
+      "code": "FİZ.12.2.4",
+      "control": "muK",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_098",
+      "code": "FİZ.12.2.6",
+      "control": "m",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_099",
+      "code": "FİZ.12.3.1",
+      "control": "w",
+      "injectedValue": -1,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_099",
+      "code": "FİZ.12.3.1",
+      "control": "lambda",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_100",
+      "code": "FİZ.12.3.2",
+      "control": "lambda",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": true,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_101",
+      "code": "FİZ.12.3.3",
+      "control": "lambda",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_101",
+      "code": "FİZ.12.3.3",
+      "control": "lambda",
+      "injectedValue": 1000000,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_101",
+      "code": "FİZ.12.3.3",
+      "control": "d",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_101",
+      "code": "FİZ.12.3.3",
+      "control": "L",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "control": "lambda",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_106",
+      "code": "FİZ.12.4.1",
+      "control": "T",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    },
+    {
+      "simId": "SIM_107",
+      "code": "FİZ.12.4.2",
+      "control": "lambda",
+      "injectedValue": 0,
+      "inSliderRange": false,
+      "hasNaNMetric": false,
+      "hasNaNPlot": true
+    }
+  ],
+  "longRunIssues": [],
+  "graphIssues": [
+    {
+      "simId": "SIM_009",
+      "code": "FİZ.9.2.5",
+      "issue": "Y ekseni etiketinde birim parantezi görünmüyor: \"Bağıl kuvvet, log₁₀\""
+    },
+    {
+      "simId": "SIM_038",
+      "code": "FİZ.10.2.5",
+      "issue": "X ekseni etiketinde birim parantezi görünmüyor: \"Kaynak Şiddeti\""
+    },
+    {
+      "simId": "SIM_039",
+      "code": "FİZ.10.3.1",
+      "issue": "Tanımlı grafik (plot) yok"
+    },
+    {
+      "simId": "SIM_068",
+      "code": "FİZ.11.2.7",
+      "issue": "Tanımlı grafik (plot) yok"
+    },
+    {
+      "simId": "SIM_081",
+      "code": "FİZ.11.3.6",
+      "issue": "X ekseni etiketinde birim parantezi görünmüyor: \"n_ortam\""
+    },
+    {
+      "simId": "SIM_082",
+      "code": "FİZ.11.3.7",
+      "issue": "X ekseni etiketinde birim parantezi görünmüyor: \"n₁\""
+    },
+    {
+      "simId": "SIM_083",
+      "code": "FİZ.11.3.8",
+      "issue": "Tanımlı grafik (plot) yok"
+    },
+    {
+      "simId": "SIM_086",
+      "code": "FİZ.11.3.10",
+      "issue": "Y ekseni etiketinde birim parantezi görünmüyor: \"Bağıl büyütme\""
+    },
+    {
+      "simId": "SIM_098",
+      "code": "FİZ.12.2.6",
+      "issue": "X ekseni etiketinde birim parantezi görünmüyor: \"μ\""
+    },
+    {
+      "simId": "SIM_100",
+      "code": "FİZ.12.3.2",
+      "issue": "X ekseni etiketinde birim parantezi görünmüyor: \"Δs / λ\""
+    },
+    {
+      "simId": "SIM_106",
+      "code": "FİZ.12.4.1",
+      "issue": "Y ekseni etiketinde birim parantezi görünmüyor: \"Bağıl ışıma\""
+    },
+    {
+      "simId": "SIM_112",
+      "code": "FİZ.12.4.7",
+      "issue": "X ekseni etiketinde birim parantezi görünmüyor: \"r / a₀\""
+    },
+    {
+      "simId": "SIM_113",
+      "code": "FİZ.12.4.8",
+      "issue": "Y ekseni etiketinde birim parantezi görünmüyor: \"Çoğalma faktörü\""
+    }
+  ],
+  "probePoeIssues": [],
+  "missingMetadata": [
+    {
+      "simId": "SIM_001",
+      "code": "FİZ.9.1.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_002",
+      "code": "FİZ.9.1.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_003",
+      "code": "FİZ.9.1.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_004",
+      "code": "FİZ.9.1.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_005",
+      "code": "FİZ.9.2.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_006",
+      "code": "FİZ.9.2.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_007",
+      "code": "FİZ.9.2.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_008",
+      "code": "FİZ.9.2.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_009",
+      "code": "FİZ.9.2.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_010",
+      "code": "FİZ.9.2.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_011",
+      "code": "FİZ.9.2.7",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_012",
+      "code": "FİZ.9.3.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_013",
+      "code": "FİZ.9.3.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_014",
+      "code": "FİZ.9.3.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_015",
+      "code": "FİZ.9.3.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_016",
+      "code": "FİZ.9.3.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_017",
+      "code": "FİZ.9.3.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_018",
+      "code": "FİZ.9.3.7",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_019",
+      "code": "FİZ.9.4.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_020",
+      "code": "FİZ.9.4.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_021",
+      "code": "FİZ.9.4.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_022",
+      "code": "FİZ.9.4.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_023",
+      "code": "FİZ.9.4.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_024",
+      "code": "FİZ.9.4.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_025",
+      "code": "FİZ.10.1.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_026",
+      "code": "FİZ.10.1.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_027",
+      "code": "FİZ.10.1.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_028",
+      "code": "FİZ.10.1.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_029",
+      "code": "FİZ.10.1.4-vakum",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_030",
+      "code": "FİZ.10.1.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_031",
+      "code": "FİZ.10.1.5-düşey",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_032",
+      "code": "FİZ.10.1.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_033",
+      "code": "FİZ.10.1.6-eğik",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_034",
+      "code": "FİZ.10.2.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_035",
+      "code": "FİZ.10.2.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_036",
+      "code": "FİZ.10.2.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_037",
+      "code": "FİZ.10.2.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_038",
+      "code": "FİZ.10.2.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_039",
+      "code": "FİZ.10.3.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_040",
+      "code": "FİZ.10.3.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_041",
+      "code": "FİZ.10.3.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_042",
+      "code": "FİZ.10.3.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_043",
+      "code": "FİZ.10.3.4-lamba",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_044",
+      "code": "FİZ.10.3.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_045",
+      "code": "FİZ.10.3.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_046",
+      "code": "FİZ.10.3.7",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_047",
+      "code": "FİZ.10.3-joule",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_048",
+      "code": "FİZ.10.4.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_049",
+      "code": "FİZ.10.4.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_050",
+      "code": "FİZ.10.4.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_051",
+      "code": "FİZ.10.4.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_052",
+      "code": "FİZ.10.4.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_053",
+      "code": "FİZ.10.4.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_054",
+      "code": "FİZ.10.4.7",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_055",
+      "code": "FİZ.11.1.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_056",
+      "code": "FİZ.11.1.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_057",
+      "code": "FİZ.11.1.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_058",
+      "code": "FİZ.11.1.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_059",
+      "code": "FİZ.11.1.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_060",
+      "code": "FİZ.11.1.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_061",
+      "code": "FİZ.11.1.7",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_062",
+      "code": "FİZ.11.2.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_063",
+      "code": "FİZ.11.2.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_064",
+      "code": "FİZ.11.2.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_065",
+      "code": "FİZ.11.2.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_066",
+      "code": "FİZ.11.2.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_067",
+      "code": "FİZ.11.2.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_068",
+      "code": "FİZ.11.2.7",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_069",
+      "code": "FİZ.11.2.8",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_070",
+      "code": "FİZ.11.2.9",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_071",
+      "code": "FİZ.11.2.10",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_072",
+      "code": "FİZ.11.2.11",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_073",
+      "code": "FİZ.11.2.11-faz",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_074",
+      "code": "FİZ.11.2.12",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_075",
+      "code": "FİZ.11.2.13",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_076",
+      "code": "FİZ.11.3.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_077",
+      "code": "FİZ.11.3.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_078",
+      "code": "FİZ.11.3.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_079",
+      "code": "FİZ.11.3.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_080",
+      "code": "FİZ.11.3.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_081",
+      "code": "FİZ.11.3.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_082",
+      "code": "FİZ.11.3.7",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_083",
+      "code": "FİZ.11.3.8",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_084",
+      "code": "FİZ.11.3.8-tayf",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_085",
+      "code": "FİZ.11.3.9",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_086",
+      "code": "FİZ.11.3.10",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_087",
+      "code": "FİZ.12.1.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_088",
+      "code": "FİZ.12.1.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_089",
+      "code": "FİZ.12.1.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_090",
+      "code": "FİZ.12.1.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_091",
+      "code": "FİZ.12.1.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_092",
+      "code": "FİZ.12.1.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_093",
+      "code": "FİZ.12.2.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_094",
+      "code": "FİZ.12.2.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_095",
+      "code": "FİZ.12.2.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_096",
+      "code": "FİZ.12.2.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_097",
+      "code": "FİZ.12.2.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_098",
+      "code": "FİZ.12.2.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_099",
+      "code": "FİZ.12.3.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_100",
+      "code": "FİZ.12.3.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_101",
+      "code": "FİZ.12.3.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_102",
+      "code": "FİZ.12.3.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_103",
+      "code": "FİZ.12.3.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_105",
+      "code": "FİZ.12.3.7",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_106",
+      "code": "FİZ.12.4.1",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_107",
+      "code": "FİZ.12.4.2",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_108",
+      "code": "FİZ.12.4.3",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_109",
+      "code": "FİZ.12.4.4",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_110",
+      "code": "FİZ.12.4.5",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_111",
+      "code": "FİZ.12.4.6",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_112",
+      "code": "FİZ.12.4.7",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_113",
+      "code": "FİZ.12.4.8",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    },
+    {
+      "simId": "SIM_114",
+      "code": "FİZ.12.4.9",
+      "missingFields": [
+        "poe (ayrı tahmin-gözlem-açıklama alanı)"
+      ]
+    }
+  ],
+  "perSimSummary": [
+    {
+      "simId": "SIM_001",
+      "code": "FİZ.9.1.1",
+      "title": "Fizik Biliminin Doğası",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_002",
+      "code": "FİZ.9.1.2",
+      "title": "Fiziğin Alt Dalları",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_003",
+      "code": "FİZ.9.1.3",
+      "title": "Bilime Yön Verenler",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_004",
+      "code": "FİZ.9.1.4",
+      "title": "Bilim Araştırma Merkezleri",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_005",
+      "code": "FİZ.9.2.1",
+      "title": "Temel ve Türetilmiş Nicelikler",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_006",
+      "code": "FİZ.9.2.2",
+      "title": "Skaler ve Vektörel Büyüklükler",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_007",
+      "code": "FİZ.9.2.3",
+      "title": "Aynı Doğrultulu Vektörler",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_008",
+      "code": "FİZ.9.2.4",
+      "title": "2B Vektör Toplama",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_009",
+      "code": "FİZ.9.2.5",
+      "title": "Doğadaki Dört Temel Kuvvet",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_010",
+      "code": "FİZ.9.2.6",
+      "title": "Yol, Yer Değiştirme ve Hız",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_011",
+      "code": "FİZ.9.2.7",
+      "title": "Hareket Türleri ve Yuvarlanma",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_012",
+      "code": "FİZ.9.3.1",
+      "title": "Katı Basıncı ve Zemin Çökmesi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_013",
+      "code": "FİZ.9.3.2",
+      "title": "Sıvı Basıncı ve Bileşik Kaplar",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_014",
+      "code": "FİZ.9.3.3",
+      "title": "Pascal İlkesi ve Hidrolik",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_015",
+      "code": "FİZ.9.3.4",
+      "title": "Açık Hava Basıncı ve Barometre",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_016",
+      "code": "FİZ.9.3.5",
+      "title": "Arşimet Kaldırma Kuvveti",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_017",
+      "code": "FİZ.9.3.6",
+      "title": "Kaldırma Kuvvetinin Kökeni",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_018",
+      "code": "FİZ.9.3.7",
+      "title": "Bernoulli ve Venturi Borusu",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_019",
+      "code": "FİZ.9.4.1",
+      "title": "Isı, Sıcaklık ve Öz Isı",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_020",
+      "code": "FİZ.9.4.2",
+      "title": "Öz Isı ve Isı Sığası",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_021",
+      "code": "FİZ.9.4.3",
+      "title": "Hâl Değişimi ve Isınma Eğrisi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_022",
+      "code": "FİZ.9.4.4",
+      "title": "Isıl Denge ve Kalorimetre",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_023",
+      "code": "FİZ.9.4.5",
+      "title": "Isı Aktarım Yolları",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_024",
+      "code": "FİZ.9.4.6",
+      "title": "Katılarda Isı İletimi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_025",
+      "code": "FİZ.10.1.1",
+      "title": "Sabit Hızlı Doğrusal Hareket",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_026",
+      "code": "FİZ.10.1.2",
+      "title": "Sabit İvmeli Doğrusal Hareket",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0.258,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_027",
+      "code": "FİZ.10.1.3",
+      "title": "Sabit İvmeli Hareket Grafikleri",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_028",
+      "code": "FİZ.10.1.4",
+      "title": "Serbest Düşme (h–t ve v–t Analizi)",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_029",
+      "code": "FİZ.10.1.4-vakum",
+      "title": "Vakum Tüpünde Tüy–Gülle Deneyi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_030",
+      "code": "FİZ.10.1.5",
+      "title": "Yer Çekimi İvmesi (g) Ölçümü ve h–t²",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_031",
+      "code": "FİZ.10.1.5-düşey",
+      "title": "Yukarı ve Aşağı Düşey Atış",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_032",
+      "code": "FİZ.10.1.6",
+      "title": "Yatay Atış Hareketi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_033",
+      "code": "FİZ.10.1.6-eğik",
+      "title": "Eğik Atış Hareketi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_034",
+      "code": "FİZ.10.2.1",
+      "title": "Mekanik İş ve Net Kuvvet",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_035",
+      "code": "FİZ.10.2.2",
+      "title": "Kule Vinçte İş ve Güç",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_036",
+      "code": "FİZ.10.2.3",
+      "title": "Enerji Dönüşüm Zinciri",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_037",
+      "code": "FİZ.10.2.4",
+      "title": "Mekanik Enerjinin Korunumu",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_038",
+      "code": "FİZ.10.2.5",
+      "title": "Enerji Kaynakları ve Verim",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_039",
+      "code": "FİZ.10.3.1",
+      "title": "Basit Devre ve Su Tesisatı",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_040",
+      "code": "FİZ.10.3.2",
+      "title": "İletken ve İyonik Akım",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_041",
+      "code": "FİZ.10.3.3",
+      "title": "Elektrik Akımı ve Ohm Yasası",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_042",
+      "code": "FİZ.10.3.4",
+      "title": "Seri, Paralel ve Karışık Devre",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_043",
+      "code": "FİZ.10.3.4-lamba",
+      "title": "Seri-Paralel Lamba Parlaklığı",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_044",
+      "code": "FİZ.10.3.5",
+      "title": "Üreteçleri Seri ve Paralel Bağlama",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_045",
+      "code": "FİZ.10.3.6",
+      "title": "Aşırı Yük ve Sigorta Koruması",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_046",
+      "code": "FİZ.10.3.7",
+      "title": "Topraklama ve Kaçak Akım Rölesi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_047",
+      "code": "FİZ.10.3-joule",
+      "title": "Elektrik Gücü ve Joule Isısı",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_048",
+      "code": "FİZ.10.4.1",
+      "title": "Basit Sarkaç ve Yaylı Sistem",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_049",
+      "code": "FİZ.10.4.2",
+      "title": "Enine ve Boyuna Dalgalar",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_050",
+      "code": "FİZ.10.4.3",
+      "title": "Dalga Türleri ve Enerjisi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_051",
+      "code": "FİZ.10.4.4",
+      "title": "Yay Dalgaları ve Yansıma",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_052",
+      "code": "FİZ.10.4.5",
+      "title": "Su Dalgalarında Kırılma",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_053",
+      "code": "FİZ.10.4.6",
+      "title": "Bina Rezonansı ve İzolatör",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_054",
+      "code": "FİZ.10.4.7",
+      "title": "Deprem Dalgaları ve Sismograf",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_055",
+      "code": "FİZ.11.1.1",
+      "title": "Değiştirilmiş Atwood Düzeneği",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_056",
+      "code": "FİZ.11.1.2",
+      "title": "Eğik Düzlem ve Kuvvet Şeması",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_057",
+      "code": "FİZ.11.1.3",
+      "title": "Statik ve Kinetik Sürtünme",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_058",
+      "code": "FİZ.11.1.4",
+      "title": "Sürtünme ve Temas Alanı",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_059",
+      "code": "FİZ.11.1.5",
+      "title": "Düşey Rüzgar Tüneli ve Limit Hız",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_060",
+      "code": "FİZ.11.1.6",
+      "title": "Çembersel Hareket ve İp Kopması",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_061",
+      "code": "FİZ.11.1.7",
+      "title": "Eğimli Viraj ve Merkezcil Kuvvet",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_062",
+      "code": "FİZ.11.2.1",
+      "title": "Coulomb Yasası ve Yükler",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_063",
+      "code": "FİZ.11.2.2",
+      "title": "Bileşke Elektrik Alanı (2B)",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_064",
+      "code": "FİZ.11.2.3",
+      "title": "Faraday Kafesi ve Zırhlama",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_065",
+      "code": "FİZ.11.2.4",
+      "title": "Mıknatıs ve Manyetik Alan",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_066",
+      "code": "FİZ.11.2.5",
+      "title": "Düz Telin Manyetik Alanı",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_067",
+      "code": "FİZ.11.2.6",
+      "title": "Akım Makarası Manyetik Alanı",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_068",
+      "code": "FİZ.11.2.7",
+      "title": "Elektromıknatısların Kullanım Alanları",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_069",
+      "code": "FİZ.11.2.8",
+      "title": "Akım Geçen Tele Manyetik Kuvvet",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_070",
+      "code": "FİZ.11.2.9",
+      "title": "Manyetik Alanda Motor Torku",
+      "fpsIndependent": false,
+      "maxFpsRelDiffPct": 3.877,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_071",
+      "code": "FİZ.11.2.10",
+      "title": "Manyetik Akı ve Yüzey Açısı",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_072",
+      "code": "FİZ.11.2.11",
+      "title": "Faraday ve Lenz İndüksiyonu",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_073",
+      "code": "FİZ.11.2.11-faz",
+      "title": "Manyetik Akı ve İndüksiyon",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_074",
+      "code": "FİZ.11.2.12",
+      "title": "Alternatör ve Sinüs Dalgası",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_075",
+      "code": "FİZ.11.2.13",
+      "title": "İdeal Transformatör",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_076",
+      "code": "FİZ.11.3.1",
+      "title": "Işık Akısı ve Aydınlanma",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_077",
+      "code": "FİZ.11.3.2",
+      "title": "Düzlem Aynada Yansıma",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_078",
+      "code": "FİZ.11.3.3",
+      "title": "Küresel Aynalarda Özel Işınlar",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_079",
+      "code": "FİZ.11.3.4",
+      "title": "Küresel Aynalar ve Görüntü",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_080",
+      "code": "FİZ.11.3.5",
+      "title": "Snell Yasası ve Tam Yansıma",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_081",
+      "code": "FİZ.11.3.6",
+      "title": "Görünür Derinlik ve Kırılma",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_082",
+      "code": "FİZ.11.3.7",
+      "title": "Fiber Optik Kablo ve Tam Yansıma",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_083",
+      "code": "FİZ.11.3.8",
+      "title": "Tek ve Birleşik Prizmalarda Işın Yolu",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_084",
+      "code": "FİZ.11.3.8-tayf",
+      "title": "Prizmada Renk Ayrışması",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_085",
+      "code": "FİZ.11.3.9",
+      "title": "İnce ve Kalın Kenarlı Mercekler",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_086",
+      "code": "FİZ.11.3.10",
+      "title": "Merceklerde Görüntü ve Büyüteç",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_087",
+      "code": "FİZ.12.1.1",
+      "title": "Tork ve Dönme Dengesi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_088",
+      "code": "FİZ.12.1.2",
+      "title": "Statik Denge ve Kütle Merkezi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_089",
+      "code": "FİZ.12.1.3",
+      "title": "İtme ve Çizgisel Momentum",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_090",
+      "code": "FİZ.12.1.4",
+      "title": "İki Boyutta Çarpışma ve Patlama",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_091",
+      "code": "FİZ.12.1.5",
+      "title": "Eylemsizlik ve Yuvarlanma",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_092",
+      "code": "FİZ.12.1.6",
+      "title": "Açısal Momentumun Korunumu",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_093",
+      "code": "FİZ.12.2.1",
+      "title": "Yay Sabiti ve Sertlik Deneyi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_094",
+      "code": "FİZ.12.2.2",
+      "title": "Hooke Yasası ve Yay Kuvveti",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_095",
+      "code": "FİZ.12.2.3",
+      "title": "Esneklik Potansiyel Enerjisi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_096",
+      "code": "FİZ.12.2.4",
+      "title": "Sürtünme İşi ve Isıl Kayıp",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_097",
+      "code": "FİZ.12.2.5",
+      "title": "Mekanik Enerjinin Korunumu",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_098",
+      "code": "FİZ.12.2.6",
+      "title": "Mekanik Sistemlerin Verimi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_099",
+      "code": "FİZ.12.3.1",
+      "title": "Su Dalgalarında Kırınım",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_100",
+      "code": "FİZ.12.3.2",
+      "title": "Su Dalgalarında Girişim",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_101",
+      "code": "FİZ.12.3.3",
+      "title": "Çift Yarıkta Girişim (Young)",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_102",
+      "code": "FİZ.12.3.4",
+      "title": "Tek Yarıkta Işık Kırınımı",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_103",
+      "code": "FİZ.12.3.5",
+      "title": "Elektromanyetik Dalga Tayfı",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_104",
+      "code": "FİZ.12.3.6",
+      "title": "Işık Renkleri ve Renk Ayrışması",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_105",
+      "code": "FİZ.12.3.7",
+      "title": "Görüntüleme Teknolojileri",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_106",
+      "code": "FİZ.12.4.1",
+      "title": "Siyah Cisim Işıması ve Planck",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_107",
+      "code": "FİZ.12.4.2",
+      "title": "Fotoelektrik Olayı Deneyi",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_108",
+      "code": "FİZ.12.4.3",
+      "title": "Fotoelektrik Uygulamaları",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_109",
+      "code": "FİZ.12.4.4",
+      "title": "Yarı İletkenler ve Işık Diyodu",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_110",
+      "code": "FİZ.12.4.5",
+      "title": "Süper İletkenlik ve Meissner",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_111",
+      "code": "FİZ.12.4.6",
+      "title": "Standart Model ve Parçacıklar",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_112",
+      "code": "FİZ.12.4.7",
+      "title": "Kuantum Elektron Bulutu",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_113",
+      "code": "FİZ.12.4.8",
+      "title": "Nükleer Fisyon ve Füzyon",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    },
+    {
+      "simId": "SIM_114",
+      "code": "FİZ.12.4.9",
+      "title": "Büyük Patlama ve Hubble Yasası",
+      "fpsIndependent": true,
+      "maxFpsRelDiffPct": 0,
+      "extremeClean": true,
+      "longRunClean": true,
+      "graphClean": true,
+      "metaClean": false
+    }
+  ]
+}

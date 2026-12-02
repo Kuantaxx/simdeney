@@ -4,6 +4,7 @@
  */
 import { CONST, clamp, fmt, constantAcceleration } from '../../core/math.js';
 import { PALETTE } from '../../core/canvas2d.js';
+import { addBench, addInstrumentDisplay, orientCylinderSegment, pbrMat } from '../../core/rigs3d_helpers.js';
 
 function niceTrackTick(worldSpan, pixelSpan) {
   const count = Math.max(3, Math.min(10, Math.floor(pixelSpan / 48)));
@@ -1068,75 +1069,138 @@ export const GRADE10_KINEMATICS = [
         }
       };
     },
-    setup3D(vp, state) {
+    setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([6.5, 4.8, 9.2], [2.4, 2.0, 0]);
+      vp.setCamera([0.8, 4.1, 9.0], [0, 1.42, 0]);
+      addBench(vp, 8.6, 2.75, 0);
+      const root = new THREE.Group();
+      vp.simRoot.add(root);
 
-      const scale = 0.09; // 1 m -> 0.09 3D unit
-      const H3 = state.H * scale;
-
-      const groundMat = vp.track(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 }));
-      const ground = new THREE.Mesh(vp.track(new THREE.BoxGeometry(22, 0.16, 4.5)), groundMat);
-      ground.position.set(7.5, -0.08, 0);
-      ground.receiveShadow = true;
-      vp.simRoot.add(ground);
-
-      const towerMat = vp.track(new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5, metalness: 0.35 }));
-      const tower = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.9, H3, 0.9)), towerMat);
-      tower.position.set(-0.6, H3 / 2, 0);
-      tower.castShadow = true;
-      vp.simRoot.add(tower);
-
-      const ballAMat = vp.track(new THREE.MeshStandardMaterial({ color: 0x6366f1, roughness: 0.25, metalness: 0.25, emissive: 0x4f46e5, emissiveIntensity: 0.16 }));
-      const ballBMat = vp.track(new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.3 }));
-      const sphereGeo = vp.track(new THREE.SphereGeometry(0.22, 24, 18));
-      const ballA = new THREE.Mesh(sphereGeo, ballAMat);
-      const ballB = new THREE.Mesh(sphereGeo, ballBMat);
+      const frame = pbrMat(vp, 'darkSteel');
+      const steel = pbrMat(vp, 'steel');
+      const brass = pbrMat(vp, 'brass');
+      const box = (w, h, d, material, x, y, z, parent = root) => {
+        const mesh = new THREE.Mesh(vp.track(new THREE.BoxGeometry(w, h, d)), material);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        parent.add(mesh);
+        return mesh;
+      };
+      const startX = -3.1;
+      const laneZ = 0.47;
+      box(1.30, 0.10, 1.71, frame, startX - 0.4, 0.05, 0.15);
+      box(6.94, 0.055, 0.57, frame, 0.30, 0.0275, 0);
+      box(6.58, 0.015, 0.18, pbrMat(vp, 'ruler'), 0.27, 0.063, 0.28);
+      box(0.65, 0.055, 0.48, frame, startX, 0.0275, laneZ);
+      const stop = box(0.18, 0.06, 0.6, brass, 0, 0.06, 0);
+      const posts = [];
+      for (const x of [startX - 0.84, startX - 0.20]) {
+        for (const z of [-0.57, 0.78]) {
+          const post = box(0.082, 1, 0.082, steel, x, 0, z);
+          posts.push(post);
+        }
+      }
+      const braceGeometry = vp.track(new THREE.CylinderGeometry(0.022, 0.022, 1, 8));
+      const braces = Array.from({ length: 4 }, () => {
+        const brace = new THREE.Mesh(braceGeometry, steel);
+        root.add(brace);
+        return brace;
+      });
+      const launch = new THREE.Group();
+      root.add(launch);
+      box(1.05, 0.15, 1.56, frame, -0.43, 0, 0.09, launch);
+      const barrel = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.14, 0.14, 0.56, 20)), brass);
+      barrel.rotation.z = -Math.PI / 2;
+      barrel.position.set(-0.29, 0.20, 0);
+      launch.add(barrel);
+      box(0.47, 0.26, 0.21, steel, -0.09, 0.40, laneZ + 0.26, launch);
+      box(0.13, 0.25, 0.11, brass, 0, 0.54, laneZ, launch);
+      const ballR = 0.13;
+      const sphere = vp.track(new THREE.SphereGeometry(ballR, 22, 18));
+      const ballA = new THREE.Mesh(sphere, vp.track(new THREE.MeshStandardMaterial({ color: 0x6949db, roughness: 0.27 })));
+      const ballB = new THREE.Mesh(sphere, pbrMat(vp, 'steel'));
       ballA.castShadow = true;
       ballB.castShadow = true;
-      vp.simRoot.add(ballA, ballB);
-
-      const hLineMat = vp.track(new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.75 }));
-      const hLineGeo = vp.track(new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-0.3, H3, 0.4),
-        new THREE.Vector3(0, H3, 0)
-      ]));
-      const hLine = new THREE.Line(hLineGeo, hLineMat);
-      vp.simRoot.add(hLine);
-
-      const arrowVx = vp.makeArrow3D(0xef4444, 0.03);
-      const arrowVy = vp.makeArrow3D(0x3b82f6, 0.03);
-      const arrowV = vp.makeArrow3D(0x10b981, 0.035);
-
-      return { scale, tower, ballA, ballB, hLine, arrowVx, arrowVy, arrowV };
+      root.add(ballA, ballB);
+      const makeLine = (color, count, opacity) => {
+        const geometry = vp.track(new THREE.BufferGeometry());
+        geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+        const line = new THREE.Line(geometry, vp.track(new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity })));
+        line.frustumCulled = false;
+        root.add(line);
+        return line;
+      };
+      const guide = makeLine(0x4d7792, 97, 0.5);
+      const trail = makeLine(0x168eaa, 97, 1);
+      const hLine = makeLine(0xae5c0a, 2, 1);
+      const display = addInstrumentDisplay(vp, root, [2.27, 1.62, 0.52], 2.43, 0.74);
+      const arrowVx = vp.makeArrow3D(0xe44743, 0.024);
+      const arrowVy = vp.makeArrow3D(0x236bd5, 0.024);
+      const arrowV = vp.makeArrow3D(0x098f68, 0.03);
+      return { THREE, startX, laneZ, ballR, posts, braces, launch, stop, ballA, ballB, guide, trail, hLine, display, arrowVx, arrowVy, arrowV };
     },
-    update3D(vp, ctx3D, state) {
-      if (!ctx3D || !ctx3D.ballA) return;
-      const THREE = vp.THREE;
-      const s = ctx3D.scale;
-      const t = state.simT;
-      const xA = state.v0x * t * s;
-      const y = Math.max(0.22, (state.H - 0.5 * state.g * t * t) * s);
-      const H3 = state.H * s;
-
-      ctx3D.tower.scale.y = Math.max(0.1, H3 / (ctx3D.tower.geometry.parameters.height || 1));
-      ctx3D.tower.position.y = H3 / 2;
-
-      ctx3D.ballA.position.set(xA, y, 0);
-      ctx3D.ballB.position.set(-0.35, y, 0.45);
-
-      const pos = ctx3D.hLine.geometry.attributes.position;
-      pos.setXYZ(0, -0.35, y, 0.45);
-      pos.setXYZ(1, xA, y, 0);
-      pos.needsUpdate = true;
-
-      const vScale = 0.045;
-      const vx = state.v0x * vScale;
-      const vy = -state.g * t * vScale;
-      ctx3D.arrowVx.set([xA, y, 0], [vx, 0, 0]);
-      ctx3D.arrowVy.set([xA, y, 0], [0, vy, 0]);
-      ctx3D.arrowV.set([xA, y, 0], [vx, vy, 0]);
+    update3D(vp, ctx, state) {
+      if (!ctx?.ballA) return;
+      const { H, g, v0x } = state;
+      const flight = Math.sqrt(2 * H / g);
+      const t = Math.min(state.simT, flight);
+      const range = v0x * flight;
+      const scale = Math.min(6.56 / range, 3.05 / H);
+      const datum = 0.055 + ctx.ballR;
+      const x = ctx.startX + v0x * t * scale;
+      const y = datum + Math.max(0, H - 0.5 * g * t ** 2) * scale;
+      const top = datum + H * scale;
+      const towerTop = top - 0.2;
+      ctx.launch.position.set(ctx.startX, towerTop, 0);
+      for (const post of ctx.posts) {
+        post.position.y = (towerTop + 0.10) / 2;
+        post.scale.y = towerTop - 0.10;
+      }
+      ctx.braces.forEach((brace, i) => {
+        const z = i < 2 ? -0.57 : 0.78;
+        const tier = i % 2;
+        const y1 = 0.10 + (towerTop - 0.10) * tier / 2;
+        const y2 = 0.10 + (towerTop - 0.10) * (tier + 1) / 2;
+        orientCylinderSegment(ctx.THREE, brace, ctx.startX - 0.84, y1, z, ctx.startX - 0.20, y2, z);
+      });
+      ctx.stop.position.x = ctx.startX + range * scale;
+      ctx.ballA.position.set(x, y, 0);
+      ctx.ballB.position.set(ctx.startX, y, ctx.laneZ);
+      const hPos = ctx.hLine.geometry.attributes.position;
+      hPos.setXYZ(0, ctx.startX, y, ctx.laneZ);
+      hPos.setXYZ(1, x, y, 0);
+      hPos.needsUpdate = true;
+      const updateArc = (line, time) => {
+        const pos = line.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const tau = (i / (pos.count - 1)) * time;
+          pos.setXYZ(i, ctx.startX + v0x * tau * scale, datum + Math.max(0, H - 0.5 * g * tau ** 2) * scale, 0);
+        }
+        pos.needsUpdate = true;
+      };
+      const geometryKey = `${H}|${g}|${v0x}`;
+      if (ctx.geometryKey !== geometryKey) {
+        updateArc(ctx.guide, flight);
+        ctx.geometryKey = geometryKey;
+      }
+      updateArc(ctx.trail, t);
+      ctx.trail.visible = t > 0.035;
+      const vectorScale = Math.min(0.052, 1.20 / Math.max(v0x, Math.abs(g * t)));
+      const vx = v0x * vectorScale;
+      const vy = -g * t * vectorScale;
+      ctx.arrowVx.set([x, y, 0], [vx, 0, 0]);
+      ctx.arrowVy.set([x, y, 0], [0, vy, 0]);
+      ctx.arrowV.set([x, y, 0], [vx, vy, 0]);
+      ctx.display.paint(`${fmt(H, 0)}|${fmt(range, 1)}|${fmt(t, 1)}`, pen => {
+        pen.fillStyle = '#94d7e8';
+        pen.font = '600 33px system-ui';
+        pen.fillText(`Eş yükseklik · t = ${fmt(t, 1)} s`, 25, 58);
+        pen.fillStyle = '#ebf7fa';
+        pen.font = '600 36px system-ui';
+        pen.fillText(`H ${fmt(H, 0)} m    R ${fmt(range, 1)} m`, 25, 115);
+      });
     },
     render3D(vp, state) {
       if (!vp._ctx3D) vp._ctx3D = this.setup3D(vp, state);

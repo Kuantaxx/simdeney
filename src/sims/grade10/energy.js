@@ -2,20 +2,8 @@
  * TYMM 10. Sınıf Fizik — 2. Tema: Enerji
  * Simülasyonlar: FİZ.10.2.1, FİZ.10.2.4
  */
-import { CONST, clamp, deg2rad, fmt, rk4Step, solveDryFriction } from '../../core/math.js';
+import { CONST, clamp, deg2rad, fmt, rk4Step, workbenchForces } from '../../core/math.js';
 import { PALETTE, drawRichText } from '../../core/canvas2d.js';
-
-function getEnergyForces(state) {
-  const rad = deg2rad(state.theta);
-  const Fx = state.F * Math.cos(rad);
-  const Fy = state.F * Math.sin(rad);
-  const G = state.m * CONST.g;
-  const N = Math.max(0, G - Fy);
-  const muK = state.mu;
-  const muS = muK * 1.25;
-  const fr = solveDryFriction(Fx, N, muS, muK, state.v);
-  return { Fx, Fy, G, N, ...fr };
-}
 
 export const GRADE10_ENERGY = [
   /* =========================================================================
@@ -82,7 +70,7 @@ export const GRADE10_ENERGY = [
         return;
       }
 
-      const { fNet, isSliding } = getEnergyForces(state);
+      const { fNet, isSliding } = workbenchForces(state);
       if (!isSliding) return;
       const acceleration = fNet / state.m;
       const step = acceleration < 0 ? Math.min(dt, -state.v / acceleration) : dt;
@@ -101,7 +89,7 @@ export const GRADE10_ENERGY = [
       const ctx = lab.ctx;
       const c = lab.colors;
 
-      const res = getEnergyForces(state);
+      const res = workbenchForces(state);
       const rad = deg2rad(state.theta);
 
       lab.drawLabBench(0, -2, 14.5, { thickness: 0.45, ticks: true });
@@ -273,7 +261,7 @@ export const GRADE10_ENERGY = [
       lab.drawAnalogGauge(12.2, 4.35, 1.05, Math.abs(res.fNet), 120, 'F_net', 'N', PALETTE.emerald, false);
     },
     measure(state) {
-      const res = getEnergyForces(state);
+      const res = workbenchForces(state);
       const WF = res.Fx * state.x;
       const Wf = res.friction * state.x;
       const Wnet = res.fNet * state.x;

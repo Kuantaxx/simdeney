@@ -4,6 +4,7 @@
  */
 import { CONST, clamp, lerp, fmt, sci, liquidHeating } from '../../core/math.js';
 import { PALETTE, drawRichText } from '../../core/canvas2d.js';
+import { addBench, addInstrumentDisplay, customMat, pbrMat } from '../../core/rigs3d_helpers.js';
 
 const THUNDER_SCENE_UNITS_PER_KM = 1.65;
 
@@ -112,127 +113,125 @@ export const GRADE9_HEAT_SCIENCE = [
       const t = state.t || 0;
       const pFrac = clamp((state.intensity || 75) / 100, 0.15, 1.0);
 
-      lab.drawLabBench(-3.1, -7.8, 7.8, { thickness: 0.42, ticks: true });
+      if (sIdx !== 0) lab.drawLabBench(-3.1, -7.8, 7.8, { thickness: 0.42, ticks: true });
 
       if (sIdx === 0) {
-        // SCENE 0: Solar Photon -> Photovoltaic Panel -> Copper Cable -> Spinning Turbine & Lifted Load!
-        const sunX = -5.4;
-        const sunY = 2.65;
+        const benchY = -3.10;
+        const panX = -2.68;
+        const panY = -1.44;
+        const motX = 2.77;
+        const motY = 0.27;
+        const angle = 0.33;
+        const panelHalf = 1.72;
+        const sunX = -5.12;
+        const sunY = 2.19;
         const pSun = lab.toScreen(sunX, sunY);
-        const panX = -2.2;
-        const panY = -1.7;
         const pPan = lab.toScreen(panX, panY);
+        const pMot = lab.toScreen(motX, motY);
+        const px = lab.scale;
+        lab.drawCircuitPanel(-7.74, 3.75, 7.74, -3.16);
+        lab.drawLabBench(benchY, -7.48, 7.48, { thickness: 0.33, ticks: true, material: 'steel' });
 
         ctx.save();
-        // Glowing sun orb
-        const sunHalo = ctx.createRadialGradient(pSun.x, pSun.y, 8, pSun.x, pSun.y, 48 + pFrac * 26);
-        sunHalo.addColorStop(0, '#fef08a');
-        sunHalo.addColorStop(0.45, `rgba(250, 204, 21, ${(0.35 + pFrac * 0.45).toFixed(2)})`);
+        const sunHalo = ctx.createRadialGradient(pSun.x, pSun.y, 0, pSun.x, pSun.y, px * 1.15);
+        sunHalo.addColorStop(0, '#ffdc63');
+        sunHalo.addColorStop(0.45, `rgba(250, 204, 21, ${0.3 + pFrac * 0.5})`);
         sunHalo.addColorStop(1, 'rgba(245, 158, 11, 0)');
         ctx.fillStyle = sunHalo;
         ctx.beginPath();
-        ctx.arc(pSun.x, pSun.y, 48 + pFrac * 26, 0, Math.PI * 2);
+        ctx.arc(pSun.x, pSun.y, px * 1.15, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.fillStyle = '#fde047';
+        ctx.fillStyle = '#f5b91f';
         ctx.beginPath();
-        ctx.arc(pSun.x, pSun.y, 20, 0, Math.PI * 2);
+        ctx.arc(pSun.x, pSun.y, px * 0.38, 0, Math.PI * 2);
         ctx.fill();
 
-        // Streaming photon packets hitting solar panel
-        const nRays = 4;
-        for (let r = 0; r < nRays; r++) {
-          const sx = sunX + 0.5 + (r - 1.5) * 0.35;
-          const sy = sunY - 0.5;
-          const ex = panX + (r - 1.5) * 0.42;
-          const ey = panY + 0.35;
+        // Rays land on the four cell columns as the panel and beam scale together.
+        for (let r = 0; r < 4; r++) {
+          const u = (r - 1.5) / 2;
+          const sx = sunX + 0.18 + u * 0.32;
+          const sy = sunY - 0.22;
+          const ex = panX + u * panelHalf * Math.cos(angle) - 0.13 * Math.sin(angle);
+          const ey = panY + u * panelHalf * Math.sin(angle) + 0.13 * Math.cos(angle);
           lab.drawLightRay(sx, sy, ex, ey, { color: PALETTE.amber, chevron: r === 1 });
-          const u = (t * (0.9 + pFrac * 0.9) + r * 0.25) % 1;
-          const pp = lab.toScreen(lerp(sx, ex, u), lerp(sy, ey, u));
-          ctx.fillStyle = '#fef9c3';
+          const phase = (t * (0.9 + pFrac * 0.9) + r * 0.25) % 1;
+          const packet = lab.toScreen(lerp(sx, ex, phase), lerp(sy, ey, phase));
+          ctx.fillStyle = '#fff7c0';
           ctx.beginPath();
-          ctx.arc(pp.x, pp.y, 4, 0, Math.PI * 2);
+          ctx.arc(packet.x, packet.y, Math.max(1.5, px * 0.075), 0, Math.PI * 2);
           ctx.fill();
         }
-
-        // Angled photovoltaic panel on anodized mount
-        ctx.translate(pPan.x, pPan.y);
-        ctx.rotate(-0.42);
-        const pvG = ctx.createLinearGradient(-56, -12, 56, 12);
-        pvG.addColorStop(0, '#1d4ed8');
-        pvG.addColorStop(0.5, '#0284c7');
-        pvG.addColorStop(1, '#1e3a8a');
-        ctx.fillStyle = pvG;
-        ctx.strokeStyle = '#93c5fd';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.roundRect(-58, -10, 116, 20, 4);
-        ctx.fill();
-        ctx.stroke();
         ctx.restore();
 
-        // Copper circuit wire carrying animated electric charges to motor tower
-        const motX = 3.2;
-        const motY = 0.5;
-        const w1 = lab.toScreen(panX + 0.8, -2.55);
-        const w2 = lab.toScreen(motX, -2.55);
-        const pMot = lab.toScreen(motX, motY);
+        lab.drawBlock(panX, (benchY + panY) / 2, 0.19, panY - benchY, { color: '#5d7683' });
+        lab.drawBlock(panX, benchY + 0.10, 0.91, 0.20, { color: '#35515e' });
+        lab.drawBlock(motX, (benchY + motY) / 2, 0.31, motY - benchY, { color: '#5d7683' });
+        lab.drawBlock(motX, benchY + 0.10, 0.97, 0.20, { color: '#35515e' });
+
         ctx.save();
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 3.2;
+        ctx.translate(pPan.x, pPan.y);
+        ctx.rotate(-angle);
+        ctx.fillStyle = '#243e4a';
+        ctx.strokeStyle = '#b9d2df';
+        ctx.lineWidth = 1.8;
+        const panelH = px * 0.31;
         ctx.beginPath();
-        ctx.moveTo(pPan.x, pPan.y + 16);
-        ctx.lineTo(w1.x, w1.y);
-        ctx.lineTo(w2.x, w2.y);
-        ctx.lineTo(pMot.x, pMot.y + 22);
-        ctx.stroke();
-
-        // Flowing electron pulses along cable
-        for (let k = 0; k < 7; k++) {
-          const u = (t * (0.6 + pFrac * 1.6) + k / 7) % 1;
-          const ex = lerp(w1.x, w2.x, u);
-          ctx.fillStyle = '#38bdf8';
-          ctx.beginPath();
-          ctx.arc(ex, w1.y, 4.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Motor tower pedestal & spinning aerodynamic 3-blade turbine
-        ctx.fillStyle = '#475569';
-        ctx.fillRect(pMot.x - 8, pMot.y + 18, 16, w2.y - (pMot.y + 18));
-        ctx.fillStyle = '#1e293b';
-        ctx.strokeStyle = PALETTE.emerald;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(pMot.x, pMot.y, 24, 0, Math.PI * 2);
+        ctx.roundRect(-panelHalf * px, -panelH / 2, panelHalf * px * 2, panelH, 3);
         ctx.fill();
         ctx.stroke();
+        for (let i = 0; i < 8; i++) {
+          const cellW = panelHalf * px / 4;
+          ctx.fillStyle = i % 2 ? '#266d9a' : '#3084ab';
+          ctx.fillRect(-panelHalf * px + i * cellW + 1.3, -panelH * 0.32, cellW - 2.6, panelH * 0.64);
+        }
+        ctx.restore();
 
+        for (const [wireY, wireColor] of [[-2.48, '#b45309'], [-2.70, '#264b5c']]) {
+          const joints = [[panX + 0.14, panY - 0.25], [panX + 0.60, wireY], [motX - 0.24, wireY], [motX + 0.20, motY - 0.20]];
+          ctx.save();
+          ctx.strokeStyle = wireColor;
+          ctx.lineWidth = Math.max(1.25, px * 0.047);
+          ctx.beginPath();
+          joints.forEach(([x, y], i) => {
+            const p = lab.toScreen(x, y);
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.translate(pMot.x, pMot.y);
+        const rim = clamp(px * 0.11, 2, 7);
+        ctx.strokeStyle = '#587586';
+        ctx.lineWidth = rim;
+        ctx.beginPath();
+        ctx.arc(0, 0, px * 1.34, 0, Math.PI * 2);
+        ctx.stroke();
         const ang = state.rotorAng || 0;
         for (let b = 0; b < 3; b++) {
-          const ba = ang + (b * Math.PI * 2) / 3;
           ctx.save();
-          ctx.translate(pMot.x, pMot.y);
-          ctx.rotate(ba);
-          const blG = ctx.createLinearGradient(0, -6, 68, 6);
-          blG.addColorStop(0, '#34d399');
-          blG.addColorStop(1, '#059669');
-          ctx.fillStyle = blG;
+          ctx.rotate(ang + (b * Math.PI * 2) / 3);
+          ctx.fillStyle = '#168b77';
           ctx.beginPath();
-          ctx.ellipse(38, 0, 34, 7.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(px * 0.68, 0, px * 0.56, px * 0.16, 0.10, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = '#22404c';
+        ctx.strokeStyle = '#c4e0df';
+        ctx.lineWidth = 1.7;
         ctx.beginPath();
-        ctx.arc(pMot.x, pMot.y, 6, 0, Math.PI * 2);
+        ctx.arc(0, 0, px * 0.29, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
         ctx.restore();
 
-        lab.drawAnalogGauge(5.85, 1.85, 0.92, pFrac * 120, 120, 'Güç', 'W', PALETTE.emerald, false);
-        lab.queueLabel('1. Işık Enerjisi', -5.0, 3.6, { color: PALETTE.amber });
-        lab.queueLabel('2. Elektrik (Güneş Paneli)', -2.2, -0.5, { color: PALETTE.cyan });
-        lab.queueLabel('3. Hareket (Türbin)', 3.2, 2.55, { color: PALETTE.emerald });
+        lab.drawAnalogGauge(5.62, 1.52, 1.02, pFrac * 120, 120, 'Güç', 'W', PALETTE.emerald, false);
+        lab.queueLabel('Işık enerjisi', sunX, 3.10, { color: '#9a4d04', plain: !lab.isDark });
+        lab.queueLabel('Fotovoltaik panel', panX, -0.60, { color: PALETTE.blue });
+        lab.queueLabel('Motor ve pervane', motX, 2.23, { color: PALETTE.emerald });
       } else if (sIdx === 1) {
         // SCENE 1: Lightning Flash vs Expanding Sonic Shockwave -> Observer Tower (Space & Time!)
         const stormX = -4.8;
@@ -1018,82 +1017,150 @@ export const GRADE9_HEAT_SCIENCE = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([4.8, 3.6, 6.2], [0, 0.8, 0]);
-
-      // Base laboratory bench slab
-      const benchMat = vp.track(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7, metalness: 0.15 }));
-      const bench = new THREE.Mesh(vp.track(new THREE.BoxGeometry(7.5, 0.18, 4.2)), benchMat);
-      bench.position.set(0, -0.09, 0);
-      vp.simRoot.add(bench);
-
-      // Conducting wall slab (scaled dynamically in update3D)
-      const wallMat = vp.track(new THREE.MeshStandardMaterial({
-        color: 0xf59e0b,
-        roughness: 0.45,
-        metalness: 0.15
-      }));
-      const wall = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1, 1, 1)), wallMat);
-      vp.simRoot.add(wall);
-
-      // Hot plate (left) and Cold plate (right)
-      const hotMat = vp.track(new THREE.MeshStandardMaterial({
-        color: 0xef4444,
-        emissive: 0xef4444,
-        emissiveIntensity: 0.4,
-        roughness: 0.35
-      }));
-      const coldMat = vp.track(new THREE.MeshStandardMaterial({
-        color: 0x3b82f6,
-        emissive: 0x2563eb,
-        emissiveIntensity: 0.25,
-        roughness: 0.35
-      }));
-      const hotPlate = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.18, 1, 1)), hotMat);
-      const coldPlate = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.18, 1, 1)), coldMat);
-      vp.simRoot.add(hotPlate, coldPlate);
-
-      // Animated heat flux arrows passing through/above the wall
-      const fluxArrows = [];
-      for (let i = 0; i < 4; i++) {
-        fluxArrows.push(vp.makeArrow3D(0xfbbf24, 0.032));
+      vp.setCamera([3.34, 3.27, 7.35], [0, 1.62, 0]);
+      addBench(vp, 6.65, 3.25, 0);
+      const root = vp.simRoot;
+      const aluminum = pbrMat(vp, 'steel');
+      const frame = pbrMat(vp, 'darkSteel');
+      const brass = pbrMat(vp, 'brass');
+      const box = (parent, mat, size, xyz) => {
+        const part = new THREE.Mesh(vp.track(new THREE.BoxGeometry(...size)), mat);
+        part.castShadow = true;
+        part.receiveShadow = true;
+        part.position.set(...xyz);
+        parent.add(part);
+        return part;
+      };
+      box(root, frame, [5.88, 0.10, 2.99], [0, 0.055, 0]);
+      for (const z of [-1.29, 1.29]) {
+        box(root, aluminum, [5.53, 0.048, 0.105], [0, 0.13, z]);
+        for (let i = -13; i <= 13; i++) {
+          box(root, frame, [0.011, 0.006, i % 5 === 0 ? 0.088 : 0.05], [i * 0.20, 0.156, z]);
+        }
       }
-
-      return { wall, wallMat, hotPlate, hotMat, coldPlate, coldMat, fluxArrows };
+      const faceMat = customMat(vp, { color: 0xffffff, roughness: 0.67 });
+      const heatColor = customMat(vp, { color: 0xc24c24, emissive: 0xf05a24, roughness: 0.40 });
+      const coldColor = customMat(vp, { color: 0x257b9b, emissive: 0x1583cb, roughness: 0.32 });
+      const textures = new Map();
+      for (const material of [
+        { value: 0.035, base: '#d8d3b0', feature: '#aaa385', style: 'foam' },
+        { value: 0.15, base: '#c39461', feature: '#8c6042', style: 'wood' },
+        { value: 0.72, base: '#b65b42', feature: '#e1b998', style: 'brick' },
+        { value: 1.05, base: '#8fbfc5', feature: '#d2e4e7', style: 'glass' },
+        { value: 1.70, base: '#8c969a', feature: '#b5bbba', style: 'concrete' },
+        { value: 50, base: '#a6b5bf', feature: '#d4e3e8', style: 'steel' }
+      ]) {
+        const tile = document.createElement('canvas');
+        tile.width = tile.height = 128;
+        const g = tile.getContext('2d');
+        g.fillStyle = material.base;
+        g.fillRect(0, 0, 128, 128);
+        g.fillStyle = material.feature;
+        if (material.style === 'brick') {
+          for (let row = 0; row <= 6; row++) {
+            g.fillRect(0, row * 22, 128, 2);
+            for (let x = row % 2 ? 16 : 0; x <= 128; x += 32) g.fillRect(x, row * 22, 2, 22);
+          }
+        } else if (material.style === 'concrete' || material.style === 'foam') {
+          for (let i = 0; i < 294; i++) {
+            const x = (i * 47 + i * i) % 127;
+            const y = (i * 73 + i * i * 2) % 127;
+            g.globalAlpha = i % 3 === 0 ? 0.72 : 0.35;
+            g.beginPath();
+            g.arc(x, y, material.style === 'foam' ? 1.4 : 0.93, 0, Math.PI * 2);
+            g.fill();
+          }
+        } else if (material.style === 'wood') {
+          g.strokeStyle = material.feature;
+          g.lineWidth = 0.9;
+          for (let y = 3; y < 128; y += 5) {
+            g.globalAlpha = 0.30 + 0.4 * Math.abs(Math.sin(y));
+            g.beginPath();
+            g.moveTo(0, y);
+            g.bezierCurveTo(43, y - 5, 74, y + 7, 128, y - 1);
+            g.stroke();
+          }
+        } else {
+          g.globalAlpha = 0.32;
+          for (let i = -128; i < 128; i += material.style === 'glass' ? 34 : 6) {
+            g.setTransform(1, material.style === 'glass' ? 0.42 : 0.07, 0, 1, 0, 0);
+            g.fillRect(0, i, 128, material.style === 'glass' ? 8 : 1);
+          }
+        }
+        const texture = vp.track(new THREE.CanvasTexture(tile));
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = 4;
+        textures.set(material.value, texture);
+      }
+      const sample = box(root, faceMat, [1, 1, 1], [0, 1, 0]);
+      const module = (plateMat, hot) => {
+        const group = new THREE.Group();
+        root.add(group);
+        const plate = box(group, plateMat, [0.14, 1, 1], [0, 0, 0]);
+        const housing = box(group, frame, [0.29, 1, 1], [hot ? -0.215 : 0.215, 0, 0]);
+        const topBrace = box(group, aluminum, [0.45, 0.062, 1], [0, 0.48, 0]);
+        const baseBrace = box(group, aluminum, [0.45, 0.062, 1], [0, -0.48, 0]);
+        const dial = box(group, brass, [0.074, 0.27, 0.32], [hot ? -0.25 : 0.25, 0.32, 0.5]);
+        const foot = box(group, frame, [0.57, 0.15, 0.58], [0, -0.5, 0]);
+        return { group, plate, housing, topBrace, baseBrace, dial, foot };
+      };
+      const hot = module(heatColor, true);
+      const cold = module(coldColor, false);
+      const fluxArrows = Array.from({ length: 4 }, () => vp.makeArrow3D(0xf59e0b, 0.034));
+      const display = addInstrumentDisplay(vp, root, [0, 3.54, -0.65], 3.33, 1.12);
+      return { sample, faceMat, heatColor, coldColor, hot, cold, fluxArrows, textures, display, material: null };
     },
     update3D(vp, ctx, state) {
-      if (!ctx || !ctx.wall) return;
-      const wThick = lerp(0.5, 2.6, (state.thickCm - 2) / 38);
-      const side = Math.sqrt(clamp(state.area, 0.5, 6.0)) * 1.15;
-      const cy = side * 0.5 + 0.02;
-
-      ctx.wall.scale.set(wThick, side, side);
-      ctx.wall.position.set(0, cy, 0);
-
-      // Material tint
-      if (state.kMat >= 20) ctx.wallMat.color.setHex(0x94a3b8);
-      else if (state.kMat <= 0.05) ctx.wallMat.color.setHex(0xfef3c7);
-      else if (state.kMat <= 0.2) ctx.wallMat.color.setHex(0xd97706);
-      else ctx.wallMat.color.setHex(0xc2410c);
-
-      ctx.hotPlate.scale.set(1, side + 0.06, side + 0.06);
-      ctx.hotPlate.position.set(-wThick * 0.5 - 0.11, cy, 0);
-      ctx.hotMat.emissiveIntensity = clamp((state.tHot - 10) / 90, 0.1, 0.85);
-
-      ctx.coldPlate.scale.set(1, side + 0.06, side + 0.06);
-      ctx.coldPlate.position.set(wThick * 0.5 + 0.11, cy, 0);
-
+      if (!ctx?.sample) return;
+      const depth = lerp(0.50, 2.55, (state.thickCm - 2) / 38);
+      const width = Math.sqrt(clamp(state.area, 0.5, 6.0)) * 1.035;
+      const centerY = width / 2 + 0.16;
+      ctx.sample.scale.set(depth, width, width);
+      ctx.sample.position.set(0, centerY, 0);
+      if (ctx.material !== state.kMat) {
+        ctx.faceMat.map = ctx.textures.get(state.kMat) || ctx.textures.get(0.72);
+        ctx.faceMat.needsUpdate = true;
+        ctx.material = state.kMat;
+      }
+      for (const [module, sign] of [[ctx.hot, -1], [ctx.cold, 1]]) {
+        const { group, plate, housing, topBrace, baseBrace, dial, foot } = module;
+        group.position.set(sign * (depth / 2 + 0.07), centerY, 0);
+        plate.scale.set(1, width + 0.065, width + 0.065);
+        housing.scale.set(1, width * 0.97, width * 0.97);
+        topBrace.scale.z = baseBrace.scale.z = width + 0.13;
+        topBrace.position.y = width / 2 + 0.014;
+        baseBrace.position.y = -width / 2;
+        foot.position.y = -centerY + 0.13;
+        dial.position.y = width * 0.31;
+        dial.position.z = width * 0.5 + 0.04;
+      }
+      ctx.heatColor.emissiveIntensity = clamp((state.tHot - 10) / 105, 0.08, 0.72);
+      ctx.coldColor.emissiveIntensity = clamp((20 - state.tCold) / 65, 0.08, 0.57);
       const dT = Math.max(0, state.tHot - state.tCold);
+      const power = state.kMat * state.area * dT / (state.thickCm / 100);
+      const canShow = vp.showVectors !== false && power > 0;
       const phase = state.fluxPhase || 0;
-      const arrowLen = dT > 0 ? clamp(0.45 + Math.log10(1 + (state.kMat * state.area * dT) / (state.thickCm / 100)) * 0.18, 0.4, 1.2) : 0;
-      ctx.fluxArrows.forEach((arr, i) => {
-        if (dT <= 0) {
-          arr.set([0, cy, 0], [0, 0, 0]);
-          return;
-        }
+      const scale = clamp(0.38 + Math.log10(1 + power) * 0.11, 0.38, 0.89);
+      ctx.fluxArrows.forEach((arrow, i) => {
         const u = (phase + i * 0.25) % 1;
-        const xPos = lerp(-wThick * 0.5 - 0.3, wThick * 0.5 + 0.3, u);
-        const zOff = (i % 2 === 0 ? -0.35 : 0.35) * side * 0.5;
-        arr.set([xPos, cy + side * 0.5 + 0.32, zOff], [arrowLen, 0, 0]);
+        const x = lerp(-depth / 2 - 0.42, depth / 2 + 0.34, u);
+        const length = Math.min(scale, depth / 2 + 0.54 - x);
+        arrow.set([x, centerY + width / 2 + 0.18, (i % 2 ? 1 : -1) * width * 0.31], [canShow ? length : 0, 0, 0]);
+      });
+      const temperatures = `${fmt(state.tHot, 0)} °C   →   ${fmt(state.tCold, 0)} °C`;
+      const values = `${fmt(state.thickCm, 0)} cm   ·   ${fmt(state.area, 1)} m²   ·   ${fmt(power, 1)} W`;
+      const material = this.controls.find(control => control.id === 'kMat').options.find(option => option.value === state.kMat);
+      ctx.display.paint(`${state.kMat}|${temperatures}|${values}`, g => {
+        g.textAlign = 'center';
+        g.fillStyle = '#b6d6ef';
+        g.font = '500 27px system-ui';
+        g.fillText(material?.label.replace(/ \(.*$/, '') || 'Malzeme kesiti', 256, 38);
+        g.fillStyle = '#fff4ec';
+        g.font = '600 37px system-ui';
+        g.fillText(temperatures, 256, 94);
+        g.fillStyle = '#a8dbed';
+        g.font = '500 29px system-ui';
+        g.fillText(values, 256, 145);
       });
     },
     render3D(vp, ctx, state) {

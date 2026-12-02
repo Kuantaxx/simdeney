@@ -217,6 +217,59 @@ export function gravityWavePhaseSpeed(frequency, depth) {
   return omega / ((low + high) / 2);
 }
 
+// Required force balance for circular motion in the bank's cross-section, per unit mass.
+export function bankedTurnBalance({ theta, r, v, muS }) {
+  const angle = deg2rad(theta);
+  const sine = Math.sin(angle);
+  const cosine = Math.cos(angle);
+  const centripetal = v ** 2 / r;
+  const normal = CONST.g * cosine + centripetal * sine;
+  const requiredFriction = centripetal * cosine - CONST.g * sine;
+  const frictionLimit = muS * normal;
+  const minSpeed = Math.sqrt(Math.max(0, CONST.g * r * (sine - muS * cosine) / (cosine + muS * sine)));
+  const upperDenominator = cosine - muS * sine;
+  const maxSpeed = upperDenominator > 0
+    ? Math.sqrt(CONST.g * r * (sine + muS * cosine) / upperDenominator)
+    : Infinity;
+  return {
+    angle, sine, cosine, centripetal, normal, minSpeed, maxSpeed,
+    idealSpeed: Math.sqrt(CONST.g * r * Math.tan(angle)),
+    friction: clamp(requiredFriction, -frictionLimit, frictionLimit),
+    slips: v < minSpeed - 0.005 || v > maxSpeed + 0.005
+  };
+}
+
+export function workbenchForces(state) {
+  const rad = deg2rad(state.theta);
+  const Fx = state.F * Math.cos(rad);
+  const Fy = state.F * Math.sin(rad);
+  const G = state.m * CONST.g;
+  const N = Math.max(0, G - Fy);
+  const muK = state.mu;
+  const muS = muK * 1.25;
+  const fr = solveDryFriction(Fx, N, muS, muK, state.v);
+  return { Fx, Fy, G, N, ...fr };
+}
+
+// Steady-state relative response of the studio's damped base-excitation model.
+export function baseExcitationResponse(baseAmplitude, frequency, naturalFrequency, isolated) {
+  const ratio = frequency / naturalFrequency;
+  const damping = isolated ? 0.34 : 0.08;
+  const baseGain = isolated ? 0.38 : 1;
+  const real = 1 - ratio * ratio;
+  const quadrature = 2 * damping * ratio;
+  return {
+    amplitude: baseAmplitude * baseGain * ratio * ratio / Math.hypot(real, quadrature),
+    phase: Math.atan2(quadrature, real)
+  };
+}
+
+export function barometerColumn({ altitude, fluidRho, tiltDeg }) {
+  const pressure = CONST.P_atm * Math.exp(-altitude / 8400);
+  const height = pressure / (fluidRho * CONST.g);
+  return { pressure, height, length: height / Math.cos(deg2rad(tiltDeg)) };
+}
+
 export function waterWaveRefraction({ f, h1, h2, theta1 }) {
   const v1 = gravityWavePhaseSpeed(f, h1);
   const v2 = gravityWavePhaseSpeed(f, h2);

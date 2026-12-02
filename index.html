@@ -11,9 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="vendor/katex.min.css" />
-  <link rel="stylesheet" href="css/studio.css?v=8.9.8" />
-  <link rel="stylesheet" href="css/sandbox.css?v=8.9.8" />
-  <link rel="stylesheet" href="css/sandbox_circuit.css?v=8.9.8" />
+  <link rel="stylesheet" href="css/studio.css?v=8.12.0" />
+  <link rel="stylesheet" href="css/sandbox.css?v=8.12.0" />
+  <link rel="stylesheet" href="css/sandbox_circuit.css?v=8.12.0" />
   <script>
     window.requestIdleCallback = window.requestIdleCallback || function(cb) {
       return setTimeout(function() {
@@ -101,7 +101,7 @@
             Görevler
           </button>
           <button type="button" id="btnSwitchToClassicHome" class="lab3d-view-switch-btn" title="Liste Görünümüne Geç">
-            Liste
+            Deney kataloğu
           </button>
         </div>
       </header>
@@ -140,7 +140,7 @@
               <kbd class="fiz-cine-kbd" aria-hidden="true">Esc</kbd>
             </button>
           </div>
-          <p id="fizCineText" class="fiz-cine-text" aria-live="polite">Merhaba, ben FİZ. Ekin ile birlikte 9–12. sınıf 110 fizik deneyinde yanındayız. Bugün hangi masadan başlayalım?</p>
+          <p id="fizCineText" class="fiz-cine-text" aria-live="polite">Merhaba, ben FİZ. Başlamak için bir sınıf seç veya laboratuvarı gez.</p>
           <div class="fiz-cine-actions">
             <button type="button" id="btnFizCineEnter" class="t-btn primary fiz-cine-primary">Laboratuvara geç</button>
             <span class="fiz-cine-sep" aria-hidden="true"></span>
@@ -194,17 +194,7 @@
       <section id="homeHeroSplit" class="home-hero-split" aria-label="Etkileşimli Fizik Stüdyosu">
         <div class="hero-copy">
           <span class="hero-kicker">2026–27 · 9–11. sınıf TYMM · 12. sınıf ek deneyleri</span>
-          <h1 class="hero-title">Etkileşimli deneylerle fiziği sahnede gör</h1>
-          <p class="hero-sub">Kuvvetten optiğe, elektrikten modern fiziğe kadar değişkenleri ayarla, hareketi ve canlı grafiği birlikte incele. 12. sınıfta bu yıl önceki MEB programı uygulanıyor.</p>
-          <div class="hero-actions">
-            <button type="button" id="btnHeroDailySim" class="t-btn primary hero-cta-primary">Günün deneyini aç</button>
-            <button type="button" id="btnHeroSandbox" class="t-btn hero-cta-secondary">Serbest laboratuvar</button>
-          </div>
-          <button type="button" id="btnHeroCompanion" class="hero-companion-strip" title="Ekin ve FİZ rehberini aç">
-            <span class="hero-comp-dot" aria-hidden="true"></span>
-            <span class="hero-comp-text"><strong>Ekin &amp; FİZ</strong> · Hangi deneyden başlayacağına birlikte karar ver</span>
-            <span class="hero-comp-arrow" aria-hidden="true">→</span>
-          </button>
+          <h1 class="hero-title">Bir değişkeni değiştir. Sonucu gözle.</h1>
         </div>
 
         <div class="hero-stage-card" aria-label="Canlı fizik önizlemesi">
@@ -214,7 +204,7 @@
               <button type="button" class="hero-mode-btn" data-hero-mode="prism" role="tab" aria-selected="false">Işık Prizması</button>
               <button type="button" class="hero-mode-btn" data-hero-mode="waves" role="tab" aria-selected="false">Dalga Girişimi</button>
             </div>
-            <button type="button" id="btnHeroOpenFull" class="hero-open-link">Tam ekranda aç →</button>
+            <button type="button" id="btnHeroOpenFull" class="hero-open-link">Deneyi aç</button>
           </div>
           <div class="hero-canvas-wrap">
             <canvas id="heroSimCanvas" aria-label="Canlı etkileşimli fizik önizlemesi"></canvas>
@@ -227,6 +217,18 @@
             </label>
             <div id="heroReadout" class="hero-readout" aria-live="off"></div>
           </div>
+        </div>
+        <div class="hero-links">
+          <p class="hero-sub">Bir ışını prizmadan geçir, dalgaları üst üste bindir veya hareketin grafiğini çıkar. Kendi ölçümlerini deney defterine kaydet.</p>
+          <div class="hero-actions">
+            <button type="button" id="btnHeroDailySim" class="t-btn primary hero-cta-primary">Günün deneyini aç</button>
+            <button type="button" id="btnHeroSandbox" class="t-btn hero-cta-secondary">Serbest laboratuvar</button>
+          </div>
+          <button type="button" id="btnHeroCompanion" class="hero-companion-strip" title="Ekin ve FİZ rehberini aç">
+            <span class="hero-comp-dot" aria-hidden="true"></span>
+            <span class="hero-comp-text"><strong>Ekin &amp; FİZ</strong> ile deney seç</span>
+            <span class="hero-comp-arrow" aria-hidden="true">→</span>
+          </button>
         </div>
       </section>
 
@@ -250,7 +252,7 @@
           </button>
           <button type="button" class="lab-wing-tab home-grade-btn" data-home-grade="all" role="tab" aria-selected="false">
             <span class="wing-grade">Tümü</span>
-            <span class="wing-topic">110 Etkileşimli Deney</span>
+            <span class="wing-topic" id="homeExperimentCount">Tüm deneyler</span>
           </button>
           <button type="button" class="lab-wing-tab home-grade-btn wing-plan" data-home-grade="plan" id="btnHomePlanTab" role="tab" aria-selected="false">
             <span class="wing-grade">Ders Planım <span id="homePlanCount" class="plan-pill-cnt">0</span></span>
@@ -531,11 +533,15 @@
 
       <section class="inspector-section" id="simGraphSection" aria-labelledby="simGraphHeading">
         <div class="graph-head-row">
-          <h2 class="section-title" id="simGraphHeading" tabindex="-1">Grafik</h2>
+          <h2 class="section-title" id="simGraphHeading" tabindex="-1">Canlı grafik</h2>
           <div class="graph-mode-seg" role="group" aria-label="Grafik Modu">
             <button type="button" class="gmode-btn active" data-gmode="model" aria-pressed="true">Model</button>
             <button type="button" class="gmode-btn" data-gmode="time" aria-pressed="false">Zaman (t)</button>
           </div>
+        </div>
+        <div id="simGraphEmpty" class="graph-empty" hidden>
+          <p>Ölçüm düğmesiyle bir değer kaydedip sonuçlarını tabloda karşılaştır.</p>
+          <button type="button" id="btnOpenMeasurementTable" class="t-btn">Veri tablosunu aç</button>
         </div>
         <div class="graph-frame">
           <canvas id="scopeCanvas" width="288" height="168" aria-label="Canlı Fizik Grafiği"></canvas>
@@ -567,7 +573,7 @@
       </button>
     <button type="button" id="btnOpenGraph" class="t-btn" aria-controls="simGraphSection">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 3 3 5-6"/></svg>
-      <span>Grafik</span>
+      <span id="graphButtonLabel">Grafik</span>
     </button>
     <button type="button" id="btnExportReport" class="t-btn" title="Deney Föyü ve Yazdırma Raporu">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -853,7 +859,7 @@
 
     if (location.protocol === 'file:') {
       const s = document.createElement('script');
-      s.src = 'vendor/app-bundle.js?v=8.9.8';
+      s.src = 'vendor/app-bundle.js?v=8.12.0';
       s.onerror = () => {
         showStartupNotice(
           'Uygulama paketi yüklenemedi. Finder’da Fizik-Stüdyo.command dosyasını çift tıklayarak yerel sunucuyla açabilirsiniz.',
@@ -862,7 +868,7 @@
       };
       document.body.appendChild(s);
     } else {
-      import('./src/core/app.js?v=8.9.8').catch((error) => {
+      import('./src/core/app.js?v=8.12.0').catch((error) => {
         console.error('Fizik Stüdyo başlatılamadı', error);
         showStartupNotice('Uygulama dosyaları yüklenemedi. Sayfayı yeniden yükleyin.', 'Yeniden yükle', location.href);
       });

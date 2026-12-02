@@ -3,7 +3,7 @@
  * Simülasyonlar: FİZ.10.3.3, FİZ.10.3.4-lamba, FİZ.10.3-joule
  */
 import { CONST, clamp, fmt } from '../../core/math.js';
-import { PALETTE } from '../../core/canvas2d.js';
+import { PALETTE, drawRichText } from '../../core/canvas2d.js';
 
 /** Helper: linear interpolation between two 6-digit hex colors */
 function lerpHex(hexA, hexB, t) {
@@ -34,8 +34,84 @@ function drawWire(lab, pts, color = null, width = 3) {
   ctx.restore();
 }
 
+function drawConstrictedPipe(lab, left, right, top, bottom, resistance, phase, flowing, color) {
+  const { ctx, scale } = lab;
+  const a = lab.toScreen(left, top);
+  const b = lab.toScreen(right, bottom);
+  const center = (a.x + b.x) / 2;
+  const bore = scale * 0.255;
+  const throat = bore * (0.75 - 0.48 * (resistance - 2) / 10);
+  const corner = scale * 0.30;
+  const taper = scale * 1.23;
+  const neck = scale * 0.38;
+
+  function outline(half, waist) {
+    // Both surfaces follow the same path, so the pipe wall and the visible bore narrow together.
+    for (const side of [-1, 1]) {
+      const leftEdge = a.x + side * half;
+      const rightEdge = b.x - side * half;
+      const topEdge = a.y + side * half;
+      const bottomEdge = b.y - side * half;
+      const narrowEdge = a.y + side * waist;
+      ctx.moveTo(a.x + corner, topEdge);
+      ctx.lineTo(center - taper, topEdge);
+      ctx.bezierCurveTo(center - taper * 0.70, topEdge, center - neck * 1.45, narrowEdge, center - neck, narrowEdge);
+      ctx.lineTo(center + neck, narrowEdge);
+      ctx.bezierCurveTo(center + neck * 1.45, narrowEdge, center + taper * 0.70, topEdge, center + taper, topEdge);
+      ctx.lineTo(b.x - corner, topEdge);
+      ctx.quadraticCurveTo(rightEdge, topEdge, rightEdge, a.y + corner);
+      ctx.lineTo(rightEdge, b.y - corner);
+      ctx.quadraticCurveTo(rightEdge, bottomEdge, b.x - corner, bottomEdge);
+      ctx.lineTo(a.x + corner, bottomEdge);
+      ctx.quadraticCurveTo(leftEdge, bottomEdge, leftEdge, b.y - corner);
+      ctx.lineTo(leftEdge, a.y + corner);
+      ctx.quadraticCurveTo(leftEdge, topEdge, a.x + corner, topEdge);
+      ctx.closePath();
+    }
+  }
+
+  ctx.save();
+  const wall = Math.max(1.2, scale * 0.05);
+  ctx.beginPath();
+  outline(bore + wall, throat + wall);
+  ctx.fillStyle = lab.isDark ? '#a5c6d3' : '#284b5d';
+  ctx.fill('evenodd');
+
+  ctx.beginPath();
+  outline(bore, throat);
+  ctx.clip('evenodd');
+  ctx.fillStyle = lab.isDark ? '#165675' : '#8dd2ee';
+  ctx.fillRect(a.x - bore, a.y - bore, b.x - a.x + bore * 2, b.y - a.y + bore * 2);
+  const sheen = ctx.createLinearGradient(0, a.y - bore, 0, a.y + bore);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.64)');
+  sheen.addColorStop(0.55, 'rgba(255,255,255,0.10)');
+  sheen.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(a.x, a.y - bore, b.x - a.x, bore * 2);
+  if (flowing) {
+    const centerWorld = (left + right) / 2;
+    const taperWorld = taper / scale;
+    const neckWorld = neck / scale;
+    const topSections = Array.from({ length: 17 }, (_, i) => [
+      centerWorld + taperWorld * (i / 8 - 1), top
+    ]);
+    const loop = [[left, bottom], [left, top], ...topSections, [right, top], [right, bottom], [left, bottom]];
+    const areaRatio = (x, y) => {
+      if (y !== top) return 1;
+      const t = clamp((Math.abs(x - centerWorld) - neckWorld) / (taperWorld - neckWorld), 0, 1);
+      const radiusRatio = throat / bore + (1 - throat / bore) * t * t * (3 - 2 * t);
+      return radiusRatio ** 2;
+    };
+    // The same volume per second passes every cross-section. Markers traverse the narrow bore faster.
+    drawCurrentDots(lab, loop, phase, 0.52, color, clamp(throat * 0.64, 0.8, 2.8), areaRatio);
+  }
+  ctx.restore();
+
+  return { x: center, y: a.y, halfWidth: throat + wall };
+}
+
 /** Helper: draw glowing current carrier dots moving smoothly along a polyline */
-function drawCurrentDots(lab, pts, phase, spacingWorld = 0.85, color = PALETTE.amber, radius = 3.8) {
+function drawCurrentDots(lab, pts, phase, spacingWorld = 0.85, color = PALETTE.amber, radius = 3.8, travelWeightAt = null) {
   const ctx = lab.ctx;
   // Compute segment lengths
   const segs = [];
@@ -43,7 +119,8 @@ function drawCurrentDots(lab, pts, phase, spacingWorld = 0.85, color = PALETTE.a
   for (let i = 0; i < pts.length - 1; i++) {
     const [x1, y1] = pts[i];
     const [x2, y2] = pts[i + 1];
-    const len = Math.hypot(x2 - x1, y2 - y1);
+    const distance = Math.hypot(x2 - x1, y2 - y1);
+    const len = travelWeightAt ? distance * travelWeightAt((x1 + x2) / 2, (y1 + y2) / 2) : distance;
     if (len > 1e-4) {
       segs.push({ x1, y1, x2, y2, len, start: totalLen });
       totalLen += len;
@@ -332,10 +409,10 @@ export const GRADE10_ELECTRICITY = [
       'Pompanın basınç farkı, pilin potansiyel farkı oluşturduğunu açıklayın. İki sistemde taşınan niceliklerin ve ölçüm birimlerinin farkını yazın.'
     ],
     misconception: 'Dirençten sonra akımın azaldığı düşünülür. Kararlı, dallanmayan devrede her kesitte aynı akım vardır.',
-    boundary: 'Tesisat doğrusal hidrolik dirençli bir örnekle temsil edilir. Debi ile akımın sayısal ölçekleri karşılaştırma için seçilmiştir.',
+    boundary: 'Tesisat doğrusal hidrolik dirençle modellenir. Boru çapı şematiktir. Debi ile akımın sayısal ölçekleri karşılaştırma için seçilmiştir.',
     controls: [
-      { id: 'drive', label: 'Basınç ve potansiyel farkı ayarı', min: 0, max: 12, step: 1, default: 6 },
-      { id: 'resistance', label: 'Akış ve devre direnci ayarı', min: 2, max: 12, step: 1, default: 4 }
+      { id: 'drive', label: 'Basınç ve potansiyel farkı', shortLabel: 'Fark', min: 0, max: 12, step: 1, default: 6 },
+      { id: 'resistance', label: 'Akış ve devre direnci', shortLabel: 'Direnç', min: 2, max: 12, step: 1, default: 4 }
     ],
     probe: {
       question: 'Kapalı su tesisatında elektriksel potansiyel farka hangi nicelik karşılık gelir?',
@@ -354,7 +431,7 @@ export const GRADE10_ELECTRICITY = [
       const water = lab.isDark ? '#67e8f9' : '#075985';
       const electric = lab.isDark ? '#fcd34d' : '#92400e';
       const flow = st.drive / st.resistance;
-      const plateW = 6.15;
+      const plateW = 6.30;
       const analogies = [
         { hydraulic: true, title: 'Su tesisatı', color: water, symbol: 'Δp', unit: 'kPa', flowUnit: 'L/s' },
         { hydraulic: false, title: 'Elektrik devresi', color: electric, symbol: 'ΔV', unit: 'V', flowUnit: 'A' }
@@ -365,18 +442,24 @@ export const GRADE10_ELECTRICITY = [
         const y = stacked ? (1 - index * 2) * 2.3 : 0;
         const left = x - 2.1;
         const right = x + 2.1;
-        const top = y + 0.8;
-        const bottom = y - 0.95;
+        const top = y + 0.68;
+        const bottom = y - 0.92;
         lab.drawCircuitPanel(x - plateW / 2, y + 2.05, x + plateW / 2, y - 2.03);
         const loop = [[left, bottom], [left, top], [right, top], [right, bottom], [left, bottom]];
-        const wireWidth = hydraulic ? clamp(lab.scale * 0.19, 5, 10) : 3.5;
-        drawWire(lab, loop, colors.metal, wireWidth + 4);
-        drawWire(lab, loop, hydraulic ? '#7dd3fc' : '#252d36', wireWidth);
-        if (flow > 0) drawCurrentDots(lab, loop, st.phase, 0.68, color, 2.3);
 
         if (hydraulic) {
+          const throat = drawConstrictedPipe(lab, left, right, top, bottom, st.resistance, st.phase, flow > 0, water);
+          const guide = lab.toScreen(x, y + 0.98);
+          ctx.save();
+          ctx.strokeStyle = water;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(throat.x, guide.y);
+          ctx.lineTo(throat.x, throat.y - throat.halfWidth - 2);
+          if (lab.showLabels && guide.y < throat.y - throat.halfWidth - 2) ctx.stroke();
+          ctx.restore();
           const pumpRadius = Math.max(10, lab.scale * 0.34);
-          const p = lab.toScreen(left, y - 0.05);
+          const p = lab.toScreen(left, y - 0.12);
           ctx.save();
           const casing = ctx.createLinearGradient(p.x - pumpRadius, p.y - pumpRadius, p.x + pumpRadius, p.y + pumpRadius);
           casing.addColorStop(0, '#94a3b8');
@@ -402,31 +485,21 @@ export const GRADE10_ELECTRICITY = [
           }
           ctx.restore();
 
-          const valve = lab.toScreen(x, top);
-          const halfValve = clamp(lab.scale * 0.3, 8, 17);
-          const opening = clamp(5 - (st.resistance - 2) * 0.36, 1.4, 5);
-          ctx.save();
-          ctx.fillStyle = '#b58a4c';
-          ctx.strokeStyle = '#614516';
-          ctx.lineWidth = 1.25;
-          ctx.beginPath();
-          ctx.roundRect(valve.x - halfValve, valve.y - 6, halfValve * 2, 12, 3);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = '#88dcff';
-          ctx.fillRect(valve.x - halfValve + 2, valve.y - opening / 2, halfValve * 2 - 4, opening);
-          ctx.restore();
         } else {
-          drawBatteryV(lab, left, y - 0.05, '', null);
+          drawWire(lab, loop, colors.metal, 6);
+          drawWire(lab, loop, '#252d36', 3.5);
+          if (flow > 0) drawCurrentDots(lab, loop, st.phase, 0.68, color, 2.3);
+          drawBatteryV(lab, left, y - 0.12, '', null);
           drawResistorH(lab, x, top, 1.7, 0, '', st.resistance);
+          lab.drawCircuitTerminal(right, top, color);
+          lab.drawCircuitTerminal(right, bottom, color);
         }
-        lab.drawCircuitTerminal(right, top, color);
-        lab.drawCircuitTerminal(right, bottom, color);
-        lab.queueLabel(title, x, y + 1.56, { color: colors.text, bold: true, size: 14 });
-        lab.queueLabel(hydraulic ? 'Daralan boru' : `Direnç ${st.resistance} Ω`, x, y + 0.22, { color });
-        lab.queueLabel(hydraulic ? 'Pompa' : 'Üreteç', left + 0.65, y - 0.32, { color: colors.textMuted });
-        lab.queueLabel(`${symbol} ${fmt(st.drive, 0)} ${unit}`, x - 1.1, y - 1.5, { color, bold: true });
-        lab.queueLabel(`${fmt(flow)} ${flowUnit}`, x + 1.25, y - 1.5, { color, bold: true });
+        lab.queueLabel(title, x, y + 1.66, { color: colors.text, plain: true, bold: true, size: 15 });
+        const component = hydraulic ? 'Daralan kesit' : `Direnç ${st.resistance} Ω`;
+        lab.queueLabel(component, x, y + 1.15, { color, plain: true });
+        lab.queueLabel(hydraulic ? 'Pompa' : 'Üreteç', left + 0.9, y - 0.12, { color: colors.textMuted, plain: true });
+        lab.queueLabel(`${symbol} ${fmt(st.drive, 0)} ${unit}`, x - 1.38, y - 1.51, { color, bold: true });
+        lab.queueLabel(`${hydraulic ? 'Debi' : 'Akım'} ${fmt(flow)} ${flowUnit}`, x + 1.30, y - 1.51, { color, bold: true });
       }
     },
     measure(st) {
@@ -599,40 +672,17 @@ export const GRADE10_ELECTRICITY = [
       state.qTotal += I * dt;
     },
     render2D(lab, state) {
-      lab.setView(0, 0.35, 13.8);
+      lab.setView(0, -0.37, 13.8, '', 10.5);
+      const compact = lab.width - lab.insets.left - lab.insets.right < 530;
       const ctx = lab.ctx;
       const c = lab.colors;
       const I = state.V / state.R;
       const P = state.V * I;
 
       // Laboratory workbench & insulated acrylic circuit breadboard chassis
-      lab.drawLabBench(-3.25, -6.8, 6.8, { thickness: 0.38, ticks: false });
+      lab.drawLabBench(-3.1, -6.4, 6.4, { thickness: 0.30, ticks: false, material: 'steel' });
 
-      const bTL = lab.toScreen(-5.6, 2.75);
-      const bBR = lab.toScreen(5.6, -3.15);
-      ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
-      ctx.shadowBlur = 12;
-      ctx.shadowOffsetY = 4;
-      const boardG = ctx.createLinearGradient(bTL.x, bTL.y, bTL.x, bBR.y);
-      boardG.addColorStop(0, lab.isDark ? '#1e293b' : '#f1f5f9');
-      boardG.addColorStop(1, lab.isDark ? '#0f172a' : '#e2e8f0');
-      ctx.fillStyle = boardG;
-      lab._roundRect(ctx, bTL.x, bTL.y, bBR.x - bTL.x, bBR.y - bTL.y, 12);
-      ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.strokeStyle = lab.isDark ? 'rgba(148, 163, 184, 0.32)' : 'rgba(71, 85, 105, 0.32)';
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-
-      // Corner brass mounting screws on circuit board
-      for (const [sx, sy] of [[-5.25, 2.42], [5.25, 2.42], [-5.25, -2.82], [5.25, -2.82]]) {
-        const ps = lab.toScreen(sx, sy);
-        ctx.fillStyle = '#d97706';
-        ctx.beginPath(); ctx.arc(ps.x, ps.y, 3.6, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 0.9; ctx.stroke();
-      }
-      ctx.restore();
+      lab.drawCircuitPanel(-5.6, compact ? 4.34 : 4.18, 5.6, -3.1);
 
       // Main rectangular closed loop (conventional current clockwise: battery + top-left -> resistor top -> ammeter right -> switch bottom -> battery -)
       const loopPts = [
@@ -655,7 +705,7 @@ export const GRADE10_ELECTRICITY = [
       drawWire(lab, vLeads, PALETTE.blue, 2.4);
 
       // Animated current dots along main loop
-      drawCurrentDots(lab, loopPts, state.phase, 0.85, PALETTE.amber, 3.8);
+      drawCurrentDots(lab, loopPts, state.phase, 0.85, PALETTE.amber, compact ? 2.2 : 3.8);
 
       // Brass binding-post junction nodes for voltmeter & circuit corners
       ctx.save();
@@ -683,28 +733,19 @@ export const GRADE10_ELECTRICITY = [
         ctx.beginPath(); ctx.arc(sx, swL.y, 4.2, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Live Digital Ohm's Law Readout Console centered inside circuit loop (y = -0.25)
-      const pHud = lab.toScreen(0, -0.22);
-      ctx.fillStyle = lab.isDark ? '#090d16' : '#0f172a';
-      ctx.strokeStyle = PALETTE.amber;
-      ctx.lineWidth = 1.6;
-      lab._roundRect(ctx, pHud.x - 104, pHud.y - 34, 208, 68, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 9.5px "Inter", system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('OHM YASASI  •  V = I · R', pHud.x, pHud.y - 20);
-
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = '700 13.5px "JetBrains Mono", monospace';
-      ctx.fillText(`${fmt(state.V, 1)} V = ${fmt(I, 2)} A × ${state.R} Ω`, pHud.x, pHud.y + 2);
-
-      ctx.fillStyle = '#34d399';
-      ctx.font = '600 10px "JetBrains Mono", monospace';
-      ctx.fillText(`Güç P = ${fmt(P, 1)} W   |   q = ${fmt(state.qTotal, 1)} C`, pHud.x, pHud.y + 21);
+      // Keep measurement readouts outside the conductor paths.
+      ctx.restore();
+      lab.drawCircuitPanel(-5.6, -3.5, 5.6, compact ? -5.05 : -4.72);
+      const left = lab.toScreen(-5.25, -3.5);
+      const right = lab.toScreen(5.25, -3.5);
+      const line = offset => lab.toScreen(0, -3.5 - offset).y;
+      ctx.save();
+      ctx.fillStyle = lab.isDark ? '#dcebef' : '#163b47';
+      const law = `${fmt(state.V, 1)} V = ${fmt(I, 2)} A × ${state.R} Ω`;
+      const energy = `Güç ${fmt(P, 1)} W · Yük ${fmt(state.qTotal, 1)} C`;
+      drawRichText(ctx, law, left.x, line(compact ? 0.45 : 0.62), 12, '700', 'left');
+      ctx.fillStyle = c.textMuted;
+      drawRichText(ctx, energy, compact ? left.x : right.x, line(compact ? 1.12 : 0.62), 11, '600', compact ? 'left' : 'right');
       ctx.restore();
 
       // Components
@@ -828,38 +869,16 @@ export const GRADE10_ELECTRICITY = [
       state.ph2 += I2 * 0.75 * dt;
     },
     render2D(lab, state) {
-      lab.setView(0, 0.15, 13.8);
+      lab.setView(0, -0.43, 13.8, '', 9.5);
+      const compact = lab.width - lab.insets.left - lab.insets.right < 530;
       const ctx = lab.ctx;
       const c = lab.colors;
       const isPar = state.conn === 'parallel';
 
       // Laboratory workbench & insulated test circuit board chassis
-      lab.drawLabBench(-3.2, -6.8, 6.8, { thickness: 0.36, ticks: false });
+      lab.drawLabBench(-3.14, -6.3, 6.3, { thickness: 0.27, ticks: false, material: 'steel' });
 
-      const bTL = lab.toScreen(-6.0, 3.55);
-      const bBR = lab.toScreen(5.8, -3.10);
-      ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.26)';
-      ctx.shadowBlur = 12;
-      ctx.shadowOffsetY = 4;
-      const boardG = ctx.createLinearGradient(bTL.x, bTL.y, bTL.x, bBR.y);
-      boardG.addColorStop(0, lab.isDark ? '#1e293b' : '#f1f5f9');
-      boardG.addColorStop(1, lab.isDark ? '#0f172a' : '#e2e8f0');
-      ctx.fillStyle = boardG;
-      lab._roundRect(ctx, bTL.x, bTL.y, bBR.x - bTL.x, bBR.y - bTL.y, 12);
-      ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.strokeStyle = lab.isDark ? 'rgba(148, 163, 184, 0.30)' : 'rgba(71, 85, 105, 0.30)';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      // Corner brass mounting rivets
-      for (const [sx, sy] of [[-5.65, 3.22], [5.45, 3.22], [-5.65, -2.78], [5.45, -2.78]]) {
-        const ps = lab.toScreen(sx, sy);
-        ctx.fillStyle = '#d97706';
-        ctx.beginPath(); ctx.arc(ps.x, ps.y, 3.4, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
+      lab.drawCircuitPanel(-6.0, 3.8, 5.8, -3.14);
 
       let P1 = 0, P2 = 0, V1 = 0, V2 = 0, I1 = 0, I2 = 0, Req = 0;
 
@@ -889,8 +908,8 @@ export const GRADE10_ELECTRICITY = [
         drawLamp(lab, 1.8, 1.85, P2, 32, 'L_2');
         lab.drawAnalogGauge(4.5, 0, 0.74, I1, 12, 'A', 'A', PALETTE.emerald, false);
 
-        lab.queueLabel(`V₁=${fmt(V1, 1)}V • P₁=${fmt(P1, 1)}W`, -1.6, 0.92, { color: PALETTE.cyan });
-        lab.queueLabel(`V₂=${fmt(V2, 1)}V • P₂=${fmt(P2, 1)}W`, 1.8, 0.92, { color: PALETTE.emerald });
+        if (!compact) lab.queueLabel(`V₁=${fmt(V1, 1)}V • P₁=${fmt(P1, 1)}W`, -1.6, 0.92, { color: PALETTE.cyan });
+        if (!compact) lab.queueLabel(`V₂=${fmt(V2, 1)}V • P₂=${fmt(P2, 1)}W`, 1.8, 0.92, { color: PALETTE.emerald });
       } else {
         // PARALLEL CIRCUIT — Branch wires terminate cleanly at socket terminals
         Req = (state.R1 * state.R2) / (state.R1 + state.R2);
@@ -938,37 +957,32 @@ export const GRADE10_ELECTRICITY = [
         drawLamp(lab, 1.15, -0.25, P2, 40, 'L_2');
         lab.drawAnalogGauge(-1.5, -2.05, 0.72, Imain, 24, 'A', 'A', PALETTE.amber, false);
 
-        lab.queueLabel(`I₁=${fmt(I1, 2)}A • P₁=${fmt(P1, 1)}W`, 1.15, 1.25, { color: PALETTE.cyan });
-        lab.queueLabel(`I₂=${fmt(I2, 2)}A • P₂=${fmt(P2, 1)}W`, 1.15, -1.05, { color: PALETTE.emerald });
+        if (!compact) lab.queueLabel(`I₁=${fmt(I1, 2)}A • P₁=${fmt(P1, 1)}W`, 1.15, 1.25, { color: PALETTE.cyan });
+        if (!compact) lab.queueLabel(`I₂=${fmt(I2, 2)}A • P₂=${fmt(P2, 1)}W`, 1.15, -1.05, { color: PALETTE.emerald });
       }
 
-      // Compact Brightness / Power Comparison Strip inside bottom of board
-      const pComp = lab.toScreen(isPar ? 1.8 : -0.05, isPar ? -2.62 : -0.78);
-      const maxP = Math.max(10, P1, P2);
+      lab.drawCircuitPanel(-6, -3.45, 5.8, -4.9);
+      const maxP = Math.max(P1, P2, 0.1);
+      const lamps = [
+        [P1, I1, V1, lab.isDark ? '#61cce1' : '#1b7889'],
+        [P2, I2, V2, lab.isDark ? '#6ad3a7' : '#23724e']
+      ];
       ctx.save();
-      ctx.fillStyle = lab.isDark ? '#090d16' : '#0f172a';
-      ctx.strokeStyle = c.pillBorder;
-      ctx.lineWidth = 1.3;
-      lab._roundRect(ctx, pComp.x - 102, pComp.y - 22, 204, 44, 7);
-      ctx.fill();
-      ctx.stroke();
-
-      const drawPBar = (yOff, lbl, val, col) => {
-        ctx.fillStyle = col;
-        ctx.font = '700 9.5px "JetBrains Mono", monospace';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(lbl, pComp.x - 94, pComp.y + yOff);
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.20)';
-        ctx.fillRect(pComp.x - 66, pComp.y + yOff - 4, 110, 8);
-        ctx.fillStyle = col;
-        ctx.fillRect(pComp.x - 66, pComp.y + yOff - 4, clamp(val / maxP, 0, 1) * 110, 8);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.textAlign = 'right';
-        ctx.fillText(`${fmt(val, 1)}W`, pComp.x + 94, pComp.y + yOff);
-      };
-      drawPBar(-9, 'L₁', P1, PALETTE.cyan);
-      drawPBar(9, 'L₂', P2, PALETTE.emerald);
+      for (const [index, [power, current, voltage, color]] of lamps.entries()) {
+        const left = lab.toScreen(-5.6 + index * 5.75, -3.45);
+        const right = lab.toScreen(-0.45 + index * 5.75, -3.45);
+        const w = right.x - left.x;
+        const infoY = lab.toScreen(0, -3.98).y;
+        const barY = lab.toScreen(0, -4.47).y;
+        ctx.fillStyle = c.text;
+        const secondary = isPar ? `${fmt(current, 2)} A` : `${fmt(voltage, 1)} V`;
+        drawRichText(ctx, `L_${index + 1} · ${fmt(power, 1)} W`, left.x, infoY, 10.5, '700', 'left');
+        if (!compact) drawRichText(ctx, secondary, right.x, infoY, 10, '600', 'right');
+        ctx.fillStyle = lab.isDark ? '#35505b' : '#cddfe2';
+        ctx.fillRect(left.x, barY, w, 5);
+        ctx.fillStyle = color;
+        ctx.fillRect(left.x, barY, w * power / maxP, 5);
+      }
       ctx.restore();
 
       // Direct drag/scrub handles on bulbs L1 and L2 to adjust R1 and R2 directly on canvas
@@ -977,12 +991,12 @@ export const GRADE10_ELECTRICITY = [
       lab.registerScrubHandle('bulb_r1', l1Pos.x, l1Pos.y, (dx) => {
         state.R1 = clamp(Math.round(state.R1 + dx * 0.08), 2, 24);
         if (state.syncUI) state.syncUI();
-      }, { radius: 24, color: PALETTE.cyan, hint: `L₁: ${state.R1}Ω` });
+      }, { radius: compact ? 13 : 24, color: PALETTE.cyan, hint: `L₁: ${state.R1}Ω` });
 
       lab.registerScrubHandle('bulb_r2', l2Pos.x, l2Pos.y, (dx) => {
         state.R2 = clamp(Math.round(state.R2 + dx * 0.08), 2, 24);
         if (state.syncUI) state.syncUI();
-      }, { radius: 24, color: PALETTE.emerald, hint: `L₂: ${state.R2}Ω` });
+      }, { radius: compact ? 13 : 24, color: PALETTE.emerald, hint: `L₂: ${state.R2}Ω` });
     },
     measure(state) {
       const isPar = state.conn === 'parallel';

@@ -622,11 +622,26 @@ console.log('✓ Planck and Wien, photoelectric collection, LED, superconducting
   byCode.get('FİZ.12.3.2').update3D(null, waveRig, wave);
   near(waveRig.buoy.position.y, 0.52 + 0.18);
 
-  const youngRig = { beam: mesh(), screen: mesh(), fringes: Array.from({ length: 3 }, mesh) };
+  let youngProfile;
+  const youngRig = {
+    beam: mesh(),
+    screen: mesh(),
+    screenPost: mesh(),
+    jaws: Array.from({ length: 3 }, mesh),
+    fringePlate: { paint(_key, profile) { youngProfile = profile; } },
+    readout: { sprite: mesh(), paint() {} }
+  };
   for (const d of [0.14, 0.24, 0.48]) {
     const { sim, st, m } = runExperiment('FİZ.12.3.3', { d, L: 1.6, lambda: 530 });
     sim.update3D(null, youngRig, st);
-    near(youngRig.fringes[2].position.z - youngRig.fringes[1].position.z, 0.06 * m.plot.point.x);
+    near(youngProfile.markerMm, m.plot.point.x);
+    near(youngProfile.intensityAt(youngProfile.markerMm), 1);
+    const dark = 1000 * st.L * Math.tan(Math.asin(st.lambda * 1e-6 / (2 * d)));
+    near(youngProfile.intensityAt(dark), 0);
+    near(youngRig.screen.position.x, youngRig.screenPost.position.x);
+    const [left, center, right] = youngRig.jaws;
+    assert.ok(left.position.z + left.scale.z / 2 < center.position.z - center.scale.z / 2);
+    assert.ok(right.position.z - right.scale.z / 2 > center.position.z + center.scale.z / 2);
   }
 
   const conductionRig = {

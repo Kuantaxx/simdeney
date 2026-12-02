@@ -45,9 +45,9 @@ const THEME_CONFIGS = {
     rimColor: 0xfde68a, rimInt: 0.48, exposure: 1.05
   },
   'okul-lab': {
-    bg: 0xf4efe4, fog: 0xf4efe4, floorTint: 0xede5d4, rimTint: 0x0f766e,
-    gridMajor: 0x0f766e, gridMinor: 0xa89f8d, gridOpacity: 0.22,
-    hemiSky: 0xfffdf7, hemiGround: 0xd6cfc0, hemiInt: 1.0,
+    bg: 0xe9f1ef, fog: 0xe9f1ef, floorTint: 0xdce9e7, rimTint: 0x4a8785,
+    gridMajor: 0x4f8183, gridMinor: 0x9bb7b7, gridOpacity: 0.16,
+    hemiSky: 0xf5fdfc, hemiGround: 0xc5d3d3, hemiInt: 1.0,
     keyColor: 0xffffff, keyInt: 1.82, fillColor: 0xe6f4f1, fillInt: 0.78,
     rimColor: 0xfde68a, rimInt: 0.45, exposure: 1.05
   },

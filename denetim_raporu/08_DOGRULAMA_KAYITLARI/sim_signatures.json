@@ -1,0 +1,9574 @@
+[
+  {
+    "simId": "SIM_001",
+    "code": "FİZ.9.1.1",
+    "title": "Fizik Biliminin Doğası",
+    "grade": 9,
+    "theme": "Fizik Bilimi ve Kariyer Keşfi",
+    "controls": [
+      {
+        "id": "sceneIdx",
+        "label": "Olay Sahnesi",
+        "default": 0,
+        "type": "select"
+      },
+      {
+        "id": "intensity",
+        "label": "Kaynak Şiddeti",
+        "unit": "%",
+        "min": 20,
+        "max": 100,
+        "default": 75
+      },
+      {
+        "id": "distance",
+        "label": "Gözlem Uzaklığı",
+        "unit": "km",
+        "min": 1,
+        "max": 6,
+        "default": 3
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Üretilen Güç",
+        "value": "90.0",
+        "unit": "W"
+      },
+      {
+        "label": "Türbin Devri",
+        "value": "110",
+        "unit": "dev/dk"
+      },
+      {
+        "label": "Giriş Şiddeti",
+        "value": "75",
+        "unit": "%"
+      },
+      {
+        "label": "Etkileşim",
+        "value": "Işık → Hareket",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Şiddet (%)",
+      "Güç (W)",
+      "Devir (dev/dk)"
+    ],
+    "row": [
+      "75",
+      "90.0",
+      "110"
+    ],
+    "plot": {
+      "xLabel": "Işık Şiddeti (%)",
+      "yLabel": "Güç (W)",
+      "point": {
+        "x": 75,
+        "y": 90
+      }
+    }
+  },
+  {
+    "simId": "SIM_002",
+    "code": "FİZ.9.1.2",
+    "title": "Fiziğin Alt Dalları",
+    "grade": 9,
+    "theme": "Fizik Bilimi ve Kariyer Keşfi",
+    "controls": [
+      {
+        "id": "branch",
+        "label": "Teknolojik Cihaz",
+        "default": 2,
+        "type": "select"
+      },
+      {
+        "id": "powerPct",
+        "label": "Çalışma Gücü",
+        "unit": "%",
+        "min": 15,
+        "max": 100,
+        "default": 65
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Fizik Alt Dalı",
+        "value": "Elektromanyetizma",
+        "unit": ""
+      },
+      {
+        "label": "Tren Hızı",
+        "value": "432.0",
+        "unit": "km/sa"
+      },
+      {
+        "label": "İnceleme Alanı",
+        "value": "Manyetik Kaldırma ve Akım",
+        "unit": ""
+      },
+      {
+        "label": "Çalışma Gücü",
+        "value": "65",
+        "unit": "%"
+      }
+    ],
+    "headers": [
+      "Alt Dal",
+      "Cihaz",
+      "Güç (%)",
+      "Tren Hızı (km/sa)"
+    ],
+    "row": [
+      "Elektromanyetizma",
+      "Manyetik Tren",
+      "65",
+      "432.0"
+    ],
+    "plot": {
+      "xLabel": "Çalışma Gücü (%)",
+      "yLabel": "Tren Hızı (km/sa)",
+      "point": {
+        "x": 65,
+        "y": 432
+      }
+    }
+  },
+  {
+    "simId": "SIM_003",
+    "code": "FİZ.9.1.3",
+    "title": "Bilime Yön Verenler",
+    "grade": 9,
+    "theme": "Fizik Bilimi ve Kariyer Keşfi",
+    "controls": [
+      {
+        "id": "scientist",
+        "label": "Bilim İnsanı",
+        "default": 0,
+        "type": "select"
+      },
+      {
+        "id": "angleDeg",
+        "label": "Eğim / Prizma Açısı",
+        "unit": "°",
+        "min": 10,
+        "max": 55,
+        "default": 25
+      },
+      {
+        "id": "driveLevel",
+        "label": "Akış / Işık Şiddeti",
+        "unit": "%",
+        "min": 20,
+        "max": 100,
+        "default": 70
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Bilim İnsanı",
+        "value": "Galileo",
+        "unit": ""
+      },
+      {
+        "label": "Rampa İvmesi",
+        "value": "2.96",
+        "unit": "m/s²"
+      },
+      {
+        "label": "Eğim Açısı",
+        "value": "25",
+        "unit": "°"
+      },
+      {
+        "label": "Yöntem",
+        "value": "Kontrollü Deney",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Eğim (°)",
+      "İvme (m/s²)"
+    ],
+    "row": [
+      "25",
+      "2.96"
+    ],
+    "plot": {
+      "xLabel": "Eğim Açısı (°)",
+      "yLabel": "İvme (m/s²)",
+      "point": {
+        "x": 25,
+        "y": 2.961346534054473
+      }
+    }
+  },
+  {
+    "simId": "SIM_004",
+    "code": "FİZ.9.1.4",
+    "title": "Bilim Araştırma Merkezleri",
+    "grade": 9,
+    "theme": "Fizik Bilimi ve Kariyer Keşfi",
+    "controls": [
+      {
+        "id": "center",
+        "label": "Araştırma Merkezi",
+        "default": 0,
+        "type": "select"
+      },
+      {
+        "id": "altKm",
+        "label": "Yörünge Yüksekliği",
+        "unit": "km",
+        "min": 500,
+        "max": 3500,
+        "default": 2000
+      },
+      {
+        "id": "beamTeV",
+        "label": "Çarpışma Enerjisi",
+        "unit": "TeV",
+        "min": 1,
+        "max": 14,
+        "default": 8.5
+      },
+      {
+        "id": "radarKm",
+        "label": "Radar Menzili",
+        "unit": "km",
+        "min": 50,
+        "max": 300,
+        "default": 200
+      },
+      {
+        "id": "shieldCm",
+        "label": "Kurşun Zırh Kalınlığı",
+        "unit": "cm",
+        "min": 0,
+        "max": 20,
+        "default": 12
+      },
+      {
+        "id": "precision",
+        "label": "Sensör Hassasiyeti",
+        "unit": "svy",
+        "min": 1,
+        "max": 5,
+        "default": 3
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Yörünge Yüksekliği",
+        "value": "2000",
+        "unit": "km"
+      },
+      {
+        "label": "Yörünge Hızı",
+        "value": "6.90",
+        "unit": "km/s"
+      },
+      {
+        "label": "Yer Tarama Genişliği",
+        "value": "460",
+        "unit": "km"
+      },
+      {
+        "label": "Yer Çözünürlüğü",
+        "value": "3.3",
+        "unit": "m"
+      }
+    ],
+    "headers": [
+      "Merkez",
+      "Yükseklik (km)",
+      "Hız (km/s)",
+      "Tarama genişliği (km)"
+    ],
+    "row": [
+      "TÜBİTAK UZAY",
+      "2000",
+      "6.90",
+      "460"
+    ],
+    "plot": {
+      "xLabel": "Yükseklik (km)",
+      "yLabel": "Uydu hızı (km/s)",
+      "point": {
+        "x": 2000,
+        "y": 6.900512746725557
+      }
+    }
+  },
+  {
+    "simId": "SIM_005",
+    "code": "FİZ.9.2.1",
+    "title": "Temel ve Türetilmiş Nicelikler",
+    "grade": 9,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "derived",
+        "label": "Türetilmiş Büyüklük",
+        "default": 0,
+        "type": "select"
+      },
+      {
+        "id": "mVal",
+        "label": "Kütle",
+        "unit": "kg",
+        "min": 1,
+        "max": 20,
+        "default": 5
+      },
+      {
+        "id": "lVal",
+        "label": "Uzunluk",
+        "unit": "m",
+        "min": 1,
+        "max": 10,
+        "default": 4
+      },
+      {
+        "id": "tVal",
+        "label": "Zaman",
+        "unit": "s",
+        "min": 0.5,
+        "max": 5,
+        "default": 2
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kuvvet",
+        "value": "5.00",
+        "unit": "N"
+      },
+      {
+        "label": "SI Temel Açılımı",
+        "value": "kg·m/s²",
+        "unit": ""
+      },
+      {
+        "label": "Ölçü Aleti",
+        "value": "Dinamometre",
+        "unit": ""
+      },
+      {
+        "label": "Sınıf",
+        "value": "Türetilmiş",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Nicelik",
+      "m (kg)",
+      "L (m)",
+      "t (s)",
+      "Sonuç (N)"
+    ],
+    "row": [
+      "Kuvvet",
+      "5",
+      "4.0",
+      "2.0",
+      "5.00"
+    ],
+    "plot": {
+      "xLabel": "Zaman (s)",
+      "yLabel": "Kuvvet (N)",
+      "point": {
+        "x": 2,
+        "y": 5
+      }
+    }
+  },
+  {
+    "simId": "SIM_006",
+    "code": "FİZ.9.2.2",
+    "title": "Skaler ve Vektörel Büyüklükler",
+    "grade": 9,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "m1",
+        "label": "Kütle 1",
+        "unit": "kg",
+        "min": 1,
+        "max": 10,
+        "default": 4
+      },
+      {
+        "id": "m2",
+        "label": "Kütle 2",
+        "unit": "kg",
+        "min": 1,
+        "max": 10,
+        "default": 3
+      },
+      {
+        "id": "F1",
+        "label": "Kuvvet F₁",
+        "unit": "N",
+        "min": 1,
+        "max": 10,
+        "default": 6
+      },
+      {
+        "id": "F2",
+        "label": "Kuvvet F₂",
+        "unit": "N",
+        "min": 1,
+        "max": 10,
+        "default": 8
+      },
+      {
+        "id": "theta",
+        "label": "Kuvvetler Açısı",
+        "unit": "°",
+        "min": 0,
+        "max": 180,
+        "default": 90
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Toplam Kütle",
+        "value": "7.0",
+        "unit": "kg"
+      },
+      {
+        "label": "Vektörel Bileşke",
+        "value": "10.00",
+        "unit": "N"
+      },
+      {
+        "label": "Skaler Toplam",
+        "value": "14.0",
+        "unit": "N"
+      },
+      {
+        "label": "Skaler – Bileşke",
+        "value": "4.00",
+        "unit": "N"
+      }
+    ],
+    "headers": [
+      "m_top (kg)",
+      "F₁ (N)",
+      "F₂ (N)",
+      "θ (°)",
+      "R (N)",
+      "F₁+F₂ (N)"
+    ],
+    "row": [
+      "7.0",
+      "6.0",
+      "8.0",
+      "90",
+      "10.00",
+      "14.0"
+    ],
+    "plot": {
+      "xLabel": "Açı (°)",
+      "yLabel": "Kuvvet (N)",
+      "point": {
+        "x": 90,
+        "y": 10
+      }
+    }
+  },
+  {
+    "simId": "SIM_007",
+    "code": "FİZ.9.2.3",
+    "title": "Aynı Doğrultulu Vektörler",
+    "grade": 9,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "F1",
+        "label": "Kuvvet F₁",
+        "unit": "N",
+        "min": 1,
+        "max": 10,
+        "default": 6
+      },
+      {
+        "id": "k",
+        "label": "Skaler Katsayı",
+        "unit": "×",
+        "min": -2,
+        "max": 3,
+        "default": 1.5
+      },
+      {
+        "id": "F2",
+        "label": "Kuvvet F₂",
+        "unit": "N",
+        "min": -15,
+        "max": 15,
+        "default": -4
+      },
+      {
+        "id": "mass",
+        "label": "Araba Kütlesi",
+        "unit": "kg",
+        "min": 1,
+        "max": 10,
+        "default": 2
+      },
+      {
+        "id": "equilibrant",
+        "label": "Dengeleyici (-R)",
+        "default": "off",
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Skaler Çarpım",
+        "value": "9.0",
+        "unit": "N"
+      },
+      {
+        "label": "Bileşke Kuvvet",
+        "value": "5.0",
+        "unit": "N"
+      },
+      {
+        "label": "Dengeleyici",
+        "value": "-5.0",
+        "unit": "N"
+      },
+      {
+        "label": "Rayda İvme",
+        "value": "2.50",
+        "unit": "m/s²"
+      },
+      {
+        "label": "Araba Hızı",
+        "value": "1.25",
+        "unit": "m/s"
+      }
+    ],
+    "headers": [
+      "k",
+      "k·F₁ (N)",
+      "F₂ (N)",
+      "R (N)",
+      "F_net (N)",
+      "a (m/s²)",
+      "v (m/s)"
+    ],
+    "row": [
+      "1.5",
+      "9.0",
+      "-4.0",
+      "5.0",
+      "5.0",
+      "2.50",
+      "1.25"
+    ],
+    "plot": {
+      "xLabel": "Skaler Katsayı (k)",
+      "yLabel": "İvme (m/s²)",
+      "point": {
+        "x": 1.5,
+        "y": 2.5
+      }
+    }
+  },
+  {
+    "simId": "SIM_008",
+    "code": "FİZ.9.2.4",
+    "title": "2B Vektör Toplama",
+    "grade": 9,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "magA",
+        "label": "A Büyüklüğü",
+        "unit": "N",
+        "min": 1,
+        "max": 10,
+        "default": 6
+      },
+      {
+        "id": "angA",
+        "label": "A Açısı",
+        "unit": "°",
+        "min": 0,
+        "max": 360,
+        "default": 25
+      },
+      {
+        "id": "magB",
+        "label": "B Büyüklüğü",
+        "unit": "N",
+        "min": 1,
+        "max": 10,
+        "default": 5
+      },
+      {
+        "id": "angB",
+        "label": "B Açısı",
+        "unit": "°",
+        "min": 0,
+        "max": 360,
+        "default": 115
+      },
+      {
+        "id": "viewMode",
+        "label": "Gösterim",
+        "default": "all",
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Bileşke |R|",
+        "value": "7.81",
+        "unit": "N"
+      },
+      {
+        "label": "Bileşke Açısı",
+        "value": "64.8",
+        "unit": "°"
+      },
+      {
+        "label": "Yatay Bileşen",
+        "value": "3.32",
+        "unit": "N"
+      },
+      {
+        "label": "Düşey Bileşen",
+        "value": "7.07",
+        "unit": "N"
+      }
+    ],
+    "headers": [
+      "|A| (N)",
+      "θ_A (°)",
+      "|B| (N)",
+      "θ_B (°)",
+      "Δθ (°)",
+      "|R| (N)",
+      "θ_R (°)"
+    ],
+    "row": [
+      "6.0",
+      "25",
+      "5.0",
+      "115",
+      "90.0",
+      "7.81",
+      "64.8"
+    ],
+    "plot": {
+      "xLabel": "Açı Farkı (°)",
+      "yLabel": "Bileşke (N)",
+      "point": {
+        "x": 90,
+        "y": 7.810249675906654
+      }
+    }
+  },
+  {
+    "simId": "SIM_009",
+    "code": "FİZ.9.2.5",
+    "title": "Doğadaki Dört Temel Kuvvet",
+    "grade": 9,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "logR",
+        "label": "Mesafe (10^n m)",
+        "unit": "n",
+        "min": -16,
+        "max": 7,
+        "default": -15
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Etkileşim Mesafesi",
+        "value": "10^-15.0",
+        "unit": "m"
+      },
+      {
+        "label": "Baskın Kuvvet",
+        "value": "Güçlü",
+        "unit": ""
+      },
+      {
+        "label": "Taşıyıcı Parçacık",
+        "value": "Gluon",
+        "unit": ""
+      },
+      {
+        "label": "Menzil",
+        "value": "Kısa",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Mesafe Mertebesi",
+      "Baskın Kuvvet",
+      "Taşıyıcı",
+      "Menzil"
+    ],
+    "row": [
+      "10^-15.0 m",
+      "Güçlü Nükleer Kuvvet",
+      "Gluon",
+      "Kısa Menzil (Çekirdek İçi)"
+    ],
+    "plot": {
+      "xLabel": "Mesafe Mertebesi (n)",
+      "yLabel": "Bağıl kuvvet, log₁₀",
+      "point": {
+        "x": -15,
+        "y": 0
+      }
+    }
+  },
+  {
+    "simId": "SIM_010",
+    "code": "FİZ.9.2.6",
+    "title": "Yol, Yer Değiştirme ve Hız",
+    "grade": 9,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "angleDeg",
+        "label": "Taranan Açı",
+        "unit": "°",
+        "min": 5,
+        "max": 360,
+        "default": 120
+      },
+      {
+        "id": "radius",
+        "label": "Pist Yarıçapı",
+        "unit": "m",
+        "min": 2,
+        "max": 6,
+        "default": 4
+      },
+      {
+        "id": "duration",
+        "label": "Süre (otomatik modda tam tur)",
+        "unit": "s",
+        "min": 1,
+        "max": 20,
+        "default": 10
+      },
+      {
+        "id": "motionMode",
+        "label": "Hareket Modu",
+        "default": "auto",
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Alınan Yol",
+        "value": "9.63",
+        "unit": "m"
+      },
+      {
+        "label": "Yer Değiştirme",
+        "value": "7.47",
+        "unit": "m"
+      },
+      {
+        "label": "Ortalama Sürat",
+        "value": "2.51",
+        "unit": "m/s"
+      },
+      {
+        "label": "Ortalama Hız",
+        "value": "1.95",
+        "unit": "m/s"
+      }
+    ],
+    "headers": [
+      "φ (°)",
+      "R (m)",
+      "s (m)",
+      "|Δx| (m)",
+      "Sürat (m/s)",
+      "|Hız| (m/s)"
+    ],
+    "row": [
+      "138",
+      "4.0",
+      "9.63",
+      "7.47",
+      "2.51",
+      "1.95"
+    ],
+    "plot": {
+      "xLabel": "Taranan Açı (°)",
+      "yLabel": "Uzunluk (m)",
+      "point": {
+        "x": 137.99999999999983,
+        "y": 7.4686434119776095
+      }
+    }
+  },
+  {
+    "simId": "SIM_011",
+    "code": "FİZ.9.2.7",
+    "title": "Hareket Türleri ve Yuvarlanma",
+    "grade": 9,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "radius",
+        "label": "Tekerlek Yarıçapı",
+        "unit": "m",
+        "min": 0.6,
+        "max": 1.6,
+        "default": 1
+      },
+      {
+        "id": "omega",
+        "label": "Açısal Hız",
+        "unit": "rad/s",
+        "min": 0.5,
+        "max": 3.5,
+        "default": 1.5
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kütle Merkezi Hızı",
+        "value": "1.50",
+        "unit": "m/s"
+      },
+      {
+        "label": "Kenar Nokta Hızı",
+        "value": "1.10",
+        "unit": "m/s"
+      },
+      {
+        "label": "Dönme Periyodu",
+        "value": "4.19",
+        "unit": "s"
+      },
+      {
+        "label": "Dönme Açısı",
+        "value": "43",
+        "unit": "°"
+      }
+    ],
+    "headers": [
+      "R (m)",
+      "ω (rad/s)",
+      "v_km (m/s)",
+      "v_P (m/s)"
+    ],
+    "row": [
+      "1.0",
+      "1.50",
+      "1.50",
+      "1.10"
+    ],
+    "plot": {
+      "xLabel": "Dönme Açısı (rad)",
+      "yLabel": "Yükseklik (m)",
+      "point": {
+        "x": 0.7499999999999999,
+        "y": 0.2683111311261791
+      }
+    }
+  },
+  {
+    "simId": "SIM_012",
+    "code": "FİZ.9.3.1",
+    "title": "Katı Basıncı ve Zemin Çökmesi",
+    "grade": 9,
+    "theme": "Akışkanlar",
+    "controls": [
+      {
+        "id": "mass",
+        "label": "Blok Kütlesi",
+        "unit": "kg",
+        "min": 1,
+        "max": 20,
+        "default": 8
+      },
+      {
+        "id": "area",
+        "label": "Temas Alanı",
+        "unit": "m²",
+        "min": 0.05,
+        "max": 0.5,
+        "default": 0.2
+      },
+      {
+        "id": "inclineDeg",
+        "label": "Zemin Eğimi",
+        "unit": "°",
+        "min": 0,
+        "max": 45,
+        "default": 0
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Katı Basıncı",
+        "value": "392.4",
+        "unit": "Pa"
+      },
+      {
+        "label": "Dik Kuvvet",
+        "value": "78.5",
+        "unit": "N"
+      },
+      {
+        "label": "Ağırlık",
+        "value": "78.5",
+        "unit": "N"
+      },
+      {
+        "label": "Temas Alanı",
+        "value": "0.20",
+        "unit": "m²"
+      }
+    ],
+    "headers": [
+      "m (kg)",
+      "α (°)",
+      "N (N)",
+      "S (m²)",
+      "P (Pa)"
+    ],
+    "row": [
+      "8",
+      "0",
+      "78.5",
+      "0.20",
+      "392.4"
+    ],
+    "plot": {
+      "xLabel": "Temas Alanı (m²)",
+      "yLabel": "Basınç (Pa)",
+      "point": {
+        "x": 0.2,
+        "y": 392.4
+      }
+    }
+  },
+  {
+    "simId": "SIM_013",
+    "code": "FİZ.9.3.2",
+    "title": "Sıvı Basıncı ve Bileşik Kaplar",
+    "grade": 9,
+    "theme": "Akışkanlar",
+    "controls": [
+      {
+        "id": "depth",
+        "label": "Sonda Derinliği",
+        "unit": "m",
+        "min": 0.1,
+        "max": 2,
+        "default": 1.2
+      },
+      {
+        "id": "density",
+        "label": "Sıvı Türü",
+        "default": 1000,
+        "type": "select"
+      },
+      {
+        "id": "gravity",
+        "label": "Yer Çekimi",
+        "default": 9.81,
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Sıvı Basıncı",
+        "value": "11.77",
+        "unit": "kPa"
+      },
+      {
+        "label": "Toplam Basınç",
+        "value": "113.10",
+        "unit": "kPa"
+      },
+      {
+        "label": "Derinlik",
+        "value": "1.20",
+        "unit": "m"
+      },
+      {
+        "label": "Özkütle",
+        "value": "1000",
+        "unit": "kg/m³"
+      }
+    ],
+    "headers": [
+      "h (m)",
+      "d (kg/m³)",
+      "g (m/s²)",
+      "P_sıvı (kPa)",
+      "P_top (kPa)"
+    ],
+    "row": [
+      "1.20",
+      "1000",
+      "9.81",
+      "11.77",
+      "113.10"
+    ],
+    "plot": {
+      "xLabel": "Derinlik (m)",
+      "yLabel": "Sıvı basıncı (kPa)",
+      "point": {
+        "x": 1.2,
+        "y": 11.772
+      }
+    }
+  },
+  {
+    "simId": "SIM_014",
+    "code": "FİZ.9.3.3",
+    "title": "Pascal İlkesi ve Hidrolik",
+    "grade": 9,
+    "theme": "Akışkanlar",
+    "controls": [
+      {
+        "id": "f1",
+        "label": "Giriş Kuvveti",
+        "unit": "N",
+        "min": 100,
+        "max": 1000,
+        "default": 400
+      },
+      {
+        "id": "a1",
+        "label": "Küçük Piston Alanı",
+        "unit": "m²",
+        "min": 0.01,
+        "max": 0.05,
+        "default": 0.02
+      },
+      {
+        "id": "a2",
+        "label": "Büyük Piston Alanı",
+        "unit": "m²",
+        "min": 0.1,
+        "max": 0.8,
+        "default": 0.4
+      },
+      {
+        "id": "h1",
+        "label": "Küçük Piston İnişi",
+        "unit": "m",
+        "min": 0.05,
+        "max": 0.5,
+        "default": 0.25
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Sıvı Basıncı",
+        "value": "20.00",
+        "unit": "kPa"
+      },
+      {
+        "label": "Çıkış Kuvveti",
+        "value": "8000",
+        "unit": "N"
+      },
+      {
+        "label": "Büyük Piston Çıkışı",
+        "value": "1.25",
+        "unit": "cm"
+      },
+      {
+        "label": "Yapılan İş",
+        "value": "100.0",
+        "unit": "J"
+      }
+    ],
+    "headers": [
+      "F_1 (N)",
+      "A_2/A_1",
+      "P (kPa)",
+      "F_2 (N)",
+      "W (J)"
+    ],
+    "row": [
+      "400",
+      "20.0",
+      "20.00",
+      "8000",
+      "100.0"
+    ],
+    "plot": {
+      "xLabel": "Büyük Piston Alanı (m²)",
+      "yLabel": "Çıkış kuvveti (kN)",
+      "point": {
+        "x": 0.4,
+        "y": 8
+      }
+    }
+  },
+  {
+    "simId": "SIM_015",
+    "code": "FİZ.9.3.4",
+    "title": "Açık Hava Basıncı ve Barometre",
+    "grade": 9,
+    "theme": "Akışkanlar",
+    "controls": [
+      {
+        "id": "altitude",
+        "label": "Rakım",
+        "unit": "m",
+        "min": 0,
+        "max": 5000,
+        "default": 0
+      },
+      {
+        "id": "tiltDeg",
+        "label": "Boru Eğimi",
+        "unit": "°",
+        "min": 0,
+        "max": 45,
+        "default": 0
+      },
+      {
+        "id": "fluidRho",
+        "label": "Barometre Sıvısı",
+        "default": 13600,
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Açık Hava Basıncı",
+        "value": "101.33",
+        "unit": "kPa"
+      },
+      {
+        "label": "Dikey Yükseklik",
+        "value": "75.9",
+        "unit": "cm"
+      },
+      {
+        "label": "Boru İçi Uzunluk",
+        "value": "75.9",
+        "unit": "cm"
+      },
+      {
+        "label": "Rakım",
+        "value": "0",
+        "unit": "m"
+      }
+    ],
+    "headers": [
+      "z (m)",
+      "P₀ (kPa)",
+      "θ (°)",
+      "h_dikey (cm)",
+      "L_boru (cm)"
+    ],
+    "row": [
+      "0",
+      "101.33",
+      "0",
+      "75.9",
+      "75.9"
+    ],
+    "plot": {
+      "xLabel": "Rakım (m)",
+      "yLabel": "Basınç (kPa)",
+      "point": {
+        "x": 0,
+        "y": 101.325
+      }
+    }
+  },
+  {
+    "simId": "SIM_016",
+    "code": "FİZ.9.3.5",
+    "title": "Arşimet Kaldırma Kuvveti",
+    "grade": 9,
+    "theme": "Akışkanlar",
+    "controls": [
+      {
+        "id": "volL",
+        "label": "Cisim Hacmi",
+        "unit": "L",
+        "min": 0.5,
+        "max": 4,
+        "default": 2
+      },
+      {
+        "id": "rhoObj",
+        "label": "Cisim Özkütlesi",
+        "unit": "kg/m³",
+        "min": 300,
+        "max": 3200,
+        "default": 1600
+      },
+      {
+        "id": "rhoFluid",
+        "label": "Sıvı Özkütlesi",
+        "unit": "kg/m³",
+        "min": 600,
+        "max": 2000,
+        "default": 1000
+      },
+      {
+        "id": "immersion",
+        "label": "Daldırma Oranı",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "default": 100
+      },
+      {
+        "id": "suspendMode",
+        "label": "Deney Düzeni",
+        "default": "free",
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kaldırma Kuvveti",
+        "value": "19.62",
+        "unit": "N"
+      },
+      {
+        "label": "Ağırlık",
+        "value": "31.39",
+        "unit": "N"
+      },
+      {
+        "label": "Taban Tepkisi",
+        "value": "11.77",
+        "unit": "N"
+      },
+      {
+        "label": "Batan Hacim",
+        "value": "2.00",
+        "unit": "L"
+      }
+    ],
+    "headers": [
+      "V (L)",
+      "d_cisim (kg/m³)",
+      "d_sıvı (kg/m³)",
+      "V_batan (L)",
+      "G (N)",
+      "F_k (N)",
+      "Taban tepkisi (N)"
+    ],
+    "row": [
+      "2.0",
+      "1600",
+      "1000",
+      "2.00",
+      "31.39",
+      "19.62",
+      "11.77"
+    ],
+    "plot": {
+      "xLabel": "Sıvı Özkütlesi (kg/m³)",
+      "yLabel": "Kaldırma kuvveti (N)",
+      "point": {
+        "x": 1000,
+        "y": 19.62
+      }
+    }
+  },
+  {
+    "simId": "SIM_017",
+    "code": "FİZ.9.3.6",
+    "title": "Kaldırma Kuvvetinin Kökeni",
+    "grade": 9,
+    "theme": "Akışkanlar",
+    "controls": [
+      {
+        "id": "rhoL",
+        "label": "Sıvı Özkütlesi",
+        "unit": "kg/m³",
+        "min": 700,
+        "max": 1600,
+        "default": 1000
+      },
+      {
+        "id": "depth",
+        "label": "Üst Yüzey Derinliği",
+        "unit": "m",
+        "min": 0.2,
+        "max": 2.2,
+        "default": 0.8
+      },
+      {
+        "id": "blockH",
+        "label": "Prizma Yüksekliği",
+        "unit": "m",
+        "min": 0.4,
+        "max": 1.5,
+        "default": 0.8
+      },
+      {
+        "id": "area",
+        "label": "Taban Alanı",
+        "unit": "m²",
+        "min": 0.2,
+        "max": 1,
+        "default": 0.5
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Üst Kuvvet",
+        "value": "3.92",
+        "unit": "kN"
+      },
+      {
+        "label": "Alt Kuvvet",
+        "value": "7.85",
+        "unit": "kN"
+      },
+      {
+        "label": "Kaldırma Kuvveti",
+        "value": "3.92",
+        "unit": "kN"
+      },
+      {
+        "label": "Batan Hacim",
+        "value": "0.40",
+        "unit": "m³"
+      }
+    ],
+    "headers": [
+      "h_1 (m)",
+      "F_üst (kN)",
+      "F_alt (kN)",
+      "F_k (kN)"
+    ],
+    "row": [
+      "0.8",
+      "3.92",
+      "7.85",
+      "3.92"
+    ],
+    "plot": {
+      "xLabel": "Prizma Yüksekliği (m)",
+      "yLabel": "Kaldırma kuvveti (kN)",
+      "point": {
+        "x": 0.8,
+        "y": 3.924
+      }
+    }
+  },
+  {
+    "simId": "SIM_018",
+    "code": "FİZ.9.3.7",
+    "title": "Bernoulli ve Venturi Borusu",
+    "grade": 9,
+    "theme": "Akışkanlar",
+    "controls": [
+      {
+        "id": "d2",
+        "label": "Darboğaz Çapı",
+        "unit": "m",
+        "min": 0.08,
+        "max": 0.2,
+        "default": 0.11
+      },
+      {
+        "id": "v1",
+        "label": "Giriş Hızı",
+        "unit": "m/s",
+        "min": 0.5,
+        "max": 3.5,
+        "default": 1.5
+      },
+      {
+        "id": "p1kPa",
+        "label": "Giriş Basıncı",
+        "unit": "kPa",
+        "min": 140,
+        "max": 220,
+        "default": 165
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Darboğaz Hızı",
+        "value": "4.96",
+        "unit": "m/s"
+      },
+      {
+        "label": "Darboğaz Basıncı",
+        "value": "153.83",
+        "unit": "kPa"
+      },
+      {
+        "label": "Basınç Düşüşü",
+        "value": "11.17",
+        "unit": "kPa"
+      },
+      {
+        "label": "Hacimsel Debi",
+        "value": "47.1",
+        "unit": "L/s"
+      }
+    ],
+    "headers": [
+      "D₂ (m)",
+      "v₁ (m/s)",
+      "v₂ (m/s)",
+      "P₁ (kPa)",
+      "P₂ (kPa)",
+      "ΔP (kPa)"
+    ],
+    "row": [
+      "0.11",
+      "1.50",
+      "4.96",
+      "165.0",
+      "153.83",
+      "11.17"
+    ],
+    "plot": {
+      "xLabel": "Darboğaz Çapı (m)",
+      "yLabel": "P₂ (kPa)",
+      "point": {
+        "x": 0.11,
+        "y": 153.83075780342872
+      }
+    }
+  },
+  {
+    "simId": "SIM_019",
+    "code": "FİZ.9.4.1",
+    "title": "Isı, Sıcaklık ve Öz Isı",
+    "grade": 9,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "qKJ",
+        "label": "Hedef Isı",
+        "unit": "kJ",
+        "min": 0,
+        "max": 200,
+        "default": 80
+      },
+      {
+        "id": "mA",
+        "label": "Kap A Kütlesi",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 3,
+        "default": 1
+      },
+      {
+        "id": "mB",
+        "label": "Kap B Kütlesi",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 3,
+        "default": 2.5
+      },
+      {
+        "id": "cB",
+        "label": "Kap B Sıvısı",
+        "default": 4184,
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kap A Sıcaklığı",
+        "value": "39.1",
+        "unit": "°C"
+      },
+      {
+        "label": "Kap B Sıcaklığı",
+        "value": "27.6",
+        "unit": "°C"
+      },
+      {
+        "label": "Aktarılan Isı / Kap",
+        "value": "80.0",
+        "unit": "kJ"
+      },
+      {
+        "label": "Isı Sığası A",
+        "value": "4.18",
+        "unit": "kJ/K"
+      },
+      {
+        "label": "Isı Sığası B",
+        "value": "10.46",
+        "unit": "kJ/K"
+      }
+    ],
+    "headers": [
+      "Q (kJ)",
+      "m_A (kg)",
+      "T_A (°C)",
+      "m_B (kg)",
+      "c_B (J/(kg·K))",
+      "T_B (°C)"
+    ],
+    "row": [
+      "80.0",
+      "1.0",
+      "39.1",
+      "2.5",
+      "4184",
+      "27.6"
+    ],
+    "plot": {
+      "xLabel": "Aktarılan Isı (kJ)",
+      "yLabel": "T (°C)",
+      "point": {
+        "x": 80,
+        "y": 39.120458891013385
+      }
+    }
+  },
+  {
+    "simId": "SIM_020",
+    "code": "FİZ.9.4.2",
+    "title": "Öz Isı ve Isı Sığası",
+    "grade": 9,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "power",
+        "label": "Isıtıcı Gücü",
+        "unit": "W",
+        "min": 100,
+        "max": 1000,
+        "default": 400
+      },
+      {
+        "id": "mass",
+        "label": "Blok Kütlesi",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 3,
+        "default": 1
+      },
+      {
+        "id": "timeS",
+        "label": "Isıtma Süresi",
+        "unit": "s",
+        "min": 0,
+        "max": 150,
+        "default": 60
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Su Sıcaklığı",
+        "value": "26.3",
+        "unit": "°C"
+      },
+      {
+        "label": "Alüminyum",
+        "value": "49.3",
+        "unit": "°C"
+      },
+      {
+        "label": "Demir",
+        "value": "78.7",
+        "unit": "°C"
+      },
+      {
+        "label": "Bakır",
+        "value": "88.6",
+        "unit": "°C"
+      }
+    ],
+    "headers": [
+      "Süre (s)",
+      "Q (kJ)",
+      "T_Su (°C)",
+      "T_Al (°C)",
+      "T_Fe (°C)",
+      "T_Cu (°C)"
+    ],
+    "row": [
+      "66",
+      "26.4",
+      "26.3",
+      "49.3",
+      "78.7",
+      "88.6"
+    ],
+    "plot": {
+      "xLabel": "Süre (s)",
+      "yLabel": "T (°C)",
+      "point": {
+        "x": 66.00000000000009,
+        "y": 88.57142857142865
+      }
+    }
+  },
+  {
+    "simId": "SIM_021",
+    "code": "FİZ.9.4.3",
+    "title": "Hâl Değişimi ve Isınma Eğrisi",
+    "grade": 9,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "mass",
+        "label": "Su / Buz Kütlesi",
+        "unit": "kg",
+        "min": 0.2,
+        "max": 1.5,
+        "default": 0.5
+      },
+      {
+        "id": "qKJ",
+        "label": "Hedef Isı",
+        "unit": "kJ",
+        "min": 0,
+        "max": 1800,
+        "default": 240
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Sıcaklık",
+        "value": "58.3",
+        "unit": "°C"
+      },
+      {
+        "label": "Hâl / Evre",
+        "value": "Sıvı",
+        "unit": ""
+      },
+      {
+        "label": "Aktarılan Isı",
+        "value": "310.0",
+        "unit": "kJ"
+      },
+      {
+        "label": "Sıvı Oranı",
+        "value": "100",
+        "unit": "%"
+      },
+      {
+        "label": "Buhar Oranı",
+        "value": "0",
+        "unit": "%"
+      }
+    ],
+    "headers": [
+      "Q (kJ)",
+      "T (°C)",
+      "Faz",
+      "Buz/Su/Buhar (%)"
+    ],
+    "row": [
+      "310.0",
+      "58.3",
+      "Sıvı (Su)",
+      "0/100/0"
+    ],
+    "plot": {
+      "xLabel": "Verilen Isı (kJ)",
+      "yLabel": "T (°C)",
+      "point": {
+        "x": 309.9999999999996,
+        "y": 58.317399617590624
+      }
+    }
+  },
+  {
+    "simId": "SIM_022",
+    "code": "FİZ.9.4.4",
+    "title": "Isıl Denge ve Kalorimetre",
+    "grade": 9,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "m1",
+        "label": "Sıcak Cisim Kütlesi",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 3,
+        "default": 1
+      },
+      {
+        "id": "t1",
+        "label": "Sıcak Başlangıç",
+        "unit": "°C",
+        "min": 50,
+        "max": 95,
+        "default": 85
+      },
+      {
+        "id": "m2",
+        "label": "Soğuk Su Kütlesi",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 3,
+        "default": 2
+      },
+      {
+        "id": "t2",
+        "label": "Soğuk Başlangıç",
+        "unit": "°C",
+        "min": 5,
+        "max": 40,
+        "default": 20
+      },
+      {
+        "id": "c1",
+        "label": "Sıcak Madde",
+        "default": 4184,
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Denge Sıcaklığı",
+        "value": "41.7",
+        "unit": "°C"
+      },
+      {
+        "label": "Aktarılan Isı",
+        "value": "28.4",
+        "unit": "kJ"
+      },
+      {
+        "label": "Sıcak Cisim",
+        "value": "78.2",
+        "unit": "°C"
+      },
+      {
+        "label": "Soğuk Su",
+        "value": "23.4",
+        "unit": "°C"
+      }
+    ],
+    "headers": [
+      "Süre (s)",
+      "T_1 (°C)",
+      "T_2 (°C)",
+      "T_d (°C)",
+      "Q₁ (kJ)",
+      "Q₂ (kJ)"
+    ],
+    "row": [
+      "0.50",
+      "78.2",
+      "23.4",
+      "41.7",
+      "-28.39",
+      "28.39"
+    ],
+    "plot": {
+      "xLabel": "Zaman (s)",
+      "yLabel": "T (°C)",
+      "point": {
+        "x": 0.5,
+        "y": 78.21481686657353
+      }
+    }
+  },
+  {
+    "simId": "SIM_023",
+    "code": "FİZ.9.4.5",
+    "title": "Isı Aktarım Yolları",
+    "grade": 9,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "modeIdx",
+        "label": "Aktarım Yolu",
+        "default": 0,
+        "type": "select"
+      },
+      {
+        "id": "tHot",
+        "label": "Sıcak Kaynak",
+        "unit": "K",
+        "min": 340,
+        "max": 1100,
+        "default": 600
+      },
+      {
+        "id": "kMat",
+        "label": "Çubuk Malzemesi",
+        "default": 401,
+        "type": "select"
+      },
+      {
+        "id": "length",
+        "label": "Çubuk Uzunluğu",
+        "unit": "m",
+        "min": 0.2,
+        "max": 1,
+        "default": 0.5
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Aktarım Yolu",
+        "value": "İletim",
+        "unit": ""
+      },
+      {
+        "label": "Net Aktarım Gücü",
+        "value": "2406.0",
+        "unit": "W"
+      },
+      {
+        "label": "Sıcaklık Farkı",
+        "value": "300",
+        "unit": "K"
+      }
+    ],
+    "headers": [
+      "Yol",
+      "T_s (K)",
+      "ΔT (K)",
+      "Net Aktarım Gücü (W)"
+    ],
+    "row": [
+      "İletim",
+      "600",
+      "300",
+      "2406.0"
+    ],
+    "plot": {
+      "xLabel": "Kaynak sıcaklığı (K)",
+      "yLabel": "Net aktarım gücü (W)",
+      "point": {
+        "x": 600,
+        "y": 2406
+      }
+    }
+  },
+  {
+    "simId": "SIM_024",
+    "code": "FİZ.9.4.6",
+    "title": "Katılarda Isı İletimi",
+    "grade": 9,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "kMat",
+        "label": "Duvar Malzemesi",
+        "default": 0.72,
+        "type": "select"
+      },
+      {
+        "id": "thickCm",
+        "label": "Duvar Kalınlığı",
+        "unit": "cm",
+        "min": 2,
+        "max": 40,
+        "default": 10
+      },
+      {
+        "id": "area",
+        "label": "Duvar Alanı",
+        "unit": "m²",
+        "min": 0.5,
+        "max": 6,
+        "default": 2
+      },
+      {
+        "id": "tHot",
+        "label": "Sıcak Yüzey",
+        "unit": "°C",
+        "min": 20,
+        "max": 100,
+        "default": 60
+      },
+      {
+        "id": "tCold",
+        "label": "Soğuk Yüzey",
+        "unit": "°C",
+        "min": -20,
+        "max": 20,
+        "default": 0
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Isı İletim Hızı",
+        "value": "864.0",
+        "unit": "W"
+      },
+      {
+        "label": "Sıcaklık Farkı",
+        "value": "60",
+        "unit": "K"
+      },
+      {
+        "label": "Isıl Direnç",
+        "value": "0.069",
+        "unit": "K/W"
+      },
+      {
+        "label": "İletim Katsayısı",
+        "value": "0.720",
+        "unit": "W/(m·K)"
+      }
+    ],
+    "headers": [
+      "k (W/(m·K))",
+      "Δx (cm)",
+      "A (m²)",
+      "ΔT (K)",
+      "P (W)"
+    ],
+    "row": [
+      "0.720",
+      "10",
+      "2.0",
+      "60",
+      "864.0"
+    ],
+    "plot": {
+      "xLabel": "Kalınlık (cm)",
+      "yLabel": "Isı akış hızı (W)",
+      "point": {
+        "x": 10,
+        "y": 863.9999999999999
+      }
+    }
+  },
+  {
+    "simId": "SIM_025",
+    "code": "FİZ.10.1.1",
+    "title": "Sabit Hızlı Doğrusal Hareket",
+    "grade": 10,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "vA",
+        "label": "A Aracı Hızı",
+        "unit": "m/s",
+        "min": 2,
+        "max": 20,
+        "default": 12
+      },
+      {
+        "id": "vB",
+        "label": "B Aracı Hızı",
+        "unit": "m/s",
+        "min": -12,
+        "max": 16,
+        "default": 6
+      },
+      {
+        "id": "xB0",
+        "label": "B İlk Konumu",
+        "unit": "m",
+        "min": 10,
+        "max": 80,
+        "default": 36
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Süre",
+        "value": "0.50",
+        "unit": "s"
+      },
+      {
+        "label": "A Konumu",
+        "value": "6.0",
+        "unit": "m"
+      },
+      {
+        "label": "B Konumu",
+        "value": "39.0",
+        "unit": "m"
+      },
+      {
+        "label": "Karşılaşma t",
+        "value": "6.00",
+        "unit": "s"
+      },
+      {
+        "label": "Karşılaşma x",
+        "value": "72.0",
+        "unit": "m"
+      },
+      {
+        "label": "Bağıl Hız",
+        "value": "6.0",
+        "unit": "m/s"
+      }
+    ],
+    "headers": [
+      "t (s)",
+      "v_A (m/s)",
+      "v_B (m/s)",
+      "x_A (m)",
+      "x_B (m)",
+      "t_k (s)"
+    ],
+    "row": [
+      "0.50",
+      "12.0",
+      "6.0",
+      "6.0",
+      "39.0",
+      "6.00"
+    ],
+    "plot": {
+      "xLabel": "t (s)",
+      "yLabel": "Konum (m)",
+      "point": {
+        "x": 0.49999999999999994,
+        "y": 5.999999999999999
+      }
+    }
+  },
+  {
+    "simId": "SIM_026",
+    "code": "FİZ.10.1.2",
+    "title": "Sabit İvmeli Doğrusal Hareket",
+    "grade": 10,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "v0",
+        "label": "İlk Hız",
+        "unit": "m/s",
+        "min": -8,
+        "max": 18,
+        "default": 2
+      },
+      {
+        "id": "a",
+        "label": "İvme",
+        "unit": "m/s²",
+        "min": -5,
+        "max": 6,
+        "default": 2.5
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Süre",
+        "value": "0.50",
+        "unit": "s"
+      },
+      {
+        "label": "Yer Değiştirme",
+        "value": "1.31",
+        "unit": "m"
+      },
+      {
+        "label": "Anlık Hız",
+        "value": "3.25",
+        "unit": "m/s"
+      },
+      {
+        "label": "Ortalama Hız",
+        "value": "2.63",
+        "unit": "m/s"
+      },
+      {
+        "label": "İvme",
+        "value": "2.50",
+        "unit": "m/s²"
+      }
+    ],
+    "headers": [
+      "t (s)",
+      "v_0 (m/s)",
+      "a (m/s²)",
+      "v (m/s)",
+      "Δx (m)"
+    ],
+    "row": [
+      "0.50",
+      "2.0",
+      "2.50",
+      "3.25",
+      "1.31"
+    ],
+    "plot": {
+      "xLabel": "t (s)",
+      "yLabel": "Hız (m/s)",
+      "point": {
+        "x": 0.49999999999999994,
+        "y": 3.25
+      }
+    }
+  },
+  {
+    "simId": "SIM_027",
+    "code": "FİZ.10.1.3",
+    "title": "Sabit İvmeli Hareket Grafikleri",
+    "grade": 10,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "v0",
+        "label": "İlk Hız",
+        "unit": "m/s",
+        "min": -10,
+        "max": 14,
+        "default": 4
+      },
+      {
+        "id": "a",
+        "label": "Sabit İvme",
+        "unit": "m/s²",
+        "min": -5,
+        "max": 6,
+        "default": 2
+      },
+      {
+        "id": "tMax",
+        "label": "Gözlem Süresi",
+        "unit": "s",
+        "min": 4,
+        "max": 10,
+        "default": 6
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Süre",
+        "value": "0.50",
+        "unit": "s"
+      },
+      {
+        "label": "Konum",
+        "value": "2.25",
+        "unit": "m"
+      },
+      {
+        "label": "Anlık Hız",
+        "value": "5.00",
+        "unit": "m/s"
+      },
+      {
+        "label": "İvme",
+        "value": "2.00",
+        "unit": "m/s²"
+      },
+      {
+        "label": "Yer Değiştirme",
+        "value": "2.25",
+        "unit": "m"
+      },
+      {
+        "label": "Hız Değişimi",
+        "value": "1.00",
+        "unit": "m/s"
+      }
+    ],
+    "headers": [
+      "t (s)",
+      "v_0 (m/s)",
+      "a (m/s^2)",
+      "v (m/s)",
+      "x (m)",
+      "Δv (m/s)"
+    ],
+    "row": [
+      "0.50",
+      "4.0",
+      "2.0",
+      "5.00",
+      "2.25",
+      "1.00"
+    ],
+    "plot": {
+      "xLabel": "t (s)",
+      "yLabel": "Hız (m/s)",
+      "point": {
+        "x": 0.49999999999999994,
+        "y": 5
+      }
+    }
+  },
+  {
+    "simId": "SIM_028",
+    "code": "FİZ.10.1.4",
+    "title": "Serbest Düşme (h–t ve v–t Analizi)",
+    "grade": 10,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "H",
+        "label": "Bırakma Yüksekliği",
+        "unit": "m",
+        "min": 15,
+        "max": 60,
+        "default": 45
+      },
+      {
+        "id": "h1",
+        "label": "Üst Fotokapı",
+        "unit": "m",
+        "min": 5,
+        "max": 55,
+        "default": 30
+      },
+      {
+        "id": "h2",
+        "label": "Alt Fotokapı",
+        "unit": "m",
+        "min": 2,
+        "max": 50,
+        "default": 10
+      },
+      {
+        "id": "g",
+        "label": "Ortam",
+        "default": 10,
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Süre",
+        "value": "0.50",
+        "unit": "s"
+      },
+      {
+        "label": "Yükseklik",
+        "value": "43.75",
+        "unit": "m"
+      },
+      {
+        "label": "Anlık Hız",
+        "value": "5.00",
+        "unit": "m/s"
+      },
+      {
+        "label": "Uçuş Süresi",
+        "value": "3.00",
+        "unit": "s"
+      },
+      {
+        "label": "Kapı Süresi",
+        "value": "0.914",
+        "unit": "s"
+      }
+    ],
+    "headers": [
+      "H (m)",
+      "g (m/s²)",
+      "t (s)",
+      "y (m)",
+      "v (m/s)",
+      "Δt_kapı (s)"
+    ],
+    "row": [
+      "45.0",
+      "10.00",
+      "0.50",
+      "43.75",
+      "5.00",
+      "0.914"
+    ],
+    "plot": {
+      "xLabel": "t (s)",
+      "yLabel": "Hız (m/s)",
+      "point": {
+        "x": 0.49999999999999994,
+        "y": 4.999999999999999
+      }
+    }
+  },
+  {
+    "simId": "SIM_029",
+    "code": "FİZ.10.1.4-vakum",
+    "title": "Vakum Tüpünde Tüy–Gülle Deneyi",
+    "grade": 10,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "planet",
+        "label": "Gezegen",
+        "default": "earth",
+        "type": "select"
+      },
+      {
+        "id": "vacuum",
+        "label": "Tüp Ortamı",
+        "default": 1,
+        "type": "select"
+      },
+      {
+        "id": "H",
+        "label": "Düşme Yüksekliği",
+        "unit": "m",
+        "min": 2,
+        "max": 10,
+        "default": 6
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Bilye Süresi",
+        "value": "1.11",
+        "unit": "s"
+      },
+      {
+        "label": "Tüy Süresi",
+        "value": "1.11",
+        "unit": "s"
+      },
+      {
+        "label": "Süre Farkı",
+        "value": "0.00",
+        "unit": "s"
+      },
+      {
+        "label": "Çarpma Hızı",
+        "value": "10.85",
+        "unit": "m/s"
+      }
+    ],
+    "headers": [
+      "Gezegen",
+      "g (m/s²)",
+      "Ortam",
+      "t_bilye (s)",
+      "t_tüy (s)"
+    ],
+    "row": [
+      "Dünya",
+      "9.81",
+      "Vakum",
+      "1.11",
+      "1.11"
+    ],
+    "plot": {
+      "xLabel": "g (m/s²)",
+      "yLabel": "Süre (s)",
+      "point": {
+        "x": 9.81,
+        "y": 1.106002527218662
+      }
+    }
+  },
+  {
+    "simId": "SIM_030",
+    "code": "FİZ.10.1.5",
+    "title": "Yer Çekimi İvmesi (g) Ölçümü ve h–t²",
+    "grade": 10,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "H",
+        "label": "Kule Yüksekliği",
+        "unit": "m",
+        "min": 20,
+        "max": 80,
+        "default": 45
+      },
+      {
+        "id": "mass",
+        "label": "Küre Kütlesi",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 10,
+        "default": 2
+      },
+      {
+        "id": "g",
+        "label": "Ortam İvmesi",
+        "default": 10,
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Geçen Süre",
+        "value": "0.50",
+        "unit": "s"
+      },
+      {
+        "label": "Düşme Mesafesi",
+        "value": "1.25",
+        "unit": "m"
+      },
+      {
+        "label": "Anlık Hız",
+        "value": "5.00",
+        "unit": "m/s"
+      },
+      {
+        "label": "Süre Karesi",
+        "value": "0.25",
+        "unit": "s²"
+      },
+      {
+        "label": "Grafik Eğimi",
+        "value": "5.00",
+        "unit": "m/s²"
+      },
+      {
+        "label": "Ölçülen g",
+        "value": "10.00",
+        "unit": "m/s²"
+      }
+    ],
+    "headers": [
+      "H (m)",
+      "m (kg)",
+      "t (s)",
+      "t² (s²)",
+      "Düşme mesafesi (m)",
+      "t_son (s)",
+      "Eğim (m/s²)",
+      "g (m/s²)"
+    ],
+    "row": [
+      "45.0",
+      "2.0",
+      "0.50",
+      "0.25",
+      "1.25",
+      "3.00",
+      "5.00",
+      "10.00"
+    ],
+    "plot": {
+      "xLabel": "t² (s²)",
+      "yLabel": "Düşülen mesafe (m)",
+      "point": {
+        "x": 0.24999999999999994,
+        "y": 1.2499999999999996
+      }
+    }
+  },
+  {
+    "simId": "SIM_031",
+    "code": "FİZ.10.1.5-düşey",
+    "title": "Yukarı ve Aşağı Düşey Atış",
+    "grade": 10,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "v0",
+        "label": "İlk Hız",
+        "unit": "m/s",
+        "min": -20,
+        "max": 30,
+        "default": 20
+      },
+      {
+        "id": "h0",
+        "label": "Kule Yüksekliği",
+        "unit": "m",
+        "min": 0,
+        "max": 40,
+        "default": 10
+      },
+      {
+        "id": "g",
+        "label": "Yerçekimi İvmesi",
+        "unit": "m/s²",
+        "min": 1.6,
+        "max": 25,
+        "default": 10
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Anlık Yükseklik",
+        "value": "18.75",
+        "unit": "m"
+      },
+      {
+        "label": "Anlık Hız",
+        "value": "15.00",
+        "unit": "m/s"
+      },
+      {
+        "label": "En Yüksek Nokta",
+        "value": "30.00",
+        "unit": "m"
+      },
+      {
+        "label": "Uçuş Süresi",
+        "value": "4.45",
+        "unit": "s"
+      }
+    ],
+    "headers": [
+      "v₀ (m/s)",
+      "h₀ (m)",
+      "g (m/s²)",
+      "h_en (m)",
+      "t_uçuş (s)"
+    ],
+    "row": [
+      "20.0",
+      "10.0",
+      "10.00",
+      "30.00",
+      "4.45"
+    ],
+    "plot": {
+      "xLabel": "t (s)",
+      "yLabel": "Hız (m/s)",
+      "point": {
+        "x": 0.5,
+        "y": 15
+      }
+    }
+  },
+  {
+    "simId": "SIM_032",
+    "code": "FİZ.10.1.6",
+    "title": "Yatay Atış Hareketi",
+    "grade": 10,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "v0x",
+        "label": "Yatay İlk Hız",
+        "unit": "m/s",
+        "min": 5,
+        "max": 32,
+        "default": 18
+      },
+      {
+        "id": "H",
+        "label": "Kule Yüksekliği",
+        "unit": "m",
+        "min": 15,
+        "max": 55,
+        "default": 35
+      },
+      {
+        "id": "g",
+        "label": "Yer Çekimi",
+        "unit": "m/s²",
+        "min": 1.6,
+        "max": 15,
+        "default": 10
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Süre",
+        "value": "0.50",
+        "unit": "s"
+      },
+      {
+        "label": "Uçuş Süresi",
+        "value": "2.65",
+        "unit": "s"
+      },
+      {
+        "label": "Menzil",
+        "value": "47.6",
+        "unit": "m"
+      },
+      {
+        "label": "Yatay Hız",
+        "value": "18.0",
+        "unit": "m/s"
+      },
+      {
+        "label": "Düşey Hız",
+        "value": "5.0",
+        "unit": "m/s"
+      },
+      {
+        "label": "Bileşke Hız",
+        "value": "18.7",
+        "unit": "m/s"
+      }
+    ],
+    "headers": [
+      "v_0x (m/s)",
+      "H (m)",
+      "t_u (s)",
+      "R (m)",
+      "x (m)",
+      "y (m)"
+    ],
+    "row": [
+      "18.0",
+      "35.0",
+      "2.65",
+      "47.6",
+      "9.0",
+      "33.8"
+    ],
+    "plot": {
+      "xLabel": "x (m)",
+      "yLabel": "Yükseklik (m)",
+      "point": {
+        "x": 8.999999999999998,
+        "y": 33.75
+      }
+    }
+  },
+  {
+    "simId": "SIM_033",
+    "code": "FİZ.10.1.6-eğik",
+    "title": "Eğik Atış Hareketi",
+    "grade": 10,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "v0",
+        "label": "İlk Hız",
+        "unit": "m/s",
+        "min": 6,
+        "max": 28,
+        "default": 18
+      },
+      {
+        "id": "theta",
+        "label": "Atış Açısı",
+        "unit": "°",
+        "min": 10,
+        "max": 85,
+        "default": 45
+      },
+      {
+        "id": "h0",
+        "label": "İlk Yükseklik",
+        "unit": "m",
+        "min": 0,
+        "max": 10,
+        "default": 0
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Menzil",
+        "value": "33.03",
+        "unit": "m"
+      },
+      {
+        "label": "En Yüksek Nokta",
+        "value": "8.26",
+        "unit": "m"
+      },
+      {
+        "label": "Uçuş Süresi",
+        "value": "2.59",
+        "unit": "s"
+      },
+      {
+        "label": "Anlık Hız",
+        "value": "14.94",
+        "unit": "m/s"
+      },
+      {
+        "label": "Yatay / Düşey Hız",
+        "value": "12.7 / 7.8",
+        "unit": "m/s"
+      }
+    ],
+    "headers": [
+      "v₀ (m/s)",
+      "θ (°)",
+      "h₀ (m)",
+      "h_en (m)",
+      "X (m)",
+      "t_uçuş (s)"
+    ],
+    "row": [
+      "18.0",
+      "45",
+      "0.0",
+      "8.26",
+      "33.03",
+      "2.59"
+    ],
+    "plot": {
+      "xLabel": "x (m)",
+      "yLabel": "Yükseklik (m)",
+      "point": {
+        "x": 6.3639610306789285,
+        "y": 5.137711030678927
+      }
+    }
+  },
+  {
+    "simId": "SIM_034",
+    "code": "FİZ.10.2.1",
+    "title": "Mekanik İş ve Net Kuvvet",
+    "grade": 10,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "F",
+        "label": "Çekme Kuvveti",
+        "unit": "N",
+        "min": 0,
+        "max": 120,
+        "default": 60
+      },
+      {
+        "id": "theta",
+        "label": "Çekme Açısı",
+        "unit": "°",
+        "min": 0,
+        "max": 60,
+        "default": 30
+      },
+      {
+        "id": "m",
+        "label": "Blok Kütlesi",
+        "unit": "kg",
+        "min": 11,
+        "max": 30,
+        "default": 12
+      },
+      {
+        "id": "mu",
+        "label": "Sürtünme Katsayısı",
+        "unit": "",
+        "min": 0,
+        "max": 0.6,
+        "default": 0.25
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Yer Değiştirme",
+        "value": "0.31",
+        "unit": "m"
+      },
+      {
+        "label": "Yatay / Sürtünme",
+        "value": "52.0 / 21.9",
+        "unit": "N"
+      },
+      {
+        "label": "Net Kuvvet",
+        "value": "30.0",
+        "unit": "N"
+      },
+      {
+        "label": "Kuvvet İşi",
+        "value": "16.3",
+        "unit": "J"
+      },
+      {
+        "label": "Net İş",
+        "value": "9.4",
+        "unit": "J"
+      },
+      {
+        "label": "Kinetik Enerji",
+        "value": "9.4",
+        "unit": "J"
+      }
+    ],
+    "headers": [
+      "Δx (m)",
+      "F_x (N)",
+      "f (N)",
+      "F_net (N)",
+      "W_net (J)",
+      "E_k (J)"
+    ],
+    "row": [
+      "0.31",
+      "52.0",
+      "21.9",
+      "30.0",
+      "9.4",
+      "9.4"
+    ],
+    "plot": {
+      "xLabel": "Δx (m)",
+      "yLabel": "Kuvvet (N)",
+      "point": {
+        "x": 0.3128283773652743,
+        "y": 51.96152422706632
+      }
+    }
+  },
+  {
+    "simId": "SIM_035",
+    "code": "FİZ.10.2.2",
+    "title": "Kule Vinçte İş ve Güç",
+    "grade": 10,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "m",
+        "label": "Yük Kütlesi",
+        "unit": "kg",
+        "min": 100,
+        "max": 2000,
+        "default": 500
+      },
+      {
+        "id": "h",
+        "label": "Yükseklik",
+        "unit": "m",
+        "min": 5,
+        "max": 40,
+        "default": 20
+      },
+      {
+        "id": "P",
+        "label": "Motor Gücü",
+        "unit": "W",
+        "min": 2000,
+        "max": 40000,
+        "default": 10000
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kaldırma Hızı",
+        "value": "2.04",
+        "unit": "m/s"
+      },
+      {
+        "label": "Halat Gerilmesi",
+        "value": "4.91",
+        "unit": "kN"
+      },
+      {
+        "label": "Anlık İş",
+        "value": "5.0",
+        "unit": "kJ"
+      },
+      {
+        "label": "Toplam İş",
+        "value": "98.1",
+        "unit": "kJ"
+      },
+      {
+        "label": "Çıkış Süresi",
+        "value": "9.81",
+        "unit": "s"
+      },
+      {
+        "label": "Motor Gücü",
+        "value": "10.0",
+        "unit": "kW"
+      }
+    ],
+    "headers": [
+      "m (kg)",
+      "Hedef h (m)",
+      "P (kW)",
+      "Anlık y (m)",
+      "Anlık W (kJ)",
+      "W_top (kJ)",
+      "v (m/s)",
+      "t_top (s)"
+    ],
+    "row": [
+      "500",
+      "20",
+      "10.0",
+      "1.02",
+      "5.0",
+      "98.1",
+      "2.04",
+      "9.81"
+    ],
+    "plot": {
+      "xLabel": "y (m)",
+      "yLabel": "İş (kJ)",
+      "point": {
+        "x": 1.0193679918450558,
+        "y": 4.999999999999998
+      }
+    }
+  },
+  {
+    "simId": "SIM_036",
+    "code": "FİZ.10.2.3",
+    "title": "Enerji Dönüşüm Zinciri",
+    "grade": 10,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "source",
+        "label": "Enerji Kaynağı",
+        "default": "hydro",
+        "type": "select"
+      },
+      {
+        "id": "P_in",
+        "label": "Giriş Gücü",
+        "unit": "W",
+        "min": 100,
+        "max": 1000,
+        "default": 500
+      },
+      {
+        "id": "loadType",
+        "label": "Çıkış Cihazı",
+        "default": "led",
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Giriş Gücü",
+        "value": "500",
+        "unit": "W"
+      },
+      {
+        "label": "Elektrik Gücü",
+        "value": "390.0",
+        "unit": "W"
+      },
+      {
+        "label": "Faydalı Çıkış",
+        "value": "312.0",
+        "unit": "W"
+      },
+      {
+        "label": "Isı Kaybı",
+        "value": "188.0",
+        "unit": "W"
+      },
+      {
+        "label": "Toplam Verim",
+        "value": "62.4",
+        "unit": "%"
+      },
+      {
+        "label": "Toplam Güç",
+        "value": "500",
+        "unit": "W"
+      }
+    ],
+    "headers": [
+      "Kaynak",
+      "Cihaz",
+      "P_gir (W)",
+      "P_el (W)",
+      "P_fay (W)",
+      "Verim (%)"
+    ],
+    "row": [
+      "Hidroelektrik",
+      "LED Lamba",
+      "500",
+      "390.0",
+      "312.0",
+      "62.4"
+    ],
+    "plot": {
+      "xLabel": "P_gir (W)",
+      "yLabel": "Çıkış gücü (W)",
+      "point": {
+        "x": 500,
+        "y": 312
+      }
+    }
+  },
+  {
+    "simId": "SIM_037",
+    "code": "FİZ.10.2.4",
+    "title": "Mekanik Enerjinin Korunumu",
+    "grade": 10,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "h0",
+        "label": "Bırakma Yüksekliği",
+        "unit": "m",
+        "min": 0.6,
+        "max": 4,
+        "default": 3.2
+      },
+      {
+        "id": "m",
+        "label": "Kütle",
+        "unit": "kg",
+        "min": 1,
+        "max": 10,
+        "default": 4
+      },
+      {
+        "id": "mu",
+        "label": "Ray Sürtünmesi",
+        "unit": "",
+        "min": 0,
+        "max": 0.25,
+        "default": 0
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Yükseklik",
+        "value": "2.29",
+        "unit": "m"
+      },
+      {
+        "label": "Sürat",
+        "value": "4.22",
+        "unit": "m/s"
+      },
+      {
+        "label": "Potansiyel",
+        "value": "89.9",
+        "unit": "J"
+      },
+      {
+        "label": "Kinetik",
+        "value": "35.7",
+        "unit": "J"
+      },
+      {
+        "label": "Isı Enerjisi",
+        "value": "0.0",
+        "unit": "J"
+      },
+      {
+        "label": "Toplam Enerji",
+        "value": "125.6",
+        "unit": "J"
+      }
+    ],
+    "headers": [
+      "x (m)",
+      "y (m)",
+      "v (m/s)",
+      "E_p (J)",
+      "E_k (J)",
+      "E_ısı (J)"
+    ],
+    "row": [
+      "-3.03",
+      "2.29",
+      "4.22",
+      "89.9",
+      "35.7",
+      "0.0"
+    ],
+    "plot": {
+      "xLabel": "x (m)",
+      "yLabel": "Enerji (J)",
+      "point": {
+        "x": -3.0268718226599556,
+        "y": 89.8787592322736
+      }
+    }
+  },
+  {
+    "simId": "SIM_038",
+    "code": "FİZ.10.2.5",
+    "title": "Enerji Kaynakları ve Verim",
+    "grade": 10,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "plant",
+        "label": "Santral Türü",
+        "default": "wind",
+        "type": "select"
+      },
+      {
+        "id": "resource",
+        "label": "Kaynak Şiddeti",
+        "unit": "svy",
+        "min": 3,
+        "max": 15,
+        "default": 10
+      },
+      {
+        "id": "units",
+        "label": "Ünite Sayısı",
+        "unit": "adet",
+        "min": 1,
+        "max": 5,
+        "default": 2
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Çıkış Gücü",
+        "value": "1010",
+        "unit": "kW"
+      },
+      {
+        "label": "Verim",
+        "value": "42",
+        "unit": "%"
+      },
+      {
+        "label": "Karbon Salımı",
+        "value": "0",
+        "unit": "g/kWh"
+      },
+      {
+        "label": "Günlük Üretim",
+        "value": "24.2",
+        "unit": "MWh"
+      },
+      {
+        "label": "Kaynak Türü",
+        "value": "Yenilenebilir",
+        "unit": ""
+      },
+      {
+        "label": "Ünite Sayısı",
+        "value": "2",
+        "unit": "adet"
+      }
+    ],
+    "headers": [
+      "Santral",
+      "Şiddet",
+      "Ünite",
+      "P (kW)",
+      "Verim (%)",
+      "CO_2 (g/kWh)"
+    ],
+    "row": [
+      "Rüzgar",
+      "10.0",
+      "2",
+      "1010",
+      "42",
+      "0"
+    ],
+    "plot": {
+      "xLabel": "Kaynak Şiddeti",
+      "yLabel": "Güç (kW)",
+      "point": {
+        "x": 10,
+        "y": 1010.2183876699679
+      }
+    }
+  },
+  {
+    "simId": "SIM_039",
+    "code": "FİZ.10.3.1",
+    "title": "Basit Devre ve Su Tesisatı",
+    "grade": 10,
+    "theme": "Elektrik",
+    "controls": [
+      {
+        "id": "drive",
+        "label": "Basınç ve potansiyel farkı",
+        "min": 0,
+        "max": 12,
+        "default": 6
+      },
+      {
+        "id": "resistance",
+        "label": "Akış ve devre direnci",
+        "min": 2,
+        "max": 12,
+        "default": 4
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Basınç farkı",
+        "value": "6.00",
+        "unit": "kPa"
+      },
+      {
+        "label": "Su debisi",
+        "value": "1.50",
+        "unit": "L/s"
+      },
+      {
+        "label": "Potansiyel fark",
+        "value": "6.00",
+        "unit": "V"
+      },
+      {
+        "label": "Akım",
+        "value": "1.50",
+        "unit": "A"
+      }
+    ],
+    "headers": [
+      "Δp (kPa)",
+      "Debi (L/s)",
+      "V (V)",
+      "I (A)"
+    ],
+    "row": [
+      6,
+      "1.50",
+      6,
+      "1.50"
+    ],
+    "plot": null
+  },
+  {
+    "simId": "SIM_040",
+    "code": "FİZ.10.3.2",
+    "title": "İletken ve İyonik Akım",
+    "grade": 10,
+    "theme": "Elektrik",
+    "controls": [
+      {
+        "id": "medium",
+        "label": "İletim Ortamı",
+        "default": "metal",
+        "type": "select"
+      },
+      {
+        "id": "V",
+        "label": "Gerilim",
+        "unit": "V",
+        "min": 2,
+        "max": 24,
+        "default": 12
+      },
+      {
+        "id": "R",
+        "label": "Ortam Direnci",
+        "unit": "Ω",
+        "min": 2,
+        "max": 20,
+        "default": 6
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Akım",
+        "value": "2.00",
+        "unit": "A"
+      },
+      {
+        "label": "10 s Yük",
+        "value": "20.0",
+        "unit": "C"
+      },
+      {
+        "label": "Sürüklenme Hızı",
+        "value": "0.147",
+        "unit": "mm/s"
+      },
+      {
+        "label": "Yük Taşıyıcı",
+        "value": "Serbest e⁻",
+        "unit": ""
+      },
+      {
+        "label": "Gerilim",
+        "value": "12",
+        "unit": "V"
+      },
+      {
+        "label": "Direnç",
+        "value": "6",
+        "unit": "Ω"
+      }
+    ],
+    "headers": [
+      "Ortam",
+      "V (V)",
+      "R (Ω)",
+      "I (A)",
+      "Q_10s (C)",
+      "v_d (mm/s)"
+    ],
+    "row": [
+      "Bakır İletken",
+      "12",
+      "6",
+      "2.00",
+      "20.0",
+      "0.147"
+    ],
+    "plot": {
+      "xLabel": "V (V)",
+      "yLabel": "I (A)",
+      "point": {
+        "x": 12,
+        "y": 2
+      }
+    }
+  },
+  {
+    "simId": "SIM_041",
+    "code": "FİZ.10.3.3",
+    "title": "Elektrik Akımı ve Ohm Yasası",
+    "grade": 10,
+    "theme": "Elektrik",
+    "controls": [
+      {
+        "id": "V",
+        "label": "Potansiyel Fark",
+        "unit": "V",
+        "min": 1,
+        "max": 24,
+        "default": 12
+      },
+      {
+        "id": "R",
+        "label": "Direnç",
+        "unit": "Ω",
+        "min": 2,
+        "max": 40,
+        "default": 10
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Gerilim",
+        "value": "12.0",
+        "unit": "V"
+      },
+      {
+        "label": "Direnç",
+        "value": "10.0",
+        "unit": "Ω"
+      },
+      {
+        "label": "İletkenlik",
+        "value": "0.100",
+        "unit": "S"
+      },
+      {
+        "label": "Akım",
+        "value": "1.20",
+        "unit": "A"
+      },
+      {
+        "label": "Güç",
+        "value": "14.40",
+        "unit": "W"
+      },
+      {
+        "label": "Geçen Yük",
+        "value": "0.6",
+        "unit": "C"
+      }
+    ],
+    "headers": [
+      "V (V)",
+      "R (Ω)",
+      "I (A)",
+      "P (W)",
+      "q (C)"
+    ],
+    "row": [
+      "12.0",
+      "10.0",
+      "1.20",
+      "14.40",
+      "0.6"
+    ],
+    "plot": {
+      "xLabel": "V (V)",
+      "yLabel": "I (A)",
+      "point": {
+        "x": 12,
+        "y": 1.2
+      }
+    }
+  },
+  {
+    "simId": "SIM_042",
+    "code": "FİZ.10.3.4",
+    "title": "Seri, Paralel ve Karışık Devre",
+    "grade": 10,
+    "theme": "Elektrik",
+    "controls": [
+      {
+        "id": "conn",
+        "label": "Bağlantı Türü",
+        "default": "mixed",
+        "type": "select"
+      },
+      {
+        "id": "V",
+        "label": "Kaynak Gerilimi",
+        "unit": "V",
+        "min": 6,
+        "max": 36,
+        "default": 24
+      },
+      {
+        "id": "R1",
+        "label": "1. Direnç",
+        "unit": "Ω",
+        "min": 2,
+        "max": 24,
+        "default": 4
+      },
+      {
+        "id": "R2",
+        "label": "2. Direnç",
+        "unit": "Ω",
+        "min": 2,
+        "max": 24,
+        "default": 6
+      },
+      {
+        "id": "R3",
+        "label": "3. Direnç",
+        "unit": "Ω",
+        "min": 2,
+        "max": 24,
+        "default": 12
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Eşdeğer Direnç",
+        "value": "8.00",
+        "unit": "Ω"
+      },
+      {
+        "label": "Ana Akım",
+        "value": "3.00",
+        "unit": "A"
+      },
+      {
+        "label": "1. Direnç",
+        "value": "12.0V / 3.00A",
+        "unit": ""
+      },
+      {
+        "label": "2. Direnç",
+        "value": "12.0V / 2.00A",
+        "unit": ""
+      },
+      {
+        "label": "3. Direnç",
+        "value": "12.0V / 1.00A",
+        "unit": ""
+      },
+      {
+        "label": "Toplam Güç",
+        "value": "72.0",
+        "unit": "W"
+      }
+    ],
+    "headers": [
+      "Bağlantı",
+      "V (V)",
+      "R_eş (Ω)",
+      "I_ana (A)",
+      "I_2 (A)",
+      "I_3 (A)"
+    ],
+    "row": [
+      "Karışık",
+      "24",
+      "8.00",
+      "3.00",
+      "2.00",
+      "1.00"
+    ],
+    "plot": {
+      "xLabel": "V (V)",
+      "yLabel": "I (A)",
+      "point": {
+        "x": 24,
+        "y": 3
+      }
+    }
+  },
+  {
+    "simId": "SIM_043",
+    "code": "FİZ.10.3.4-lamba",
+    "title": "Seri-Paralel Lamba Parlaklığı",
+    "grade": 10,
+    "theme": "Elektrik",
+    "controls": [
+      {
+        "id": "conn",
+        "label": "Bağlantı Türü",
+        "default": "series",
+        "type": "select"
+      },
+      {
+        "id": "V",
+        "label": "Kaynak Gerilimi",
+        "unit": "V",
+        "min": 4,
+        "max": 24,
+        "default": 12
+      },
+      {
+        "id": "R1",
+        "label": "1. Lamba Direnci",
+        "unit": "Ω",
+        "min": 2,
+        "max": 24,
+        "default": 6
+      },
+      {
+        "id": "R2",
+        "label": "2. Lamba Direnci",
+        "unit": "Ω",
+        "min": 2,
+        "max": 24,
+        "default": 12
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Eşdeğer Direnç",
+        "value": "18.00",
+        "unit": "Ω"
+      },
+      {
+        "label": "Ana Akım",
+        "value": "0.67",
+        "unit": "A"
+      },
+      {
+        "label": "Kol Akımları",
+        "value": "0.67 / 0.67",
+        "unit": "A"
+      },
+      {
+        "label": "1. Lamba Gücü",
+        "value": "2.7",
+        "unit": "W"
+      },
+      {
+        "label": "2. Lamba Gücü",
+        "value": "5.3",
+        "unit": "W"
+      }
+    ],
+    "headers": [
+      "Mod",
+      "R_1 (Ω)",
+      "R_2 (Ω)",
+      "R_eş (Ω)",
+      "I_ana (A)",
+      "P_1 (W)",
+      "P_2 (W)"
+    ],
+    "row": [
+      "Seri",
+      "6.0",
+      "12.0",
+      "18.00",
+      "0.67",
+      "2.7",
+      "5.3"
+    ],
+    "plot": {
+      "xLabel": "R_2 (Ω)",
+      "yLabel": "I_ana (A)",
+      "point": {
+        "x": 12,
+        "y": 0.6666666666666666
+      }
+    }
+  },
+  {
+    "simId": "SIM_044",
+    "code": "FİZ.10.3.5",
+    "title": "Üreteçleri Seri ve Paralel Bağlama",
+    "grade": 10,
+    "theme": "Elektrik",
+    "controls": [
+      {
+        "id": "connection",
+        "label": "Bağlantı",
+        "default": "series",
+        "type": "select"
+      },
+      {
+        "id": "R",
+        "label": "Yük direnci",
+        "unit": "Ω",
+        "min": 2,
+        "max": 20,
+        "default": 6
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Yük gerilimi",
+        "value": "3.00",
+        "unit": "V"
+      },
+      {
+        "label": "Ana kol akımı",
+        "value": "0.50",
+        "unit": "A"
+      },
+      {
+        "label": "Pil başına akım",
+        "value": "0.500",
+        "unit": "A"
+      },
+      {
+        "label": "Tükenme süresi",
+        "value": "4.00",
+        "unit": "saat"
+      }
+    ],
+    "headers": [
+      "Bağlantı",
+      "R (Ω)",
+      "V (V)",
+      "I (A)",
+      "Süre (saat)"
+    ],
+    "row": [
+      "Seri",
+      6,
+      "3.00",
+      "0.50",
+      "4.00"
+    ],
+    "plot": {
+      "xLabel": "Direnç (Ω)",
+      "yLabel": "Süre (saat)",
+      "point": {
+        "x": 6,
+        "y": 4
+      }
+    }
+  },
+  {
+    "simId": "SIM_045",
+    "code": "FİZ.10.3.6",
+    "title": "Aşırı Yük ve Sigorta Koruması",
+    "grade": 10,
+    "theme": "Elektrik",
+    "controls": [
+      {
+        "id": "I_fuse",
+        "label": "Sigorta Sınırı",
+        "unit": "A",
+        "min": 10,
+        "max": 32,
+        "default": 16
+      },
+      {
+        "id": "oven",
+        "label": "Fırın Gücü",
+        "unit": "W",
+        "min": 0,
+        "max": 3000,
+        "default": 1500
+      },
+      {
+        "id": "iron",
+        "label": "Ütü Gücü",
+        "unit": "W",
+        "min": 0,
+        "max": 2400,
+        "default": 1200
+      },
+      {
+        "id": "kettle",
+        "label": "Su Isıtıcı",
+        "unit": "W",
+        "min": 0,
+        "max": 2200,
+        "default": 0
+      },
+      {
+        "id": "shortCircuit",
+        "label": "Kısa Devre",
+        "default": 0,
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Gerilim",
+        "value": "220",
+        "unit": "V"
+      },
+      {
+        "label": "Talep Akımı",
+        "value": "12.27",
+        "unit": "A"
+      },
+      {
+        "label": "Sigorta Sınırı",
+        "value": "16",
+        "unit": "A"
+      },
+      {
+        "label": "Sigorta",
+        "value": "AKTİF",
+        "unit": ""
+      },
+      {
+        "label": "Yüke Aktarılan Güç",
+        "value": "2700",
+        "unit": "W"
+      },
+      {
+        "label": "Yük Oranı",
+        "value": "77",
+        "unit": "%"
+      }
+    ],
+    "headers": [
+      "I_sig (A)",
+      "Ayarlanan Güç (W)",
+      "Kısa Devre",
+      "I_talep (A)",
+      "I_hat (A)",
+      "P_yük (W)",
+      "Durum",
+      "Yük (%)"
+    ],
+    "row": [
+      "16",
+      "2700",
+      "Yok",
+      "12.27",
+      "12.27",
+      "2700",
+      "Güvenli",
+      "77"
+    ],
+    "plot": {
+      "xLabel": "Ayarlanan güç (W)",
+      "yLabel": "I (A)",
+      "point": {
+        "x": 2700,
+        "y": 12.272727272727273
+      }
+    }
+  },
+  {
+    "simId": "SIM_046",
+    "code": "FİZ.10.3.7",
+    "title": "Topraklama ve Kaçak Akım Rölesi",
+    "grade": 10,
+    "theme": "Elektrik",
+    "controls": [
+      {
+        "id": "fault",
+        "label": "Yalıtım Arızası",
+        "default": 1,
+        "type": "select"
+      },
+      {
+        "id": "ground",
+        "label": "Topraklama",
+        "default": 1,
+        "type": "select"
+      },
+      {
+        "id": "rcd",
+        "label": "Kaçak Akım Rölesi",
+        "default": 1,
+        "type": "select"
+      },
+      {
+        "id": "R_body",
+        "label": "Vücut Direnci",
+        "unit": "Ω",
+        "min": 500,
+        "max": 5000,
+        "default": 1500
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Gövde Gerilimi",
+        "value": "0.0",
+        "unit": "V"
+      },
+      {
+        "label": "Fark Akımı",
+        "value": "0.0",
+        "unit": "mA"
+      },
+      {
+        "label": "Vücut Akımı",
+        "value": "0.0",
+        "unit": "mA"
+      },
+      {
+        "label": "Açma Öncesi Fark",
+        "value": "15726.2",
+        "unit": "mA"
+      },
+      {
+        "label": "Röle Durumu",
+        "value": "Açtı",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Arıza",
+      "Toprak",
+      "R_vücut (Ω)",
+      "V_gövde (V)",
+      "I_vücut (mA)",
+      "I_fark (mA)",
+      "Açma Öncesi I_fark (mA)",
+      "Röle"
+    ],
+    "row": [
+      "Var",
+      "Var",
+      "1500",
+      "0.0",
+      "0.0",
+      "0.0",
+      "15726.2",
+      "Açtı"
+    ],
+    "plot": {
+      "xLabel": "R_vücut (Ω)",
+      "yLabel": "Vücut akımı (mA)",
+      "point": {
+        "x": 1500,
+        "y": 0
+      }
+    }
+  },
+  {
+    "simId": "SIM_047",
+    "code": "FİZ.10.3-joule",
+    "title": "Elektrik Gücü ve Joule Isısı",
+    "grade": 10,
+    "theme": "Elektrik",
+    "controls": [
+      {
+        "id": "V",
+        "label": "Kaynak Gerilimi",
+        "unit": "V",
+        "min": 40,
+        "max": 220,
+        "default": 120
+      },
+      {
+        "id": "R",
+        "label": "Isıtıcı Direnci",
+        "unit": "Ω",
+        "min": 8,
+        "max": 60,
+        "default": 16
+      },
+      {
+        "id": "mWater",
+        "label": "Su Kütlesi",
+        "unit": "kg",
+        "min": 0.2,
+        "max": 1.5,
+        "default": 0.4
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Akım",
+        "value": "7.50",
+        "unit": "A"
+      },
+      {
+        "label": "Güç",
+        "value": "900",
+        "unit": "W"
+      },
+      {
+        "label": "Enerji",
+        "value": "0.45",
+        "unit": "kJ"
+      },
+      {
+        "label": "Sıcaklık",
+        "value": "20.3",
+        "unit": "°C"
+      },
+      {
+        "label": "Sıcaklık Artışı",
+        "value": "0.3",
+        "unit": "°C"
+      },
+      {
+        "label": "Isınma Hızı",
+        "value": "0.54",
+        "unit": "°C/s"
+      }
+    ],
+    "headers": [
+      "t (s)",
+      "V (V)",
+      "R (Ω)",
+      "P (W)",
+      "E (kJ)",
+      "T (°C)"
+    ],
+    "row": [
+      "0.5",
+      "120",
+      "16",
+      "900",
+      "0.45",
+      "20.3"
+    ],
+    "plot": {
+      "xLabel": "t (s)",
+      "yLabel": "T (°C)",
+      "point": {
+        "x": 0.49999999999999994,
+        "y": 20.268881453154876
+      }
+    }
+  },
+  {
+    "simId": "SIM_048",
+    "code": "FİZ.10.4.1",
+    "title": "Basit Sarkaç ve Yaylı Sistem",
+    "grade": 10,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "L",
+        "label": "İp Uzunluğu",
+        "unit": "m",
+        "min": 0.4,
+        "max": 3,
+        "default": 1.5
+      },
+      {
+        "id": "m",
+        "label": "Yay Kütlesi",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 5,
+        "default": 1.5
+      },
+      {
+        "id": "k",
+        "label": "Yay Sabiti",
+        "unit": "N/m",
+        "min": 5,
+        "max": 60,
+        "default": 15
+      },
+      {
+        "id": "A",
+        "label": "Yay Genliği",
+        "unit": "m",
+        "min": 0.3,
+        "max": 1.1,
+        "default": 0.7
+      },
+      {
+        "id": "theta0",
+        "label": "Sarkaç Açısal Genliği",
+        "unit": "°",
+        "min": 3,
+        "max": 15,
+        "default": 11
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Sarkaç Periyodu",
+        "value": "2.46",
+        "unit": "s"
+      },
+      {
+        "label": "Sarkaç Frekansı",
+        "value": "0.41",
+        "unit": "Hz"
+      },
+      {
+        "label": "Yay Periyodu",
+        "value": "1.99",
+        "unit": "s"
+      },
+      {
+        "label": "Yay Frekansı",
+        "value": "0.50",
+        "unit": "Hz"
+      },
+      {
+        "label": "Periyot Oranı",
+        "value": "1.24",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "t (s)",
+      "Yay uzanımı (m)",
+      "Sarkaç uzanımı (m)",
+      "L (m)",
+      "T_s (s)",
+      "f_s (Hz)",
+      "m (kg)",
+      "k (N/m)",
+      "T_y (s)"
+    ],
+    "row": [
+      "0.50",
+      "-0.007",
+      "0.083",
+      "1.5",
+      "2.46",
+      "0.41",
+      "1.50",
+      "15",
+      "1.99"
+    ],
+    "plot": {
+      "xLabel": "t (s)",
+      "yLabel": "Uzanım (m)",
+      "point": {
+        "x": 0.49999999999999994,
+        "y": -0.007239623233646147
+      }
+    }
+  },
+  {
+    "simId": "SIM_049",
+    "code": "FİZ.10.4.2",
+    "title": "Enine ve Boyuna Dalgalar",
+    "grade": 10,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "waveType",
+        "label": "Dalga Türü",
+        "default": "transverse",
+        "type": "select"
+      },
+      {
+        "id": "f",
+        "label": "Frekans",
+        "unit": "Hz",
+        "min": 0.5,
+        "max": 3.5,
+        "default": 1.5
+      },
+      {
+        "id": "v",
+        "label": "Dalga Hızı",
+        "unit": "m/s",
+        "min": 2,
+        "max": 12,
+        "default": 6
+      },
+      {
+        "id": "A",
+        "label": "Genlik",
+        "unit": "m",
+        "min": 0.2,
+        "max": 1.1,
+        "default": 0.7
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Dalga Hızı",
+        "value": "6.0",
+        "unit": "m/s"
+      },
+      {
+        "label": "Frekans",
+        "value": "1.50",
+        "unit": "Hz"
+      },
+      {
+        "label": "Periyot",
+        "value": "0.67",
+        "unit": "s"
+      },
+      {
+        "label": "Dalga Boyu",
+        "value": "4.00",
+        "unit": "m"
+      },
+      {
+        "label": "Etkin Genlik",
+        "value": "0.70",
+        "unit": "m"
+      }
+    ],
+    "headers": [
+      "Tür",
+      "v (m/s)",
+      "f (Hz)",
+      "T (s)",
+      "λ (m)",
+      "A (m)"
+    ],
+    "row": [
+      "Enine",
+      "6.0",
+      "1.50",
+      "0.67",
+      "4.00",
+      "0.70"
+    ],
+    "plot": {
+      "xLabel": "x (m)",
+      "yLabel": "Uzanım (m)",
+      "point": {
+        "x": 4,
+        "y": 0.7
+      }
+    }
+  },
+  {
+    "simId": "SIM_050",
+    "code": "FİZ.10.4.3",
+    "title": "Dalga Türleri ve Enerjisi",
+    "grade": 10,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "A",
+        "label": "Genlik",
+        "unit": "m",
+        "min": 0.2,
+        "max": 1.2,
+        "default": 0.7
+      },
+      {
+        "id": "f",
+        "label": "Frekans",
+        "unit": "Hz",
+        "min": 0.5,
+        "max": 2.5,
+        "default": 1
+      },
+      {
+        "id": "lambda",
+        "label": "Dalga Boyu",
+        "unit": "m",
+        "min": 3,
+        "max": 9,
+        "default": 5
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Yayılma Sürati",
+        "value": "5.00",
+        "unit": "m/s"
+      },
+      {
+        "label": "Periyot",
+        "value": "1.00",
+        "unit": "s"
+      },
+      {
+        "label": "Dalga Boyu",
+        "value": "5.0",
+        "unit": "m"
+      },
+      {
+        "label": "Frekans",
+        "value": "1.0",
+        "unit": "Hz"
+      },
+      {
+        "label": "Genlik",
+        "value": "0.7",
+        "unit": "m"
+      },
+      {
+        "label": "Bağıl Enerji",
+        "value": "0.49",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "A (m)",
+      "f (Hz)",
+      "λ (m)",
+      "v (m/s)",
+      "T (s)",
+      "E_bağıl"
+    ],
+    "row": [
+      "0.7",
+      "1.0",
+      "5.0",
+      "5.00",
+      "1.00",
+      "0.49"
+    ],
+    "plot": {
+      "xLabel": "x (m)",
+      "yLabel": "Uzanım (m)",
+      "point": {
+        "x": 0.2,
+        "y": -0.17408292101539866
+      }
+    }
+  },
+  {
+    "simId": "SIM_051",
+    "code": "FİZ.10.4.4",
+    "title": "Yay Dalgaları ve Yansıma",
+    "grade": 10,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "scenario",
+        "label": "Geçiş Türü",
+        "default": "thin2thick",
+        "type": "select"
+      },
+      {
+        "id": "F",
+        "label": "Germe Kuvveti",
+        "unit": "N",
+        "min": 10,
+        "max": 100,
+        "default": 36
+      },
+      {
+        "id": "mu1",
+        "label": "Yay Yoğunluğu",
+        "unit": "kg/m",
+        "min": 0.1,
+        "max": 1,
+        "default": 0.25
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "1. Yay Sürati",
+        "value": "12.00",
+        "unit": "m/s"
+      },
+      {
+        "label": "2. Yay Sürati",
+        "value": "6.00",
+        "unit": "m/s"
+      },
+      {
+        "label": "Yansıma Oranı",
+        "value": "-0.33",
+        "unit": ""
+      },
+      {
+        "label": "İletim Oranı",
+        "value": "0.67",
+        "unit": ""
+      },
+      {
+        "label": "Yansıyan Atma",
+        "value": "Baş Aşağı",
+        "unit": ""
+      },
+      {
+        "label": "Germe Kuvveti",
+        "value": "36",
+        "unit": "N"
+      }
+    ],
+    "headers": [
+      "Senaryo",
+      "F (N)",
+      "μ_1 (kg/m)",
+      "v_1 (m/s)",
+      "r",
+      "τ"
+    ],
+    "row": [
+      "İnceden Kalına",
+      "36",
+      "0.25",
+      "12.00",
+      "-0.33",
+      "0.67"
+    ],
+    "plot": {
+      "xLabel": "F (N)",
+      "yLabel": "Sürat (m/s)",
+      "point": {
+        "x": 36,
+        "y": 12
+      }
+    }
+  },
+  {
+    "simId": "SIM_052",
+    "code": "FİZ.10.4.5",
+    "title": "Su Dalgalarında Kırılma",
+    "grade": 10,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "h1",
+        "label": "1. Derinlik",
+        "unit": "m",
+        "min": 0.05,
+        "max": 0.5,
+        "default": 0.36
+      },
+      {
+        "id": "h2",
+        "label": "2. Derinlik",
+        "unit": "m",
+        "min": 0.05,
+        "max": 0.5,
+        "default": 0.09
+      },
+      {
+        "id": "theta1",
+        "label": "Gelme Açısı",
+        "unit": "°",
+        "min": 0,
+        "max": 70,
+        "default": 35
+      },
+      {
+        "id": "f",
+        "label": "Frekans",
+        "unit": "Hz",
+        "min": 1,
+        "max": 4,
+        "default": 1
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "1. Sürat",
+        "value": "1.43",
+        "unit": "m/s"
+      },
+      {
+        "label": "2. Sürat",
+        "value": "0.88",
+        "unit": "m/s"
+      },
+      {
+        "label": "1. Dalga Boyu",
+        "value": "1.43",
+        "unit": "m"
+      },
+      {
+        "label": "2. Dalga Boyu",
+        "value": "0.88",
+        "unit": "m"
+      },
+      {
+        "label": "Gelme Açısı",
+        "value": "35",
+        "unit": "°"
+      },
+      {
+        "label": "Kırılma Açısı",
+        "value": "20.7",
+        "unit": "°"
+      }
+    ],
+    "headers": [
+      "h_1 (m)",
+      "h_2 (m)",
+      "v_1 (m/s)",
+      "v_2 (m/s)",
+      "θ_1 (°)",
+      "θ_2 (°)"
+    ],
+    "row": [
+      "0.36",
+      "0.09",
+      "1.43",
+      "0.88",
+      "35",
+      "20.7"
+    ],
+    "plot": {
+      "xLabel": "θ_1 (°)",
+      "yLabel": "θ₂ (°)",
+      "point": {
+        "x": 35,
+        "y": 20.679319228781214
+      }
+    }
+  },
+  {
+    "simId": "SIM_053",
+    "code": "FİZ.10.4.6",
+    "title": "Bina Rezonansı ve İzolatör",
+    "grade": 10,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "fGround",
+        "label": "Zemin Frekansı",
+        "unit": "Hz",
+        "min": 0.4,
+        "max": 4.2,
+        "default": 1.8
+      },
+      {
+        "id": "A0",
+        "label": "Zemin Genliği",
+        "unit": "m",
+        "min": 0.05,
+        "max": 0.25,
+        "default": 0.12
+      },
+      {
+        "id": "isolator",
+        "label": "Taban İzolatörü",
+        "default": 0,
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Zemin Frekansı",
+        "value": "1.80",
+        "unit": "Hz"
+      },
+      {
+        "label": "Kısa Bina",
+        "value": "0.06",
+        "unit": "m"
+      },
+      {
+        "label": "Orta Bina",
+        "value": "0.75",
+        "unit": "m"
+      },
+      {
+        "label": "Yüksek Bina",
+        "value": "0.17",
+        "unit": "m"
+      },
+      {
+        "label": "En Çok Büyütme",
+        "value": "6.25",
+        "unit": "×"
+      },
+      {
+        "label": "İzolatör",
+        "value": "Kapalı",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "f_zemin (Hz)",
+      "İzolatör",
+      "A_kısa (m)",
+      "A_orta (m)",
+      "A_yüksek (m)",
+      "Maks A/A_0"
+    ],
+    "row": [
+      "1.80",
+      "Kapalı",
+      "0.06",
+      "0.75",
+      "0.17",
+      "6.25"
+    ],
+    "plot": {
+      "xLabel": "f (Hz)",
+      "yLabel": "Genlik (m)",
+      "point": {
+        "x": 1.8,
+        "y": 0.75
+      }
+    }
+  },
+  {
+    "simId": "SIM_054",
+    "code": "FİZ.10.4.7",
+    "title": "Deprem Dalgaları ve Sismograf",
+    "grade": 10,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "dist",
+        "label": "Merkez Uzaklığı",
+        "unit": "km",
+        "min": 20,
+        "max": 180,
+        "default": 90
+      },
+      {
+        "id": "depth",
+        "label": "Odak Derinliği",
+        "unit": "km",
+        "min": 5,
+        "max": 40,
+        "default": 15
+      },
+      {
+        "id": "vP",
+        "label": "P Dalgası Hızı",
+        "unit": "km/s",
+        "min": 5.5,
+        "max": 8,
+        "default": 6.5
+      },
+      {
+        "id": "vS",
+        "label": "S Dalgası Hızı",
+        "unit": "km/s",
+        "min": 3,
+        "max": 4.5,
+        "default": 3.6
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Odak Uzaklığı",
+        "value": "91.2",
+        "unit": "km"
+      },
+      {
+        "label": "P Varış Süresi",
+        "value": "14.04",
+        "unit": "s"
+      },
+      {
+        "label": "S Varış Süresi",
+        "value": "25.34",
+        "unit": "s"
+      },
+      {
+        "label": "Zaman Farkı",
+        "value": "11.31",
+        "unit": "s"
+      },
+      {
+        "label": "P Dalgası Hızı",
+        "value": "6.5",
+        "unit": "km/s"
+      },
+      {
+        "label": "S Dalgası Hızı",
+        "value": "3.6",
+        "unit": "km/s"
+      }
+    ],
+    "headers": [
+      "d (km)",
+      "h (km)",
+      "R (km)",
+      "t_P (s)",
+      "t_S (s)",
+      "Δt (s)"
+    ],
+    "row": [
+      "90",
+      "15",
+      "91.2",
+      "14.04",
+      "25.34",
+      "11.31"
+    ],
+    "plot": {
+      "xLabel": "R (km)",
+      "yLabel": "Gecikme (s)",
+      "point": {
+        "x": 91.24143795447328,
+        "y": 11.30769957555438
+      }
+    }
+  },
+  {
+    "simId": "SIM_055",
+    "code": "FİZ.11.1.1",
+    "title": "Değiştirilmiş Atwood Düzeneği",
+    "grade": 11,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "m1",
+        "label": "Masa Kütlesi",
+        "unit": "kg",
+        "min": 1,
+        "max": 10,
+        "default": 4
+      },
+      {
+        "id": "m2",
+        "label": "Asılı Kütle",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 8,
+        "default": 2.5
+      },
+      {
+        "id": "muS",
+        "label": "Statik Sürtünme",
+        "unit": "",
+        "min": 0,
+        "max": 0.8,
+        "default": 0.35
+      },
+      {
+        "id": "muK",
+        "label": "Kinetik Sürtünme",
+        "unit": "",
+        "min": 0,
+        "max": 0.7,
+        "default": 0.25
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "İvme",
+        "value": "2.26",
+        "unit": "m/s²"
+      },
+      {
+        "label": "İp Gerilmesi",
+        "value": "18.87",
+        "unit": "N"
+      },
+      {
+        "label": "Sürtünme",
+        "value": "9.81",
+        "unit": "N"
+      },
+      {
+        "label": "Statik Eşik",
+        "value": "13.73",
+        "unit": "N"
+      },
+      {
+        "label": "Durum",
+        "value": "Hızlanıyor",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "m₁ (kg)",
+      "m₂ (kg)",
+      "μ_s",
+      "μ_k",
+      "a (m/s²)",
+      "T (N)"
+    ],
+    "row": [
+      "4.0",
+      "2.5",
+      "0.35",
+      "0.25",
+      "2.26",
+      "18.87"
+    ],
+    "plot": {
+      "xLabel": "m₂ (kg)",
+      "yLabel": "İvme (m/s²)",
+      "point": {
+        "x": 2.5,
+        "y": 2.263846153846154
+      }
+    }
+  },
+  {
+    "simId": "SIM_056",
+    "code": "FİZ.11.1.2",
+    "title": "Eğik Düzlem ve Kuvvet Şeması",
+    "grade": 11,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "alpha",
+        "label": "Eğim Açısı",
+        "unit": "°",
+        "min": 10,
+        "max": 60,
+        "default": 30
+      },
+      {
+        "id": "m",
+        "label": "Kütle",
+        "unit": "kg",
+        "min": 1,
+        "max": 10,
+        "default": 4
+      },
+      {
+        "id": "muS",
+        "label": "Statik Sürtünme",
+        "unit": "",
+        "min": 0,
+        "max": 0.9,
+        "default": 0.45
+      },
+      {
+        "id": "muK",
+        "label": "Kinetik Sürtünme",
+        "unit": "",
+        "min": 0,
+        "max": 0.8,
+        "default": 0.3
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Paralel Bileşen",
+        "value": "19.62",
+        "unit": "N"
+      },
+      {
+        "label": "Normal Kuvvet",
+        "value": "33.98",
+        "unit": "N"
+      },
+      {
+        "label": "Sürtünme",
+        "value": "10.19",
+        "unit": "N"
+      },
+      {
+        "label": "İvme",
+        "value": "2.36",
+        "unit": "m/s²"
+      },
+      {
+        "label": "Kayma Açısı",
+        "value": "24.2",
+        "unit": "°"
+      },
+      {
+        "label": "Durum",
+        "value": "Kayıyor",
+        "unit": ""
+      },
+      {
+        "label": "Durdurucu Kuvveti",
+        "value": "0.00",
+        "unit": "N"
+      }
+    ],
+    "headers": [
+      "α (°)",
+      "m (kg)",
+      "G_∥ (N)",
+      "N (N)",
+      "f (N)",
+      "a (m/s²)"
+    ],
+    "row": [
+      "30",
+      "4.0",
+      "19.62",
+      "33.98",
+      "10.19",
+      "2.36"
+    ],
+    "plot": {
+      "xLabel": "α (°)",
+      "yLabel": "İvme (m/s²)",
+      "point": {
+        "x": 30,
+        "y": 2.356287236662396
+      }
+    }
+  },
+  {
+    "simId": "SIM_057",
+    "code": "FİZ.11.1.3",
+    "title": "Statik ve Kinetik Sürtünme",
+    "grade": 11,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "fApp",
+        "label": "Uygulanan Kuvvet",
+        "unit": "N",
+        "min": 0,
+        "max": 80,
+        "default": 20
+      },
+      {
+        "id": "m",
+        "label": "Kızak Kütlesi",
+        "unit": "kg",
+        "min": 1,
+        "max": 10,
+        "default": 5
+      },
+      {
+        "id": "muS",
+        "label": "Statik Katsayı",
+        "unit": "",
+        "min": 0.2,
+        "max": 0.9,
+        "default": 0.6
+      },
+      {
+        "id": "muK",
+        "label": "Kinetik Katsayı",
+        "unit": "",
+        "min": 0.1,
+        "max": 0.7,
+        "default": 0.35
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Sürtünme",
+        "value": "20.0",
+        "unit": "N"
+      },
+      {
+        "label": "Statik Eşik",
+        "value": "29.4",
+        "unit": "N"
+      },
+      {
+        "label": "Kinetik Sürtünme",
+        "value": "17.2",
+        "unit": "N"
+      },
+      {
+        "label": "İvme",
+        "value": "0.00",
+        "unit": "m/s²"
+      }
+    ],
+    "headers": [
+      "F (N)",
+      "f_eşik (N)",
+      "f_k (N)",
+      "f_aktif (N)",
+      "a (m/s²)"
+    ],
+    "row": [
+      "20.0",
+      "29.4",
+      "17.2",
+      "20.0",
+      "0.00"
+    ],
+    "plot": {
+      "xLabel": "F (N)",
+      "yLabel": "Sürtünme (N)",
+      "point": {
+        "x": 20,
+        "y": 20
+      }
+    }
+  },
+  {
+    "simId": "SIM_058",
+    "code": "FİZ.11.1.4",
+    "title": "Sürtünme ve Temas Alanı",
+    "grade": 11,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "orient",
+        "label": "Temas Yüzeyi",
+        "default": "wide",
+        "type": "select"
+      },
+      {
+        "id": "m",
+        "label": "Blok Kütlesi",
+        "unit": "kg",
+        "min": 1,
+        "max": 12,
+        "default": 4
+      },
+      {
+        "id": "muK",
+        "label": "Kinetik Katsayı",
+        "unit": "",
+        "min": 0.1,
+        "max": 0.7,
+        "default": 0.3
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kinetik Sürtünme",
+        "value": "11.77",
+        "unit": "N"
+      },
+      {
+        "label": "Temas Alanı",
+        "value": "0.24",
+        "unit": "m²"
+      },
+      {
+        "label": "Taban Basıncı",
+        "value": "163.5",
+        "unit": "Pa"
+      },
+      {
+        "label": "Normal Kuvvet",
+        "value": "39.2",
+        "unit": "N"
+      }
+    ],
+    "headers": [
+      "A (m²)",
+      "m (kg)",
+      "μ_k",
+      "f_k (N)",
+      "P (Pa)"
+    ],
+    "row": [
+      "0.24",
+      "4.0",
+      "0.30",
+      "11.77",
+      "163.5"
+    ],
+    "plot": {
+      "xLabel": "A (m²)",
+      "yLabel": "Sürtünme (N)",
+      "point": {
+        "x": 0.24,
+        "y": 11.772
+      }
+    }
+  },
+  {
+    "simId": "SIM_059",
+    "code": "FİZ.11.1.5",
+    "title": "Düşey Rüzgar Tüneli ve Limit Hız",
+    "grade": 11,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "m",
+        "label": "Kütle",
+        "unit": "kg",
+        "min": 10,
+        "max": 120,
+        "default": 75
+      },
+      {
+        "id": "A",
+        "label": "Kesit Alanı",
+        "unit": "m²",
+        "min": 0.2,
+        "max": 4,
+        "default": 0.8
+      },
+      {
+        "id": "Cd",
+        "label": "Sürüklenme Katsayısı",
+        "unit": "",
+        "min": 0.2,
+        "max": 1.5,
+        "default": 1
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Anlık Hız",
+        "value": "4.88",
+        "unit": "m/s"
+      },
+      {
+        "label": "Limit Hız",
+        "value": "38.75",
+        "unit": "m/s"
+      },
+      {
+        "label": "Hava Direnci",
+        "value": "11.7",
+        "unit": "N"
+      },
+      {
+        "label": "Net Kuvvet",
+        "value": "724.1",
+        "unit": "N"
+      }
+    ],
+    "headers": [
+      "m (kg)",
+      "A (m²)",
+      "v (m/s)",
+      "v_lim (m/s)",
+      "F_hava (N)"
+    ],
+    "row": [
+      "75",
+      "0.8",
+      "4.88",
+      "38.75",
+      "11.7"
+    ],
+    "plot": {
+      "xLabel": "t (s)",
+      "yLabel": "Hız (m/s)",
+      "point": {
+        "x": 0.49999999999999994,
+        "y": 4.87896921876254
+      }
+    }
+  },
+  {
+    "simId": "SIM_060",
+    "code": "FİZ.11.1.6",
+    "title": "Çembersel Hareket ve İp Kopması",
+    "grade": 11,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "r",
+        "label": "Yarıçap",
+        "unit": "m",
+        "min": 1,
+        "max": 3.6,
+        "default": 2.4
+      },
+      {
+        "id": "omega",
+        "label": "Açısal Hız",
+        "unit": "rad/s",
+        "min": 0.5,
+        "max": 4.5,
+        "default": 2
+      },
+      {
+        "id": "m",
+        "label": "Kütle",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 5,
+        "default": 1.5
+      },
+      {
+        "id": "cut",
+        "label": "İp Durumu",
+        "default": 0,
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Çizgisel Hız",
+        "value": "4.80",
+        "unit": "m/s"
+      },
+      {
+        "label": "Merkezcil İvme",
+        "value": "9.60",
+        "unit": "m/s²"
+      },
+      {
+        "label": "Merkezcil Kuvvet",
+        "value": "14.40",
+        "unit": "N"
+      },
+      {
+        "label": "Periyot",
+        "value": "3.14",
+        "unit": "s"
+      },
+      {
+        "label": "Durum",
+        "value": "Çembersel",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "r (m)",
+      "Ayarlanan ω (rad/s)",
+      "m (kg)",
+      "v (m/s)",
+      "a_m (m/s²)",
+      "F_m (N)",
+      "İp durumu"
+    ],
+    "row": [
+      "2.4",
+      "2.00",
+      "1.5",
+      "4.80",
+      "9.60",
+      "14.40",
+      "Sağlam"
+    ],
+    "plot": {
+      "xLabel": "Ayarlanan ω (rad/s)",
+      "yLabel": "Kuvvet (N)",
+      "point": {
+        "x": 2,
+        "y": 14.399999999999999
+      }
+    }
+  },
+  {
+    "simId": "SIM_061",
+    "code": "FİZ.11.1.7",
+    "title": "Eğimli Viraj ve Merkezcil Kuvvet",
+    "grade": 11,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "theta",
+        "label": "Eğim Açısı",
+        "unit": "°",
+        "min": 5,
+        "max": 45,
+        "default": 25
+      },
+      {
+        "id": "r",
+        "label": "Viraj Yarıçapı",
+        "unit": "m",
+        "min": 15,
+        "max": 100,
+        "default": 40
+      },
+      {
+        "id": "v",
+        "label": "Araç Hızı",
+        "unit": "m/s",
+        "min": 5,
+        "max": 40,
+        "default": 13.5
+      },
+      {
+        "id": "muS",
+        "label": "Sürtünme Katsayısı",
+        "unit": "",
+        "min": 0,
+        "max": 0.8,
+        "default": 0.25
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "İdeal Hız",
+        "value": "13.53",
+        "unit": "m/s"
+      },
+      {
+        "label": "Güvenli Aralık",
+        "value": "8.72–17.84",
+        "unit": "m/s"
+      },
+      {
+        "label": "Gerekli Merkezcil İvme",
+        "value": "4.56",
+        "unit": "m/s²"
+      },
+      {
+        "label": "Durum",
+        "value": "Güvenli",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "θ (°)",
+      "r (m)",
+      "v (m/s)",
+      "v_ideal (m/s)",
+      "a_m (m/s²)"
+    ],
+    "row": [
+      "25",
+      "40",
+      "13.5",
+      "13.53",
+      "4.56"
+    ],
+    "plot": {
+      "xLabel": "θ (°)",
+      "yLabel": "Hız (m/s)",
+      "point": {
+        "x": 25,
+        "y": 13.526977676481227
+      }
+    }
+  },
+  {
+    "simId": "SIM_062",
+    "code": "FİZ.11.2.1",
+    "title": "Coulomb Yasası ve Yükler",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "q1",
+        "label": "Yük q₁",
+        "unit": "μC",
+        "min": -10,
+        "max": 10,
+        "default": 4
+      },
+      {
+        "id": "q2",
+        "label": "Yük q₂",
+        "unit": "μC",
+        "min": -10,
+        "max": 10,
+        "default": -6
+      },
+      {
+        "id": "d",
+        "label": "Uzaklık",
+        "unit": "m",
+        "min": 0.6,
+        "max": 6,
+        "default": 2.4
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kuvvet",
+        "value": "37.45",
+        "unit": "mN"
+      },
+      {
+        "label": "Uzaklık",
+        "value": "2.40",
+        "unit": "m"
+      },
+      {
+        "label": "Etkileşim",
+        "value": "Çekme",
+        "unit": ""
+      },
+      {
+        "label": "Kuvvet Oranı",
+        "value": "1.00",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "q₁ (μC)",
+      "q₂ (μC)",
+      "d (m)",
+      "F (mN)",
+      "Etkileşim"
+    ],
+    "row": [
+      "4",
+      "-6",
+      "2.40",
+      "37.45",
+      "Çekme"
+    ],
+    "plot": {
+      "xLabel": "d (m)",
+      "yLabel": "Kuvvet (mN)",
+      "point": {
+        "x": 2.4,
+        "y": 37.44813245833334
+      }
+    }
+  },
+  {
+    "simId": "SIM_063",
+    "code": "FİZ.11.2.2",
+    "title": "Bileşke Elektrik Alanı (2B)",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "q1",
+        "label": "Sol Yük",
+        "unit": "μC",
+        "min": -8,
+        "max": 8,
+        "default": 5
+      },
+      {
+        "id": "q2",
+        "label": "Sağ Yük",
+        "unit": "μC",
+        "min": -8,
+        "max": 8,
+        "default": -5
+      },
+      {
+        "id": "px",
+        "label": "Ölçüm Ucu x",
+        "unit": "m",
+        "min": -4.2,
+        "max": 4.2,
+        "default": 0
+      },
+      {
+        "id": "py",
+        "label": "Ölçüm Ucu y",
+        "unit": "m",
+        "min": -2.4,
+        "max": 2.4,
+        "default": 1.6
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Bileşke Alan",
+        "value": "9.82",
+        "unit": "kN/C"
+      },
+      {
+        "label": "Yatay Alan",
+        "value": "9.82",
+        "unit": "kN/C"
+      },
+      {
+        "label": "Düşey Alan",
+        "value": "0.00",
+        "unit": "kN/C"
+      },
+      {
+        "label": "Alan Açısı",
+        "value": "0.0",
+        "unit": "°"
+      }
+    ],
+    "headers": [
+      "q₁ (μC)",
+      "q₂ (μC)",
+      "x (m)",
+      "y (m)",
+      "E (kN/C)"
+    ],
+    "row": [
+      "5",
+      "-5",
+      "0.00",
+      "1.60",
+      "9.82"
+    ],
+    "plot": {
+      "xLabel": "x (m)",
+      "yLabel": "Alan (kN/C)",
+      "point": {
+        "x": 0,
+        "y": 9.822374921779339
+      }
+    }
+  },
+  {
+    "simId": "SIM_064",
+    "code": "FİZ.11.2.3",
+    "title": "Faraday Kafesi ve Zırhlama",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "E0",
+        "label": "Dış Elektrik Alan",
+        "unit": "kV/m",
+        "min": 0,
+        "max": 50,
+        "default": 30
+      },
+      {
+        "id": "cageIntact",
+        "label": "Faraday Kafesi",
+        "default": 1,
+        "type": "select"
+      },
+      {
+        "id": "rCage",
+        "label": "Kafes Yarıçapı",
+        "unit": "m",
+        "min": 1,
+        "max": 2.3,
+        "default": 1.6
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Dış Alan",
+        "value": "30",
+        "unit": "kV/m"
+      },
+      {
+        "label": "İç Alan",
+        "value": "0.0",
+        "unit": "kV/m"
+      },
+      {
+        "label": "Zırhlama Verimi",
+        "value": "100",
+        "unit": "%"
+      },
+      {
+        "label": "Yüzey Yükü",
+        "value": "0.53",
+        "unit": "μC/m²"
+      }
+    ],
+    "headers": [
+      "Kafes",
+      "E₀ (kV/m)",
+      "R (m)",
+      "E_iç (kV/m)",
+      "Zırhlama (%)"
+    ],
+    "row": [
+      "Kapalı",
+      "30",
+      "1.6",
+      "0.0",
+      "100"
+    ],
+    "plot": {
+      "xLabel": "x (m)",
+      "yLabel": "Alan (kV/m)",
+      "point": {
+        "x": 0,
+        "y": 0
+      }
+    }
+  },
+  {
+    "simId": "SIM_065",
+    "code": "FİZ.11.2.4",
+    "title": "Mıknatıs ve Manyetik Alan",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "config",
+        "label": "Kutup Yönelimi",
+        "default": "attract",
+        "type": "select"
+      },
+      {
+        "id": "dist",
+        "label": "Kutup Mesafesi",
+        "unit": "m",
+        "min": 1.4,
+        "max": 5.2,
+        "default": 2.8
+      },
+      {
+        "id": "mStrength",
+        "label": "Mıknatıs Şiddeti",
+        "unit": "A·m²",
+        "min": 1,
+        "max": 5,
+        "default": 3
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Etkileşim",
+        "value": "Çekme (N–S)",
+        "unit": ""
+      },
+      {
+        "label": "Merkez Alan",
+        "value": "0.09",
+        "unit": "μT"
+      },
+      {
+        "label": "Dipol Kuvveti",
+        "value": "0.010",
+        "unit": "μN"
+      },
+      {
+        "label": "Mesafe",
+        "value": "2.8",
+        "unit": "m"
+      }
+    ],
+    "headers": [
+      "Düzen",
+      "d (m)",
+      "M (A·m²)",
+      "B_orta (μT)",
+      "F (μN)"
+    ],
+    "row": [
+      "N-S",
+      "2.8",
+      "3.0",
+      "0.09",
+      "0.010"
+    ],
+    "plot": {
+      "xLabel": "d (m)",
+      "yLabel": "Kuvvet (μN)",
+      "point": {
+        "x": 2.8,
+        "y": 0.010172526041666668
+      }
+    }
+  },
+  {
+    "simId": "SIM_066",
+    "code": "FİZ.11.2.5",
+    "title": "Düz Telin Manyetik Alanı",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "I",
+        "label": "Akım Şiddeti",
+        "unit": "A",
+        "min": -20,
+        "max": 20,
+        "default": 12
+      },
+      {
+        "id": "r",
+        "label": "Pusula Uzaklığı",
+        "unit": "m",
+        "min": 0.5,
+        "max": 3.5,
+        "default": 1.8
+      },
+      {
+        "id": "angleDeg",
+        "label": "Pusula Açısı",
+        "unit": "°",
+        "min": 0,
+        "max": 360,
+        "default": 40
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Manyetik Alan",
+        "value": "1.33",
+        "unit": "μT"
+      },
+      {
+        "label": "Akım",
+        "value": "12",
+        "unit": "A"
+      },
+      {
+        "label": "Uzaklık",
+        "value": "1.80",
+        "unit": "m"
+      },
+      {
+        "label": "Yönelim",
+        "value": "Saat Yönü Tersi (⊙)",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "I (A)",
+      "r (m)",
+      "B (μT)",
+      "Yönelim"
+    ],
+    "row": [
+      "12",
+      "1.80",
+      "1.33",
+      "Saat Yönü Tersi (⊙)"
+    ],
+    "plot": {
+      "xLabel": "r (m)",
+      "yLabel": "Alan (μT)",
+      "point": {
+        "x": 1.8,
+        "y": 1.3333333333333333
+      }
+    }
+  },
+  {
+    "simId": "SIM_067",
+    "code": "FİZ.11.2.6",
+    "title": "Akım Makarası Manyetik Alanı",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "I",
+        "label": "Akım Şiddeti",
+        "unit": "A",
+        "min": -10,
+        "max": 10,
+        "default": 4
+      },
+      {
+        "id": "N",
+        "label": "Sarım Sayısı",
+        "unit": "sarım",
+        "min": 100,
+        "max": 1000,
+        "default": 400
+      },
+      {
+        "id": "L",
+        "label": "Makara Uzunluğu",
+        "unit": "m",
+        "min": 0.1,
+        "max": 0.6,
+        "default": 0.25
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Manyetik Alan",
+        "value": "8.04",
+        "unit": "mT"
+      },
+      {
+        "label": "Sarım Yoğunluğu",
+        "value": "1600",
+        "unit": "sarım/m"
+      },
+      {
+        "label": "Alan Yönü",
+        "value": "+x (Sağa)",
+        "unit": ""
+      },
+      {
+        "label": "Akım Şiddeti",
+        "value": "4.0",
+        "unit": "A"
+      }
+    ],
+    "headers": [
+      "Akım (A)",
+      "Sarım",
+      "Uzunluk (m)",
+      "Yoğunluk (1/m)",
+      "Alan (mT)"
+    ],
+    "row": [
+      "4.0",
+      "400",
+      "0.25",
+      "1600",
+      "8.04"
+    ],
+    "plot": {
+      "xLabel": "Akım (A)",
+      "yLabel": "Alan (mT)",
+      "point": {
+        "x": 4,
+        "y": 8.042477193189871
+      }
+    }
+  },
+  {
+    "simId": "SIM_068",
+    "code": "FİZ.11.2.7",
+    "title": "Elektromıknatısların Kullanım Alanları",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "device",
+        "label": "Düzenek",
+        "default": "crane",
+        "type": "select"
+      },
+      {
+        "id": "powered",
+        "label": "Bobin akımı",
+        "default": 0,
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Düzenek",
+        "value": "Hurda vinci"
+      },
+      {
+        "label": "Bobin akımı",
+        "value": "Kesik"
+      },
+      {
+        "label": "Sonuç",
+        "value": "Yük bırakıldı"
+      }
+    ],
+    "headers": [
+      "Düzenek",
+      "Bobin akımı",
+      "Sonuç"
+    ],
+    "row": [
+      "Vinç",
+      "Kesik",
+      "Yük bırakıldı"
+    ],
+    "plot": null
+  },
+  {
+    "simId": "SIM_069",
+    "code": "FİZ.11.2.8",
+    "title": "Akım Geçen Tele Manyetik Kuvvet",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "B",
+        "label": "Manyetik Alan",
+        "unit": "T",
+        "min": 0.2,
+        "max": 2,
+        "default": 1
+      },
+      {
+        "id": "I",
+        "label": "Akım Şiddeti",
+        "unit": "A",
+        "min": -8,
+        "max": 8,
+        "default": 4
+      },
+      {
+        "id": "L",
+        "label": "Tel Uzunluğu",
+        "unit": "m",
+        "min": 0.2,
+        "max": 1.2,
+        "default": 0.6
+      },
+      {
+        "id": "theta",
+        "label": "Tel – Alan Açısı",
+        "unit": "°",
+        "min": 0,
+        "max": 180,
+        "default": 90
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Manyetik Kuvvet",
+        "value": "2.40",
+        "unit": "N"
+      },
+      {
+        "label": "Kuvvet Yönü",
+        "value": "Sayfadan İçe (⊗)",
+        "unit": ""
+      },
+      {
+        "label": "Akım Şiddeti",
+        "value": "4.0",
+        "unit": "A"
+      },
+      {
+        "label": "Tel Uzunluğu",
+        "value": "0.60",
+        "unit": "m"
+      }
+    ],
+    "headers": [
+      "Alan (T)",
+      "Akım (A)",
+      "Uzunluk (m)",
+      "Açı (°)",
+      "Kuvvet (N)"
+    ],
+    "row": [
+      "1.0",
+      "4.0",
+      "0.60",
+      "90",
+      "-2.40"
+    ],
+    "plot": {
+      "xLabel": "Açı (°)",
+      "yLabel": "Kuvvet (N)",
+      "point": {
+        "x": 90,
+        "y": -2.4
+      }
+    }
+  },
+  {
+    "simId": "SIM_070",
+    "code": "FİZ.11.2.9",
+    "title": "Manyetik Alanda Motor Torku",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "I",
+        "label": "Çerçeve Akımı",
+        "unit": "A",
+        "min": 0.5,
+        "max": 10,
+        "default": 4
+      },
+      {
+        "id": "B",
+        "label": "Manyetik Alan",
+        "unit": "T",
+        "min": 0.2,
+        "max": 1.6,
+        "default": 0.8
+      },
+      {
+        "id": "N",
+        "label": "Sarım Sayısı",
+        "unit": "sarım",
+        "min": 10,
+        "max": 200,
+        "default": 60
+      },
+      {
+        "id": "komutator",
+        "label": "Komütatör",
+        "default": "acik",
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Anlık Tork",
+        "value": "0.554",
+        "unit": "N·m"
+      },
+      {
+        "label": "En Büyük Tork",
+        "value": "3.840",
+        "unit": "N·m"
+      },
+      {
+        "label": "Kenar Kuvveti",
+        "value": "26.88",
+        "unit": "N"
+      },
+      {
+        "label": "Dönme Hızı",
+        "value": "24.4",
+        "unit": "dev/dk"
+      },
+      {
+        "label": "Çerçeve Açısı",
+        "value": "82",
+        "unit": "°"
+      }
+    ],
+    "headers": [
+      "Akım (A)",
+      "Alan (T)",
+      "Sarım",
+      "Açı (°)",
+      "Tork (N·m)",
+      "Hız (dev/dk)"
+    ],
+    "row": [
+      "4.0",
+      "0.8",
+      "60",
+      "82",
+      "0.554",
+      "24.4"
+    ],
+    "plot": {
+      "xLabel": "Açı (°)",
+      "yLabel": "Tork (N·m)",
+      "point": {
+        "x": 81.70165813239419,
+        "y": 0.5542178465015598
+      }
+    }
+  },
+  {
+    "simId": "SIM_071",
+    "code": "FİZ.11.2.10",
+    "title": "Manyetik Akı ve Yüzey Açısı",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "B",
+        "label": "Manyetik Alan",
+        "unit": "T",
+        "min": 0.2,
+        "max": 2,
+        "default": 1
+      },
+      {
+        "id": "A",
+        "label": "Çerçeve Alanı",
+        "unit": "m²",
+        "min": 0.02,
+        "max": 0.2,
+        "default": 0.1
+      },
+      {
+        "id": "thetaDeg",
+        "label": "Normal – Alan Açısı",
+        "unit": "°",
+        "min": 0,
+        "max": 180,
+        "default": 30
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Manyetik Akı",
+        "value": "86.6",
+        "unit": "mWb"
+      },
+      {
+        "label": "Akı (SI)",
+        "value": "0.0866",
+        "unit": "Wb"
+      },
+      {
+        "label": "Şematik Çizgi Sayısı",
+        "value": "6 / 10",
+        "unit": ""
+      },
+      {
+        "label": "Normal Açısı",
+        "value": "30",
+        "unit": "°"
+      }
+    ],
+    "headers": [
+      "Alan (T)",
+      "Yüzey (m²)",
+      "Açı (°)",
+      "Akı (mWb)",
+      "Akı (Wb)"
+    ],
+    "row": [
+      "1.0",
+      "0.10",
+      "30",
+      "86.6",
+      "0.0866"
+    ],
+    "plot": {
+      "xLabel": "Açı (°)",
+      "yLabel": "Akı (mWb)",
+      "point": {
+        "x": 30,
+        "y": 86.60254037844388
+      }
+    }
+  },
+  {
+    "simId": "SIM_072",
+    "code": "FİZ.11.2.11",
+    "title": "Faraday ve Lenz İndüksiyonu",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "vMag",
+        "label": "Mıknatıs Hızı",
+        "unit": "m/s",
+        "min": -4,
+        "max": 4,
+        "default": 2
+      },
+      {
+        "id": "N",
+        "label": "Sarım Sayısı",
+        "unit": "sarım",
+        "min": 50,
+        "max": 500,
+        "default": 200
+      },
+      {
+        "id": "B0",
+        "label": "Mıknatıs Alanı",
+        "unit": "T",
+        "min": 0.1,
+        "max": 1,
+        "default": 0.5
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "İndüksiyon EMK",
+        "value": "-0.25",
+        "unit": "V"
+      },
+      {
+        "label": "İndüksiyon Akımı",
+        "value": "-0.05",
+        "unit": "A"
+      },
+      {
+        "label": "Manyetik Akı",
+        "value": "0.60",
+        "unit": "mWb"
+      },
+      {
+        "label": "Fren Kuvveti",
+        "value": "-0.006",
+        "unit": "N"
+      },
+      {
+        "label": "Konum",
+        "value": "-2.20",
+        "unit": "m"
+      }
+    ],
+    "headers": [
+      "x (m)",
+      "v (m/s)",
+      "Φ (mWb)",
+      "ε (V)",
+      "I (A)",
+      "F_x (N)"
+    ],
+    "row": [
+      "-2.20",
+      "2.0",
+      "0.60",
+      "-0.25",
+      "-0.05",
+      "-0.006"
+    ],
+    "plot": {
+      "xLabel": "x (m)",
+      "yLabel": "Gerilim (V)",
+      "point": {
+        "x": -2.2000000000000037,
+        "y": -0.24855929153129586
+      }
+    }
+  },
+  {
+    "simId": "SIM_073",
+    "code": "FİZ.11.2.11-faz",
+    "title": "Manyetik Akı ve İndüksiyon",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "B",
+        "label": "Manyetik Alan",
+        "unit": "T",
+        "min": 0.1,
+        "max": 2,
+        "default": 0.8
+      },
+      {
+        "id": "N",
+        "label": "Sarım Sayısı",
+        "unit": "",
+        "min": 10,
+        "max": 200,
+        "default": 80
+      },
+      {
+        "id": "A",
+        "label": "Bobin Alanı",
+        "unit": "m²",
+        "min": 0.02,
+        "max": 0.2,
+        "default": 0.1
+      },
+      {
+        "id": "omega",
+        "label": "Açısal Hız",
+        "unit": "rad/s",
+        "min": 0.5,
+        "max": 5,
+        "default": 2
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Manyetik Akı",
+        "value": "43.2",
+        "unit": "mWb"
+      },
+      {
+        "label": "Anlık EMK",
+        "value": "10.77",
+        "unit": "V"
+      },
+      {
+        "label": "Tepe EMK",
+        "value": "12.80",
+        "unit": "V"
+      },
+      {
+        "label": "Bobin Açısı",
+        "value": "57",
+        "unit": "°"
+      }
+    ],
+    "headers": [
+      "θ (°)",
+      "B (T)",
+      "N",
+      "Φ (mWb)",
+      "ε (V)",
+      "ε_tepe (V)"
+    ],
+    "row": [
+      "57",
+      "0.8",
+      "80",
+      "43.2",
+      "10.77",
+      "12.80"
+    ],
+    "plot": {
+      "xLabel": "θ (°)",
+      "yLabel": "EMK (V)",
+      "point": {
+        "x": 57.295779513082316,
+        "y": 10.770828605541075
+      }
+    }
+  },
+  {
+    "simId": "SIM_074",
+    "code": "FİZ.11.2.12",
+    "title": "Alternatör ve Sinüs Dalgası",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "freq",
+        "label": "Dönme Frekansı",
+        "unit": "Hz",
+        "min": 0.5,
+        "max": 5,
+        "default": 1.5
+      },
+      {
+        "id": "B",
+        "label": "Manyetik Alan",
+        "unit": "T",
+        "min": 0.1,
+        "max": 1.2,
+        "default": 0.5
+      },
+      {
+        "id": "N",
+        "label": "Sarım Sayısı",
+        "unit": "sarım",
+        "min": 20,
+        "max": 200,
+        "default": 100
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Anlık Gerilim",
+        "value": "-11.78",
+        "unit": "V"
+      },
+      {
+        "label": "Tepe Gerilim",
+        "value": "11.78",
+        "unit": "V"
+      },
+      {
+        "label": "Etkin Gerilim",
+        "value": "8.33",
+        "unit": "V"
+      },
+      {
+        "label": "Açısal Hız",
+        "value": "9.4",
+        "unit": "rad/s"
+      }
+    ],
+    "headers": [
+      "f (Hz)",
+      "B (T)",
+      "N",
+      "ε_tepe (V)",
+      "ε_etkin (V)"
+    ],
+    "row": [
+      "1.5",
+      "0.5",
+      "100",
+      "11.78",
+      "8.33"
+    ],
+    "plot": {
+      "xLabel": "θ (°)",
+      "yLabel": "Gerilim (V)",
+      "point": {
+        "x": 270,
+        "y": -11.780972450961723
+      }
+    }
+  },
+  {
+    "simId": "SIM_075",
+    "code": "FİZ.11.2.13",
+    "title": "İdeal Transformatör",
+    "grade": 11,
+    "theme": "Elektrik ve Manyetizma",
+    "controls": [
+      {
+        "id": "Vp",
+        "label": "Primer Gerilim",
+        "unit": "V",
+        "min": 20,
+        "max": 240,
+        "default": 120
+      },
+      {
+        "id": "Np",
+        "label": "Primer Sarım",
+        "unit": "",
+        "min": 50,
+        "max": 1000,
+        "default": 200
+      },
+      {
+        "id": "Ns",
+        "label": "Sekonder Sarım",
+        "unit": "",
+        "min": 50,
+        "max": 1000,
+        "default": 400
+      },
+      {
+        "id": "RL",
+        "label": "Yük Direnci",
+        "unit": "Ω",
+        "min": 10,
+        "max": 200,
+        "default": 60
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Sekonder Gerilim",
+        "value": "240.0",
+        "unit": "V"
+      },
+      {
+        "label": "Primer Akım",
+        "value": "8.00",
+        "unit": "A"
+      },
+      {
+        "label": "Sekonder Akım",
+        "value": "4.00",
+        "unit": "A"
+      },
+      {
+        "label": "Aktarılan Güç",
+        "value": "960.0",
+        "unit": "W"
+      },
+      {
+        "label": "Tür",
+        "value": "Yükseltici",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "V_p (V)",
+      "N_p",
+      "N_s",
+      "V_s (V)",
+      "I_p (A)",
+      "I_s (A)"
+    ],
+    "row": [
+      "120",
+      "200",
+      "400",
+      "240.0",
+      "8.00",
+      "4.00"
+    ],
+    "plot": {
+      "xLabel": "N_s (sarım)",
+      "yLabel": "V_s (V)",
+      "point": {
+        "x": 400,
+        "y": 240
+      }
+    }
+  },
+  {
+    "simId": "SIM_076",
+    "code": "FİZ.11.3.1",
+    "title": "Işık Akısı ve Aydınlanma",
+    "grade": 11,
+    "theme": "Optik",
+    "controls": [
+      {
+        "id": "I",
+        "label": "Işık Şiddeti",
+        "unit": "cd",
+        "min": 20,
+        "max": 400,
+        "default": 160
+      },
+      {
+        "id": "d",
+        "label": "Perde Uzaklığı",
+        "unit": "m",
+        "min": 0.6,
+        "max": 4,
+        "default": 1.6
+      },
+      {
+        "id": "alpha",
+        "label": "Yüzey Eğim Açısı",
+        "unit": "°",
+        "min": 0,
+        "max": 75,
+        "default": 0
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Aydınlanma",
+        "value": "62.50",
+        "unit": "lx"
+      },
+      {
+        "label": "Işık Akısı",
+        "value": "2011",
+        "unit": "lm"
+      },
+      {
+        "label": "Uzaklık",
+        "value": "1.60",
+        "unit": "m"
+      },
+      {
+        "label": "Eğim Katsayısı",
+        "value": "1.00",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "I (cd)",
+      "Φ (lm)",
+      "d (m)",
+      "α (°)",
+      "E (lx)"
+    ],
+    "row": [
+      "160",
+      "2011",
+      "1.60",
+      "0",
+      "62.50"
+    ],
+    "plot": {
+      "xLabel": "d (m)",
+      "yLabel": "Aydınlanma (lx)",
+      "point": {
+        "x": 1.6,
+        "y": 62.499999999999986
+      }
+    }
+  },
+  {
+    "simId": "SIM_077",
+    "code": "FİZ.11.3.2",
+    "title": "Düzlem Aynada Yansıma",
+    "grade": 11,
+    "theme": "Optik",
+    "controls": [
+      {
+        "id": "thetaI",
+        "label": "Gelme Açısı",
+        "unit": "°",
+        "min": 5,
+        "max": 75,
+        "default": 35
+      },
+      {
+        "id": "dObj",
+        "label": "Cisim Uzaklığı",
+        "unit": "m",
+        "min": 1,
+        "max": 4.5,
+        "default": 2.8
+      },
+      {
+        "id": "hObj",
+        "label": "Cisim Boyu",
+        "unit": "m",
+        "min": 0.6,
+        "max": 2.2,
+        "default": 1.5
+      }
+    ],
+    "screens": [
+      {
+        "id": "reflection",
+        "label": "1. Yansıma Yasası",
+        "icon": "🔦",
+        "kicker": "IŞIN VE AÇI ANALİZİ",
+        "desc": "Gelme açısı ile yansıma açısının eşitliğini, normal doğrusunu ve lazer demetini ayna üzerinde bağımsız, berrak bir düzenekte inceleyin."
+      },
+      {
+        "id": "image",
+        "label": "2. Görüntü Oluşumu",
+        "icon": "🕯️",
+        "kicker": "SİMETRİ VE SANAL GÖRÜNTÜ",
+        "desc": "Mum cismini hareket ettirerek ayna arkasındaki sanal görüntünün simetrisini, boy eşitliğini ve ışın uzantılarını keşfedin."
+      },
+      {
+        "id": "combined",
+        "label": "3. Birleşik Düzenek",
+        "icon": "🔬",
+        "kicker": "TÜM DÜZENEK",
+        "desc": "Lazer yansıması ve mum görüntüsünü aynı optik bank üzerinde eş zamanlı gözlemleyin."
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Gelme Açısı",
+        "value": "35",
+        "unit": "°"
+      },
+      {
+        "label": "Yansıma Açısı",
+        "value": "35",
+        "unit": "°"
+      },
+      {
+        "label": "Normal Açısı",
+        "value": "90",
+        "unit": "°"
+      },
+      {
+        "label": "Açı Durumu",
+        "value": "Eşit Açılar",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "θ_i (°)",
+      "θ_r (°)",
+      "Durum"
+    ],
+    "row": [
+      "35",
+      "35",
+      "Eşit Açılar"
+    ],
+    "plot": {
+      "xLabel": "θ_i (°)",
+      "yLabel": "θ_r (°)",
+      "point": {
+        "x": 35,
+        "y": 35
+      }
+    }
+  },
+  {
+    "simId": "SIM_078",
+    "code": "FİZ.11.3.3",
+    "title": "Küresel Aynalarda Özel Işınlar",
+    "grade": 11,
+    "theme": "Optik",
+    "controls": [
+      {
+        "id": "mirrorType",
+        "label": "Ayna Türü",
+        "default": "concave",
+        "type": "select"
+      },
+      {
+        "id": "fMag",
+        "label": "Odak Uzaklığı",
+        "unit": "m",
+        "min": 1,
+        "max": 2.6,
+        "default": 1.8
+      },
+      {
+        "id": "rayMode",
+        "label": "Özel Işın",
+        "default": "all",
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Odak Uzaklığı",
+        "value": "1.80",
+        "unit": "m"
+      },
+      {
+        "label": "Eğrilik Yarıçapı",
+        "value": "3.60",
+        "unit": "m"
+      },
+      {
+        "label": "Odak Türü",
+        "value": "Gerçek Odak",
+        "unit": ""
+      },
+      {
+        "label": "R / f Oranı",
+        "value": "2.00",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Ayna",
+      "f (m)",
+      "R (m)",
+      "Odak Türü"
+    ],
+    "row": [
+      "Çukur",
+      "1.80",
+      "3.60",
+      "Gerçek"
+    ],
+    "plot": {
+      "xLabel": "|f| (m)",
+      "yLabel": "Yarıçap (m)",
+      "point": {
+        "x": 1.8,
+        "y": 3.6
+      }
+    }
+  },
+  {
+    "simId": "SIM_079",
+    "code": "FİZ.11.3.4",
+    "title": "Küresel Aynalar ve Görüntü",
+    "grade": 11,
+    "theme": "Optik",
+    "controls": [
+      {
+        "id": "mirrorType",
+        "label": "Ayna Türü",
+        "default": "concave",
+        "type": "select"
+      },
+      {
+        "id": "f",
+        "label": "Odak Uzaklığı",
+        "unit": "m",
+        "min": 1,
+        "max": 3.2,
+        "default": 2
+      },
+      {
+        "id": "rayH",
+        "label": "Işın Açıklığı",
+        "unit": "m",
+        "min": 0.5,
+        "max": 2.2,
+        "default": 1.5
+      },
+      {
+        "id": "dObj",
+        "label": "Cisim Uzaklığı",
+        "unit": "m",
+        "min": 0.6,
+        "max": 6.8,
+        "default": 4.8
+      },
+      {
+        "id": "hObj",
+        "label": "Cisim Boyu",
+        "unit": "m",
+        "min": 0.5,
+        "max": 2,
+        "default": 1.3
+      }
+    ],
+    "screens": [
+      {
+        "id": "rays",
+        "label": "1. Özel Işınlar",
+        "icon": "🔦",
+        "kicker": "IŞIN DİYAGRAMLARI",
+        "desc": "Çukur ve tümsek aynalarda asal eksene paralel, odaktan geçen ve tepe noktasına gelen özel ışınların berrak yansıma kurallarını inceleyin."
+      },
+      {
+        "id": "image",
+        "label": "2. Görüntü Oluşumu",
+        "icon": "🕯️",
+        "kicker": "GERÇEK / SANAL GÖRÜNTÜ",
+        "desc": "Mumu M (merkez) dışından F (odak) noktasına ve ayna önüne sürükleyerek gerçek-ters ve sanal-düz görüntü oluşumunu keşfedin."
+      },
+      {
+        "id": "combined",
+        "label": "3. Birleşik Düzenek",
+        "icon": "🔬",
+        "kicker": "TÜM DÜZENEK",
+        "desc": "Özel ışınları ve cisim-görüntü oluşumunu aynı optik bank üzerinde eş zamanlı gözlemleyin."
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Ayna Türü",
+        "value": "Çukur (Yakınsak)",
+        "unit": ""
+      },
+      {
+        "label": "Odak Uzaklığı",
+        "value": "2.00",
+        "unit": "m"
+      },
+      {
+        "label": "Eğrilik Yarıçapı",
+        "value": "4.00",
+        "unit": "m"
+      },
+      {
+        "label": "Işın Yüksekliği",
+        "value": "1.50",
+        "unit": "m"
+      }
+    ],
+    "headers": [
+      "Ayna",
+      "f (m)",
+      "R (m)",
+      "Yansıma Türü"
+    ],
+    "row": [
+      "Çukur",
+      "2.0",
+      "4.0",
+      "Odakta Toplanır"
+    ],
+    "plot": {
+      "xLabel": "f (m)",
+      "yLabel": "Yarıçap (m)",
+      "point": {
+        "x": 2,
+        "y": 4
+      }
+    }
+  },
+  {
+    "simId": "SIM_080",
+    "code": "FİZ.11.3.5",
+    "title": "Snell Yasası ve Tam Yansıma",
+    "grade": 11,
+    "theme": "Optik",
+    "controls": [
+      {
+        "id": "thetaI",
+        "label": "Gelme Açısı",
+        "unit": "°",
+        "min": 0,
+        "max": 85,
+        "default": 35
+      },
+      {
+        "id": "n1",
+        "label": "1. Ortam İndisi",
+        "unit": "",
+        "min": 1,
+        "max": 2,
+        "default": 1
+      },
+      {
+        "id": "n2",
+        "label": "2. Ortam İndisi",
+        "unit": "",
+        "min": 1,
+        "max": 2,
+        "default": 1.5
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Gelme Açısı",
+        "value": "35",
+        "unit": "°"
+      },
+      {
+        "label": "Kırılma Açısı",
+        "value": "22.5",
+        "unit": "°"
+      },
+      {
+        "label": "Sınır Açısı",
+        "value": "Yok",
+        "unit": ""
+      },
+      {
+        "label": "İndis Oranı",
+        "value": "0.67",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "n₁",
+      "n₂",
+      "θ₁ (°)",
+      "θ₂ (°)",
+      "θ_s (°)",
+      "Olay"
+    ],
+    "row": [
+      "1.00",
+      "1.50",
+      "35",
+      "22.5",
+      "Yok",
+      "Kırılma"
+    ],
+    "plot": {
+      "xLabel": "θ₁ (°)",
+      "yLabel": "θ₂ (°)",
+      "point": {
+        "x": 35,
+        "y": 22.481449535485147
+      }
+    }
+  },
+  {
+    "simId": "SIM_081",
+    "code": "FİZ.11.3.6",
+    "title": "Görünür Derinlik ve Kırılma",
+    "grade": 11,
+    "theme": "Optik",
+    "controls": [
+      {
+        "id": "medium",
+        "label": "Alt Ortam",
+        "default": "water",
+        "type": "select"
+      },
+      {
+        "id": "hReal",
+        "label": "Gerçek Derinlik",
+        "unit": "m",
+        "min": 1,
+        "max": 3.6,
+        "default": 2.6
+      },
+      {
+        "id": "nObs",
+        "label": "Gözlemci Ortamı",
+        "unit": "",
+        "min": 1,
+        "max": 1.5,
+        "default": 1
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Görünür Derinlik",
+        "value": "1.95",
+        "unit": "m"
+      },
+      {
+        "label": "Gerçek Derinlik",
+        "value": "2.60",
+        "unit": "m"
+      },
+      {
+        "label": "Düşey Kayma",
+        "value": "0.65",
+        "unit": "m"
+      },
+      {
+        "label": "Ortam İndisi",
+        "value": "1.33",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Ortam",
+      "n_ortam",
+      "n_göz",
+      "h_gerçek (m)",
+      "h_görünür (m)"
+    ],
+    "row": [
+      "Su",
+      "1.33",
+      "1.00",
+      "2.60",
+      "1.95"
+    ],
+    "plot": {
+      "xLabel": "n_ortam",
+      "yLabel": "Derinlik (m)",
+      "point": {
+        "x": 1.33,
+        "y": 1.9548872180451127
+      }
+    }
+  },
+  {
+    "simId": "SIM_082",
+    "code": "FİZ.11.3.7",
+    "title": "Fiber Optik Kablo ve Tam Yansıma",
+    "grade": 11,
+    "theme": "Optik",
+    "controls": [
+      {
+        "id": "nCore",
+        "label": "Çekirdek İndisi",
+        "unit": "",
+        "min": 1.4,
+        "max": 1.8,
+        "default": 1.56
+      },
+      {
+        "id": "nClad",
+        "label": "Kabuk İndisi",
+        "unit": "",
+        "min": 1.1,
+        "max": 1.54,
+        "default": 1.36
+      },
+      {
+        "id": "alphaIn",
+        "label": "Giriş Açısı",
+        "unit": "°",
+        "min": 5,
+        "max": 60,
+        "default": 22
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Sınır Açısı",
+        "value": "60.7",
+        "unit": "°"
+      },
+      {
+        "label": "Duvar Açısı",
+        "value": "76.1",
+        "unit": "°"
+      },
+      {
+        "label": "Sayısal Açıklık",
+        "value": "0.76",
+        "unit": ""
+      },
+      {
+        "label": "İletim",
+        "value": "Tam yansıma",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "n₁",
+      "n₂",
+      "α_giriş (°)",
+      "θ_duvar (°)",
+      "θ_s (°)",
+      "İletim"
+    ],
+    "row": [
+      "1.56",
+      "1.36",
+      "22",
+      "76.1",
+      "60.7",
+      "Tam yansıma"
+    ],
+    "plot": {
+      "xLabel": "n₁",
+      "yLabel": "Sınır açısı (°)",
+      "point": {
+        "x": 1.56,
+        "y": 60.66788983229631
+      }
+    }
+  },
+  {
+    "simId": "SIM_083",
+    "code": "FİZ.11.3.8",
+    "title": "Tek ve Birleşik Prizmalarda Işın Yolu",
+    "grade": 11,
+    "theme": "Optik",
+    "controls": [
+      {
+        "id": "layout",
+        "label": "Prizma düzeni",
+        "default": "opposed",
+        "type": "select"
+      },
+      {
+        "id": "angle",
+        "label": "Giriş yönü (yatayla)",
+        "unit": "°",
+        "min": -18,
+        "max": 18,
+        "default": 0
+      },
+      {
+        "id": "n",
+        "label": "Cam kırılma indisi",
+        "min": 1.15,
+        "max": 1.75,
+        "default": 1.35
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Girilen prizma sayısı",
+        "value": 2
+      },
+      {
+        "label": "Tam yansıma sayısı",
+        "value": 0
+      },
+      {
+        "label": "Son çıkış yönü",
+        "value": "0.0",
+        "unit": "°"
+      }
+    ],
+    "headers": [
+      "Düzen",
+      "Giriş yönü (°)",
+      "n",
+      "Prizma sayısı",
+      "Tam yansıma",
+      "Çıkış yönü (°)"
+    ],
+    "row": [
+      "Ters yönlü",
+      0,
+      1.35,
+      2,
+      0,
+      "0.0"
+    ],
+    "plot": null
+  },
+  {
+    "simId": "SIM_084",
+    "code": "FİZ.11.3.8-tayf",
+    "title": "Prizmada Renk Ayrışması",
+    "grade": 11,
+    "theme": "Optik",
+    "controls": [
+      {
+        "id": "theta1",
+        "label": "Gelme Açısı",
+        "unit": "°",
+        "min": 25,
+        "max": 75,
+        "default": 48
+      },
+      {
+        "id": "apexDeg",
+        "label": "Tepe Açısı",
+        "unit": "°",
+        "min": 45,
+        "max": 68,
+        "default": 60
+      },
+      {
+        "id": "glassType",
+        "label": "Prizma Camı",
+        "default": "flint",
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kırmızı Sapma",
+        "value": "51.3",
+        "unit": "°"
+      },
+      {
+        "label": "Mor Sapma",
+        "value": "62.1",
+        "unit": "°"
+      },
+      {
+        "label": "Açısal Ayrılma",
+        "value": "10.82",
+        "unit": "°"
+      },
+      {
+        "label": "n_mor / n_kırmızı",
+        "value": "1.710 / 1.639",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Cam",
+      "θ₁ (°)",
+      "δ_K (°)",
+      "δ_M (°)",
+      "Δδ (°)"
+    ],
+    "row": [
+      "Kurşunlu Cam",
+      "48",
+      "51.3",
+      "62.1",
+      "10.82"
+    ],
+    "plot": {
+      "xLabel": "λ (nm)",
+      "yLabel": "Kırıcılık indisi",
+      "point": {
+        "x": 535,
+        "y": 1.6628875884356713
+      }
+    }
+  },
+  {
+    "simId": "SIM_085",
+    "code": "FİZ.11.3.9",
+    "title": "İnce ve Kalın Kenarlı Mercekler",
+    "grade": 11,
+    "theme": "Optik",
+    "controls": [
+      {
+        "id": "lensType",
+        "label": "Mercek Türü",
+        "default": "convex",
+        "type": "select"
+      },
+      {
+        "id": "f",
+        "label": "Odak Uzaklığı",
+        "unit": "m",
+        "min": 1,
+        "max": 3.2,
+        "default": 2
+      },
+      {
+        "id": "dObj",
+        "label": "Cisim Uzaklığı",
+        "unit": "m",
+        "min": 0.6,
+        "max": 6.5,
+        "default": 4.4
+      },
+      {
+        "id": "hObj",
+        "label": "Cisim Boyu",
+        "unit": "m",
+        "min": 0.5,
+        "max": 2,
+        "default": 1.3
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Görüntü Uzaklığı",
+        "value": "3.67",
+        "unit": "m"
+      },
+      {
+        "label": "Görüntü Boyu",
+        "value": "1.08",
+        "unit": "m"
+      },
+      {
+        "label": "Büyütme",
+        "value": "-0.83",
+        "unit": "×"
+      },
+      {
+        "label": "Görüntü Türü",
+        "value": "Gerçek, Ters",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Mercek",
+      "f (m)",
+      "d_o (m)",
+      "d_i (m)",
+      "m",
+      "Özellik"
+    ],
+    "row": [
+      "İnce Kenarlı",
+      "2.0",
+      "4.40",
+      "3.67",
+      "-0.83",
+      "Gerçek, Ters"
+    ],
+    "plot": {
+      "xLabel": "d_o (m)",
+      "yLabel": "d_i (m)",
+      "point": {
+        "x": 4.4,
+        "y": 3.6666666666666665
+      }
+    }
+  },
+  {
+    "simId": "SIM_086",
+    "code": "FİZ.11.3.10",
+    "title": "Merceklerde Görüntü ve Büyüteç",
+    "grade": 11,
+    "theme": "Optik",
+    "controls": [
+      {
+        "id": "lensType",
+        "label": "Mercek Türü",
+        "default": "convex",
+        "type": "select"
+      },
+      {
+        "id": "fMag",
+        "label": "Odak Uzaklığı",
+        "unit": "m",
+        "min": 1,
+        "max": 2.8,
+        "default": 1.8
+      },
+      {
+        "id": "dObj",
+        "label": "Cisim Uzaklığı",
+        "unit": "m",
+        "min": 0.6,
+        "max": 5.2,
+        "default": 1.1
+      },
+      {
+        "id": "hObj",
+        "label": "Cisim Boyu",
+        "unit": "m",
+        "min": 0.5,
+        "max": 1.6,
+        "default": 0.9
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Görüntü Uzaklığı",
+        "value": "-2.83",
+        "unit": "m"
+      },
+      {
+        "label": "Büyütme",
+        "value": "2.57",
+        "unit": "×"
+      },
+      {
+        "label": "Görüntü Boyu",
+        "value": "2.31",
+        "unit": "m"
+      },
+      {
+        "label": "Görüntü Türü",
+        "value": "Sanal, Düz",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Mercek",
+      "f (m)",
+      "d_o (m)",
+      "d_i (m)",
+      "M (×)"
+    ],
+    "row": [
+      "İnce",
+      "1.80",
+      "1.10",
+      "-2.83",
+      "2.57"
+    ],
+    "plot": {
+      "xLabel": "d_o (m)",
+      "yLabel": "Bağıl büyütme",
+      "point": {
+        "x": 1.1,
+        "y": 2.5714285714285716
+      }
+    }
+  },
+  {
+    "simId": "SIM_087",
+    "code": "FİZ.12.1.1",
+    "title": "Tork ve Dönme Dengesi",
+    "grade": 12,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "r1",
+        "label": "Kuvvet Kolu (r₁)",
+        "unit": "m",
+        "min": 0.4,
+        "max": 3,
+        "default": 2
+      },
+      {
+        "id": "F",
+        "label": "Kuvvet (F)",
+        "unit": "N",
+        "min": 5,
+        "max": 80,
+        "default": 30
+      },
+      {
+        "id": "theta",
+        "label": "Kuvvet Açısı (θ)",
+        "unit": "°",
+        "min": 0,
+        "max": 180,
+        "default": 90
+      },
+      {
+        "id": "m2",
+        "label": "Karşı Kütle (m₂)",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 10,
+        "default": 3
+      },
+      {
+        "id": "r2",
+        "label": "Karşı Kol (r₂)",
+        "unit": "m",
+        "min": 0.5,
+        "max": 3,
+        "default": 2
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Dik Bileşen F_⊥",
+        "value": "30.0",
+        "unit": "N"
+      },
+      {
+        "label": "Kuvvet Torku τ₁",
+        "value": "-60.0",
+        "unit": "N·m"
+      },
+      {
+        "label": "Ağırlık Torku τ₂",
+        "value": "58.9",
+        "unit": "N·m"
+      },
+      {
+        "label": "Net Tork Στ",
+        "value": "-1.1",
+        "unit": "N·m"
+      },
+      {
+        "label": "Durum",
+        "value": "Saat Yönü",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "r₁ (m)",
+      "F (N)",
+      "θ (°)",
+      "F_⊥ (N)",
+      "|τ₁| (N·m)",
+      "Στ (N·m)"
+    ],
+    "row": [
+      "2.0",
+      "30.0",
+      "90",
+      "30.0",
+      "60.0",
+      "-1.1"
+    ],
+    "plot": {
+      "xLabel": "θ (°)",
+      "yLabel": "Tork (N·m)",
+      "point": {
+        "x": 90,
+        "y": 60
+      }
+    }
+  },
+  {
+    "simId": "SIM_088",
+    "code": "FİZ.12.1.2",
+    "title": "Statik Denge ve Kütle Merkezi",
+    "grade": 12,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "m1",
+        "label": "Kütle 1 (m_1)",
+        "unit": "kg",
+        "min": 1,
+        "max": 20,
+        "default": 6
+      },
+      {
+        "id": "x1",
+        "label": "Konum 1 (x_1)",
+        "unit": "m",
+        "min": 0.5,
+        "max": 5.5,
+        "default": 1.5
+      },
+      {
+        "id": "m2",
+        "label": "Kütle 2 (m_2)",
+        "unit": "kg",
+        "min": 1,
+        "max": 20,
+        "default": 10
+      },
+      {
+        "id": "x2",
+        "label": "Konum 2 (x_2)",
+        "unit": "m",
+        "min": 0.5,
+        "max": 5.5,
+        "default": 4.5
+      },
+      {
+        "id": "mBeam",
+        "label": "Kiriş Kütlesi",
+        "unit": "kg",
+        "min": 2,
+        "max": 20,
+        "default": 8
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kütle Merkezi x_KM",
+        "value": "3.25",
+        "unit": "m"
+      },
+      {
+        "label": "Sol Destek N_1",
+        "value": "107.9",
+        "unit": "N"
+      },
+      {
+        "label": "Sağ Destek N_2",
+        "value": "127.5",
+        "unit": "N"
+      },
+      {
+        "label": "Toplam Ağırlık ΣG",
+        "value": "235.4",
+        "unit": "N"
+      }
+    ],
+    "headers": [
+      "x_1 (m)",
+      "x_2 (m)",
+      "x_KM (m)",
+      "N_1 (N)",
+      "N_2 (N)"
+    ],
+    "row": [
+      "1.5",
+      "4.5",
+      "3.25",
+      "107.9",
+      "127.5"
+    ],
+    "plot": {
+      "xLabel": "x_1 (m)",
+      "yLabel": "N₂ (N)",
+      "point": {
+        "x": 1.5,
+        "y": 127.52999999999999
+      }
+    }
+  },
+  {
+    "simId": "SIM_089",
+    "code": "FİZ.12.1.3",
+    "title": "İtme ve Çizgisel Momentum",
+    "grade": 12,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "m1",
+        "label": "Kütle m₁",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 6,
+        "default": 2
+      },
+      {
+        "id": "v1i",
+        "label": "İlk Hız v₁",
+        "unit": "m/s",
+        "min": -5,
+        "max": 6,
+        "default": 4
+      },
+      {
+        "id": "m2",
+        "label": "Kütle m₂",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 6,
+        "default": 2
+      },
+      {
+        "id": "v2i",
+        "label": "İlk Hız v₂",
+        "unit": "m/s",
+        "min": -6,
+        "max": 5,
+        "default": 0
+      },
+      {
+        "id": "e",
+        "label": "Esneklik (e)",
+        "unit": "",
+        "min": 0,
+        "max": 1,
+        "default": 1
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "1. Momentum",
+        "value": "8.0",
+        "unit": "kg·m/s"
+      },
+      {
+        "label": "2. Momentum",
+        "value": "0.0",
+        "unit": "kg·m/s"
+      },
+      {
+        "label": "Toplam Momentum",
+        "value": "8.0",
+        "unit": "kg·m/s"
+      },
+      {
+        "label": "İtme",
+        "value": "0.0",
+        "unit": "N·s"
+      },
+      {
+        "label": "Kinetik Enerji",
+        "value": "16.0",
+        "unit": "J"
+      }
+    ],
+    "headers": [
+      "e",
+      "v₁ (m/s)",
+      "v₂ (m/s)",
+      "P_top (kg·m/s)",
+      "|J| (N·s)",
+      "E_k (J)"
+    ],
+    "row": [
+      "1.0",
+      "4.00",
+      "0.00",
+      "8.00",
+      "0.00",
+      "16.00"
+    ],
+    "plot": {
+      "xLabel": "Esneklik (e)",
+      "yLabel": "Kinetik enerji (J)",
+      "point": {
+        "x": 1,
+        "y": 16
+      }
+    }
+  },
+  {
+    "simId": "SIM_090",
+    "code": "FİZ.12.1.4",
+    "title": "İki Boyutta Çarpışma ve Patlama",
+    "grade": 12,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "mode",
+        "label": "Deney Modu",
+        "default": "elastic",
+        "type": "select"
+      },
+      {
+        "id": "m1",
+        "label": "Kütle 1 (m_1)",
+        "unit": "kg",
+        "min": 1,
+        "max": 6,
+        "default": 2
+      },
+      {
+        "id": "m2",
+        "label": "Kütle 2 (m_2)",
+        "unit": "kg",
+        "min": 1,
+        "max": 6,
+        "default": 2
+      },
+      {
+        "id": "v0",
+        "label": "İlk Hız (v_0)",
+        "unit": "m/s",
+        "min": 2,
+        "max": 8,
+        "default": 5
+      },
+      {
+        "id": "impactB",
+        "label": "Sapma Mesafesi (b)",
+        "unit": "m",
+        "min": -1.2,
+        "max": 1.2,
+        "default": 0.35
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Toplam p_x",
+        "value": "10.00",
+        "unit": "kg·m/s"
+      },
+      {
+        "label": "Toplam p_y",
+        "value": "0.00",
+        "unit": "kg·m/s"
+      },
+      {
+        "label": "İlk Momentum",
+        "value": "10.00",
+        "unit": "kg·m/s"
+      },
+      {
+        "label": "Kinetik Enerji",
+        "value": "25.0",
+        "unit": "J"
+      }
+    ],
+    "headers": [
+      "Mod",
+      "p_x (kg·m/s)",
+      "p_y (kg·m/s)",
+      "E_k (J)"
+    ],
+    "row": [
+      "Esnek",
+      "10.00",
+      "0.00",
+      "25.0"
+    ],
+    "plot": {
+      "xLabel": "v_0 (m/s)",
+      "yLabel": "Momentum (kg·m/s)",
+      "point": {
+        "x": 5,
+        "y": 10
+      }
+    }
+  },
+  {
+    "simId": "SIM_091",
+    "code": "FİZ.12.1.5",
+    "title": "Eylemsizlik ve Yuvarlanma",
+    "grade": 12,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "theta",
+        "label": "Eğim Açısı (θ)",
+        "unit": "°",
+        "min": 10,
+        "max": 45,
+        "default": 25
+      },
+      {
+        "id": "L",
+        "label": "Düzlem Boyu (L)",
+        "unit": "m",
+        "min": 3,
+        "max": 8,
+        "default": 5
+      },
+      {
+        "id": "mass",
+        "label": "Kütle (m)",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 10,
+        "default": 2
+      },
+      {
+        "id": "radius",
+        "label": "Yarıçap (R)",
+        "unit": "m",
+        "min": 0.1,
+        "max": 0.4,
+        "default": 0.25
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Dolu Küre (a_1)",
+        "value": "2.96",
+        "unit": "m/s²"
+      },
+      {
+        "label": "Dolu Silindir (a_2)",
+        "value": "2.76",
+        "unit": "m/s²"
+      },
+      {
+        "label": "İnce Halka (a_4)",
+        "value": "2.07",
+        "unit": "m/s²"
+      },
+      {
+        "label": "Küre Eylemsizliği (I_1)",
+        "value": "0.050",
+        "unit": "kg·m²"
+      }
+    ],
+    "headers": [
+      "θ (°)",
+      "a_dolu küre (m/s²)",
+      "a_silindir (m/s²)",
+      "a_boş küre (m/s²)",
+      "a_halka (m/s²)"
+    ],
+    "row": [
+      "25",
+      "2.96",
+      "2.76",
+      "2.49",
+      "2.07"
+    ],
+    "plot": {
+      "xLabel": "Geometri Katsayısı c",
+      "yLabel": "İvme (m/s²)",
+      "point": {
+        "x": 0.4,
+        "y": 2.9613465340544733
+      }
+    }
+  },
+  {
+    "simId": "SIM_092",
+    "code": "FİZ.12.1.6",
+    "title": "Açısal Momentumun Korunumu",
+    "grade": 12,
+    "theme": "Kuvvet ve Hareket",
+    "controls": [
+      {
+        "id": "r",
+        "label": "Yarıçap (r)",
+        "unit": "m",
+        "min": 0.35,
+        "max": 2,
+        "default": 1.5
+      },
+      {
+        "id": "m",
+        "label": "Kütle (m)",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 3,
+        "default": 1.5
+      },
+      {
+        "id": "L",
+        "label": "Açısal Momentum (L)",
+        "unit": "kg·m²/s",
+        "min": 2,
+        "max": 16,
+        "default": 8
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Eylemsizlik (I)",
+        "value": "7.55",
+        "unit": "kg·m²"
+      },
+      {
+        "label": "Açısal Hız (ω)",
+        "value": "1.06",
+        "unit": "rad/s"
+      },
+      {
+        "label": "Açısal Momentum (L)",
+        "value": "8.0",
+        "unit": "kg·m²/s"
+      },
+      {
+        "label": "Teğetsel Hız (v)",
+        "value": "1.59",
+        "unit": "m/s"
+      },
+      {
+        "label": "Dönme Enerjisi",
+        "value": "4.2",
+        "unit": "J"
+      }
+    ],
+    "headers": [
+      "r (m)",
+      "m (kg)",
+      "I (kg·m²)",
+      "ω (rad/s)",
+      "L (kg·m²/s)",
+      "E_dön (J)"
+    ],
+    "row": [
+      "1.50",
+      "1.5",
+      "7.55",
+      "1.06",
+      "8.0",
+      "4.2"
+    ],
+    "plot": {
+      "xLabel": "r (m)",
+      "yLabel": "ω (rad/s)",
+      "point": {
+        "x": 1.5,
+        "y": 1.0596026490066226
+      }
+    }
+  },
+  {
+    "simId": "SIM_093",
+    "code": "FİZ.12.2.1",
+    "title": "Yay Sabiti ve Sertlik Deneyi",
+    "grade": 12,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "yay",
+        "label": "Yay Seçimi",
+        "default": "a",
+        "type": "select"
+      },
+      {
+        "id": "kutle",
+        "label": "Asılan Kütle",
+        "unit": "kg",
+        "min": 0.2,
+        "max": 3,
+        "default": 1
+      },
+      {
+        "id": "cekme",
+        "label": "Ek Kuvvet",
+        "unit": "N",
+        "min": 0,
+        "max": 20,
+        "default": 0
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Seçili Yay",
+        "value": "Yay A",
+        "unit": ""
+      },
+      {
+        "label": "Toplam Kuvvet",
+        "value": "9.81",
+        "unit": "N"
+      },
+      {
+        "label": "Denge Uzanımı",
+        "value": "0.491",
+        "unit": "m"
+      },
+      {
+        "label": "Yay Sabiti",
+        "value": "20.0",
+        "unit": "N/m"
+      }
+    ],
+    "headers": [
+      "Yay",
+      "Kütle (kg)",
+      "Toplam Kuvvet (N)",
+      "Uzanım (m)",
+      "Yay Sabiti (N/m)"
+    ],
+    "row": [
+      "Yay A",
+      "1.0",
+      "9.81",
+      "0.491",
+      "20"
+    ],
+    "plot": {
+      "xLabel": "Uzanım (m)",
+      "yLabel": "F (N)",
+      "point": {
+        "x": 0.49050000000000005,
+        "y": 9.81
+      }
+    }
+  },
+  {
+    "simId": "SIM_094",
+    "code": "FİZ.12.2.2",
+    "title": "Hooke Yasası ve Yay Kuvveti",
+    "grade": 12,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "k",
+        "label": "Yay Sabiti (k)",
+        "unit": "N/m",
+        "min": 20,
+        "max": 200,
+        "default": 80
+      },
+      {
+        "id": "x",
+        "label": "Uzanım (x)",
+        "unit": "m",
+        "min": -0.6,
+        "max": 0.6,
+        "default": 0.3
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Geri Çağırıcı F_yay",
+        "value": "-24.0",
+        "unit": "N"
+      },
+      {
+        "label": "Uygulanan F_uyg",
+        "value": "24.0",
+        "unit": "N"
+      },
+      {
+        "label": "Uzama x",
+        "value": "0.30",
+        "unit": "m"
+      },
+      {
+        "label": "Depolanan E_p",
+        "value": "3.60",
+        "unit": "J"
+      }
+    ],
+    "headers": [
+      "k (N/m)",
+      "x (m)",
+      "F_yay (N)",
+      "E_p (J)"
+    ],
+    "row": [
+      "80",
+      "0.30",
+      "-24.0",
+      "3.60"
+    ],
+    "plot": {
+      "xLabel": "x (m)",
+      "yLabel": "F_yay (N)",
+      "point": {
+        "x": 0.3,
+        "y": -24
+      }
+    }
+  },
+  {
+    "simId": "SIM_095",
+    "code": "FİZ.12.2.3",
+    "title": "Esneklik Potansiyel Enerjisi",
+    "grade": 12,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "k",
+        "label": "Yay Sabiti (k)",
+        "unit": "N/m",
+        "min": 40,
+        "max": 300,
+        "default": 120
+      },
+      {
+        "id": "x0",
+        "label": "Sıkışma (x_0)",
+        "unit": "m",
+        "min": 0.1,
+        "max": 0.7,
+        "default": 0.4
+      },
+      {
+        "id": "m",
+        "label": "Kütle (m)",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 6,
+        "default": 1.5
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "En Büyük Kuvvet",
+        "value": "48.0",
+        "unit": "N"
+      },
+      {
+        "label": "Anlık Esneklik Enerjisi",
+        "value": "0.50",
+        "unit": "J"
+      },
+      {
+        "label": "Ayrılma Hızı",
+        "value": "3.58",
+        "unit": "m/s"
+      },
+      {
+        "label": "Anlık Kinetik Enerji",
+        "value": "9.10",
+        "unit": "J"
+      }
+    ],
+    "headers": [
+      "k (N/m)",
+      "x_0 (m)",
+      "F_max (N)",
+      "E_p,ilk (J)",
+      "v_max (m/s)",
+      "E_p (J)",
+      "E_k (J)"
+    ],
+    "row": [
+      "120",
+      "0.40",
+      "48.0",
+      "9.60",
+      "3.58",
+      "0.50",
+      "9.10"
+    ],
+    "plot": {
+      "xLabel": "x_0 (m)",
+      "yLabel": "E_p (J)",
+      "point": {
+        "x": 0.4,
+        "y": 9.600000000000001
+      }
+    }
+  },
+  {
+    "simId": "SIM_096",
+    "code": "FİZ.12.2.4",
+    "title": "Sürtünme İşi ve Isıl Kayıp",
+    "grade": 12,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "v0",
+        "label": "İlk Hız (v_0)",
+        "unit": "m/s",
+        "min": 2,
+        "max": 14,
+        "default": 8
+      },
+      {
+        "id": "muK",
+        "label": "Sürtünme (μ_k)",
+        "unit": "",
+        "min": 0.1,
+        "max": 0.8,
+        "default": 0.3
+      },
+      {
+        "id": "m",
+        "label": "Kütle (m)",
+        "unit": "kg",
+        "min": 1,
+        "max": 10,
+        "default": 4
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Sürtünme f_k",
+        "value": "11.8",
+        "unit": "N"
+      },
+      {
+        "label": "Durma Mesafesi d",
+        "value": "10.87",
+        "unit": "m"
+      },
+      {
+        "label": "Anlık Hız",
+        "value": "6.53",
+        "unit": "m/s"
+      },
+      {
+        "label": "Sürtünme İşi W_s",
+        "value": "-42.8",
+        "unit": "J"
+      },
+      {
+        "label": "Isıl Kayıp E_ısı",
+        "value": "42.8",
+        "unit": "J"
+      }
+    ],
+    "headers": [
+      "v_0 (m/s)",
+      "μ_k",
+      "f_k (N)",
+      "d_duruş (m)",
+      "Alınan Yol (m)",
+      "W_s (J)"
+    ],
+    "row": [
+      "8.0",
+      "0.30",
+      "11.8",
+      "10.87",
+      "3.63",
+      "-42.8"
+    ],
+    "plot": {
+      "xLabel": "v_0 (m/s)",
+      "yLabel": "Mesafe (m)",
+      "point": {
+        "x": 8,
+        "y": 10.873258579680599
+      }
+    }
+  },
+  {
+    "simId": "SIM_097",
+    "code": "FİZ.12.2.5",
+    "title": "Mekanik Enerjinin Korunumu",
+    "grade": 12,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "h0",
+        "label": "İlk Yükseklik",
+        "unit": "m",
+        "min": 0.5,
+        "max": 3,
+        "default": 2.4
+      },
+      {
+        "id": "m",
+        "label": "Kütle",
+        "unit": "kg",
+        "min": 0.5,
+        "max": 5,
+        "default": 2
+      },
+      {
+        "id": "surtunme",
+        "label": "Sürtünme",
+        "default": "yok",
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Potansiyel Enerji",
+        "value": "31.0",
+        "unit": "J"
+      },
+      {
+        "label": "Kinetik Enerji",
+        "value": "16.1",
+        "unit": "J"
+      },
+      {
+        "label": "Isıl Kayıp",
+        "value": "0.0",
+        "unit": "J"
+      },
+      {
+        "label": "Mekanik Enerji",
+        "value": "47.1",
+        "unit": "J"
+      },
+      {
+        "label": "Anlık Sürat",
+        "value": "4.01",
+        "unit": "m/s"
+      }
+    ],
+    "headers": [
+      "Konum x (m)",
+      "Yükseklik (m)",
+      "Potansiyel (J)",
+      "Kinetik (J)",
+      "Isıl Kayıp (J)",
+      "Mekanik Enerji (J)"
+    ],
+    "row": [
+      "-2.57",
+      "1.58",
+      "31.0",
+      "16.1",
+      "0.0",
+      "47.1"
+    ],
+    "plot": {
+      "xLabel": "Konum (m)",
+      "yLabel": "Enerji (J)",
+      "point": {
+        "x": -2.566185052355525,
+        "y": 31.008887588146578
+      }
+    }
+  },
+  {
+    "simId": "SIM_098",
+    "code": "FİZ.12.2.6",
+    "title": "Mekanik Sistemlerin Verimi",
+    "grade": 12,
+    "theme": "Enerji",
+    "controls": [
+      {
+        "id": "system",
+        "label": "Basit Makine",
+        "default": "incline",
+        "type": "select"
+      },
+      {
+        "id": "m",
+        "label": "Yük Kütlesi (m)",
+        "unit": "kg",
+        "min": 2,
+        "max": 20,
+        "default": 10
+      },
+      {
+        "id": "theta",
+        "label": "Eğim Açısı (θ)",
+        "unit": "°",
+        "min": 15,
+        "max": 60,
+        "default": 30
+      },
+      {
+        "id": "mu",
+        "label": "Sürtünme (μ)",
+        "unit": "",
+        "min": 0,
+        "max": 0.4,
+        "default": 0.15
+      },
+      {
+        "id": "nRopes",
+        "label": "İp Sayısı (n)",
+        "unit": "",
+        "min": 2,
+        "max": 6,
+        "default": 4
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Verim (η)",
+        "value": "79.4",
+        "unit": "%"
+      },
+      {
+        "label": "Çekme Kuvveti",
+        "value": "61.8",
+        "unit": "N"
+      },
+      {
+        "label": "Gerçek Kazanç",
+        "value": "1.59",
+        "unit": ""
+      },
+      {
+        "label": "İdeal Kazanç",
+        "value": "2.00",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Sistem",
+      "μ",
+      "F (N)",
+      "GMA",
+      "η (%)"
+    ],
+    "row": [
+      "Eğik Düzlem",
+      "0.15",
+      "61.8",
+      "1.59",
+      "79.4"
+    ],
+    "plot": {
+      "xLabel": "μ",
+      "yLabel": "Verim (%)",
+      "point": {
+        "x": 0.15,
+        "y": 79.37719880586256
+      }
+    }
+  },
+  {
+    "simId": "SIM_099",
+    "code": "FİZ.12.3.1",
+    "title": "Su Dalgalarında Kırınım",
+    "grade": 12,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "w",
+        "label": "Yarık Genişliği",
+        "unit": "cm",
+        "min": 0.4,
+        "max": 3.6,
+        "default": 1.2
+      },
+      {
+        "id": "lambda",
+        "label": "Dalga Boyu",
+        "unit": "cm",
+        "min": 0.5,
+        "max": 2.5,
+        "default": 1.4
+      },
+      {
+        "id": "freq",
+        "label": "Kaynak Frekansı",
+        "unit": "Hz",
+        "min": 1,
+        "max": 4,
+        "default": 2
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Dalga Boyu",
+        "value": "1.40",
+        "unit": "cm"
+      },
+      {
+        "label": "Yarık Genişliği",
+        "value": "1.20",
+        "unit": "cm"
+      },
+      {
+        "label": "Dalga Boyu / Yarık",
+        "value": "1.17",
+        "unit": ""
+      },
+      {
+        "label": "İlk Minimum",
+        "value": "Oluşmaz",
+        "unit": ""
+      },
+      {
+        "label": "Kırınım Durumu",
+        "value": "Çok Belirgin Kırınım",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Yarık (cm)",
+      "Dalga Boyu (cm)",
+      "Frekans (Hz)",
+      "Sürat (cm/s)",
+      "İlk Minimum (°)"
+    ],
+    "row": [
+      "1.20",
+      "1.40",
+      "2.0",
+      "2.8",
+      "—"
+    ],
+    "plot": {
+      "xLabel": "Açı (°)",
+      "yLabel": "Bağıl şiddet",
+      "point": null
+    }
+  },
+  {
+    "simId": "SIM_100",
+    "code": "FİZ.12.3.2",
+    "title": "Su Dalgalarında Girişim",
+    "grade": 12,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "d",
+        "label": "Kaynak Aralığı (d)",
+        "unit": "cm",
+        "min": 2,
+        "max": 6,
+        "default": 3.6
+      },
+      {
+        "id": "lambda",
+        "label": "Dalga Boyu (λ)",
+        "unit": "cm",
+        "min": 0.5,
+        "max": 2,
+        "default": 1
+      },
+      {
+        "id": "px",
+        "label": "Ölçüm x_P",
+        "unit": "cm",
+        "min": -3.5,
+        "max": 3.5,
+        "default": 1.2
+      },
+      {
+        "id": "py",
+        "label": "Ölçüm y_P",
+        "unit": "cm",
+        "min": 0.8,
+        "max": 3.2,
+        "default": 2
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Yol Farkı Δs",
+        "value": "1.16",
+        "unit": "cm"
+      },
+      {
+        "label": "Oran Δs / λ",
+        "value": "1.16",
+        "unit": "λ"
+      },
+      {
+        "label": "Bağıl Genlik",
+        "value": "0.88",
+        "unit": "A_max"
+      },
+      {
+        "label": "Kuramsal düğüm sayısı",
+        "value": "8",
+        "unit": "çizgi"
+      }
+    ],
+    "headers": [
+      "d (cm)",
+      "λ (cm)",
+      "Δs (cm)",
+      "Δs/λ",
+      "Düğüm Sayısı"
+    ],
+    "row": [
+      "3.6",
+      "1.0",
+      "1.16",
+      "1.16",
+      "8"
+    ],
+    "plot": {
+      "xLabel": "Δs / λ",
+      "yLabel": "Bağıl genlik",
+      "point": {
+        "x": 1.1564002412552088,
+        "y": 0.8816986683565156
+      }
+    }
+  },
+  {
+    "simId": "SIM_101",
+    "code": "FİZ.12.3.3",
+    "title": "Çift Yarıkta Girişim (Young)",
+    "grade": 12,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "lambda",
+        "label": "Dalga Boyu",
+        "unit": "nm",
+        "min": 380,
+        "max": 720,
+        "default": 530
+      },
+      {
+        "id": "d",
+        "label": "Yarık Aralığı",
+        "unit": "mm",
+        "min": 0.1,
+        "max": 0.6,
+        "default": 0.24
+      },
+      {
+        "id": "L",
+        "label": "Ekran Uzaklığı",
+        "unit": "m",
+        "min": 0.8,
+        "max": 3,
+        "default": 1.6
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Saçak Aralığı",
+        "value": "3.53",
+        "unit": "mm"
+      },
+      {
+        "label": "1. Aydınlık Açı",
+        "value": "0.127",
+        "unit": "°"
+      },
+      {
+        "label": "Işık Frekansı",
+        "value": "566",
+        "unit": "THz"
+      },
+      {
+        "label": "Yarık Aralığı",
+        "value": "0.24",
+        "unit": "mm"
+      }
+    ],
+    "headers": [
+      "Dalga Boyu (nm)",
+      "Yarık Aralığı (mm)",
+      "Ekran Uzaklığı (m)",
+      "Saçak Aralığı (mm)",
+      "Frekans (THz)"
+    ],
+    "row": [
+      "530",
+      "0.24",
+      "1.6",
+      "3.53",
+      "566"
+    ],
+    "plot": {
+      "xLabel": "Ekran Konumu (mm)",
+      "yLabel": "Bağıl şiddet",
+      "point": {
+        "x": 3.533341948931975,
+        "y": 1
+      }
+    }
+  },
+  {
+    "simId": "SIM_102",
+    "code": "FİZ.12.3.4",
+    "title": "Tek Yarıkta Işık Kırınımı",
+    "grade": 12,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "lambda",
+        "label": "Dalga Boyu",
+        "unit": "nm",
+        "min": 380,
+        "max": 720,
+        "default": 530
+      },
+      {
+        "id": "w",
+        "label": "Yarık Genişliği",
+        "unit": "mm",
+        "min": 0.06,
+        "max": 0.36,
+        "default": 0.14
+      },
+      {
+        "id": "L",
+        "label": "Ekran Uzaklığı",
+        "unit": "m",
+        "min": 0.8,
+        "max": 2.8,
+        "default": 1.6
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Merkezî Saçak",
+        "value": "12.11",
+        "unit": "mm"
+      },
+      {
+        "label": "İlk Minimum Uzaklığı",
+        "value": "6.06",
+        "unit": "mm"
+      },
+      {
+        "label": "1. Karanlık Açı",
+        "value": "0.217",
+        "unit": "°"
+      },
+      {
+        "label": "Dalga Boyu",
+        "value": "530",
+        "unit": "nm"
+      }
+    ],
+    "headers": [
+      "Dalga Boyu (nm)",
+      "Yarık Genişliği (mm)",
+      "Ekran Uzaklığı (m)",
+      "Merkezî Saçak (mm)",
+      "İlk Minimum (mm)"
+    ],
+    "row": [
+      "530",
+      "0.14",
+      "1.6",
+      "12.11",
+      "6.06"
+    ],
+    "plot": {
+      "xLabel": "Ekran Konumu (mm)",
+      "yLabel": "Bağıl şiddet",
+      "point": {
+        "x": 0,
+        "y": 1
+      }
+    }
+  },
+  {
+    "simId": "SIM_103",
+    "code": "FİZ.12.3.5",
+    "title": "Elektromanyetik Dalga Tayfı",
+    "grade": 12,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "spektrumBand",
+        "label": "Tayf Bandı",
+        "default": "gorunur",
+        "type": "select"
+      },
+      {
+        "id": "E0",
+        "label": "Alan Genliği",
+        "unit": "V/m",
+        "min": 10,
+        "max": 120,
+        "default": 60
+      },
+      {
+        "id": "speedVis",
+        "label": "Animasyon Hızı",
+        "unit": "×",
+        "min": 0.2,
+        "max": 2.5,
+        "default": 1
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Tayf Bandı",
+        "value": "Görünür Işık",
+        "unit": ""
+      },
+      {
+        "label": "Dalga Boyu",
+        "value": "550 nm",
+        "unit": ""
+      },
+      {
+        "label": "Frekans",
+        "value": "545 THz",
+        "unit": ""
+      },
+      {
+        "label": "Foton Enerjisi",
+        "value": "2,25 eV",
+        "unit": ""
+      },
+      {
+        "label": "Kullanım Alanı",
+        "value": "İnsan görmesi ve optik fiber",
+        "unit": ""
+      },
+      {
+        "label": "Manyetik Alan",
+        "value": "200.1",
+        "unit": "nT"
+      }
+    ],
+    "headers": [
+      "Tayf Bandı",
+      "Dalga Boyu",
+      "Frekans",
+      "Foton Enerjisi",
+      "Kullanım Alanı",
+      "Şiddet (W/m²)"
+    ],
+    "row": [
+      "Görünür Işık",
+      "550 nm",
+      "545 THz",
+      "2,25 eV",
+      "İnsan görmesi ve optik fiber",
+      "4.78"
+    ],
+    "plot": {
+      "xLabel": "Konum (görsel ölçek)",
+      "yLabel": "E = cB (V/m)",
+      "point": {
+        "x": 0,
+        "y": -59.499888627148124
+      }
+    }
+  },
+  {
+    "simId": "SIM_104",
+    "code": "FİZ.12.3.6",
+    "title": "Işık Renkleri ve Renk Ayrışması",
+    "grade": 12,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "viewMode",
+        "label": "Görünüm Modu",
+        "default": "prism",
+        "type": "select"
+      },
+      {
+        "id": "lambda",
+        "label": "Dalga Boyu (λ)",
+        "unit": "nm",
+        "min": 380,
+        "max": 750,
+        "default": 550
+      },
+      {
+        "id": "nBase",
+        "label": "Kırılma İndisi (n_0)",
+        "unit": "",
+        "min": 1.45,
+        "max": 1.75,
+        "default": 1.52
+      },
+      {
+        "id": "rPct",
+        "label": "Kırmızı Şiddet",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "default": 100
+      },
+      {
+        "id": "gPct",
+        "label": "Yeşil Şiddet",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "default": 100
+      },
+      {
+        "id": "bPct",
+        "label": "Mavi Şiddet",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "default": 100
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Dalga Boyu λ",
+        "value": "550",
+        "unit": "nm"
+      },
+      {
+        "label": "Frekans f",
+        "value": "545",
+        "unit": "THz"
+      },
+      {
+        "label": "Foton Enerjisi E",
+        "value": "2.25",
+        "unit": "eV"
+      },
+      {
+        "label": "Kırılma İndisi n(λ)",
+        "value": "1.566",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "λ (nm)",
+      "f (THz)",
+      "E (eV)",
+      "n(λ)"
+    ],
+    "row": [
+      "550",
+      "545",
+      "2.25",
+      "1.566"
+    ],
+    "plot": {
+      "xLabel": "λ (nm)",
+      "yLabel": "Enerji (eV)",
+      "point": {
+        "x": 550,
+        "y": 2.2542581454545454
+      }
+    }
+  },
+  {
+    "simId": "SIM_105",
+    "code": "FİZ.12.3.7",
+    "title": "Görüntüleme Teknolojileri",
+    "grade": 12,
+    "theme": "Dalgalar",
+    "controls": [
+      {
+        "id": "device",
+        "label": "Görüntüleme Cihazı",
+        "default": "xray",
+        "type": "select"
+      },
+      {
+        "id": "scanSpeed",
+        "label": "Tarama Hızı",
+        "unit": "×",
+        "min": 0.4,
+        "max": 2.5,
+        "default": 1.2
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Dalga Türü",
+        "value": "Elektromanyetik (X Işını)",
+        "unit": ""
+      },
+      {
+        "label": "Tipik Frekans f",
+        "value": "3.0×10^18",
+        "unit": "Hz"
+      },
+      {
+        "label": "Dalga Boyu λ",
+        "value": "1.0×10^-10",
+        "unit": "m"
+      },
+      {
+        "label": "İyonlaştırıcı mı?",
+        "value": "Evet",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Cihaz",
+      "f (Hz)",
+      "λ (m)",
+      "İyonlaştırıcı"
+    ],
+    "row": [
+      "Röntgen / BT (X Işını)",
+      "3.0×10^18",
+      "1.0×10^-10",
+      "Evet"
+    ],
+    "plot": {
+      "xLabel": "Cihaz Sırası (1:USG → 6:PET)",
+      "yLabel": "log₁₀(f / Hz)",
+      "point": {
+        "x": 5,
+        "y": 18.477121254719663
+      }
+    }
+  },
+  {
+    "simId": "SIM_106",
+    "code": "FİZ.12.4.1",
+    "title": "Siyah Cisim Işıması ve Planck",
+    "grade": 12,
+    "theme": "Madde ve Doğası",
+    "controls": [
+      {
+        "id": "T",
+        "label": "Sıcaklık",
+        "unit": "K",
+        "min": 1500,
+        "max": 8000,
+        "default": 3200
+      },
+      {
+        "id": "modelModu",
+        "label": "Tayf Modeli",
+        "default": "karsilastir",
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Sıcaklık",
+        "value": "3200",
+        "unit": "K"
+      },
+      {
+        "label": "Tepe Dalga Boyu",
+        "value": "906",
+        "unit": "nm"
+      },
+      {
+        "label": "Tepe Bölgesi",
+        "value": "Kızılötesi",
+        "unit": ""
+      },
+      {
+        "label": "Tepe Foton Enerjisi",
+        "value": "1.37",
+        "unit": "eV"
+      },
+      {
+        "label": "Işıma Akısı",
+        "value": "5946",
+        "unit": "kW/m²"
+      }
+    ],
+    "headers": [
+      "Sıcaklık (K)",
+      "Tepe Dalga Boyu (nm)",
+      "Tayf Bölgesi",
+      "Tepe Foton Enerjisi (eV)",
+      "Işıma Akısı (kW/m²)"
+    ],
+    "row": [
+      "3200",
+      "906",
+      "Kızılötesi",
+      "1.37",
+      "5946"
+    ],
+    "plot": {
+      "xLabel": "Dalga Boyu (nm)",
+      "yLabel": "Bağıl ışıma",
+      "point": {
+        "x": 905.5537359375,
+        "y": 1
+      }
+    }
+  },
+  {
+    "simId": "SIM_107",
+    "code": "FİZ.12.4.2",
+    "title": "Fotoelektrik Olayı Deneyi",
+    "grade": 12,
+    "theme": "Madde ve Doğası",
+    "controls": [
+      {
+        "id": "metal",
+        "label": "Katot Metali",
+        "default": "Na",
+        "type": "select"
+      },
+      {
+        "id": "lambda",
+        "label": "Dalga Boyu (λ)",
+        "unit": "nm",
+        "min": 180,
+        "max": 680,
+        "default": 360
+      },
+      {
+        "id": "intensity",
+        "label": "Işık Şiddeti",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "default": 60
+      },
+      {
+        "id": "voltage",
+        "label": "Üreteç Gerilimi",
+        "unit": "V",
+        "min": -4,
+        "max": 4,
+        "default": 0
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Foton Enerjisi E_f",
+        "value": "3.44",
+        "unit": "eV"
+      },
+      {
+        "label": "E_k,max",
+        "value": "1.16",
+        "unit": "eV"
+      },
+      {
+        "label": "Kesme Gerilimi",
+        "value": "-1.16",
+        "unit": "V"
+      },
+      {
+        "label": "Eşik Dalga Boyu λ₀",
+        "value": "544",
+        "unit": "nm"
+      },
+      {
+        "label": "Fotoakım I",
+        "value": "7.20",
+        "unit": "mA"
+      }
+    ],
+    "headers": [
+      "Metal",
+      "λ (nm)",
+      "E_foton (eV)",
+      "W₀ (eV)",
+      "E_k,max (eV)",
+      "V_kesme (V)",
+      "V_anot−katot (V)",
+      "I (mA)"
+    ],
+    "row": [
+      "Sodyum (Na)",
+      "360",
+      "3.44",
+      "2.28",
+      "1.16",
+      "-1.16",
+      "0.0",
+      "7.20"
+    ],
+    "plot": {
+      "xLabel": "Frekans (10¹⁴ Hz)",
+      "yLabel": "E_k (eV)",
+      "point": {
+        "x": 8.327568277777777,
+        "y": 1.1640055
+      }
+    }
+  },
+  {
+    "simId": "SIM_108",
+    "code": "FİZ.12.4.3",
+    "title": "Fotoelektrik Uygulamaları",
+    "grade": 12,
+    "theme": "Madde ve Doğası",
+    "controls": [
+      {
+        "id": "uygulama",
+        "label": "Uygulama",
+        "default": "kapi",
+        "type": "select"
+      },
+      {
+        "id": "isikSiddeti",
+        "label": "Işık Şiddeti",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "default": 80
+      },
+      {
+        "id": "lambdaNm",
+        "label": "Dalga Boyu",
+        "unit": "nm",
+        "min": 280,
+        "max": 1200,
+        "default": 540
+      },
+      {
+        "id": "engelKonum",
+        "label": "Engel Konumu",
+        "unit": "m",
+        "min": -2.6,
+        "max": 2.6,
+        "default": 1.8
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Sistem Durumu",
+        "value": "Işın algılandı · Kapama komutu",
+        "unit": ""
+      },
+      {
+        "label": "Fotosel Akımı",
+        "value": "14.40",
+        "unit": "mA"
+      },
+      {
+        "label": "Tüketilen Güç",
+        "value": "4.0",
+        "unit": "mW"
+      },
+      {
+        "label": "Foton Enerjisi",
+        "value": "2.30",
+        "unit": "eV"
+      }
+    ],
+    "headers": [
+      "Uygulama",
+      "Işık Şiddeti (%)",
+      "Dalga Boyu (nm)",
+      "Fotosel Akımı (mA)",
+      "Güç (mW)"
+    ],
+    "row": [
+      "Fotosel Kapı",
+      "80",
+      "540",
+      "14.40",
+      "4.0"
+    ],
+    "plot": {
+      "xLabel": "Işık Şiddeti (%)",
+      "yLabel": "Akım (mA)",
+      "point": {
+        "x": 80,
+        "y": 14.4
+      }
+    }
+  },
+  {
+    "simId": "SIM_109",
+    "code": "FİZ.12.4.4",
+    "title": "Yarı İletkenler ve Işık Diyodu",
+    "grade": 12,
+    "theme": "Madde ve Doğası",
+    "controls": [
+      {
+        "id": "voltage",
+        "label": "Gerilim (V)",
+        "unit": "V",
+        "min": -3,
+        "max": 3.5,
+        "default": 2.2
+      },
+      {
+        "id": "Eg",
+        "label": "Bant Aralığı (E_g)",
+        "unit": "eV",
+        "min": 1.7,
+        "max": 3.1,
+        "default": 2
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Diyot Akımı I",
+        "value": "4.79",
+        "unit": "mA"
+      },
+      {
+        "label": "Işık Yayıldığında λ",
+        "value": "620",
+        "unit": "nm"
+      },
+      {
+        "label": "Bağıl Tükenme Genişliği",
+        "value": "0.25",
+        "unit": "×"
+      },
+      {
+        "label": "Eklem Gerilimi",
+        "value": "1.72",
+        "unit": "V"
+      }
+    ],
+    "headers": [
+      "V (V)",
+      "E_g (eV)",
+      "I (mA)",
+      "λ (nm)"
+    ],
+    "row": [
+      "2.2",
+      "2.00",
+      "4.79",
+      "620"
+    ],
+    "plot": {
+      "xLabel": "Gerilim (V)",
+      "yLabel": "I (mA)",
+      "point": {
+        "x": 2.2,
+        "y": 4.7900371477007875
+      }
+    }
+  },
+  {
+    "simId": "SIM_110",
+    "code": "FİZ.12.4.5",
+    "title": "Süper İletkenlik ve Meissner",
+    "grade": 12,
+    "theme": "Madde ve Doğası",
+    "controls": [
+      {
+        "id": "material",
+        "label": "Malzeme",
+        "default": "ybco",
+        "type": "select"
+      },
+      {
+        "id": "tempK",
+        "label": "Sıcaklık (T)",
+        "unit": "K",
+        "min": 2,
+        "max": 140,
+        "default": 77
+      },
+      {
+        "id": "fieldB",
+        "label": "Manyetik Alan (B)",
+        "unit": "T",
+        "min": 0.005,
+        "max": 0.6,
+        "default": 0.01
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kritik Sıcaklık T_c",
+        "value": "92.0",
+        "unit": "K"
+      },
+      {
+        "label": "Elektrik Direnci R",
+        "value": "0.000",
+        "unit": "Ω"
+      },
+      {
+        "label": "Akı Giriş Sınırı",
+        "value": "0.024",
+        "unit": "T"
+      },
+      {
+        "label": "Normal Hâl Sınırı",
+        "value": "1.498",
+        "unit": "T"
+      },
+      {
+        "label": "Faz Durumu",
+        "value": "Meissner",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Malzeme",
+      "T (K)",
+      "T_c (K)",
+      "R (Ω)",
+      "Durum"
+    ],
+    "row": [
+      "YBCO (Seramik)",
+      "77",
+      "92.0",
+      "0.000",
+      "Meissner"
+    ],
+    "plot": {
+      "xLabel": "T (K)",
+      "yLabel": "R (Ω)",
+      "point": {
+        "x": 77,
+        "y": 0
+      }
+    }
+  },
+  {
+    "simId": "SIM_111",
+    "code": "FİZ.12.4.6",
+    "title": "Standart Model ve Parçacıklar",
+    "grade": 12,
+    "theme": "Madde ve Doğası",
+    "controls": [
+      {
+        "id": "particle",
+        "label": "Parçacık",
+        "default": "proton",
+        "type": "select"
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kategori",
+        "value": "Baryon (Hadron)",
+        "unit": ""
+      },
+      {
+        "label": "Elektrik Yükü",
+        "value": "+1 e",
+        "unit": ""
+      },
+      {
+        "label": "Durgun Kütle",
+        "value": "938.300",
+        "unit": "MeV/c²"
+      },
+      {
+        "label": "Spin",
+        "value": "1/2",
+        "unit": ""
+      }
+    ],
+    "headers": [
+      "Parçacık",
+      "Kategori",
+      "Yük",
+      "Kütle (MeV/c²)"
+    ],
+    "row": [
+      "Proton (p^+)",
+      "Baryon (Hadron)",
+      "+1 e",
+      "938.300"
+    ],
+    "plot": {
+      "xLabel": "Parçacık (1:e⁻ → 5:Higgs)",
+      "yLabel": "log₁₀(mc² / MeV)",
+      "point": {
+        "x": 3,
+        "y": 2.972341716325748
+      }
+    }
+  },
+  {
+    "simId": "SIM_112",
+    "code": "FİZ.12.4.7",
+    "title": "Kuantum Elektron Bulutu",
+    "grade": 12,
+    "theme": "Madde ve Doğası",
+    "controls": [
+      {
+        "id": "orbital",
+        "label": "Kuantum Orbitali",
+        "default": "2pz",
+        "type": "select"
+      },
+      {
+        "id": "spinSpeed",
+        "label": "Görünüm Dönüş Hızı",
+        "unit": "rad/s",
+        "min": 0,
+        "max": 1.5,
+        "default": 0.4
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Kuantum (n, l, m)",
+        "value": "(2, 1, 0)",
+        "unit": ""
+      },
+      {
+        "label": "Enerji Düzeyi E_n",
+        "value": "-3.40",
+        "unit": "eV"
+      },
+      {
+        "label": "En Olası Yarıçap",
+        "value": "4.0",
+        "unit": "a₀"
+      },
+      {
+        "label": "Düğüm Yüzeyi",
+        "value": "1",
+        "unit": "adet"
+      }
+    ],
+    "headers": [
+      "Orbital",
+      "n",
+      "l",
+      "E_n (eV)",
+      "r_max (a₀)",
+      "Düğüm"
+    ],
+    "row": [
+      "2pz",
+      "2",
+      "1",
+      "-3.40",
+      "4.0",
+      "1"
+    ],
+    "plot": {
+      "xLabel": "r / a₀",
+      "yLabel": "Radyal olasılık yoğunluğu (1/a₀)",
+      "point": {
+        "x": 4,
+        "y": 0.19536681481316456
+      }
+    }
+  },
+  {
+    "simId": "SIM_113",
+    "code": "FİZ.12.4.8",
+    "title": "Nükleer Fisyon ve Füzyon",
+    "grade": 12,
+    "theme": "Madde ve Doğası",
+    "controls": [
+      {
+        "id": "reaction",
+        "label": "Nükleer Tepkime",
+        "default": "fission",
+        "type": "select"
+      },
+      {
+        "id": "controlRod",
+        "label": "Kontrol Çubuğu",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "default": 68
+      },
+      {
+        "id": "tempMK",
+        "label": "Plazma Sıcaklığı",
+        "unit": "MK",
+        "min": 20,
+        "max": 200,
+        "default": 140
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Çoğalma Faktörü k",
+        "value": "1.02",
+        "unit": ""
+      },
+      {
+        "label": "Tipik Fisyon Enerjisi",
+        "value": "≈200",
+        "unit": "MeV"
+      },
+      {
+        "label": "Kütle Açığı Δm",
+        "value": "0.215",
+        "unit": "u"
+      },
+      {
+        "label": "Kontrol Çubuğu",
+        "value": "68",
+        "unit": "%"
+      }
+    ],
+    "headers": [
+      "Tepkime",
+      "Çubuk (%)",
+      "k_eff",
+      "Δm (u)",
+      "E (MeV)"
+    ],
+    "row": [
+      "U-235 Fisyon",
+      "68",
+      "1.02",
+      "≈0.215",
+      "≈200"
+    ],
+    "plot": {
+      "xLabel": "Kontrol Çubuğu (%)",
+      "yLabel": "Çoğalma faktörü",
+      "point": {
+        "x": 68,
+        "y": 1.0208
+      }
+    }
+  },
+  {
+    "simId": "SIM_114",
+    "code": "FİZ.12.4.9",
+    "title": "Büyük Patlama ve Hubble Yasası",
+    "grade": 12,
+    "theme": "Madde ve Doğası",
+    "controls": [
+      {
+        "id": "dMpc",
+        "label": "Galaksi Uzaklığı (d)",
+        "unit": "Mpc",
+        "min": 20,
+        "max": 400,
+        "default": 180
+      },
+      {
+        "id": "H0",
+        "label": "Hubble Sabiti (H_0)",
+        "unit": "km/(s·Mpc)",
+        "min": 65,
+        "max": 75,
+        "default": 70
+      },
+      {
+        "id": "lambda0",
+        "label": "Durgun Çizgi (λ_0)",
+        "unit": "nm",
+        "min": 430,
+        "max": 660,
+        "default": 500
+      }
+    ],
+    "screens": null,
+    "metrics": [
+      {
+        "label": "Uzaklaşma Hızı v",
+        "value": "12600",
+        "unit": "km/s"
+      },
+      {
+        "label": "Kırmızıya Kayma z",
+        "value": "0.0420",
+        "unit": ""
+      },
+      {
+        "label": "Gözlenen λ_göz",
+        "value": "521.0",
+        "unit": "nm"
+      },
+      {
+        "label": "Hubble Zamanı 1/H₀",
+        "value": "13.97",
+        "unit": "milyar yıl"
+      }
+    ],
+    "headers": [
+      "d (Mpc)",
+      "H_0 (km/(s·Mpc))",
+      "v (km/s)",
+      "z",
+      "λ_göz (nm)"
+    ],
+    "row": [
+      "180",
+      "70.0",
+      "12600",
+      "0.0420",
+      "521.0"
+    ],
+    "plot": {
+      "xLabel": "Uzaklık d (Mpc)",
+      "yLabel": "Hız (km/s)",
+      "point": {
+        "x": 180,
+        "y": 12600
+      }
+    }
+  }
+]

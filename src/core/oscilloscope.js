@@ -25,7 +25,7 @@ export function drawOscilloscope(canvas, spec, theme = 'daylight', recordedPoint
     nordic: '#f8fafc',
     sepia: '#fdfbf5',
     projector: '#ffffff',
-    'okul-lab': '#fdfbf7',
+    'okul-lab': '#f7fbfa',
     blueprint: '#0b1b33',
     chalkboard: '#14261e',
     obsidian: '#121214',
@@ -38,10 +38,11 @@ export function drawOscilloscope(canvas, spec, theme = 'daylight', recordedPoint
   };
   const cBg = bgMap[theme] || (isDark ? '#141415' : '#fdfbf7');
   const darkScope = isDark || theme === 'phet-light';
-  const cGrid = darkScope ? 'rgba(237, 237, 237, 0.08)' : 'rgba(31, 27, 22, 0.08)';
-  const cAxis = darkScope ? 'rgba(237, 237, 237, 0.34)' : 'rgba(31, 27, 22, 0.38)';
-  const cText = darkScope ? '#85858b' : '#6f685e';
-  const cTitle = darkScope ? '#ededed' : '#1f1b16';
+  const school = theme === 'okul-lab';
+  const cGrid = darkScope ? 'rgba(237, 237, 237, 0.08)' : school ? '#dce8e6' : 'rgba(31, 27, 22, 0.08)';
+  const cAxis = darkScope ? 'rgba(237, 237, 237, 0.34)' : school ? '#7d989e' : 'rgba(31, 27, 22, 0.38)';
+  const cText = darkScope ? '#85858b' : school ? '#546a71' : '#6f685e';
+  const cTitle = darkScope ? '#ededed' : school ? '#142f36' : '#1f1b16';
   const cCurve = spec.color || (darkScope ? '#2dd4bf' : '#0f766e');
   canvas.setAttribute('aria-label', [spec.title, spec.xLabel, spec.yLabel, spec.status].filter(Boolean).join(', '));
 

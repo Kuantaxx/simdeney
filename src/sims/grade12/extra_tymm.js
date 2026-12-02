@@ -20,55 +20,49 @@ function doubleSlitProfile(state) {
   };
 }
 
-function drawEnergyBar(ctx, x, y, w, h, frac, color, label, valueText, textColor) {
+function drawWorkPanel(lab, left, top, right, bottom, title, rows) {
+  const { ctx } = lab;
+  const a = lab.toScreen(left, top);
+  const b = lab.toScreen(right, bottom);
+  const w = b.x - a.x;
+  const h = b.y - a.y;
+  const pad = clamp(w * 0.075, 5, 13);
+  const fontSize = clamp(w * 0.075, 8, 12);
+  const headingH = fontSize * 1.75;
+  const rowH = (h - headingH - pad * 0.5) / rows.length;
+
   ctx.save();
-  // Studio metallic instrument meter well
-  const wellGrad = ctx.createLinearGradient(x, y, x + w, y);
-  wellGrad.addColorStop(0, 'rgba(15, 23, 42, 0.72)');
-  wellGrad.addColorStop(0.5, 'rgba(30, 41, 59, 0.55)');
-  wellGrad.addColorStop(1, 'rgba(15, 23, 42, 0.72)');
-  ctx.fillStyle = wellGrad;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 5);
-  ctx.fill();
-
-  const fillH = clamp(frac, 0, 1) * (h - 4);
-  if (fillH > 0.5) {
-    const barGrad = ctx.createLinearGradient(x, y + h - fillH, x + w, y + h);
-    barGrad.addColorStop(0, color);
-    barGrad.addColorStop(0.45, '#ffffff44');
-    barGrad.addColorStop(1, color);
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.roundRect(x + 2, y + h - 2 - fillH, w - 4, fillH, 3);
-    ctx.fill();
-    // Specular vertical highlight strip
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-    ctx.fillRect(x + 4, y + h - 2 - fillH, Math.max(2, (w - 8) * 0.26), fillH);
-  }
-
-  // Calibration graduation ticks on meter face
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+  ctx.fillStyle = '#102f38';
+  ctx.strokeStyle = '#42616a';
   ctx.lineWidth = 1;
-  for (let k = 1; k <= 3; k++) {
-    const ty = y + (h * k) / 4;
-    ctx.beginPath();
-    ctx.moveTo(x + 2, ty);
-    ctx.lineTo(x + 7, ty);
-    ctx.moveTo(x + w - 7, ty);
-    ctx.lineTo(x + w - 2, ty);
-    ctx.stroke();
-  }
-
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
-  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 5);
+  ctx.roundRect(a.x, a.y, w, h, Math.min(9, h / 8));
+  ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = textColor;
-  drawRichText(ctx, label, x + w * 0.5, y + h + 13, 11, '700', 'center');
-  drawRichText(ctx, valueText, x + w * 0.5, y - 10, 10.5, '700', 'center');
+  ctx.fillStyle = '#dceeea';
+  ctx.textBaseline = 'middle';
+  ctx.font = `650 ${fontSize}px system-ui, sans-serif`;
+  ctx.fillText(title, a.x + pad, a.y + headingH * 0.52, w - pad * 2);
+
+  rows.forEach(({ label, value, fraction, color }, i) => {
+    const y = a.y + headingH + rowH * i;
+    const innerW = w - pad * 2;
+    const trackH = clamp(rowH * 0.21, 2, 7);
+    const textY = y + rowH * 0.31;
+    const trackY = y + rowH * 0.62;
+    ctx.font = `600 ${fontSize}px system-ui, sans-serif`;
+    ctx.fillStyle = '#b9d2d2';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, a.x + pad, textY, innerW * 0.52);
+    ctx.fillStyle = '#f0f8f6';
+    ctx.textAlign = 'right';
+    ctx.fillText(value, b.x - pad, textY, innerW * 0.43);
+    ctx.fillStyle = '#294954';
+    ctx.fillRect(a.x + pad, trackY, innerW, trackH);
+    ctx.fillStyle = color;
+    ctx.fillRect(a.x + pad, trackY, innerW * clamp(fraction, 0, 1), trackH);
+  });
   ctx.restore();
 }
 
@@ -879,19 +873,28 @@ export const GRADE12_EXTRA_TYMM = [
       }
     },
     render2D(lab, state) {
-      const ctx = lab.ctx;
-      const c = lab.colors;
+      const { ctx, colors: c } = lab;
       const rad = deg2rad(state.theta);
       const visL = 6.2;
       const dx = visL * Math.cos(rad);
       const dy = visL * Math.sin(rad);
       const compact = lab.width < 580;
       lab.setView(compact ? -0.8 : 0, (dy + 0.65 - 2.7) / 2,
-        compact ? 7.7 : 11.4, '', Math.max(6.4, dy + 4.5));
+        compact ? 8.9 : 11.4, '', Math.max(6.4, dy + 4.5));
       const xStart = -dx * 0.5 - 0.8;
       const yBase = -1.9;
       const laneGap = 0.85;
       const rVis = clamp(0.19 + 0.28 * state.radius, 0.20, 0.29);
+
+      const platformY = yBase - 0.47;
+      const xEnd = xStart + dx;
+      lab.drawLabBench(platformY, xStart - 0.52, xEnd + 0.54, { thickness: 0.27, material: 'steel' });
+      for (const side of [0.12, 0.86]) {
+        const x = xStart + dx * side;
+        const height = (1 - side) * dy + 3 * laneGap + 0.35;
+        lab.drawBlock(x, platformY + height / 2, 0.15, height, { color: '#78949f' });
+        lab.drawBlock(x, platformY + 0.075, 0.49, 0.15, { color: '#334f5c' });
+      }
 
       ROLLING_BODIES.forEach((body, idx) => {
         const yOff = yBase + (3 - idx) * laneGap;
@@ -1023,7 +1026,17 @@ export const GRADE12_EXTRA_TYMM = [
         ctx.stroke();
         ctx.restore();
 
-        if (!compact) {
+        if (compact) {
+          const label = lab.toScreen(x1 - 0.32, y1 + 0.32);
+          if (lab.showLabels) {
+            ctx.save();
+            ctx.fillStyle = c.text;
+            ctx.font = '650 10px system-ui, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(body.name, label.x, label.y);
+            ctx.restore();
+          }
+        } else {
           lab.queueLabel(body.name, x1 + 1.35, y1 + 0.15, { color: body.color });
         }
       });
@@ -1040,7 +1053,29 @@ export const GRADE12_EXTRA_TYMM = [
       const rampGeo = vp.track(new THREE.BoxGeometry(5.6, 0.14, 3.6));
       const rampMat = vp.track(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 }));
       const ramp = new THREE.Mesh(rampGeo, rampMat);
+      ramp.castShadow = true;
+      ramp.receiveShadow = true;
       rampGroup.add(ramp);
+      const edges = new THREE.MeshStandardMaterial({ color: 0xa7c2c7, roughness: 0.43, metalness: 0.48 });
+      const edgeMaterial = vp.track(edges);
+      const lineGeometry = vp.track(new THREE.BoxGeometry(5.6, 0.035, 0.034));
+      for (const z of [-1.61, -0.8, 0, 0.8, 1.61]) {
+        const guide = new THREE.Mesh(lineGeometry, edgeMaterial);
+        guide.position.set(0, 0.082, z);
+        rampGroup.add(guide);
+      }
+      const base = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.95, 0.15, 3.78)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0x234450, roughness: 0.68 })));
+      base.position.y = 0.08;
+      base.receiveShadow = true;
+      vp.simRoot.add(base);
+      const postGeometry = vp.track(new THREE.BoxGeometry(0.14, 1, 0.14));
+      const rampPosts = [-2.0, 2.0].flatMap(x => [-1.63, 1.63].map(z => {
+        const post = new THREE.Mesh(postGeometry, edgeMaterial);
+        post.castShadow = true;
+        vp.simRoot.add(post);
+        return { x, z, post };
+      }));
 
       const makeBody = (id, col) => {
         const mat = vp.track(new THREE.MeshStandardMaterial({ color: col, roughness: 0.3, metalness: 0.2 }));
@@ -1064,7 +1099,7 @@ export const GRADE12_EXTRA_TYMM = [
         return m;
       });
 
-      const ctx3D = { rampGroup, meshes };
+      const ctx3D = { rampGroup, rampPosts, meshes };
       this._ctx3D = ctx3D;
       return ctx3D;
     },
@@ -1072,7 +1107,13 @@ export const GRADE12_EXTRA_TYMM = [
       if (!ctx3D || !ctx3D.rampGroup) return;
       const rad = deg2rad(state.theta);
       ctx3D.rampGroup.rotation.z = -rad;
-      ctx3D.rampGroup.position.set(0, 1.4, 0);
+      const rise = 0.23 + 2.8 * Math.sin(rad);
+      ctx3D.rampGroup.position.set(0, rise, 0);
+      for (const { x, z, post } of ctx3D.rampPosts) {
+        const top = rise - x * Math.sin(rad) - 0.07 * Math.cos(rad);
+        post.scale.y = top - 0.15;
+        post.position.set(x * Math.cos(rad), (0.15 + top) / 2, z);
+      }
 
       const gSin = CONST.g * Math.sin(rad);
       ROLLING_BODIES.forEach((b, idx) => {
@@ -1314,13 +1355,15 @@ export const GRADE12_EXTRA_TYMM = [
 
       const midX = gTL.x + gw * 0.5;
       const midY = gTL.y + gh * 0.56;
-      const plotW = gw - 28;
-      const plotH = gh - 34;
+      const insetX = clamp(gw * 0.11, 6, 14);
+      const headingHeight = clamp(gh * 0.27, 11, 20);
+      const plotW = gw - insetX * 2;
+      const plotH = gh - headingHeight - 9;
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(gTL.x + 14, midY); ctx.lineTo(gBR.x - 14, midY);
-      ctx.moveTo(midX, gTL.y + 20); ctx.lineTo(midX, gBR.y - 10);
+      ctx.moveTo(gTL.x + insetX, midY); ctx.lineTo(gBR.x - insetX, midY);
+      ctx.moveTo(midX, gTL.y + headingHeight); ctx.lineTo(midX, gBR.y - 5);
       ctx.stroke();
 
       // Hooke line F = -k*x scaled to maxF = 120 N
@@ -1340,7 +1383,7 @@ export const GRADE12_EXTRA_TYMM = [
       const dotY = midY - clamp(fSpring / maxFPlot, -1, 1) * (plotH * 0.44);
       ctx.fillStyle = PALETTE.amber;
       ctx.beginPath();
-      ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+      ctx.arc(dotX, dotY, clamp(gh * 0.065, 2, 4.5), 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.4;
@@ -1349,13 +1392,13 @@ export const GRADE12_EXTRA_TYMM = [
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '700 9.5px "Outfit", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`F_yay = −k·x  (k = ${fmt(state.k, 0)} N/m)`, gTL.x + gw * 0.5, gTL.y + 13);
+      ctx.fillText(`F–x   k = ${fmt(state.k, 0)} N/m`, midX, gTL.y + headingHeight * 0.76, gw - 10);
       ctx.restore();
 
       const stateTxt = Math.abs(state.x) < 0.01
         ? 'Denge Konumu (F_yay = 0)'
         : (state.x > 0 ? 'Yay Uzatılmış • F_yay Sola Çeker' : 'Yay Sıkıştırılmış • F_yay Sağa İter');
-      lab.queueLabel(stateTxt, 0.55, 2.35, { color: PALETTE.amber });
+      lab.queueLabel(stateTxt, 0.85, 3.12, { color: PALETTE.amber });
 
       // Bipolar analog dynamometer dial in upper-right clear zone
       lab.drawAnalogGauge(3.65, 1.55, 0.72, fSpring, Math.max(20, state.k * 0.6), 'F_yay', 'N', PALETTE.red, true);
@@ -1557,10 +1600,12 @@ export const GRADE12_EXTRA_TYMM = [
       ctx.fill();
       ctx.stroke();
 
-      const ox = pTL.x + 30;
-      const oy = pBR.y - 22;
-      const axW = gw - 44;
-      const axH = gh - 44;
+      const insetX = clamp(gw * 0.11, 6, 17);
+      const captionH = clamp(gh * 0.21, 13, 24);
+      const ox = pTL.x + insetX;
+      const oy = pBR.y - captionH;
+      const axW = gw - 2 * insetX;
+      const axH = gh - captionH - 15;
 
       // Subtle grid
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
@@ -1608,30 +1653,20 @@ export const GRADE12_EXTRA_TYMM = [
       ctx.stroke();
 
       ctx.fillStyle = '#e2e8f0';
-      drawRichText(ctx, `F–x Alanı = E_p = ${fmt(eTot, 1)} J`, pTL.x + gw * 0.5, pTL.y + 13, 10, '700', 'center');
+      ctx.font = '700 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`F–x alanı · ${fmt(eTot, 1)} J`, pTL.x + gw * 0.5, pTL.y + 12, gw - 10);
       ctx.fillStyle = '#94a3b8';
       ctx.font = '600 8.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`x_0 = ${fmt(state.x0, 2)} m  •  F_max = ${fmt(fPeak, 0)} N`, ox + axW * 0.5, pBR.y - 7);
+      ctx.fillText(`x_0 = ${fmt(state.x0, 2)} m  •  F_max = ${fmt(fPeak, 0)} N`, ox + axW * 0.5, pBR.y - 5, gw - 10);
       ctx.restore();
 
-      // Recessed Studio Energy Cabinet (top-right)
-      const eTL = lab.toScreen(1.45, 2.85);
-      const eBR = lab.toScreen(5.25, 0.65);
-      ctx.save();
-      ctx.fillStyle = lab.isDark ? 'rgba(9, 14, 28, 0.88)' : 'rgba(15, 23, 42, 0.92)';
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.roundRect(eTL.x, eTL.y, eBR.x - eTL.x, eBR.y - eTL.y, 9);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      const barBase = lab.toScreen(1.95, 2.48);
-      drawEnergyBar(ctx, barBase.x, barBase.y, 38, 86, ep / eTot, PALETTE.amber, 'E_p', `${fmt(ep, 1)}J`, '#e2e8f0');
-      drawEnergyBar(ctx, barBase.x + 62, barBase.y, 38, 86, ek / eTot, PALETTE.emerald, 'E_k', `${fmt(ek, 1)}J`, '#e2e8f0');
-      drawEnergyBar(ctx, barBase.x + 124, barBase.y, 38, 86, (ep + ek) / eTot, PALETTE.blue, 'E_top', `${fmt(ep + ek, 1)}J`, '#e2e8f0');
+      drawWorkPanel(lab, 0.85, 2.93, 5.25, 0.33, 'Enerji dağılımı', [
+        { label: 'Yay', value: `${fmt(ep, 1)} J`, fraction: ep / eTot, color: PALETTE.amber },
+        { label: 'Kinetik', value: `${fmt(ek, 1)} J`, fraction: ek / eTot, color: PALETTE.emerald },
+        { label: 'Toplam', value: `${fmt(ep + ek, 1)} J`, fraction: (ep + ek) / eTot, color: '#60a5fa' }
+      ]);
     },
     measure(state) {
       const epMax = 0.5 * state.k * state.x0 * state.x0;
@@ -1863,26 +1898,12 @@ export const GRADE12_EXTRA_TYMM = [
         lab.drawVector(bx + blockW / 2, blockY, clamp(vCurr * 0.16, 0.3, 1.8), 0, { color: PALETTE.blue, label: 'v' });
       }
 
-      // Studio Recessed Energy Cabinet (top-left)
-      const eTL = lab.toScreen(-4.55, 2.75);
-      const eBR = lab.toScreen(-0.65, 0.55);
-      ctx.save();
-      ctx.fillStyle = lab.isDark ? 'rgba(9, 14, 28, 0.88)' : 'rgba(15, 23, 42, 0.92)';
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.roundRect(eTL.x, eTL.y, eBR.x - eTL.x, eBR.y - eTL.y, 9);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      const barBase = lab.toScreen(-4.05, 2.38);
-      drawEnergyBar(ctx, barBase.x, barBase.y, 38, 86, ek / Math.max(1, ek0), PALETTE.blue, 'E_k', `${fmt(ek, 0)}J`, '#e2e8f0');
-      drawEnergyBar(ctx, barBase.x + 62, barBase.y, 38, 86, eHeat / Math.max(1, ek0), PALETTE.red, 'E_ısı', `${fmt(eHeat, 0)}J`, '#e2e8f0');
-      drawEnergyBar(ctx, barBase.x + 124, barBase.y, 38, 86, (ek + eHeat) / Math.max(1, ek0), PALETTE.emerald, 'E_top', `${fmt(ek0, 0)}J`, '#e2e8f0');
-
-      const surfName = state.muK <= 0.18 ? 'Buzlu Zemin' : (state.muK <= 0.42 ? 'Islak Zemin' : 'Kuru Asfalt');
-      lab.queueLabel(vCurr > 0.05 ? `${surfName} • Sürtünme Negatif İş Yapıyor` : 'Cisim Durdu • Kinetik Enerji Isıya Dönüştü', 1.55, 2.55, { color: PALETTE.orange });
+      const energyScale = Math.max(1, ek0);
+      drawWorkPanel(lab, -4.65, 3.16, -0.35, 0.89, 'Enerji dağılımı', [
+        { label: 'Kinetik', value: `${fmt(ek, 0)} J`, fraction: ek / energyScale, color: '#60a5fa' },
+        { label: 'Isıl', value: `${fmt(eHeat, 0)} J`, fraction: eHeat / energyScale, color: PALETTE.orange },
+        { label: 'Toplam', value: `${fmt(ek0, 0)} J`, fraction: (ek + eHeat) / energyScale, color: PALETTE.emerald }
+      ]);
 
       // Live analog speedometer in upper-right clear zone
       lab.drawAnalogGauge(3.75, 1.35, 0.76, vCurr, 14, 'v', 'm/s', PALETTE.blue, false);
@@ -2139,29 +2160,13 @@ export const GRADE12_EXTRA_TYMM = [
         lab.queueLabel(`${n} Taşıyıcı İp`, xPulley - 1.25, (topY + botY) * 0.5, { color: PALETTE.cyan });
       }
 
-      // Studio Right-Side Work & Efficiency Telemetry Cabinet
-      const pTL = lab.toScreen(1.75, 2.65);
-      const pBR = lab.toScreen(5.45, -1.65);
-      ctx.save();
-      ctx.fillStyle = lab.isDark ? 'rgba(9, 14, 28, 0.88)' : 'rgba(15, 23, 42, 0.92)';
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.roundRect(pTL.x, pTL.y, pBR.x - pTL.x, pBR.y - pTL.y, 10);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '700 10.5px "Outfit", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('İş ve Verim Analizi', pTL.x + (pBR.x - pTL.x) * 0.5, pTL.y + 18);
-      ctx.restore();
-
       const wLoss = Math.max(0, wIn - wOut);
-      const barBase = lab.toScreen(2.15, 2.15);
-      drawEnergyBar(ctx, barBase.x, barBase.y, 38, 128, eta, PALETTE.emerald, 'Verim η', `%${fmt(eta * 100, 1)}`, '#e2e8f0');
-      drawEnergyBar(ctx, barBase.x + 62, barBase.y, 38, 128, wOut / Math.max(1, wIn), PALETTE.cyan, 'W_fayda', `${fmt(wOut, 0)}J`, '#e2e8f0');
-      drawEnergyBar(ctx, barBase.x + 124, barBase.y, 38, 128, wLoss / Math.max(1, wIn), PALETTE.orange, 'W_kayıp', `${fmt(wLoss, 0)}J`, '#e2e8f0');
+      const energyScale = Math.max(1, wIn);
+      drawWorkPanel(lab, 1.43, 2.65, 5.54, -0.53, 'İş ve verim', [
+        { label: 'Verim', value: `%${fmt(eta * 100, 1)}`, fraction: eta, color: PALETTE.emerald },
+        { label: 'Yararlı iş', value: `${fmt(wOut, 0)} J`, fraction: wOut / energyScale, color: PALETTE.cyan },
+        { label: 'Kayıp', value: `${fmt(wLoss, 0)} J`, fraction: wLoss / energyScale, color: PALETTE.orange }
+      ]);
     },
     measure(state) {
       const G = state.m * CONST.g;
@@ -2739,7 +2744,7 @@ export const GRADE12_EXTRA_TYMM = [
     init() {},
     update() {},
     render2D(lab, state) {
-      lab.setView(0, 0, 11.2);
+      lab.setView(0, -0.26, 11.2, '', 7.25);
       const ctx = lab.ctx;
       const c = lab.colors;
 
@@ -2749,12 +2754,20 @@ export const GRADE12_EXTRA_TYMM = [
         const pBL = lab.toScreen(-2.2, -0.95);
         const pBR = lab.toScreen(1.0, -0.95);
 
+        const benchY = -2.61;
+        lab.drawCircuitPanel(-5.32, 2.87, 5.29, -3.86);
+        lab.drawLabBench(benchY, -4.96, 4.99, { thickness: 0.25, material: 'steel' });
+        const holders = [[-4.87, -0.25], [-0.60, -0.95], [4.47, 1.06]];
+        holders.forEach(([x, y]) => {
+          lab.drawBlock(x, (y + benchY) * 0.5, 0.14, y - benchY, { color: '#526f7b' });
+          lab.drawBlock(x, benchY + 0.09, 0.57, 0.18, { color: '#263e4a' });
+        });
+        lab.drawBlock(-0.60, -1.06, 3.32, 0.21, { color: '#3d5966' });
+        lab.drawBlock(4.59, -0.57, 0.39, 3.25, { color: '#294954' });
+        lab.drawBlock(4.49, -0.57, 0.13, 3.06, { color: '#d2e8e9' });
+        const screenX = 4.40;
+        const exitOnFace = y => 1.0 - 1.6 * (y + 0.95) / 2.8;
         ctx.save();
-        // Drop shadow under prism pedestal
-        ctx.fillStyle = 'rgba(0,0,0,0.32)';
-        ctx.beginPath();
-        ctx.roundRect(pBL.x - 10, pBL.y, (pBR.x - pBL.x) + 20, 10, 4);
-        ctx.fill();
 
         // Prism glass body
         const prGrad = ctx.createLinearGradient(pBL.x, pTop.y, pBR.x, pBR.y);
@@ -2771,8 +2784,8 @@ export const GRADE12_EXTRA_TYMM = [
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
         ctx.lineWidth = 3.5;
         ctx.beginPath();
-        ctx.moveTo(pTop.x - 18, pTop.y + 42);
-        ctx.lineTo(pBL.x + 28, pBL.y - 16);
+        ctx.moveTo(lerp(pTop.x, pBL.x, 0.20) + lab.scale * 0.07, lerp(pTop.y, pBL.y, 0.20));
+        ctx.lineTo(lerp(pTop.x, pBL.x, 0.84) + lab.scale * 0.10, lerp(pTop.y, pBL.y, 0.84));
         ctx.stroke();
 
         ctx.strokeStyle = '#38bdf8';
@@ -2783,8 +2796,8 @@ export const GRADE12_EXTRA_TYMM = [
         ctx.restore();
 
         // Polychromatic collimator lamp + white incident ray entering left face
-        lab.drawLightRay(-4.8, -0.25, -1.48, 0.32, { color: '#f8fafc' });
-        lab.drawLaserHousing(-4.85, -0.26, Math.atan2(0.57, 3.32), '#f8fafc');
+        lab.drawLightRay(-4.8, -0.25, -1.48, 0.32, { color: lab.isDark ? '#f8fafc' : '#6d8791' });
+        lab.drawLaserHousing(-4.85, -0.26, Math.atan2(0.57, 3.32), '#f8fafc', clamp(lab.scale * 0.024, 0.28, 0.85));
         lab.queueLabel('Beyaz Işık', -3.4, 0.42, { color: c.text });
 
         // Spectral fan (7 wavelengths from red to violet)
@@ -2794,8 +2807,8 @@ export const GRADE12_EXTRA_TYMM = [
           const n = state.nBase + 0.014 / (um * um);
           const dev = (n - 1.0) * 0.72; // visual angular dispersion proportional to (n-1)
           const exitY = 0.28 - (n - state.nBase) * 3.8;
-          const exitX = 0.24 + (0.35 - exitY) * 0.25;
-          const endX = 4.6;
+          const exitX = exitOnFace(exitY);
+          const endX = screenX;
           const endY = exitY - Math.tan(dev * 0.62) * (endX - exitX);
           const col = wavelengthToColor(wl);
           lab.drawLightRay(-1.48, 0.32, exitX, exitY, { color: col, chevron: false });
@@ -2808,11 +2821,11 @@ export const GRADE12_EXTRA_TYMM = [
         const actN = state.nBase + 0.014 / (actUm * actUm);
         const actDev = (actN - 1.0) * 0.72;
         const actExitY = 0.28 - (actN - state.nBase) * 3.8;
-        const actExitX = 0.24 + (0.35 - actExitY) * 0.25;
-        const actEndY = actExitY - Math.tan(actDev * 0.62) * (4.6 - actExitX);
+        const actExitX = exitOnFace(actExitY);
+        const actEndY = actExitY - Math.tan(actDev * 0.62) * (screenX - actExitX);
         const pIn = lab.toScreen(-1.48, 0.32);
         const pEx = lab.toScreen(actExitX, actExitY);
-        const pEnd = lab.toScreen(4.6, actEndY);
+        const pEnd = lab.toScreen(screenX, actEndY);
         ctx.save();
         ctx.strokeStyle = actCol;
         ctx.lineWidth = 4.2;
@@ -2827,7 +2840,8 @@ export const GRADE12_EXTRA_TYMM = [
         ctx.arc(pEnd.x, pEnd.y, 4.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-        lab.queueLabel(`Seçili: λ = ${fmt(state.lambda, 0)} nm`, 2.6, 2.05, { color: actCol });
+        lab.queueLabel(`Seçili λ = ${fmt(state.lambda, 0)} nm`, 2.52, 2.30, { color: actCol });
+        lab.queueLabel('Ekran', 4.38, 1.50, { color: c.text, plain: true });
       } else {
         // RGB Additive Color Mixing
         const rVal = Math.round((state.rPct / 100) * 255);
@@ -2879,10 +2893,11 @@ export const GRADE12_EXTRA_TYMM = [
       }
 
       // Visible spectrum bar at bottom (380 - 750 nm)
-      const sL = lab.toScreen(-4.4, -2.55);
-      const sR = lab.toScreen(4.4, -2.55);
+      const barY = state.viewMode === 'prism' ? -3.16 : -2.62;
+      const sL = lab.toScreen(-4.4, barY);
+      const sR = lab.toScreen(4.4, barY);
       const barW = sR.x - sL.x;
-      const barH = 18;
+      const barH = clamp(lab.scale * 0.24, 7, 18);
       ctx.save();
       for (let i = 0; i < 120; i++) {
         const wl = 380 + (i / 119) * 370;
@@ -2992,46 +3007,49 @@ export const GRADE12_EXTRA_TYMM = [
       state.tScan += dt * state.scanSpeed;
     },
     render2D(lab, state) {
-      lab.setView(0.25, 0.15, 12.2);
+      const width = lab.width - lab.insets.left - lab.insets.right;
+      const height = lab.height - lab.insets.top - lab.insets.bottom;
+      const compact = width / Math.max(1, height) < 1.16;
+      lab.setView(compact ? 0 : 0.25, compact ? -0.27 : 0.15,
+        compact ? 6.55 : 12.2, '', compact ? 9.8 : 7.0);
       const ctx = lab.ctx;
       const c = lab.colors;
       const dev = IMAGING_DEVICES[state.device] || IMAGING_DEVICES.xray;
       const isIonizing = dev.ionizing.startsWith('Evet');
-
-      // Left Apparatus: Studio Medical / Engineering Scanner Gantry Chassis
-      const gx = -2.15;
-      const gy = 0.65;
+      const gx = compact ? 0 : -2.65;
+      const gy = compact ? 1.95 : 0.65;
       const ctr = lab.toScreen(gx, gy);
       const rRing = 1.92 * lab.scale;
       ctx.save();
 
-      // Gantry base pedestal
-      const pedTL = lab.toScreen(gx - 1.5, -1.15);
-      const pedBR = lab.toScreen(gx + 1.5, -1.52);
+      const bezel = clamp(rRing * 0.14, 5, 20);
+      lab.drawLabBench(gy - 2.41, gx - 2.48, gx + 2.48, { thickness: 0.24, material: 'steel' });
+      const pedTL = lab.toScreen(gx - 1.53, gy - 1.81);
+      const pedBR = lab.toScreen(gx + 1.53, gy - 2.41);
       const pedGrad = ctx.createLinearGradient(pedTL.x, 0, pedBR.x, 0);
-      pedGrad.addColorStop(0, '#1e293b');
-      pedGrad.addColorStop(0.5, '#64748b');
-      pedGrad.addColorStop(1, '#0f172a');
+      pedGrad.addColorStop(0, '#263e4a');
+      pedGrad.addColorStop(0.5, '#78919e');
+      pedGrad.addColorStop(1, '#18333f');
       ctx.fillStyle = pedGrad;
       ctx.beginPath();
       ctx.roundRect(pedTL.x, pedTL.y, pedBR.x - pedTL.x, pedBR.y - pedTL.y, [4, 4, 2, 2]);
       ctx.fill();
 
       // Outer metallic gantry housing with brushed gradient
-      const gGrad = ctx.createRadialGradient(ctr.x, ctr.y, rRing * 0.84, ctr.x, ctr.y, rRing + 18);
+      const gGrad = ctx.createRadialGradient(ctr.x, ctr.y, rRing * 0.84, ctr.x, ctr.y, rRing + bezel);
       gGrad.addColorStop(0, '#1e293b');
       gGrad.addColorStop(0.5, '#94a3b8');
       gGrad.addColorStop(1, '#0f172a');
       ctx.strokeStyle = gGrad;
-      ctx.lineWidth = 20;
+      ctx.lineWidth = bezel;
       ctx.beginPath();
-      ctx.arc(ctr.x, ctr.y, rRing + 5, 0, Math.PI * 2);
+      ctx.arc(ctr.x, ctr.y, rRing + bezel * 0.12, 0, Math.PI * 2);
       ctx.stroke();
 
       // Inner bore dark cavity
       ctx.fillStyle = lab.isDark ? 'rgba(9, 14, 28, 0.85)' : 'rgba(15, 23, 42, 0.90)';
       ctx.beginPath();
-      ctx.arc(ctr.x, ctr.y, rRing - 5, 0, Math.PI * 2);
+      ctx.arc(ctr.x, ctr.y, rRing - bezel * 0.30, 0, Math.PI * 2);
       ctx.fill();
 
       // Segmented detector crystal array along inner gantry circumference
@@ -3165,89 +3183,83 @@ export const GRADE12_EXTRA_TYMM = [
         ctx.beginPath(); ctx.arc(ctr.x, ctr.y, rRing * 0.62 * pulse, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Right Workstation Panel: Diagnostic Reconstruction Monitor + Radiation Safety Badge
-      const mTL = lab.toScreen(1.25, 2.58);
-      const mBR = lab.toScreen(5.85, -1.25);
+      const mTL = lab.toScreen(compact ? -2.70 : 0.52, compact ? -0.80 : 2.64);
+      const mBR = lab.toScreen(compact ? 2.70 : 5.77, compact ? -3.74 : -1.56);
       const mw = mBR.x - mTL.x;
       const mh = mBR.y - mTL.y;
-      ctx.fillStyle = lab.isDark ? 'rgba(9, 14, 28, 0.92)' : 'rgba(15, 23, 42, 0.94)';
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.8;
+      const monitorPad = clamp(mw * 0.075, 8, 18);
+      ctx.fillStyle = '#102f38';
+      ctx.strokeStyle = '#42616a';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(mTL.x, mTL.y, mw, mh, 10);
+      ctx.roundRect(mTL.x, mTL.y, mw, mh, 8);
       ctx.fill();
       ctx.stroke();
 
-      // Monitor header
-      ctx.fillStyle = dev.color;
-      ctx.font = '700 10.5px "Outfit", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Canlı Görüntüleme Monitörü', mTL.x + mw * 0.5, mTL.y + 17);
-
-      // Simulated live signal waveform oscilloscope inside upper monitor
-      const wx0 = mTL.x + 16;
-      const wy0 = mTL.y + mh * 0.40;
-      const ww = mw - 32;
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      const wx0 = mTL.x + monitorPad;
+      const ww = mw - monitorPad * 2;
+      const wy0 = mTL.y + mh * 0.34;
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#e0efeb';
+      ctx.font = '650 12px system-ui, sans-serif';
+      ctx.fillText('Temsilî tarama sinyali', wx0, mTL.y + mh * 0.13, ww);
+      ctx.strokeStyle = '#52717d';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(wx0, wy0); ctx.lineTo(wx0 + ww, wy0);
+      ctx.moveTo(wx0, wy0);
+      ctx.lineTo(wx0 + ww, wy0);
       ctx.stroke();
 
-      const visFreq = state.device === 'pet' ? 9 : (state.device === 'xray' ? 7 : (state.device === 'thermal' ? 5 : (state.device === 'radar' ? 3.5 : 2.2)));
+      const visFreq = ({ pet: 9, xray: 7, thermal: 5, radar: 3.5 })[state.device] || 2.2;
       ctx.strokeStyle = dev.color;
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       for (let i = 0; i <= 90; i++) {
         const u = i / 90;
-        const env = Math.sin(u * Math.PI);
-        const yv = Math.sin(u * Math.PI * 2 * visFreq - state.tScan * 5) * 20 * env;
-        const px = wx0 + u * ww;
-        const py = wy0 + yv;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        const signal = Math.sin(u * Math.PI * 2 * visFreq - state.tScan * 5);
+        const x = wx0 + u * ww;
+        const y = wy0 + signal * Math.sin(u * Math.PI) * mh * 0.12;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       }
       ctx.stroke();
 
-      // Safety & Physics Readout Card inside lower monitor
-      const badgeY = mTL.y + mh * 0.62;
-      ctx.fillStyle = isIonizing ? 'rgba(239, 68, 68, 0.16)' : 'rgba(16, 185, 129, 0.16)';
-      ctx.strokeStyle = isIonizing ? PALETTE.red : PALETTE.emerald;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.roundRect(wx0, badgeY, ww, 26, 6);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = isIonizing ? '#fca5a5' : '#6ee7b7';
-      ctx.font = '700 9.5px "Outfit", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(isIonizing ? '⚠ İyonlaştırıcı Radyasyon' : '✓ İyonlaştırıcı Değil (Güvenli)', wx0 + ww * 0.5, badgeY + 16);
+      ctx.fillStyle = '#1c4852';
+      ctx.fillRect(wx0, mTL.y + mh * 0.52, ww, mh * 0.19);
+      ctx.font = '650 11px system-ui, sans-serif';
+      ctx.fillStyle = isIonizing ? '#fdb4a5' : '#adf3d6';
+      ctx.fillText(isIonizing ? 'İyonlaştırıcı' : 'İyonlaştırıcı değil', wx0 + 5, mTL.y + mh * 0.62, ww - 10);
+      ctx.fillStyle = '#cee2e1';
+      ctx.fillText(dev.waveType, wx0, mTL.y + mh * 0.80, ww);
+      ctx.font = '600 10px ui-monospace, monospace';
+      ctx.fillText(`f ≈ ${sci(dev.freqHz, 1)} Hz   λ ≈ ${sci(dev.lambdaM, 1)} m`, wx0, mTL.y + mh * 0.93, ww);
 
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '600 9px "JetBrains Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText(`Dalga: ${dev.waveType}`, wx0, badgeY + 42);
-      ctx.fillText(`f ≈ ${sci(dev.freqHz, 1)} Hz  •  λ ≈ ${sci(dev.lambdaM, 1)} m`, wx0, badgeY + 57);
-
-      // Bottom Spectrum & Modality Comparison Ribbon
-      const bands = ['Ses (USG)', 'Radyo (MR)', 'Mikrodalga', 'Kızılötesi', 'Görünür', 'X Işını', 'Gama (PET)'];
-      const bLeft = lab.toScreen(-5.4, -1.92).x;
-      const bTop = lab.toScreen(-5.4, -1.92).y;
-      const bw = (lab.toScreen(5.85, -1.92).x - bLeft) / bands.length;
-      bands.forEach((bName, i) => {
+      const bands = compact
+        ? ['USG', 'MR', 'Mikro', 'KÖ', 'Görünür', 'X', 'PET']
+        : ['Ses (USG)', 'Radyo (MR)', 'Mikrodalga', 'Kızılötesi', 'Görünür', 'X ışını', 'Gama (PET)'];
+      const bandY = compact ? -4.08 : -2.12;
+      const bandLeft = lab.toScreen(compact ? -2.95 : -5.4, bandY);
+      const bandRight = lab.toScreen(compact ? 2.95 : 5.85, bandY);
+      const bw = (bandRight.x - bandLeft.x) / bands.length;
+      const bh = clamp(lab.scale * 0.48, 17, 30);
+      bands.forEach((name, i) => {
         const active = i === dev.bandIdx;
-        ctx.fillStyle = active ? dev.color : (lab.isDark ? 'rgba(30, 41, 59, 0.85)' : 'rgba(226, 232, 240, 0.92)');
+        const x = bandLeft.x + i * bw + 1;
+        ctx.fillStyle = active ? '#173c48' : c.pillBg;
+        ctx.strokeStyle = active ? dev.color : c.pillBorder;
+        ctx.lineWidth = active ? 1.7 : 1;
         ctx.beginPath();
-        ctx.roundRect(bLeft + i * bw + 2, bTop, bw - 4, 30, 5);
+        ctx.roundRect(x, bandLeft.y, bw - 2, bh, 4);
         ctx.fill();
-        ctx.strokeStyle = active ? '#ffffff' : '#64748b';
-        ctx.lineWidth = active ? 2 : 1;
         ctx.stroke();
-        ctx.fillStyle = active ? '#ffffff' : c.text;
-        drawRichText(ctx, bName, bLeft + (i + 0.5) * bw, bTop + 15, 9.5, active ? '700' : '600', 'center');
+        ctx.fillStyle = active ? '#f3faf9' : c.text;
+        ctx.textAlign = 'center';
+        ctx.font = '600 10px system-ui, sans-serif';
+        ctx.fillText(name, x + (bw - 2) / 2, bandLeft.y + bh / 2, bw - 6);
       });
       ctx.restore();
 
-      lab.queueLabel(`${dev.name} • ${dev.use}`, 0.1, 2.92, { color: dev.color });
+      lab.queueLabel(dev.name, gx, gy + 2.25, { color: dev.color, bold: true });
     },
     measure(state) {
       const dev = IMAGING_DEVICES[state.device] || IMAGING_DEVICES.xray;
@@ -3330,7 +3342,7 @@ export const GRADE12_EXTRA_TYMM = [
       state.tFlow = (state.tFlow + dt * 2.2) % 1.0;
     },
     render2D(lab, state) {
-      lab.setView(0, -0.05, 11.4);
+      lab.setView(0, 0.43, 11.4, '', 7.85);
       const ctx = lab.ctx;
       const c = lab.colors;
 
@@ -3349,6 +3361,8 @@ export const GRADE12_EXTRA_TYMM = [
       const nBR = lab.toScreen(3.1, -0.95);
       const wTot = nBR.x - pTL.x;
       const hTot = pBR.y - pTL.y;
+      const hardwareScale = clamp(lab.scale / 60, 0.43, 1);
+      const carrierRadius = 6.8 * hardwareScale;
 
       ctx.save();
       // External circuit wiring loop from gold anode/cathode down to DC PSU & 100 Ω resistor
@@ -3376,21 +3390,21 @@ export const GRADE12_EXTRA_TYMM = [
       ctx.strokeStyle = PALETTE.amber;
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.roundRect(psuP.x - 42, psuP.y - 16, 84, 32, 6);
+      ctx.roundRect(psuP.x - 42 * hardwareScale, psuP.y - 16 * hardwareScale, 84 * hardwareScale, 32 * hardwareScale, 5);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = PALETTE.amber;
       ctx.font = '700 10.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`${state.voltage > 0.01 ? '+' : ''}${fmt(state.voltage, 1)} V`, psuP.x, psuP.y);
+      ctx.fillText(`${state.voltage > 0.01 ? '+' : ''}${fmt(state.voltage, 1)} V`, psuP.x, psuP.y, 75 * hardwareScale);
       // Dynamic polarity signs
       const fwd = state.voltage >= 0;
       ctx.font = '700 11px "Outfit", sans-serif';
       ctx.fillStyle = fwd ? PALETTE.red : PALETTE.blue;
-      ctx.fillText(fwd ? '+' : '−', psuP.x - 52, psuP.y - 8);
+      ctx.fillText(fwd ? '+' : '−', psuP.x - 52 * hardwareScale, psuP.y - 8 * hardwareScale);
       ctx.fillStyle = fwd ? PALETTE.blue : PALETTE.red;
-      ctx.fillText(fwd ? '−' : '+', psuP.x + 52, psuP.y - 8);
+      ctx.fillText(fwd ? '−' : '+', psuP.x + 52 * hardwareScale, psuP.y - 8 * hardwareScale);
 
       // 100 Ω Series Protection Resistor on bottom-right wire
       const resP = lab.toScreen(1.55, -2.05);
@@ -3398,17 +3412,17 @@ export const GRADE12_EXTRA_TYMM = [
       ctx.strokeStyle = '#78350f';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(resP.x - 28, resP.y - 9, 56, 18, 5);
+      ctx.roundRect(resP.x - 28 * hardwareScale, resP.y - 9 * hardwareScale, 56 * hardwareScale, 18 * hardwareScale, 4);
       ctx.fill();
       ctx.stroke();
       // Color bands (brown-black-brown = 100 Ohm)
       ['#78350f', '#0f172a', '#78350f', '#eab308'].forEach((bc, bi) => {
         ctx.fillStyle = bc;
-        ctx.fillRect(resP.x - 18 + bi * 11, resP.y - 8, 4, 16);
+        ctx.fillRect(resP.x + (-18 + bi * 11) * hardwareScale, resP.y - 8 * hardwareScale, 4 * hardwareScale, 16 * hardwareScale);
       });
       ctx.fillStyle = c.textMuted;
       ctx.font = '600 9px "JetBrains Mono", monospace';
-      ctx.fillText('R = 100 Ω', resP.x, resP.y + 18);
+      ctx.fillText('R = 100 Ω', resP.x, resP.y + 9 * hardwareScale + 8);
 
       // Transparent epoxy LED encapsulation dome above P-N wafer
       ctx.fillStyle = iMa > 0.3 ? `${ledColor}1c` : (lab.isDark ? 'rgba(148,163,184,0.07)' : 'rgba(148,163,184,0.14)');
@@ -3462,8 +3476,8 @@ export const GRADE12_EXTRA_TYMM = [
       ctx.strokeRect(pTL.x, pTL.y, wTot, hTot);
 
       // Top-Left Inset Energy Band Diagram (E_c / E_v / E_g)
-      const bTL = lab.toScreen(-5.25, 2.75);
-      const bBR = lab.toScreen(-2.65, 1.35);
+      const bTL = lab.toScreen(-5.22, 3.52);
+      const bBR = lab.toScreen(-2.65, 1.63);
       const bw = bBR.x - bTL.x;
       const bh = bBR.y - bTL.y;
       ctx.fillStyle = lab.isDark ? 'rgba(9, 14, 28, 0.88)' : 'rgba(15, 23, 42, 0.92)';
@@ -3477,17 +3491,17 @@ export const GRADE12_EXTRA_TYMM = [
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '700 9px "Outfit", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`Enerji Bandı (E_g = ${fmt(state.Eg, 2)} eV)`, bTL.x + bw * 0.5, bTL.y + 12);
+      ctx.fillText(`Bant aralığı · ${fmt(state.Eg, 2)} eV`, bTL.x + bw * 0.5, bTL.y + bh * 0.19, bw - 8);
 
       // Conduction band E_c and Valence band E_v stepping across junction barrier
-      const barrierPx = clamp((vBi - junctionVoltage) * 8.5, 4, 24);
-      const ycP = bTL.y + 24;
+      const barrierPx = clamp((vBi - junctionVoltage) * 0.10, 0.05, 0.29) * bh;
+      const ycP = bTL.y + bh * 0.40;
       const ycN = ycP + barrierPx;
-      const gapPx = clamp(state.Eg * 9.5, 16, 30);
-      const bxL = bTL.x + 12;
+      const gapPx = clamp(state.Eg * 0.085, 0.14, 0.25) * bh;
+      const bxL = bTL.x + bw * 0.11;
       const bxM1 = bTL.x + bw * 0.40;
       const bxM2 = bTL.x + bw * 0.60;
-      const bxR = bBR.x - 12;
+      const bxR = bBR.x - bw * 0.11;
 
       ctx.strokeStyle = PALETTE.blue;
       ctx.lineWidth = 2;
@@ -3511,9 +3525,9 @@ export const GRADE12_EXTRA_TYMM = [
             ctx.save();
             ctx.strokeStyle = PALETTE.red;
             ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(hp.x, hp.y, 6.8, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(hp.x, hp.y, carrierRadius, 0, Math.PI * 2); ctx.stroke();
             ctx.fillStyle = PALETTE.red;
-            drawRichText(ctx, '+', hp.x, hp.y, 10.5, '700', 'center');
+            drawRichText(ctx, '+', hp.x, hp.y, 5 + 5.5 * hardwareScale, '700', 'center');
             ctx.restore();
           }
           const ex = 2.75 - col * 0.68 - flowShift;
@@ -3521,9 +3535,9 @@ export const GRADE12_EXTRA_TYMM = [
             const ep = lab.toScreen(Math.max(ex, 0.08), row);
             ctx.save();
             ctx.fillStyle = PALETTE.blue;
-            ctx.beginPath(); ctx.arc(ep.x, ep.y, 6.8, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(ep.x, ep.y, carrierRadius, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#ffffff';
-            drawRichText(ctx, '−', ep.x, ep.y, 10.5, '700', 'center');
+            drawRichText(ctx, '−', ep.x, ep.y, 5 + 5.5 * hardwareScale, '700', 'center');
             ctx.restore();
           }
         }
@@ -3534,23 +3548,23 @@ export const GRADE12_EXTRA_TYMM = [
         const glowAlpha = clamp(iMa / 15, 0.18, 0.92);
         const topCtr = lab.toScreen(0, 1.1);
         ctx.save();
-        const grad = ctx.createRadialGradient(topCtr.x, topCtr.y, 4, topCtr.x, topCtr.y, 105);
+        const grad = ctx.createRadialGradient(topCtr.x, topCtr.y, 4, topCtr.x, topCtr.y, 105 * hardwareScale);
         grad.addColorStop(0, '#ffffff');
         grad.addColorStop(0.28, ledColor);
         grad.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.globalAlpha = glowAlpha * 0.6;
         ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.arc(topCtr.x, topCtr.y, 105, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(topCtr.x, topCtr.y, 105 * hardwareScale, 0, Math.PI * 2); ctx.fill();
 
         // Recombination spark flash along junction x = 0
         const jCtr = lab.toScreen(0, 0);
-        const jGrad = ctx.createRadialGradient(jCtr.x, jCtr.y, 2, jCtr.x, jCtr.y, 22);
+        const jGrad = ctx.createRadialGradient(jCtr.x, jCtr.y, 2, jCtr.x, jCtr.y, 22 * hardwareScale);
         jGrad.addColorStop(0, '#ffffff');
         jGrad.addColorStop(0.5, ledColor);
         jGrad.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.globalAlpha = 0.5 + 0.35 * Math.sin(state.tFlow * Math.PI * 2);
         ctx.fillStyle = jGrad;
-        ctx.beginPath(); ctx.arc(jCtr.x, jCtr.y, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(jCtr.x, jCtr.y, 22 * hardwareScale, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
 
         [-0.75, 0, 0.75].forEach((dx) => {
@@ -3562,9 +3576,9 @@ export const GRADE12_EXTRA_TYMM = [
       lab.queueLabel('N-Tipi (Elektron)', 2.15, -1.32, { color: PALETTE.blue });
       lab.queueLabel('Tükenme Bölgesi', 0, -1.32, { color: c.textMuted });
       const biasTxt = state.voltage < 0
-        ? 'TERS KUTUPLAMA (Akım ≈ 0)'
-        : (iMa > 0.3 ? `DOĞRU KUTUPLAMA • IŞIK YAYILIYOR (${fmt(lambdaNm, 0)} nm)` : 'Işık çıkışı algı sınırının altında');
-      lab.queueLabel(biasTxt, 0.2, 2.75, { color: iMa > 0.3 ? ledColor : PALETTE.amber });
+        ? 'Ters kutuplama · Akım ≈ 0'
+        : (iMa > 0.3 ? `Işık yayılıyor · ${fmt(lambdaNm, 0)} nm` : 'Işık algılama sınırının altında');
+      lab.queueLabel(biasTxt, 0.35, 3.92, { color: iMa > 0.3 ? ledColor : PALETTE.amber });
 
       // Live analog diode milliammeter in upper-right clear zone
       lab.drawAnalogGauge(4.25, 1.85, 0.72, iMa, 20, 'I', 'mA', iMa > 0.3 ? ledColor : PALETTE.slate, false);

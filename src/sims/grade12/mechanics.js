@@ -4,6 +4,7 @@
  */
 import { CONST, clamp, deg2rad, rad2deg, fmt, sci, rk4Step } from '../../core/math.js';
 import { PALETTE } from '../../core/canvas2d.js';
+import { addInstrumentDisplay, pbrMat } from '../../core/rigs3d_helpers.js';
 
 const BEAM_HALF = 3.0; // m
 
@@ -1159,6 +1160,20 @@ export const GRADE12_MECHANICS = [
       const base = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.55, 0.72, 0.35, 32)), baseMat);
       base.position.y = 0.175;
       vp.simRoot.add(base);
+      const stationary = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(2.25, 2.38, 0.16, 64)), pbrMat(vp, 'castIron'));
+      stationary.position.y = 0.12;
+      stationary.receiveShadow = true;
+      vp.simRoot.add(stationary);
+      const brass = pbrMat(vp, 'brass');
+      const tickGeometry = vp.track(new THREE.BoxGeometry(0.085, 0.015, 0.025));
+      for (let i = 0; i < 36; i++) {
+        const angle = i * Math.PI / 18;
+        const tick = new THREE.Mesh(tickGeometry, brass);
+        tick.position.set(2.19 * Math.cos(angle), 0.207, 2.19 * Math.sin(angle));
+        tick.rotation.y = -angle;
+        tick.scale.x = i % 3 === 0 ? 1.65 : 0.7;
+        vp.simRoot.add(tick);
+      }
 
       // Rotating assembly group
       const rotor = new THREE.Group();
@@ -1185,6 +1200,12 @@ export const GRADE12_MECHANICS = [
       rod.rotation.z = Math.PI / 2;
       rod.position.y = 0.32;
       rotor.add(rod);
+      const stanchionGeometry = vp.track(new THREE.BoxGeometry(0.12, 0.27, 0.26));
+      for (const x of [-2.02, 2.02]) {
+        const post = new THREE.Mesh(stanchionGeometry, pbrMat(vp, 'darkSteel'));
+        post.position.set(x, 0.196, 0);
+        rotor.add(post);
+      }
 
       // Two symmetric sliding spheres
       const massMat = vp.track(new THREE.MeshStandardMaterial({
@@ -1210,7 +1231,8 @@ export const GRADE12_MECHANICS = [
       const arrowV1 = vp.makeArrow3D(0x10b981, 0.032);     // Tangential velocity of mass 1
       const arrowV2 = vp.makeArrow3D(0x10b981, 0.032);     // Tangential velocity of mass 2
 
-      return { rotor, mass1, mass2, ring, arrowL, arrowOmega, arrowV1, arrowV2 };
+      const readout = addInstrumentDisplay(vp, vp.simRoot, [1.79, 1.18, -1.91], 1.68, 0.67);
+      return { rotor, mass1, mass2, ring, arrowL, arrowOmega, arrowV1, arrowV2, readout };
     },
     update3D(vp, ctx3D, state) {
       if (!ctx3D || !ctx3D.rotor) return;
@@ -1245,6 +1267,15 @@ export const GRADE12_MECHANICS = [
       const vx1 = -sinT * vMag, vz1 = -cosT * vMag;
       ctx3D.arrowV1.set([x1, 0.77, z1], [vx1, 0, vz1]);
       ctx3D.arrowV2.set([-x1, 0.77, -z1], [-vx1, 0, -vz1]);
+      const momentum = fmt(state.L, 2);
+      const speed = fmt(omega, 2);
+      ctx3D.readout.paint(`${momentum}/${speed}`, g => {
+        g.font = '600 40px system-ui';
+        g.fillStyle = '#dbeafe';
+        g.fillText(`L  ${momentum} kg·m²/s`, 25, 67);
+        g.fillStyle = '#fdba74';
+        g.fillText(`ω  ${speed} rad/s`, 25, 132);
+      });
     },
     measure(state) {
       const I0 = 0.8;
@@ -1629,20 +1660,35 @@ export const GRADE12_MECHANICS = [
       bench.position.set(0, 0.05, 0);
       vp.simRoot.add(bench);
 
-      // Curved 3D rail tube
-      const pts = [];
       const a = this._trackA;
-      for (let i = -36; i <= 36; i++) {
-        const x = i * 0.1;
-        pts.push(new THREE.Vector3(x, 0.25 + a * x * x, 0));
+      const railMaterial = pbrMat(vp, 'steel');
+      const supportMaterial = pbrMat(vp, 'darkSteel');
+      const trackY = x => 0.25 + a * x * x;
+      for (const z of [-0.16, 0.16]) {
+        const pts = Array.from({ length: 73 }, (_, i) => {
+          const x = (i - 36) * 0.1;
+          return new THREE.Vector3(x, trackY(x), z);
+        });
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const rail = new THREE.Mesh(vp.track(new THREE.TubeGeometry(curve,72,0.055,12,false)),railMaterial);
+        rail.castShadow = true;
+        vp.simRoot.add(rail);
       }
-      const curve = new THREE.CatmullRomCurve3(pts);
-      const railGeo = vp.track(new THREE.TubeGeometry(curve, 64, 0.08, 12, false));
-      const railMesh = new THREE.Mesh(
-        railGeo,
-        vp.track(new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.25 }))
-      );
-      vp.simRoot.add(railMesh);
+      const pedestalGeometry = vp.track(new THREE.BoxGeometry(0.35,0.10,0.86));
+      const postGeometry = vp.track(new THREE.CylinderGeometry(0.058,0.083,1,14));
+      const saddleGeometry = vp.track(new THREE.BoxGeometry(0.16,0.07,0.49));
+      for (const x of [-3.36,-2.45,-1.44,0,1.44,2.45,3.36]) {
+        const y = trackY(x);
+        const post = new THREE.Mesh(postGeometry,supportMaterial);
+        post.scale.y = Math.max(0.025,y-0.21);
+        post.position.set(x,(y+0.17)/2,0);
+        post.castShadow = true;
+        const saddle = new THREE.Mesh(saddleGeometry,supportMaterial);
+        saddle.position.set(x,y-0.064,0);
+        const pedestal = new THREE.Mesh(pedestalGeometry,supportMaterial);
+        pedestal.position.set(x,0.17,0);
+        vp.simRoot.add(post,saddle,pedestal);
+      }
 
       const ball = new THREE.Mesh(
         vp.track(new THREE.SphereGeometry(0.22, 24, 18)),
@@ -1651,7 +1697,8 @@ export const GRADE12_MECHANICS = [
       vp.simRoot.add(ball);
 
       const arrowV = vp.makeArrow3D(0x10b981, 0.032);
-      const ctx3D = { ball, arrowV };
+      const meter = addInstrumentDisplay(vp,vp.simRoot,[0.25,2.52,-0.68],2.25,0.72);
+      const ctx3D = { ball, arrowV, meter };
       this._ctx3D = ctx3D;
       return ctx3D;
     },
@@ -1659,10 +1706,19 @@ export const GRADE12_MECHANICS = [
       if (!ctx3D || !ctx3D.ball) return;
       const a = this._trackA;
       const [px, pvx] = Array.isArray(state.y) ? state.y : [0, 0];
-      const py = 0.25 + a * px * px + 0.22;
+      const py = 0.25 + a * px * px + 0.224;
       ctx3D.ball.position.set(px, py, 0);
       const yp = 2 * a * px;
       ctx3D.arrowV.set([px, py + 0.25, 0], [pvx * 0.28, pvx * yp * 0.28, 0]);
+      const values=this.measure(state).metrics;
+      const energy=values.slice(0,3).map(item=>item.value);
+      ctx3D.meter.paint(energy.join('/'),g=>{
+        for (const [i, label] of ['Potansiyel','Kinetik','Isıl kayıp'].entries()) {
+          g.font='600 36px system-ui';
+          g.fillStyle=['#93c5fd','#86efac','#fdba74'][i];
+          g.fillText(`${label}  ${energy[i]} J`,24,52+i*47);
+        }
+      });
     },
     render3D(vp, state) {
       const ctx3D = this._ctx3D || vp._ctx3D;

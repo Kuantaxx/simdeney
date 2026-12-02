@@ -4,12 +4,18 @@
  */
 import { CONST, clamp, deg2rad, rad2deg, fmt, sci, rk4Step } from '../../core/math.js';
 import { PALETTE } from '../../core/canvas2d.js';
+import { addFieldBench3D, addFieldRotorStand3D } from '../../core/rigs3d_g11.js';
+import { addBench, addInstrumentDisplay, addJumperCable, addLabPowerSupply, pbrMat } from '../../core/rigs3d_helpers.js';
 
 /* ============================================================================
  * PhET-Grade Laboratory Apparatus & Glowing Field Helpers (Grade 11 E&M)
  * ============================================================================ */
 
-function drawMagnetPoleShoe(lab, wx, wy, wWorld, hWorld, pole = 'N') {
+function drawMagnetPoleShoe(lab, wx, wy, wWorld, hWorld, pole, benchY) {
+  const bottom = wy - hWorld / 2;
+  const footY = benchY + 0.12;
+  lab.drawBlock(wx, (bottom + footY) / 2, wWorld * 0.57, bottom - footY, { color: '#526a7a' });
+  lab.drawBlock(wx, footY, wWorld * 1.12, 0.24, { color: '#334b5d' });
   const ctx = lab.ctx;
   const p = lab.toScreen(wx, wy);
   const pw = wWorld * lab.scale;
@@ -528,8 +534,18 @@ export const GRADE11_EM = [
     },
     update() {},
     render2D(lab, st) {
-      lab.setView(0, 0, 11.5);
+      lab.setView(0, -0.15, 11.5, '', 7.85);
       const ctx = lab.ctx;
+      const compact = lab.scale < 42;
+      const fieldInk = lab.isDark ? '#72d8ed' : '#237991';
+      lab.drawCircuitPanel(-5.38, 3.63, 5.38, -3.38);
+
+      const plotTL = lab.toScreen(-5.13, 3.15);
+      const plotBR = lab.toScreen(5.13, -2.76);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(plotTL.x, plotTL.y, plotBR.x - plotTL.x, plotBR.y - plotTL.y);
+      ctx.clip();
 
       const x1 = -2.2, y1 = 0;
       const x2 = 2.2, y2 = 0;
@@ -542,13 +558,15 @@ export const GRADE11_EM = [
         lab,
         charges,
         st.t || 0,
-        { alpha: 0.32, linesPerCharge: 10, boundsX: 5.7, boundsY: 3.1 }
+        { alpha: compact ? 0.29 : 0.34, linesPerCharge: compact ? 7 : 10, boundsX: 5.7, boundsY: 3.1 }
       );
 
-      // Clean 2D vector field arrow grid
+      // Keep local arrowheads separated even when the plot gets narrower.
       ctx.save();
-      for (let gx = -4.8; gx <= 4.81; gx += 0.8) {
-        for (let gy = -2.4; gy <= 2.41; gy += 0.8) {
+      const stride = compact ? 1.2 : 0.8;
+      const head = clamp(lab.scale * 0.12, 3, 6);
+      for (let gx = -4.8; gx <= 4.81; gx += stride) {
+        for (let gy = -2.4; gy <= 2.41; gy += stride) {
           if (Math.hypot(gx - x1, gy - y1) < 0.65 || Math.hypot(gx - x2, gy - y2) < 0.65) continue;
           const f = calcEAt(gx, gy);
           const mag = Math.hypot(f.ex, f.ey);
@@ -560,7 +578,7 @@ export const GRADE11_EM = [
           const pB = lab.toScreen(gx + ux * 0.22, gy + uy * 0.22);
           const ang = Math.atan2(pB.y - pA.y, pB.x - pA.x);
 
-          ctx.strokeStyle = PALETTE.cyan;
+          ctx.strokeStyle = fieldInk;
           ctx.globalAlpha = alpha;
           ctx.lineWidth = 1.6;
           ctx.beginPath();
@@ -570,12 +588,13 @@ export const GRADE11_EM = [
 
           ctx.beginPath();
           ctx.moveTo(pB.x, pB.y);
-          ctx.lineTo(pB.x - 6 * Math.cos(ang - 0.5), pB.y - 6 * Math.sin(ang - 0.5));
+          ctx.lineTo(pB.x - head * Math.cos(ang - 0.5), pB.y - head * Math.sin(ang - 0.5));
           ctx.moveTo(pB.x, pB.y);
-          ctx.lineTo(pB.x - 6 * Math.cos(ang + 0.5), pB.y - 6 * Math.sin(ang + 0.5));
+          ctx.lineTo(pB.x - head * Math.cos(ang + 0.5), pB.y - head * Math.sin(ang + 0.5));
           ctx.stroke();
         }
       }
+      ctx.restore();
       ctx.restore();
 
       // Source charges
@@ -632,7 +651,9 @@ export const GRADE11_EM = [
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.restore();
-      lab.queueLabel(fP ? 'P' : 'Elektroda çok yakın', st.px, st.py - 0.55, { color: PALETTE.amber });
+      lab.queueLabel('P', st.px, st.py - 0.57, { color: PALETTE.amber });
+      const fieldReadout = fP ? `P noktasında E = ${fmt(Math.hypot(fP.ex, fP.ey) / 1000, 2)} kN/C` : 'P elektroda çok yakın';
+      lab.queueLabel(fieldReadout, 0, -3.02, { color: fieldInk });
 
       lab.registerHandle('probe', st.px, st.py, (wx, wy) => {
         st.px = Number(clamp(wx, -4.2, 4.2).toFixed(2));
@@ -725,10 +746,27 @@ export const GRADE11_EM = [
     init() {},
     update() {},
     render2D(lab, st) {
-      lab.setView(0, 0, 10.5);
+      const portrait = lab.width - lab.insets.left - lab.insets.right < 560;
+      lab.setView(portrait ? 0 : -0.36, portrait ? -0.35 : 0, portrait ? 9.6 : 10.95, 'm', portrait ? 10.3 : 8.5);
       const ctx = lab.ctx;
       const p0 = lab.toScreen(0, 0);
       const sign = Math.sign(st.I);
+      lab.drawCircuitPanel(-3.76, 3.70, 3.76, -3.70);
+
+      // Engraved orientation and center line remain stationary when current is reversed.
+      ctx.save();
+      ctx.strokeStyle = lab.isDark ? '#738c9a' : '#849fa8';
+      const outer = lab.scale * 3.37;
+      for (let i = 0; i < 24; i++) {
+        const a = i * Math.PI / 12;
+        const inner = outer - lab.scale * (i % 6 === 0 ? 0.18 : 0.085);
+        ctx.lineWidth = i % 6 === 0 ? 1.5 : 0.8;
+        ctx.beginPath();
+        ctx.moveTo(p0.x + Math.cos(a) * inner, p0.y + Math.sin(a) * inner);
+        ctx.lineTo(p0.x + Math.cos(a) * outer, p0.y + Math.sin(a) * outer);
+        ctx.stroke();
+      }
+      ctx.restore();
 
       // Glowing concentric circular magnetic field lines with animated flux flow
       if (Math.abs(st.I) > 0.1) {
@@ -781,7 +819,7 @@ export const GRADE11_EM = [
 
       // 3D cylindrical brushed-copper wire cross-section with ceramic insulator collar
       ctx.save();
-      const wireR = 17;
+      const wireR = clamp(lab.scale * 0.32, 9, 17);
       // Ceramic insulating bushing
       ctx.fillStyle = lab.isDark ? '#334155' : '#cbd5e1';
       ctx.beginPath();
@@ -862,7 +900,7 @@ export const GRADE11_EM = [
       // Instrument-grade brass-bezel magnetic compass housing + degree ticks + rotating needle
       ctx.save();
       ctx.translate(pc.x, pc.y);
-      const compR = 23;
+      const compR = clamp(lab.scale * 0.43, 12, 23);
       // Drop shadow
       ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
       ctx.beginPath();
@@ -900,17 +938,17 @@ export const GRADE11_EM = [
       // Red North half
       ctx.fillStyle = PALETTE.red;
       ctx.beginPath();
-      ctx.moveTo(17, 0);
-      ctx.lineTo(0, -4.8);
-      ctx.lineTo(0, 4.8);
+      ctx.moveTo(compR * 0.74, 0);
+      ctx.lineTo(0, -compR * 0.21);
+      ctx.lineTo(0, compR * 0.21);
       ctx.closePath();
       ctx.fill();
       // Silver/Slate South half
       ctx.fillStyle = lab.isDark ? '#cbd5e1' : '#475569';
       ctx.beginPath();
-      ctx.moveTo(-17, 0);
-      ctx.lineTo(0, -4.8);
-      ctx.lineTo(0, 4.8);
+      ctx.moveTo(-compR * 0.74, 0);
+      ctx.lineTo(0, -compR * 0.21);
+      ctx.lineTo(0, compR * 0.21);
       ctx.closePath();
       ctx.fill();
       // Brass jeweled pivot cap
@@ -941,8 +979,9 @@ export const GRADE11_EM = [
         if (st.syncUI) st.syncUI();
       }, { radius: 22, color: PALETTE.blue });
 
-      // Live Teslameter analog dial in upper-left corner
-      lab.drawAnalogGauge(-3.95, 1.85, 0.78, BuT, 8, 'B', 'μT', PALETTE.blue, false);
+      // Place the readout below the moving compass on narrow screens.
+      if (portrait) lab.queueLabel(`Manyetik alan ${fmt(BuT, 2)} μT`, 0, -4.35, { color: PALETTE.blue });
+      else lab.drawAnalogGauge(-4.71, 1.75, 0.67, BuT, Math.max(8, BuT), 'B', 'μT', PALETTE.blue, false);
     },
     measure(st) {
       const BuT = ((CONST.mu0 * Math.abs(st.I)) / (2 * Math.PI * st.r)) * 1e6;
@@ -974,53 +1013,92 @@ export const GRADE11_EM = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([4.8, 3.8, 5.2], [0, 0.4, 0]);
-      const wire = new THREE.Mesh(
-        vp.track(new THREE.CylinderGeometry(0.1, 0.1, 5.0, 20)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.3 }))
-      );
-      wire.position.y = 0.5;
-      const iArrow = vp.makeArrow3D(0xf59e0b, 0.04);
-      const rings = [];
-      for (const rad of [0.9, 1.7, 2.5]) {
-        const ring = new THREE.Mesh(
-          vp.track(new THREE.TorusGeometry(rad, 0.02, 12, 48)),
-          vp.track(new THREE.MeshBasicMaterial({ color: 0x3b82f6 }))
-        );
-        ring.rotation.x = Math.PI / 2;
-        ring.position.y = 0.2;
-        vp.simRoot.add(ring);
-        rings.push(ring);
+      vp.setCamera([4.7, 5.1, 6.65], [0, 0.32, 0], 1.06);
+      const root = vp.simRoot;
+      const tableY = -0.48;
+      const chassis = pbrMat(vp, 'darkSteel');
+      const brass = pbrMat(vp, 'brass');
+      addBench(vp, 8.65, 8.35, tableY);
+      const deck = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(3.67, 3.73, 0.18, 72)), vp.track(new THREE.MeshStandardMaterial({ color: 0x223843, roughness: 0.87 })));
+      deck.position.y = 0.063;
+      deck.castShadow = deck.receiveShadow = true;
+      const base = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(3.06, 3.16, 0.46, 72)), pbrMat(vp, 'castIron'));
+      base.position.y = -0.25;
+      base.castShadow = true;
+      root.add(base);
+      const sleeve = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.33, 0.39, 0.16, 24)), chassis);
+      sleeve.position.y = 0.21;
+      const wire = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.065, 0.065, 2.22, 20)), brass);
+      wire.position.y = 1.29;
+      const terminal = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.13, 18, 14)), brass);
+      terminal.position.y = 2.4;
+      root.add(deck, sleeve, wire, terminal);
+      const ticks = [];
+      for (let i = 0; i < 72; i++) {
+        const angle = i * Math.PI / 36;
+        const inside = i % 6 === 0 ? 3.43 : 3.56;
+        ticks.push(new THREE.Vector3(inside * Math.cos(angle), 0.160, inside * Math.sin(angle)),
+          new THREE.Vector3(3.65 * Math.cos(angle), 0.160, 3.65 * Math.sin(angle)));
       }
-      const bArrow = vp.makeArrow3D(0x3b82f6, 0.036);
-      const compass = new THREE.Mesh(
-        vp.track(new THREE.ConeGeometry(0.14, 0.42, 16)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 }))
-      );
-      compass.rotation.z = -Math.PI / 2;
-      vp.simRoot.add(wire, compass);
-      return { iArrow, bArrow, compass };
+      root.add(new THREE.LineSegments(vp.track(new THREE.BufferGeometry().setFromPoints(ticks)),
+        vp.track(new THREE.LineBasicMaterial({ color: 0x8cbbca }))));
+      const iArrow = vp.makeArrow3D(0xffb44f, 0.042);
+      const rings = [0.87, 1.67, 2.47, 3.27].map(radius => {
+        const ring = new THREE.Mesh(vp.track(new THREE.TorusGeometry(radius, 0.016, 9, 72)),
+          vp.track(new THREE.MeshBasicMaterial({ color: 0x4999ed, transparent: true, opacity: 0.64 })));
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 0.18;
+        root.add(ring);
+        return ring;
+      });
+      const casing = new THREE.Group();
+      const dial = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.255, 0.27, 0.085, 32)), brass);
+      const face = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.221, 0.221, 0.013, 32)), pbrMat(vp, 'ceramic'));
+      face.position.y = 0.049;
+      casing.add(dial, face);
+      const needle = new THREE.Group();
+      const tipGeo = vp.track(new THREE.ConeGeometry(0.046, 0.165, 12));
+      for (const sign of [-1, 1]) {
+        const tip = new THREE.Mesh(tipGeo, pbrMat(vp, 'steel', sign > 0 ? 0xd13b50 : 0x23589e));
+        tip.rotation.z = -sign * Math.PI / 2;
+        tip.position.set(sign * 0.077, 0.066, 0);
+        needle.add(tip);
+      }
+      casing.add(needle);
+      root.add(casing);
+      const bArrow = vp.makeArrow3D(0x68b9fc, 0.036);
+      const readout = addInstrumentDisplay(vp, root, [0.10, 0.44, -3.34], 2.23, 0.69);
+      return { iArrow, bArrow, casing, needle, rings, readout };
     },
     update3D(vp, ctx, st) {
-      if (!ctx || !ctx.iArrow) return;
-      const dir = st.I >= 0 ? 1 : -1;
-      if (Math.abs(st.I) > 0.1) {
-        ctx.iArrow.set([0, -1.2 * dir, 0], [0, 2.4 * dir, 0]);
-      } else {
-        ctx.iArrow.set([0, 0, 0], [0, 0, 0]);
-      }
-      const rad = ((st.angleDeg || 40) * Math.PI) / 180;
+      if (!ctx?.casing) return;
+      const dir = Math.sign(st.I);
+      ctx.rings.forEach(ring => {
+        ring.visible = Boolean(dir);
+        ring.material.opacity = 0.28 + Math.abs(st.I) * 0.028;
+      });
+      ctx.iArrow.set([0, dir > 0 ? 0.48 : 2.26, 0.17], [0, 1.78 * dir, 0]);
+      const rad = deg2rad(st.angleDeg ?? 40);
       const px = st.r * Math.cos(rad);
       const pz = -st.r * Math.sin(rad);
       const tx = -Math.sin(rad) * dir;
       const tz = -Math.cos(rad) * dir;
-      ctx.compass.position.set(px, 0.2, pz);
-      ctx.compass.rotation.set(0, Math.atan2(-tz, tx), -Math.PI / 2);
-      if (Math.abs(st.I) > 0.1) {
-        ctx.bArrow.set([px, 0.2, pz], [tx * 1.1, 0, tz * 1.1]);
-      } else {
-        ctx.bArrow.set([px, 0.2, pz], [0, 0, 0]);
-      }
+      ctx.casing.position.set(px, 0.20, pz);
+      ctx.needle.rotation.y = Math.atan2(-tz, tx);
+      ctx.needle.visible = dir !== 0;
+      ctx.bArrow.set([px, 0.31, pz], [tx * 0.86, 0, tz * 0.86]);
+      const field = fmt(CONST.mu0 * Math.abs(st.I) / (2 * Math.PI * st.r) * 1e6, 2);
+      ctx.readout.paint(field + '|' + st.I, g => {
+        g.textAlign = 'left';
+        g.font = '700 40px system-ui';
+        g.fillStyle = '#eaf6ff';
+        g.fillText('Manyetik alan', 24, 59);
+        g.font = '650 48px system-ui';
+        g.fillStyle = '#89d5ff';
+        g.fillText(field + ' μT', 24, 124);
+        g.textAlign = 'right';
+        g.fillText(st.I + ' A', 488, 124);
+      });
     },
     render3D(vp, st) {
       if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
@@ -1126,11 +1204,12 @@ export const GRADE11_EM = [
       const animT = st.t || 0;
 
       // Grounded laboratory workbench
-      lab.drawLabBench(-3.35, -6.0, 6.0, { thickness: 0.36, ticks: false });
+      const benchY = -3.35;
+      lab.drawLabBench(benchY, -6.0, 6.0, { thickness: 0.36, material: 'steel' });
 
       // Brushed metallic Alnico stator pole shoes (N on left, S on right -> uniform B along +x)
-      drawMagnetPoleShoe(lab, -4.3, cy, 1.35, 3.6, 'N');
-      drawMagnetPoleShoe(lab, 4.3, cy, 1.35, 3.6, 'S');
+      drawMagnetPoleShoe(lab, -4.3, cy, 1.35, 3.6, 'N', benchY);
+      drawMagnetPoleShoe(lab, 4.3, cy, 1.35, 3.6, 'S', benchY);
 
       // Glowing magnetic field lines with animated flux chevrons from N -> S
       ctx.save();
@@ -1526,11 +1605,12 @@ export const GRADE11_EM = [
       const ctx = lab.ctx;
 
       // Grounded laboratory workbench under generator & galvanometer
-      lab.drawLabBench(-2.65, -5.8, 6.2, { thickness: 0.38, ticks: false });
+      const benchY = -2.65;
+      lab.drawLabBench(benchY, -5.8, 6.2, { thickness: 0.38, material: 'steel' });
 
       // Brushed metallic Alnico magnet pole shoes (crimson N on left, cobalt S on right) with 3D bevels
-      drawMagnetPoleShoe(lab, -4.6, 0, 1.15, 3.6, 'N');
-      drawMagnetPoleShoe(lab, 2.4, 0, 1.15, 3.6, 'S');
+      drawMagnetPoleShoe(lab, -4.6, 0, 1.15, 3.6, 'N', benchY);
+      drawMagnetPoleShoe(lab, 2.4, 0, 1.15, 3.6, 'S', benchY);
 
       // Glowing magnetic field lines with smooth crimson->cyan->cobalt gradient & flowing flux beads
       const animT = st.t || 0;
@@ -1728,21 +1808,14 @@ export const GRADE11_EM = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([5.2, 3.6, 5.8], [0, 0.4, 0]);
-      const nPole = new THREE.Mesh(
-        vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 }))
-      );
-      nPole.position.set(-2.6, 0.5, 0);
-      const sPole = new THREE.Mesh(
-        vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.4 }))
-      );
-      sPole.position.set(2.6, 0.5, 0);
-      for (const yOff of [-0.4, 0.5, 1.4]) {
-        const bArr = vp.makeArrow3D(0x3b82f6, 0.024);
-        bArr.set([-1.9, yOff, 0], [3.8, 0, 0]);
-      }
+      vp.setCamera([3.45, 3.10, 7.0], [0, 0.30, 0], 1.08);
+      addFieldBench3D(vp, 2.6, 0.5);
+      addFieldRotorStand3D(vp, 0.5);
+      const fields = [-0.22, 0.5, 1.22].map(y => {
+        const arrow = vp.makeArrow3D(0x138fbb, 0.024);
+        return { arrow, y };
+      });
+      const readout = addInstrumentDisplay(vp, vp.simRoot, [0, 1.99, 0.17], 2.0, 0.54);
       const coilGroup = new THREE.Group();
       coilGroup.position.set(0, 0.5, 0);
       const frame = new THREE.Mesh(
@@ -1752,8 +1825,8 @@ export const GRADE11_EM = [
       frame.rotation.z = Math.PI / 4;
       coilGroup.add(frame);
       const nArrow = vp.makeArrow3D(0x10b981, 0.032);
-      vp.simRoot.add(nPole, sPole, coilGroup);
-      return { coilGroup, nArrow };
+      vp.simRoot.add(coilGroup);
+      return { coilGroup, nArrow, fields, readout };
     },
     update3D(vp, ctx, st) {
       if (!ctx || !ctx.coilGroup) return;
@@ -1761,10 +1834,22 @@ export const GRADE11_EM = [
       const aSc = clamp(Math.sqrt(Number(st.A || 0.1) / 0.1), 0.65, 1.45);
       const nSc = clamp(0.8 + Number(st.N || 40) / 180, 0.8, 1.35);
       ctx.coilGroup.scale.set(aSc, aSc, nSc);
-      const bScale = clamp(0.65 + Number(st.B || 0.5) * 0.95, 0.65, 2.0);
       const nx = Math.cos(st.theta || 0);
       const nz = -Math.sin(st.theta || 0);
-      ctx.nArrow.set([0, 0.5, 0], [nx * 1.1 * bScale, 0, nz * 1.1 * bScale]);
+      ctx.nArrow.set([0, 0.5, 0], [nx * 1.1, 0, nz * 1.1]);
+      ctx.fields.forEach(({ arrow, y }) => {
+        const span = 3.24 + Math.min(0.80, st.B * 0.51);
+        arrow.set([-span / 2, y, -0.32], [span, 0, 0]);
+      });
+      const val = fmt(st.N * st.B * st.A * st.omega * Math.sin(st.theta), 2);
+      ctx.readout.paint(val, g => {
+        g.font = '700 37px system-ui';
+        g.fillStyle = '#e4f9ff';
+        g.fillText('İndüksiyon gerilimi', 19, 54);
+        g.font = '650 46px system-ui';
+        g.fillStyle = '#ffd18f';
+        g.fillText(val + ' V', 19, 110);
+      });
     },
     render3D(vp, st) {
       if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
@@ -1977,7 +2062,35 @@ export const GRADE11_EM = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([0, 3.8, 6.8], [0, 0.5, 0]);
+      vp.setCamera([3.05, 3.42, 6.65], [0, 0.58, 0], 1.14);
+      const root = vp.simRoot;
+      addBench(vp, 7.4, 2.95, -0.99);
+      const base = new THREE.Mesh(vp.track(new THREE.BoxGeometry(4.15, 0.20, 1.43)), pbrMat(vp, 'darkSteel'));
+      base.position.set(0, -0.89, 0);
+      base.receiveShadow = true;
+      root.add(base);
+      const cover = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3.7, 0.055, 0.67)), pbrMat(vp, 'steel'));
+      cover.position.set(0, 1.99, 0);
+      root.add(cover);
+      for (const x of [-1.59, 1.59]) {
+        const collar = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.89, 0.11, 0.94)), pbrMat(vp, 'darkSteel'));
+        collar.position.set(x, 1.38, 0);
+        const lower = collar.clone();
+        lower.position.y = -0.15;
+        root.add(collar, lower);
+      }
+      addLabPowerSupply(vp, root, -2.79, -0.99, 0.36);
+      const powerA = [-2.53, -0.78, 0.73], powerB = [-2.77, -0.78, 0.73];
+      addJumperCable(vp, root, powerA, [-1.5, -0.15, 0.45], 0.09, 0xf59e0b);
+      addJumperCable(vp, root, powerB, [-1.5, 1.39, 0.45], 0.23, 0xbc373b);
+      const readout = addInstrumentDisplay(vp, root, [2.35, 1.82, 0.34], 1.80, 0.52);
+      const bulbStand = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.18, 0.24, 1.27, 22)), pbrMat(vp, 'darkSteel'));
+      bulbStand.position.set(2.55, -0.36, 0);
+      const fitting = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.18, 0.18, 0.24, 22)), pbrMat(vp, 'brass'));
+      fitting.position.set(2.55, 0.23, 0);
+      root.add(bulbStand, fitting);
+      addJumperCable(vp, root, [1.5, -0.15, 0.45], [2.45, 0.04, 0.18], 0.16, 0x35b592);
+      addJumperCable(vp, root, [1.5, 1.39, 0.45], [2.65, 0.15, 0.18], 0.25, 0x16839e);
       const coreMat = vp.track(new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65, roughness: 0.35 }));
       const leftLeg = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.6, 2.8, 0.6)), coreMat);
       leftLeg.position.set(-1.5, 0.6, 0);
@@ -1992,7 +2105,7 @@ export const GRADE11_EM = [
       const ringGeo = vp.track(new THREE.TorusGeometry(0.45, 0.045, 10, 24));
       const pMat = vp.track(new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.3 }));
       const sMat = vp.track(new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.5, roughness: 0.3 }));
-      const maxTurns = 14;
+      const maxTurns = 22;
       const pRings = [];
       const sRings = [];
       for (let i = 0; i < maxTurns; i++) {
@@ -2009,12 +2122,12 @@ export const GRADE11_EM = [
       const loadBulb = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.28, 18, 16)), loadBulbMat);
       loadBulb.position.set(2.55, 0.6, 0);
       vp.simRoot.add(leftLeg, rightLeg, topBar, botBar, pCoil, sCoil, loadBulb);
-      return { pCoil, sCoil, pRings, sRings, loadBulbMat, lastNp: -1, lastNs: -1 };
+      return { pCoil, sCoil, pRings, sRings, loadBulbMat, readout, lastNp: -1, lastNs: -1 };
     },
     update3D(vp, ctx, st) {
       if (!ctx || !ctx.pRings) return;
       const syncPool = (rings, xPos, count) => {
-        const turns = clamp(Math.round(count / 50), 3, rings.length);
+        const turns = clamp(Math.round(count / 44), 3, rings.length);
         for (let i = 0; i < rings.length; i++) {
           const r = rings[i];
           if (i < turns) {
@@ -2034,11 +2147,18 @@ export const GRADE11_EM = [
         syncPool(ctx.sRings, 1.5, st.Ns);
         ctx.lastNs = st.Ns;
       }
-      if (ctx.loadBulbMat) {
-        const Vs = Number(st.Vp || 220) * (Number(st.Ns || 200) / Math.max(1, Number(st.Np || 400)));
-        const Ps = (Vs * Vs) / Math.max(1, Number(st.RL || 50));
-        ctx.loadBulbMat.emissiveIntensity = clamp(Math.log10(1 + Ps) * 0.65, 0.1, 2.8);
-      }
+      const secondary = st.Vp * st.Ns / st.Np;
+      const power = secondary ** 2 / st.RL;
+      ctx.loadBulbMat.emissiveIntensity = clamp(Math.log10(1 + power) * 0.65, 0, 2.8);
+      const val = fmt(secondary, 1);
+      ctx.readout.paint(val + '|' + st.Np + '|' + st.Ns, g => {
+        g.font = '700 38px system-ui';
+        g.fillStyle = '#e4f9ff';
+        g.fillText('Sekonder gerilim', 19, 53);
+        g.font = '650 47px system-ui';
+        g.fillStyle = '#94e8d7';
+        g.fillText(val + ' V', 19, 113);
+      });
     },
     render3D(vp, st) {
       if (!vp._ctx) vp._ctx = this.setup3D(vp, st);

@@ -2,8 +2,8 @@
  * Fizik Stüdyo — Anasayfa Canlı Etkileşimli Fizik Vitrini
  * Üç gerçek zamanlı 2B fizik düzenek önizlemesi:
  *  1) Eğik Atış ve Yörünge (FİZ.10.1.6-eğik)
- *  2) Cam Prizmada Işık Kırılması ve Tayf (FİZ.11.3.5)
- *  3) İki Kaynaklı Dalga Girişimi (FİZ.12.2.1)
+ *  2) Cam Prizmada Işığın Renklere Ayrılması
+ *  3) İki Kaynaklı Su Dalgası Girişimi
  */
 
 const MODES = [
@@ -21,7 +21,7 @@ const MODES = [
   {
     id: 'prism',
     label: 'Işık Prizması',
-    simCode: 'FİZ.11.3.5',
+    simCode: 'FİZ.11.3.8-tayf',
     paramLabel: 'Geliş açısı',
     min: 18,
     max: 62,
@@ -32,7 +32,7 @@ const MODES = [
   {
     id: 'waves',
     label: 'Dalga Girişimi',
-    simCode: 'FİZ.12.2.1',
+    simCode: 'FİZ.12.3.2',
     paramLabel: 'Frekans',
     min: 1.2,
     max: 3.6,
@@ -115,8 +115,8 @@ export function createHomeHeroSim({
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = canvas.getBoundingClientRect();
-    const w = Math.max(320, Math.round(rect.width));
-    const h = Math.max(220, Math.round(rect.height));
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -126,9 +126,9 @@ export function createHomeHeroSim({
   }
 
   function drawGrid(w, h, isDark) {
-    ctx.fillStyle = isDark ? '#141415' : '#f8f5ee';
+    ctx.fillStyle = isDark ? '#102f38' : '#f4f9f8';
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = isDark ? 'rgba(237,237,237,0.06)' : 'rgba(31,27,22,0.06)';
+    ctx.strokeStyle = isDark ? 'rgba(181,225,221,0.12)' : 'rgba(37,90,93,0.10)';
     ctx.lineWidth = 1;
     const step = 28;
     for (let x = step; x < w; x += step) {
@@ -149,13 +149,14 @@ export function createHomeHeroSim({
     const range = vx * tFlight;
     const hMax = (vy0 * vy0) / (2 * g);
 
-    const padX = 44;
     const groundY = h - 38;
-    const scaleX = (w - padX * 2) / 62;
-    const scaleY = (groundY - 34) / 32;
+    const scale = Math.max(0.1, Math.min((w - 60) / 64, (groundY - 35) / 31));
+    const padX = Math.max(30, (w - 64 * scale) / 2);
+    const scaleX = scale;
+    const scaleY = scale;
 
     // Ground oak bench bar
-    ctx.fillStyle = isDark ? '#2a2622' : '#d6c6ae';
+    ctx.fillStyle = isDark ? '#557981' : '#abc1c1';
     ctx.fillRect(padX - 12, groundY, w - (padX - 12) * 2, 7);
     ctx.strokeStyle = isDark ? 'rgba(237,237,237,0.18)' : 'rgba(31,27,22,0.18)';
     ctx.beginPath(); ctx.moveTo(padX - 12, groundY + 0.5); ctx.lineTo(w - padX + 12, groundY + 0.5); ctx.stroke();
@@ -194,7 +195,7 @@ export function createHomeHeroSim({
     ctx.stroke();
 
     // Velocity vector arrow
-    const vScale = 2.1;
+    const vScale = scale * 0.27;
     const ex = bx + vx * vScale;
     const ey = by - vyNow * vScale;
     ctx.strokeStyle = '#d97706';
@@ -233,6 +234,11 @@ export function createHomeHeroSim({
     ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(peakX, peakY); ctx.lineTo(peakX, groundY); ctx.stroke();
     ctx.setLineDash([]);
+    ctx.fillStyle = isDark ? '#d6f3eb' : '#375359';
+    ctx.font = '600 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${hMax.toFixed(1).replace('.', ',')} m`, peakX, peakY - 12);
+    ctx.textAlign = 'start';
 
     if (readoutEl) {
       readoutEl.innerHTML = `<span>Menzil <b>${range.toFixed(1)} m</b></span><span>Tepe <b>${hMax.toFixed(1)} m</b></span><span>Süre <b>${tFlight.toFixed(2)} s</b></span>`;
@@ -346,7 +352,7 @@ export function createHomeHeroSim({
   function drawFrame() {
     const { w, h } = resizeCanvas();
     const theme = document.documentElement.getAttribute('data-theme') || 'okul-lab';
-    const isDark = !['okul-lab', 'daylight', 'nordic', 'sepia', 'projector', 'phet-light'].includes(theme);
+    const isDark = !['daylight', 'nordic', 'sepia', 'projector', 'phet-light'].includes(theme);
     drawGrid(w, h, isDark);
     if (activeMode.id === 'projectile') drawProjectile(w, h, isDark);
     else if (activeMode.id === 'prism') drawPrism(w, h, isDark);

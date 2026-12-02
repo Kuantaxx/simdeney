@@ -1126,29 +1126,28 @@ export const GRADE12_MODERN = [
       const info = this._computeApp(state);
 
       // Grounded laboratory application bench
-      lab.drawLabBench(-2.65, -5.8, 5.8, { thickness: 0.34, ticks: false });
+      lab.drawLabBench(-2.65, -5.8, 5.8, { thickness: 0.34, ticks: false, material: 'steel' });
 
       if (info.mode === 'kapi') {
         // Automatic Photocell Sliding Glass Door Assembly
-        const doorCenterY = -0.3;
-        const frameL = lab.toScreen(-2.6, 2.35);
-        const frameR = lab.toScreen(2.6, -2.65);
+        const benchY = -2.65;
+        const beamY = -1.15;
+        lab.drawCircuitPanel(-4.21, 2.53, 4.21, benchY);
+        // Fixed side pockets and rails house both moving glass leaves.
+        for (const x of [-3.04, 3.04]) {
+          lab.drawBlock(x, -0.20, 1.44, 4.49, { color: '#a2bdc3' });
+        }
+        for (const x of [-3.89, 3.89]) {
+          lab.drawBlock(x, -0.19, 0.18, 4.85, { color: '#294954' });
+        }
+        lab.drawBlock(0, 2.24, 7.91, 0.42, { color: '#263e4a' });
+        lab.drawBlock(0, benchY + 0.07, 7.91, 0.14, { color: '#456371' });
 
         ctx.save();
-        // Metallic doorway lintel and frame
-        ctx.fillStyle = '#1e293b';
-        ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 2;
+        const ledP = lab.toScreen(0, 2.23);
+        ctx.fillStyle = info.doorShouldOpen ? '#58dbaa' : '#fa845d';
         ctx.beginPath();
-        ctx.roundRect(frameL.x, frameL.y, frameR.x - frameL.x, 22, 4);
-        ctx.fill();
-        ctx.stroke();
-
-        // Motion relay indicator LED on top lintel
-        const ledP = lab.toScreen(0, 2.22);
-        ctx.fillStyle = info.doorShouldOpen ? PALETTE.emerald : PALETTE.red;
-        ctx.beginPath();
-        ctx.arc(ledP.x, ledP.y, 6, 0, Math.PI * 2);
+        ctx.arc(ledP.x, ledP.y, clamp(lab.scale * 0.068, 2.5, 6), 0, Math.PI * 2);
         ctx.fill();
 
         // Two sliding glass door panels
@@ -1167,8 +1166,9 @@ export const GRADE12_MODERN = [
         ctx.restore();
 
         // Optical emitter on left post (-3.4) & photocell receiver on right post (+3.4)
-        const beamY = -1.15;
-        lab.drawLaserHousing(-3.75, beamY, 0, info.rayColor);
+        lab.drawBlock(-3.41, (beamY + benchY) / 2, 0.13, beamY - benchY, { color: '#38535e' });
+        lab.drawBlock(3.55, (beamY + benchY) / 2, 0.13, beamY - benchY, { color: '#38535e' });
+        lab.drawLaserHousing(-3.50, beamY, 0, info.rayColor, clamp(lab.scale * 0.024, 0.45, 1));
 
         const recP = lab.toScreen(3.55, beamY);
         ctx.save();
@@ -1201,8 +1201,9 @@ export const GRADE12_MODERN = [
 
         // Draggable pedestrian/barrier block
         const bx = state.engelKonum;
-        const by = beamY - 0.65 + (0.72 - Math.abs(bx)) * 0.42;
-        lab.drawBlock(bx, by, 0.76, 1.30, {
+        const barrierTop = beamY + (0.72 - Math.abs(bx)) * 0.42;
+        const by = (barrierTop + benchY) * 0.5;
+        lab.drawBlock(bx, by, 0.76, barrierTop - benchY, {
           color: info.blocked ? PALETTE.amber : PALETTE.slate,
           label: 'Engel'
         });
@@ -1211,8 +1212,8 @@ export const GRADE12_MODERN = [
           if (state.syncUI) state.syncUI();
         }, { radius: 22, color: PALETTE.amber, hint: 'Sürükle (Işını Kes)' });
 
-        lab.drawAnalogGauge(4.6, 0.9, 0.76, info.currentMA, 20, 'Fotosel', 'mA', PALETTE.emerald, false);
-        lab.queueLabel(info.status, 0, 2.75, { color: info.doorShouldOpen ? PALETTE.emerald : PALETTE.cyan });
+        lab.drawAnalogGauge(4.83, 0.9, 0.72, info.currentMA, 20, 'Fotosel', 'mA', PALETTE.emerald, false);
+        lab.queueLabel(info.doorShouldOpen ? 'Açma komutu' : 'Kapama komutu', 0, 2.90, { color: info.doorShouldOpen ? PALETTE.emerald : PALETTE.cyan });
       } else if (info.mode === 'gunes') {
         // Photovoltaic Solar Panel Array + Overhead Tunable Light Source
         const sunX = -2.8;
@@ -1612,6 +1613,12 @@ export const GRADE12_MODERN = [
       vp.setCamera([3.3, 2.85, 6.8], [0, 2.3, 0]);
       vp.stageGroup.visible = false;
 
+      const backdrop = new THREE.Mesh(
+        vp.track(new THREE.SphereGeometry(20,28,18)),
+        vp.track(new THREE.MeshBasicMaterial({color:0x081a2c,side:THREE.BackSide,toneMapped:false,fog:false}))
+      );
+      backdrop.position.y = 2.3;
+      vp.simRoot.add(backdrop);
       const cloudGroup = new THREE.Group();
       cloudGroup.position.y = 2.3;
       vp.simRoot.add(cloudGroup);
@@ -1626,10 +1633,10 @@ export const GRADE12_MODERN = [
       // Faint 3D coordinate axes through nucleus
       const addAxis = (p1, p2, col) => {
         const g = vp.track(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...p1), new THREE.Vector3(...p2)]));
-        cloudGroup.add(new THREE.Line(g, vp.track(new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.35 }))));
+        cloudGroup.add(new THREE.Line(g, vp.track(new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.56, toneMapped:false }))));
       };
       addAxis([-2.6, 0, 0], [2.6, 0, 0], 0xef4444);
-      addAxis([0, -2.6, 0], [0, 2.6, 0], 0x64748b);
+      addAxis([0, -2.6, 0], [0, 2.6, 0], 0x9cb8ca);
       addAxis([0, 0, -2.6], [0, 0, 2.6], 0x3b82f6);
 
       for (const [symbol, position, color] of [
@@ -1668,7 +1675,8 @@ export const GRADE12_MODERN = [
       }));
       const points = new THREE.Points(ptsGeo, ptsMat);
       cloudGroup.add(points);
-      return { cloudGroup, ptsGeo, orbital: state.orbital };
+      const readout=addInstrumentDisplay(vp,vp.simRoot,[0,4.62,-0.59],2.08,0.55);
+      return { cloudGroup, ptsGeo, orbital: state.orbital, readout };
     },
     update3D(vp, ctx3D, state) {
       if (!ctx3D || !ctx3D.cloudGroup) return;
@@ -1682,6 +1690,15 @@ export const GRADE12_MODERN = [
         ctx3D.ptsGeo.computeBoundingSphere();
       }
       ctx3D.cloudGroup.rotation.y = state.rotY;
+      const meta=ORBITALS[state.orbital] || ORBITALS['1s'];
+      ctx3D.readout?.paint(state.orbital, g=>{
+        g.fillStyle='#e7f8ff';
+        g.font='650 40px system-ui';
+        g.fillText('Elektron olasılık yoğunluğu',24,60);
+        g.fillStyle='#a0e2ee';
+        g.font='500 34px system-ui';
+        g.fillText(`n = ${meta.n}   ℓ = ${meta.l}   ·   ${meta.nodes} düğüm yüzeyi`,24,111);
+      });
     },
     measure(state) {
       const meta = ORBITALS[state.orbital] || ORBITALS['1s'];

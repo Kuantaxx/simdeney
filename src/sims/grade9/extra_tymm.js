@@ -5,6 +5,7 @@
  */
 import { CONST, clamp, lerp, deg2rad, fmt, sci, solveWaterPhase, calorimeter } from '../../core/math.js';
 import { PALETTE, drawRichText } from '../../core/canvas2d.js';
+import { addBench, addInstrumentDisplay, customMat, pbrMat } from '../../core/rigs3d_helpers.js';
 
 const SIGMA_SB = 5.670374419e-8; // Stefan-Boltzmann W/(m^2·K^4)
 const M_EARTH = 5.9722e24;       // kg
@@ -292,38 +293,96 @@ export const GRADE9_EXTRA_TYMM = [
         lab.drawThermometer(-4.5, -2.3, 4.2, val, 0, 100);
         lab.queueLabel('Vakum Yalıtım Boşluğu', -0.9, 2.75, { color: PALETTE.orange });
       } else if (bIdx === 2) {
-        const railY = -1.65;
+        const railY = -1.39;
+        const railLeft = -6.75;
+        const railRight = 5.65;
         const levH = 0.25 + pFrac * 0.35 + Math.sin(t * 5) * 0.04;
-        const trainX = -4.2 + ((t * (1.8 + pFrac * 5.2)) % 8.4);
-        const pRailL = lab.toScreen(-6.2, railY);
-        const pRailR = lab.toScreen(3.8, railY);
-        ctx.save();
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(pRailL.x, pRailL.y, pRailR.x - pRailL.x, 18);
-        for (let k = 0; k < 11; k++) {
-          const cx = lerp(pRailL.x + 20, pRailR.x - 20, k / 10);
-          ctx.fillStyle = k % 2 === 0 ? '#3b82f6' : '#06b6d4';
-          ctx.fillRect(cx - 10, pRailL.y + 3, 20, 10);
+        const trainX = -4.25 + (t * (1.8 + pFrac * 5.2)) % 7.45;
+        const bodyBottom = railY + levH;
+        const railEnd = lab.toScreen(railRight, railY - 0.5);
+        const railStart = lab.toScreen(railLeft, railY);
+
+        for (const x of [-5.55, -2.10, 1.35, 4.8]) {
+          lab.drawBlock(x, -2.42, 0.38, 1.06, { color: '#526975' });
+          lab.drawBlock(x, -2.85, 0.94, 0.19, { color: '#2f4e5e' });
         }
-        const pTr = lab.toScreen(trainX, railY + levH);
-        const glow = ctx.createRadialGradient(pTr.x, pTr.y + 14, 4, pTr.x, pTr.y + 14, 60);
-        glow.addColorStop(0, 'rgba(56, 189, 248, 0.52)');
-        glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        ctx.fillStyle = glow;
-        ctx.fillRect(pTr.x - 62, pTr.y, 124, 24);
-        const trG = ctx.createLinearGradient(pTr.x - 64, pTr.y - 26, pTr.x + 64, pTr.y + 6);
-        trG.addColorStop(0, '#e2e8f0');
-        trG.addColorStop(0.6, '#38bdf8');
-        trG.addColorStop(1, '#1d4ed8');
-        ctx.fillStyle = trG;
+        ctx.save();
+        const rails = ctx.createLinearGradient(railStart.x, railStart.y, railStart.x, railEnd.y);
+        rails.addColorStop(0, '#b2c3cb');
+        rails.addColorStop(0.22, '#607c8c');
+        rails.addColorStop(1, '#233f51');
+        ctx.fillStyle = rails;
+        ctx.strokeStyle = '#284355';
+        ctx.lineWidth = 1.05;
         ctx.beginPath();
-        ctx.roundRect(pTr.x - 62, pTr.y - 24, 124, 24, [8, 20, 4, 4]);
+        ctx.roundRect(railStart.x, railStart.y, railEnd.x - railStart.x, railEnd.y - railStart.y, 2);
         ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.6;
         ctx.stroke();
+
+        for (let segment = 0; segment < 11; segment++) {
+          const mid = lerp(railLeft + 0.57, railRight - 0.57, segment / 10);
+          const left = lab.toScreen(mid - 0.40, railY - 0.10);
+          const right = lab.toScreen(mid + 0.40, railY - 0.36);
+          const energized = Math.abs(mid - trainX) < 2;
+          ctx.fillStyle = energized ? '#28bad3' : '#47788d';
+          ctx.fillRect(left.x, left.y, right.x - left.x, right.y - left.y);
+        }
+
+        for (const offset of [-1.23, 0, 1.23]) {
+          const bottom = lab.toScreen(trainX + offset, railY + 0.035);
+          const top = lab.toScreen(trainX + offset, bodyBottom);
+          const curve = 0.34 * lab.scale;
+          ctx.strokeStyle = lab.isDark ? '#72d5e9' : '#237f9d';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(bottom.x, bottom.y);
+          ctx.bezierCurveTo(bottom.x + curve, bottom.y, top.x + curve, top.y, top.x, top.y);
+          ctx.stroke();
+        }
+
+        const toTrain = (x, y) => lab.toScreen(trainX + x, bodyBottom + y);
+        const rear = toTrain(-1.87, 0.13);
+        const roof = toTrain(-1.35, 1.0);
+        const roofEnd = toTrain(0.91, 1.0);
+        const nose = toTrain(1.93, 0.19);
+        const tip = toTrain(2.04, 0.13);
+        const bottom = toTrain(1.66, 0.07);
+        const shell = ctx.createLinearGradient(rear.x, roof.y, rear.x, rear.y);
+        shell.addColorStop(0, '#effcff');
+        shell.addColorStop(0.54, '#90d3e8');
+        shell.addColorStop(0.59, '#34798e');
+        shell.addColorStop(1, '#214f6a');
+        ctx.fillStyle = shell;
+        ctx.strokeStyle = '#27495b';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(rear.x, rear.y);
+        ctx.quadraticCurveTo(rear.x, roof.y, roof.x, roof.y);
+        ctx.lineTo(roofEnd.x, roofEnd.y);
+        ctx.quadraticCurveTo(nose.x - lab.scale * 0.28, roofEnd.y, tip.x, tip.y);
+        ctx.lineTo(bottom.x, bottom.y);
+        ctx.lineTo(rear.x, bottom.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        for (const offset of [-1.40, -0.72, -0.04, 0.64]) {
+          const a = toTrain(offset, 0.81);
+          const b = toTrain(offset + 0.48, 0.57);
+          ctx.fillStyle = '#244f65';
+          ctx.beginPath();
+          ctx.roundRect(a.x, a.y, b.x - a.x, b.y - a.y, 1.5);
+          ctx.fill();
+        }
+        const lamp = toTrain(1.57, 0.30);
+        ctx.fillStyle = '#fff1a9';
+        ctx.beginPath();
+        ctx.arc(lamp.x, lamp.y, clamp(lab.scale * 0.075, 1.2, 3.3), 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
-        lab.queueLabel('Manyetik Kaldırma (Sürtünmesiz)', -1.2, -2.3, { color: PALETTE.blue });
+
+        lab.queueLabel('Manyetik ray', 0, -2.16, { color: c.text, plain: true });
+        lab.queueLabel('Kaldırma boşluğu', 3.72, railY + 0.72, { color: PALETTE.blue });
       } else if (bIdx === 3) {
         const pL = lab.toScreen(-5.4, 0.2);
         const pR = lab.toScreen(3.4, 0.2);
@@ -590,79 +649,120 @@ export const GRADE9_EXTRA_TYMM = [
       }
     },
     render2D(lab, state) {
-      lab.setView(0, 0.2, 16);
-      const ctx = lab.ctx;
+      const { ctx, colors: c } = lab;
       const scIdx = clamp(Math.round(Number(state.scientist) || 0), 0, 2);
       const t = state.t || 0;
       const ang = deg2rad(clamp(state.angleDeg || 25, 10, 55));
+      if (scIdx === 0) {
+        const trackPeak = -2.45 + 10.2 * Math.sin(ang);
+        const upperEdge = Math.max(3.95, trackPeak + 1.58);
+        lab.setView(0, (upperEdge - 3.45) * 0.5, 16, '', upperEdge + 3.45);
+      } else {
+        lab.setView(0, 0.2, 16);
+      }
 
       lab.drawLabBench(-2.9, -7.8, 7.8, { thickness: 0.42, ticks: true });
 
       if (scIdx === 0) {
         const L = 10.2;
         const x1 = -5.4;
-        const y1 = -2.45 + L * Math.sin(ang);
-        const x2 = x1 + L * Math.cos(ang);
         const y2 = -2.45;
+        const y1 = y2 + L * Math.sin(ang);
+        const x2 = x1 + L * Math.cos(ang);
         const aRamp = (5 / 7) * CONST.g * Math.sin(ang);
         const tMax = Math.sqrt((2 * L) / Math.max(0.5, aRamp));
         const tLoc = Math.min(tMax, t);
         const sDist = Math.min(L, 0.5 * aRamp * tLoc * tLoc);
-
+        const ballRadius = 0.28;
+        const scale = lab.scale;
         const p1 = lab.toScreen(x1, y1);
         const p2 = lab.toScreen(x2, y2);
+
+        for (const point of [0.0, 0.51]) {
+          const x = lerp(x1, x2, point);
+          const height = lerp(y1, y2, point) + 2.86;
+          lab.drawBlock(x, -2.86 + height * 0.5, 0.38, height, { color: '#486171' });
+          lab.drawBlock(x, -2.81, 1.25, 0.17, { color: '#263f50' });
+          const guide = lab.toScreen(x + 0.13, -2.68);
+          const guideEnd = lab.toScreen(x + 0.13, -2.86 + height - 0.20);
+          ctx.save();
+          ctx.strokeStyle = '#a4bdc5';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(guide.x, guide.y);
+          ctx.lineTo(guideEnd.x, guideEnd.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+        lab.drawBlock(x2, -2.75, 0.78, 0.29, { color: '#2f4859' });
+
         ctx.save();
-        ctx.strokeStyle = '#b45309';
-        ctx.lineWidth = 14;
-        ctx.lineCap = 'round';
+        ctx.translate(p1.x, p1.y);
+        ctx.rotate(ang);
+        const length = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const deckDepth = scale * 0.4;
+        const ramp = ctx.createLinearGradient(0, 0, 0, deckDepth);
+        ramp.addColorStop(0, '#e2bc85');
+        ramp.addColorStop(0.28, '#bb8553');
+        ramp.addColorStop(1, '#6d472c');
+        ctx.fillStyle = ramp;
+        ctx.strokeStyle = '#795432';
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
+        ctx.roundRect(-deckDepth * 0.4, 0, length + deckDepth * 0.8, deckDepth, 2);
+        ctx.fill();
         ctx.stroke();
-        ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#fff1cc';
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y + 6);
-        ctx.lineTo(p1.x, p2.y + 4);
+        ctx.moveTo(0, 1);
+        ctx.lineTo(length, 1);
         ctx.stroke();
+        ctx.strokeStyle = '#795635';
+        ctx.lineWidth = 0.85;
+        for (let tick = 0; tick < 17; tick++) {
+          const x = length * tick / 16;
+          ctx.beginPath();
+          ctx.moveTo(x, 2);
+          ctx.lineTo(x, deckDepth * (tick % 4 ? 0.40 : 0.68));
+          ctx.stroke();
+        }
+        ctx.restore();
 
         [1 / 16, 4 / 16, 9 / 16, 16 / 16].forEach((u, idx) => {
-          const bx = lerp(x1, x2, u);
-          const by = lerp(y1, y2, u) + 0.55;
-          const pb = lab.toScreen(bx, by);
-          const ringing = Math.abs(sDist / L - u) < 0.05;
-          ctx.fillStyle = ringing ? '#fef08a' : '#f59e0b';
+          const bx = lerp(x1, x2, u) + Math.sin(ang) * 0.10;
+          const by = lerp(y1, y2, u) + 0.61;
+          const bell = lab.toScreen(bx, by);
+          const r = clamp(scale * 0.12, 2.1, 8);
+          const ringing = Math.abs(sDist / L - u) < 0.035;
+          ctx.save();
+          ctx.strokeStyle = '#986025';
+          ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.arc(pb.x, pb.y, ringing ? 11 : 8, Math.PI, 0);
-          ctx.lineTo(pb.x + 8, pb.y + 6);
-          ctx.lineTo(pb.x - 8, pb.y + 6);
+          ctx.moveTo(bell.x, bell.y + r);
+          ctx.lineTo(bell.x, bell.y + scale * 0.54);
+          ctx.stroke();
+          ctx.fillStyle = ringing ? '#f9d37c' : '#d89234';
+          ctx.beginPath();
+          ctx.arc(bell.x, bell.y, r, Math.PI, 0);
+          ctx.lineTo(bell.x + r, bell.y + r * 0.37);
+          ctx.lineTo(bell.x - r, bell.y + r * 0.37);
           ctx.closePath();
           ctx.fill();
-          if (ringing) {
-            ctx.strokeStyle = 'rgba(253, 224, 71, 0.7)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(pb.x, pb.y, 17, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-          drawRichText(ctx, `${idx + 1}Δt`, pb.x, pb.y - 16, 10, '700', 'center');
+          ctx.stroke();
+          ctx.fillStyle = lab.isDark ? '#ffe2ab' : '#795126';
+          drawRichText(ctx, `${idx + 1}Δt`, bell.x, bell.y - r - 6, 9, '700', 'center');
+          ctx.restore();
         });
 
         const uBall = sDist / L;
-        const ballX = lerp(x1, x2, uBall) + Math.sin(ang) * 0.25;
-        const ballY = lerp(y1, y2, uBall) + Math.cos(ang) * 0.25;
-        const pBall = lab.toScreen(ballX, ballY);
-        const bg = ctx.createRadialGradient(pBall.x - 4, pBall.y - 4, 2, pBall.x, pBall.y, 14);
-        bg.addColorStop(0, '#fef08a');
-        bg.addColorStop(0.55, '#d97706');
-        bg.addColorStop(1, '#78350f');
-        ctx.fillStyle = bg;
-        ctx.beginPath();
-        ctx.arc(pBall.x, pBall.y, 13, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        const ballX = lerp(x1, x2, uBall) + Math.sin(ang) * ballRadius;
+        const ballY = lerp(y1, y2, uBall) + Math.cos(ang) * ballRadius;
+        lab.drawMechanicsBody(ballX, ballY, ballRadius, { color: '#b98748', minPx: 4 });
 
-        lab.queueLabel('Galileo (1604): Eşit Sürede 1–3–5 Mesafe', 0, 3.65, { color: PALETTE.amber });
+        const headingY = Math.max(3.55, y1 + 1.06);
+        lab.queueLabel('Galileo’nun eğik düzlemi', 0.15, headingY, { bold: true });
+        lab.queueLabel('Eşit sürelerde artan yol', (x1 + x2) * 0.5, -3.2, { color: c.text, plain: true });
       } else if (scIdx === 1) {
         const flow = clamp((state.driveLevel || 70) / 100, 0.2, 1.0);
         const wheelAng = t * (0.8 + flow * 2.8);
@@ -1310,16 +1410,66 @@ export const GRADE9_EXTRA_TYMM = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([0, 6.2, 7.2], [0, 0.4, 0]);
+      vp.setCamera([2.1, 5.2, 7.8], [0, 0.72, 0]);
+      addBench(vp, 6.85, 5.65, -0.44);
+      const fabric = pbrMat(vp, 'darkSteel');
+      const hardware = pbrMat(vp, 'steel');
+      const brass = pbrMat(vp, 'brass');
+      const add = (group, geo, mat, x, y, z) => {
+        const part = new THREE.Mesh(vp.track(geo), mat);
+        part.position.set(x, y, z);
+        part.castShadow = !mat.transparent;
+        part.receiveShadow = true;
+        group.add(part);
+        return part;
+      };
+      const box = (group, mat, w, h, d, x, y, z) =>
+        add(group, new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+      const base = (group, w, d) => box(group, fabric, w, 0.12, d, 0, -0.37, 0);
+      const surface = document.createElement('canvas');
+      surface.width = 256;
+      surface.height = 128;
+      const g = surface.getContext('2d');
+      g.fillStyle = '#1975a4';
+      g.fillRect(0, 0, 256, 128);
+      g.fillStyle = '#68a383';
+      g.strokeStyle = '#438c7a';
+      g.lineWidth = 2;
+      // Stylized classroom globe silhouette, independent of the orbit calculations.
+      const continents = [
+        [[17,41],[26,26],[47,21],[52,31],[64,34],[59,48],[49,55],[46,68],[39,62],[35,50],[25,49]],
+        [[45,61],[62,67],[70,80],[61,101],[57,113],[51,106],[49,84],[43,73]],
+        [[103,48],[113,37],[119,32],[126,35],[129,27],[153,23],[176,21],[197,28],[215,36],[211,51],[200,57],[195,48],[183,65],[168,59],[158,55],[147,60],[140,50],[137,41],[124,45],[118,48]],
+        [[109,53],[120,48],[134,53],[142,68],[132,83],[126,93],[118,83],[116,71],[109,65]],
+        [[149,54],[160,54],[163,71],[154,74]], [[184,76],[193,71],[207,72],[204,78],[195,79]],
+        [[190,88],[204,82],[215,84],[221,99],[208,106],[190,100]], [[60,14],[79,14],[76,30],[66,33]]
+      ];
+      for (const shape of continents) {
+        g.beginPath();
+        shape.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.closePath();
+        g.fill();
+        g.stroke();
+      }
+      g.fillStyle = '#d7eff4';
+      g.fillRect(0, 0, 256, 7);
+      g.fillRect(0, 122, 256, 6);
+      const globeMap = vp.track(new THREE.CanvasTexture(surface));
+      globeMap.colorSpace = THREE.SRGBColorSpace;
 
       // 1. Orbit Group (TÜBİTAK UZAY)
       const orbitGroup = new THREE.Group();
       const earth = new THREE.Mesh(
         vp.track(new THREE.SphereGeometry(1.05, 32, 24)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.55 }))
+        vp.track(new THREE.MeshStandardMaterial({ map: globeMap, roughness: 0.53 }))
       );
       earth.position.y = 0.8;
       orbitGroup.add(earth);
+      const exhibit = add(orbitGroup, new THREE.CylinderGeometry(1.40, 1.57, 0.15, 48), fabric, 0, -0.33, 0);
+      const cradle = add(orbitGroup, new THREE.TorusGeometry(0.98, 0.036, 10, 64), brass, 0, 0.80, 0);
+      cradle.rotation.y = Math.PI / 7;
+      for (const x of [-0.94, 0.94]) box(orbitGroup, hardware, 0.08, 0.95, 0.10, x, 0.19, 0);
+      exhibit.receiveShadow = true;
       const orbRing = new THREE.Mesh(
         vp.track(new THREE.TorusGeometry(2.5, 0.03, 8, 64)),
         vp.track(new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.55 }))
@@ -1337,11 +1487,31 @@ export const GRADE9_EXTRA_TYMM = [
         vp.track(new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.4 }))
       );
       sat.add(satBody, satPanel);
+      const solarCell = customMat(vp, { color: 0x427dba, roughness: 0.35, metalness: 0.45 });
+      for (const dir of [-1, 1]) {
+        for (let col = 0; col < 3; col++) {
+          for (const row of [-1, 1]) {
+            box(sat, solarCell, 0.071, 0.010, 0.087, dir * (0.18 + col * 0.078), 0.018, row * 0.053);
+          }
+        }
+      }
+      const antenna = add(sat, new THREE.CylinderGeometry(0.089, 0.035, 0.043, 16), hardware, 0, 0.139, 0);
+      antenna.rotation.x = -Math.PI * 0.26;
       orbitGroup.add(sat);
       vp.simRoot.add(orbitGroup);
 
       // 2. LHC Group (CERN)
       const lhcGroup = new THREE.Group();
+      base(lhcGroup, 5.55, 5.1);
+      const cryostat = pbrMat(vp, 'steel', 0x347d9e);
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        const x = 2.4 * Math.cos(a);
+        const z = 2.4 * Math.sin(a);
+        box(lhcGroup, hardware, 0.16, 0.78, 0.16, x, 0.12, z);
+        const module = box(lhcGroup, cryostat, 0.38, 0.27, 0.51, x, 0.49, z);
+        module.rotation.y = -a;
+      }
       const torus = new THREE.Mesh(
         vp.track(new THREE.TorusGeometry(2.4, 0.14, 16, 64)),
         vp.track(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.6 }))
@@ -1358,16 +1528,36 @@ export const GRADE9_EXTRA_TYMM = [
         vp.track(new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x06b6d4, emissiveIntensity: 0.8 }))
       );
       lhcGroup.add(p1, p2);
+      const detector = new THREE.Group();
+      detector.position.set(0, 0.59, 2.4);
+      for (const radius of [0.25, 0.36, 0.48]) {
+        const layer = add(detector, new THREE.TorusGeometry(radius, 0.026, 9, 32), brass, 0, 0, 0);
+        layer.rotation.y = Math.PI / 2;
+      }
+      const eventLamp = add(detector, new THREE.SphereGeometry(0.097, 12, 10),
+        customMat(vp, { color: 0xf3c558, emissive: 0xff9922, emissiveIntensity: 1 }), 0, 0, 0);
+      lhcGroup.add(detector);
       vp.simRoot.add(lhcGroup);
 
       // 3. Radar Group (ASELSAN)
       const radarGroup = new THREE.Group();
+      base(radarGroup, 5.43, 5.12);
       const radarDisk = new THREE.Mesh(
         vp.track(new THREE.CylinderGeometry(2.4, 2.4, 0.12, 48)),
         vp.track(new THREE.MeshStandardMaterial({ color: 0x064e3b, roughness: 0.6 }))
       );
       radarDisk.position.y = 0.2;
       radarGroup.add(radarDisk);
+      const radarTrace = customMat(vp, { color: 0x5aae9e, emissive: 0x18735f, emissiveIntensity: 0.4 });
+      for (const radius of [0.60, 1.2, 1.8, 2.38]) {
+        const scaleRing = add(radarGroup, new THREE.TorusGeometry(radius, 0.012, 6, 64), radarTrace, 0, 0.267, 0);
+        scaleRing.rotation.x = Math.PI / 2;
+      }
+      box(radarGroup, radarTrace, 4.71, 0.012, 0.018, 0, 0.267, 0);
+      box(radarGroup, radarTrace, 0.018, 0.012, 4.71, 0, 0.267, 0);
+      const echoMat = customMat(vp, { color: 0xaaf5ec, emissive: 0x36cabc, emissiveIntensity: 0.85 });
+      const radarTargets = RADAR_TARGETS.map(() => add(radarGroup,
+        new THREE.SphereGeometry(0.074, 12, 10), echoMat, 0, 0.296, 0));
       const sweepArm = new THREE.Mesh(
         vp.track(new THREE.BoxGeometry(2.2, 0.06, 0.08)),
         vp.track(new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.7 }))
@@ -1380,6 +1570,14 @@ export const GRADE9_EXTRA_TYMM = [
 
       // 4. Shield Group (TENMAK)
       const shieldGroup = new THREE.Group();
+      base(shieldGroup, 5.86, 2.65);
+      for (const x of [-2.2, 2.2]) {
+        box(shieldGroup, hardware, 0.9, 0.11, 1.03, x, -0.24, 0);
+        box(shieldGroup, fabric, 0.18, 0.61, 0.28, x, 0.09, 0);
+      }
+      for (const z of [-1.03, 1.03]) box(shieldGroup, hardware, 4.1, 0.055, 0.056, 0, -0.23, z);
+      const moduleBase = box(shieldGroup, fabric, 0.94, 0.32, 2.18, 0, -0.14, 0);
+      moduleBase.castShadow = false;
       const srcBox = new THREE.Mesh(
         vp.track(new THREE.BoxGeometry(0.8, 0.8, 0.8)),
         vp.track(new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45 }))
@@ -1395,10 +1593,16 @@ export const GRADE9_EXTRA_TYMM = [
         vp.track(new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.4, roughness: 0.4 }))
       );
       detCyl.position.set(2.2, 0.7, 0);
+      detCyl.rotation.z = Math.PI / 2;
+      const detectionWindow = add(shieldGroup, new THREE.CylinderGeometry(0.27, 0.27, 0.055, 24),
+        brass, 1.59, 0.70, 0);
+      detectionWindow.rotation.z = Math.PI / 2;
       shieldGroup.add(srcBox, leadWall, detCyl);
       vp.simRoot.add(shieldGroup);
 
-      return { orbitGroup, orbRing, sat, lhcGroup, p1, p2, radarGroup, sweepPivot, sweepArm, shieldGroup, leadWall, detCyl };
+      const display = addInstrumentDisplay(vp, vp.simRoot, [0, 2.08, -1.55], 3.12, 0.75);
+      return { orbitGroup, earth, orbRing, sat, lhcGroup, p1, p2, eventLamp,
+        radarGroup, radarTargets, sweepPivot, sweepArm, shieldGroup, leadWall, detCyl, display };
     },
     update3D(vp, ctx, state) {
       if (!ctx || !ctx.orbitGroup) return;
@@ -1412,6 +1616,28 @@ export const GRADE9_EXTRA_TYMM = [
       ctx.orbitGroup.visible = mode === 'orbit';
       ctx.lhcGroup.visible = mode === 'lhc';
       ctx.radarGroup.visible = mode === 'radar';
+      const headings = {
+        orbit: 'Uydu yörüngesi',
+        lhc: 'Parçacık demetleri',
+        radar: 'Radar menzili',
+        shield: 'Malzeme ve zayıflama'
+      };
+      const descriptions = {
+        orbit: `${fmt(value, 0)} km  ·  ${fmt(orbitalSpeed(value), 2)} km/s`,
+        lhc: `${fmt(value, 1)} TeV  ·  ${simulatedTrackCount(value, prec)} iz`,
+        radar: `${fmt(value, 0)} km  ·  ${RADAR_TARGETS.filter(t => t.rFrac * RESEARCH_RANGES.radar.max <= value).length} hedef`,
+        shield: `${fmt(value, 0)} cm  ·  ${fmt(simulatedDoseRate(value), 2)} µSv/sa`
+      };
+      const detail = descriptions[mode];
+      ctx.display.paint(`${mode}|${detail}`, g => {
+        g.textAlign = 'center';
+        g.fillStyle = '#9fcae7';
+        g.font = '600 28px system-ui';
+        g.fillText(headings[mode], 256, 43);
+        g.fillStyle = '#eff9fc';
+        g.font = '600 34px system-ui';
+        g.fillText(detail, 256, 92);
+      });
       ctx.shieldGroup.visible = mode === 'shield';
 
       if (mode === 'orbit') {
@@ -1421,16 +1647,26 @@ export const GRADE9_EXTRA_TYMM = [
         ctx.sat.position.set(Math.cos(ang) * visR, 0.8, Math.sin(ang) * visR);
         ctx.sat.rotation.y = -ang;
         ctx.sat.scale.setScalar(precScale);
+        ctx.earth.rotation.y = ang * 0.13;
       } else if (mode === 'lhc') {
         ctx.p1.position.set(Math.cos(ang) * 2.4, 0.6, Math.sin(ang) * 2.4);
-        ctx.p2.position.set(Math.cos(-ang) * 2.4, 0.6, Math.sin(-ang) * 2.4);
+        ctx.p2.position.set(Math.cos(Math.PI - ang) * 2.4, 0.6, Math.sin(Math.PI - ang) * 2.4);
         ctx.p1.scale.setScalar(precScale);
         ctx.p2.scale.setScalar(precScale);
+        ctx.eventLamp.scale.setScalar(1 + 2.2 * (state.burst || 0));
+        ctx.eventLamp.visible = (state.burst || 0) > 0.02;
       } else if (mode === 'radar') {
-        ctx.sweepPivot.rotation.y = ang;
+        ctx.sweepPivot.rotation.y = -ang;
         const sweepScale = value / RESEARCH_RANGES.radar.max;
         ctx.sweepArm.scale.set(sweepScale, 1, precScale);
         ctx.sweepArm.position.x = 1.1 * sweepScale;
+        ctx.radarTargets.forEach((target, i) => {
+          const specification = RADAR_TARGETS[i];
+          const distance = specification.rFrac * 2.4;
+          const position = specification.baseA + (state.time || 0) * specification.speed;
+          target.visible = specification.rFrac <= sweepScale;
+          target.position.set(distance * Math.cos(position), 0.30, distance * Math.sin(position));
+        });
       } else {
         ctx.leadWall.visible = value > 0;
         ctx.leadWall.scale.x = p * 3.2;
@@ -1609,140 +1845,120 @@ export const GRADE9_EXTRA_TYMM = [
     init() {},
     update() {},
     render2D(lab, state) {
-      lab.setView(0, 0.1, 16);
-      const ctx = lab.ctx;
-      const c = lab.colors;
+      const narrow = lab.width - lab.insets.left - lab.insets.right < 610;
+      lab.setView(0, 0, narrow ? 12.2 : 16.2, '', narrow ? 14.0 : 8.2);
+      const { ctx, colors: c } = lab;
       const dIdx = clamp(Math.round(Number(state.derived) || 0), 0, DERIVED_921.length - 1);
       const d = DERIVED_921[dIdx];
-      const val = Math.pow(state.mVal, d.expM) * Math.pow(state.lVal, d.expL) * Math.pow(state.tVal, d.expT);
+      const val = state.mVal ** d.expM * state.lVal ** d.expL * state.tVal ** d.expT;
       const t = state.t || 0;
+      const rigX = narrow ? 0 : 3.7;
+      const rigY = narrow ? -3.1 : 0;
+      const listX = narrow ? 0 : -4.4;
+      const listY = narrow ? 3.15 : 0;
+      const accent = lab.isDark ? '#65dcc5' : '#07695f';
 
-      // Oak laboratory bench underneath metrology console
-      lab.drawLabBench(-3.2, -7.8, 7.8, { thickness: 0.42, ticks: true });
+      const active = new Set();
+      if (d.expM !== 0) active.add(0);
+      if (d.expL !== 0) active.add(5);
+      if (d.expT !== 0) active.add(6);
 
-      const activeIndices = new Set();
-      if (d.expM !== 0) activeIndices.add(0); // Kütle
-      if (d.expL !== 0) activeIndices.add(5); // Uzunluk
-      if (d.expT !== 0) activeIndices.add(6); // Zaman
+      const listHalfW = narrow ? 5.65 : 3.15;
+      const listHalfH = narrow ? 3.12 : 3.62;
+      const rigHalfW = narrow ? 5.65 : 3.65;
+      const rigHalfH = narrow ? 2.99 : 3.62;
+      lab.drawCircuitPanel(listX - listHalfW, listY + listHalfH, listX + listHalfW, listY - listHalfH);
+      lab.drawCircuitPanel(rigX - rigHalfW, rigY + rigHalfH, rigX + rigHalfW, rigY - rigHalfH);
+      lab.queueLabel('SI temel nicelikleri', listX, listY + listHalfH - 0.48, { plain: true, bold: true, size: 13 });
+      lab.queueLabel(`${d.name} · ${fmt(val, 2)} ${d.symbol}`, rigX, rigY + rigHalfH - 0.48,
+        { color: d.color, bold: true, size: 13 });
 
-      const targetScreen = lab.toScreen(2.2, 0.1);
-
-      // Left column: 7 Calibrated Fundamental Sensor Instruments
       FUNDAMENTAL_SI.forEach((item, i) => {
-        const wy = 2.95 - i * 0.90;
-        const wx = -4.75;
-        const sp = lab.toScreen(wx, wy);
-        const isAct = activeIndices.has(i);
-        const bw = 224;
-        const bh = 36;
+        const halfWidth = narrow ? 2.53 : 2.68;
+        const halfHeight = narrow ? 0.53 : 0.34;
+        const x = narrow ? (i % 2 ? 2.73 : -2.73) : listX;
+        const y = listY + (narrow ? 1.70 - Math.floor(i / 2) * 1.18 : 2.34 - i * 0.81);
+        const left = lab.toScreen(x - halfWidth, y + halfHeight);
+        const right = lab.toScreen(x + halfWidth, y - halfHeight);
+        const mid = lab.toScreen(x, y);
+        const bw = right.x - left.x;
+        const bh = right.y - left.y;
+        const on = active.has(i);
 
         ctx.save();
-        if (isAct) {
-          ctx.strokeStyle = d.color;
-          ctx.globalAlpha = 0.28;
-          ctx.lineWidth = 6.5;
-          ctx.beginPath();
-          ctx.moveTo(sp.x + bw * 0.5, sp.y);
-          ctx.bezierCurveTo(sp.x + bw * 0.5 + 75, sp.y, targetScreen.x - 135, targetScreen.y, targetScreen.x - 115, targetScreen.y);
-          ctx.stroke();
-
-          ctx.globalAlpha = 0.96;
-          ctx.lineWidth = 2.4;
-          ctx.setLineDash([8, 6]);
-          ctx.lineDashOffset = -t * 38;
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        const cardG = ctx.createLinearGradient(sp.x - bw * 0.5, sp.y - bh * 0.5, sp.x + bw * 0.5, sp.y + bh * 0.5);
-        if (isAct) {
-          cardG.addColorStop(0, lab.isDark ? 'rgba(6, 78, 59, 0.92)' : 'rgba(209, 250, 229, 0.96)');
-          cardG.addColorStop(1, lab.isDark ? 'rgba(15, 23, 42, 0.94)' : 'rgba(167, 243, 208, 0.92)');
-        } else {
-          cardG.addColorStop(0, lab.isDark ? 'rgba(39, 39, 42, 0.85)' : 'rgba(248, 250, 252, 0.95)');
-          cardG.addColorStop(1, lab.isDark ? 'rgba(24, 24, 27, 0.88)' : 'rgba(226, 232, 240, 0.92)');
-        }
-        ctx.fillStyle = cardG;
-        ctx.strokeStyle = isAct ? PALETTE.emerald : c.pillBorder;
-        ctx.lineWidth = isAct ? 2.2 : 1.2;
+        ctx.fillStyle = on ? (lab.isDark ? '#17463f' : '#dcf3ee') : c.pillBg;
+        ctx.strokeStyle = on ? accent : c.pillBorder;
+        ctx.lineWidth = on ? 1.2 : 0.75;
         ctx.beginPath();
-        ctx.roundRect(sp.x - bw * 0.5, sp.y - bh * 0.5, bw, bh, 8);
+        ctx.roundRect(left.x, left.y, bw, bh, 4);
         ctx.fill();
         ctx.stroke();
-
-        // Active status pulse LED
-        ctx.fillStyle = isAct ? '#10b981' : '#64748b';
+        ctx.fillStyle = on ? accent : c.textMuted;
         ctx.beginPath();
-        ctx.arc(sp.x - bw * 0.5 + 12, sp.y, 4.2, 0, Math.PI * 2);
+        ctx.arc(left.x + 7, mid.y, 2.6, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = isAct ? (lab.isDark ? '#34d399' : '#065f46') : c.textMuted;
-        drawRichText(ctx, `${item.name} (${item.unit}) • ${item.tool}`, sp.x + 6, sp.y, 11, '700', 'center');
+        const textSize = clamp(lab.scale * (narrow ? 0.38 : 0.21), 8.5, 13.5);
+        const draw = (label, yPx, size, weight) => {
+          ctx.font = `${weight} ${size}px system-ui, sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, left.x + 14, yPx, Math.max(1, bw - 21));
+        };
+        ctx.fillStyle = c.text;
+        const name = `${item.name} (${item.unit})`;
+        if (narrow || bw < 225) {
+          draw(name, mid.y - bh * 0.23, textSize, 650);
+          ctx.fillStyle = on ? accent : c.textMuted;
+          draw(item.tool, mid.y + bh * 0.22, textSize * 0.92, 500);
+        } else {
+          draw(`${name}   ·   ${item.tool}`, mid.y, textSize, 600);
+        }
         ctx.restore();
       });
 
-      // Right bench: Dynamic Physical Test Rig (changes live by Derived Quantity!)
-      ctx.save();
-      const rigTL = lab.toScreen(-0.3, 2.55);
-      const rigBR = lab.toScreen(4.75, -2.55);
-      const rw = rigBR.x - rigTL.x;
-      const rh = rigBR.y - rigTL.y;
-
-      const rigG = ctx.createLinearGradient(rigTL.x, rigTL.y, rigTL.x, rigBR.y);
-      rigG.addColorStop(0, lab.isDark ? 'rgba(30, 41, 59, 0.94)' : 'rgba(241, 245, 249, 0.96)');
-      rigG.addColorStop(1, lab.isDark ? 'rgba(15, 23, 42, 0.96)' : 'rgba(226, 232, 240, 0.95)');
-      ctx.fillStyle = rigG;
-      ctx.strokeStyle = d.color;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.roundRect(rigTL.x, rigTL.y, rw, rh, 14);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      // Dynamic physical test visual inside rig depending on dIdx
-      const cyRig = -0.1;
+      const deck = rigY - 1.65;
+      lab.drawLabBench(deck, rigX - rigHalfW + 0.35, rigX + rigHalfW - 0.35, { thickness: 0.22, material: 'steel' });
       if (dIdx === 0 || dIdx === 4) {
-        // Kuvvet (N) / Sürat (m/s): Optical track cart with spring dynamometer pull & photogate flash
-        lab.drawLabBench(-1.25, 0.2, 4.25, { thickness: 0.22, ticks: true });
-        const cycle = ((t * clamp(1.2 / state.tVal, 0.4, 2.6)) % 1);
-        const carX = lerp(0.6, 3.6, dIdx === 0 ? cycle * cycle : cycle);
-        lab.drawCart(carX, -1.25, 1.05, 0.46, { color: d.color, label: dIdx === 4 ? 'Araç' : `${state.mVal}kg`, wheelAngle: carX * 2 });
+        const cycle = (t * clamp(1.2 / state.tVal, 0.4, 2.6)) % 1;
+        const carX = rigX + lerp(-2.45, 0.42, dIdx === 0 ? cycle * cycle : cycle);
+        lab.drawCart(carX, deck, 1.22, 0.54, { color: d.color, label: dIdx === 0 ? `${state.mVal} kg` : '', wheelAngle: carX * 2 });
+        const mastX = rigX + 1.73;
+        lab.drawBlock(mastX, deck + 0.13, 1.04, 0.26, { color: '#355569' });
+        lab.drawBlock(mastX, deck + 0.78, 0.27, 1.28, { color: '#728896' });
         if (dIdx === 0) {
-          lab.drawVector(carX + 0.55, -0.95, clamp(val * 0.04, 0.4, 1.3), 0, { color: PALETTE.red, label: 'F' });
+          lab.drawSpring(carX + 0.68, deck + 0.57, mastX, deck + 0.57, 11, 0.2, '#607c88');
+          lab.drawVector(carX + 0.44, deck + 0.90, clamp(val * 0.04, 0.38, 0.92), 0, { color: d.color, label: 'F' });
         } else {
-          lab.drawVector(carX + 0.55, -0.95, clamp(val * 0.2, 0.4, 1.3), 0, { color: PALETTE.cyan, label: 'v' });
+          lab.drawBlock(mastX - 0.38, deck + 1.28, 0.94, 0.21, { color: '#2b4f67' });
+          lab.drawVector(carX + 0.62, deck + 0.93, clamp(val * 0.20, 0.39, 0.92), 0, { color: d.color, label: 'v' });
         }
       } else if (dIdx === 1) {
-        // Basınç (Pa): Animated fluid compression piston cylinder
-        const pComp = clamp(val / 25, 0.15, 0.75);
-        const pistY = 0.7 - pComp * 1.1 + Math.sin(t * 2) * 0.06;
-        const cL = lab.toScreen(1.0, 1.2);
-        const cR = lab.toScreen(3.4, -1.7);
+        const pistonY = rigY + 0.34 - clamp(val / 25, 0.15, 0.75) * 1.05 + Math.sin(t * 2) * 0.06;
+        const left = lab.toScreen(rigX - 1.45, rigY + 0.54);
+        const right = lab.toScreen(rigX + 1.45, deck);
+        const topFluid = lab.toScreen(rigX, pistonY);
         ctx.save();
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
-        ctx.fillRect(cL.x, lab.toScreen(0, pistY).y, cR.x - cL.x, cR.y - lab.toScreen(0, pistY).y);
-        ctx.strokeStyle = c.metalLight;
-        ctx.lineWidth = 2.4;
-        ctx.strokeRect(cL.x, cL.y, cR.x - cL.x, cR.y - cL.y);
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(cL.x + 2, lab.toScreen(0, pistY).y - 10, cR.x - cL.x - 4, 12);
+        ctx.fillStyle = lab.isDark ? '#945c28' : '#e8b35f';
+        ctx.fillRect(left.x, topFluid.y, right.x - left.x, right.y - topFluid.y);
+        ctx.strokeStyle = c.metal;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(left.x, left.y, right.x - left.x, right.y - left.y);
         ctx.restore();
-        lab.drawVector(2.2, pistY + 0.9, 0, -0.75, { color: PALETTE.amber, label: 'F' });
+        lab.drawBlock(rigX, pistonY + 0.10, 2.87, 0.20, { color: '#6e8897' });
+        lab.drawBlock(rigX, pistonY + 0.60, 0.30, 1.0, { color: '#6e8897' });
+        lab.drawVector(rigX, pistonY + 1.62, 0, -0.61, { color: d.color, label: 'F' });
       } else {
-        // Enerji (J) / Güç (W): Motorized winch lifting glowing weight against vertical height scale
-        const liftU = 0.5 - 0.5 * Math.cos(t * clamp(3.0 / state.tVal, 0.8, 4.0));
-        const loadY = lerp(-1.3, 0.65, liftU);
-        lab.drawPulley(2.2, 1.65, 0.42, liftU * Math.PI * 2);
-        lab.drawCord(2.2, 1.25, 2.2, loadY + 0.35, c.metalLight);
-        lab.drawBlock(2.2, loadY, 1.15, 0.72, { color: d.color, label: `${state.mVal} kg` });
+        const lift = 0.5 - 0.5 * Math.cos(t * clamp(3.0 / state.tVal, 0.8, 4.0));
+        const loadY = rigY + lerp(-1.19, 0.53, lift);
+        lab.drawBlock(rigX - 1.94, deck + 1.47, 0.30, 2.94, { color: '#6e8897' });
+        lab.drawBlock(rigX - 1.03, deck + 2.95, 2.12, 0.21, { color: '#4c6576' });
+        lab.drawPulley(rigX, deck + 2.61, 0.39, lift * Math.PI * 2);
+        lab.drawCord(rigX, deck + 2.24, rigX, loadY + 0.34, c.metal);
+        lab.drawBlock(rigX, loadY, 1.12, 0.61, { color: d.color, label: `${state.mVal} kg` });
       }
 
-      const maxGauge = Math.max(20, Math.ceil(val * 1.25));
-      lab.drawAnalogGauge(6.1, 0.1, 0.96, val, maxGauge, d.symbol, '', d.color, false);
-
-      lab.queueLabel(`${d.name}: ${fmt(val, 2)} ${d.symbol}`, 2.2, 2.95, { color: d.color });
-      lab.queueLabel(`Ölçü Aleti: ${d.tool}`, 2.2, -2.9, { color: c.text });
+      lab.queueLabel(d.tool, rigX, rigY - rigHalfH + 0.56, { color: c.text, plain: true, bold: true });
     },
     measure(state) {
       const dIdx = clamp(Math.round(Number(state.derived) || 0), 0, DERIVED_921.length - 1);
@@ -1823,14 +2039,16 @@ export const GRADE9_EXTRA_TYMM = [
       state.phase = (state.phase || 0) + dt;
     },
     render2D(lab, state) {
-      lab.setView(0, 0.2, 16);
+      const compact = lab.width - lab.insets.left - lab.insets.right < 600;
+      lab.setView(0, compact ? 0.02 : 0.2, compact ? 10.5 : 16, '', compact ? 14.0 : 9.0);
       const ctx = lab.ctx;
       const c = lab.colors;
       const f = evalFourForces(state.logR);
       const t = state.phase || 0;
 
-      // Oak laboratory bench underneath the force spectrometer
-      lab.drawLabBench(-2.6, -7.8, 7.8, { thickness: 0.42, ticks: true });
+      const benchY = compact ? -5.22 : -2.62;
+      lab.drawLabBench(benchY, compact ? -4.72 : -7.71, compact ? 4.72 : 7.71,
+        { thickness: 0.32, ticks: true, material: 'steel' });
 
       // Left panel: Anodized spectrometer frame + 4 relative strength bars (log scale from -45 to +5)
       const bars = [
@@ -1840,10 +2058,12 @@ export const GRADE9_EXTRA_TYMM = [
         { name: 'Çekim', val: f.gravLog, color: PALETTE.amber }
       ];
 
-      const baseY = -2.1;
-      const maxH = 4.55;
-      const pnlTL = lab.toScreen(-6.45, baseY + maxH + 0.35);
-      const pnlBR = lab.toScreen(-0.15, baseY - 0.12);
+      const chartX = compact ? 0 : -3.59;
+      const chartHalf = compact ? 4.65 : 3.56;
+      const baseY = compact ? 0.77 : -1.94;
+      const maxH = compact ? 3.72 : 4.18;
+      const pnlTL = lab.toScreen(chartX - chartHalf, baseY + maxH + 0.70);
+      const pnlBR = lab.toScreen(chartX + chartHalf, baseY - 0.55);
       ctx.save();
       ctx.fillStyle = lab.isDark ? 'rgba(15, 23, 42, 0.86)' : 'rgba(248, 250, 252, 0.92)';
       ctx.strokeStyle = c.metalLight;
@@ -1853,26 +2073,33 @@ export const GRADE9_EXTRA_TYMM = [
       ctx.fill();
       ctx.stroke();
 
-      // Horizontal log-scale reference ticks inside spectrometer
+      const chartStart = lab.toScreen(chartX - chartHalf + 0.95, baseY);
+      const chartEnd = lab.toScreen(chartX + chartHalf - 0.28, baseY);
       ctx.strokeStyle = c.gridMajor;
       ctx.lineWidth = 1;
-      ctx.setLineDash([4, 4]);
-      [0.25, 0.5, 0.75].forEach((uf) => {
-        const yy = lerp(pnlBR.y, pnlTL.y + 12, uf);
+      ctx.fillStyle = c.textMuted;
+      ctx.font = `600 ${clamp(lab.scale * 0.18, 8, 11)}px system-ui`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      [-45, -35, -25, -15, -5, 5].forEach((refValue) => {
+        const y = chartStart.y - (refValue + 45) / 50 * maxH * lab.scale;
         ctx.beginPath();
-        ctx.moveTo(pnlTL.x + 8, yy);
-        ctx.lineTo(pnlBR.x - 8, yy);
+        ctx.moveTo(chartStart.x, y);
+        ctx.lineTo(chartEnd.x, y);
         ctx.stroke();
+        ctx.fillText(String(refValue), chartStart.x - 4, y);
       });
-      ctx.setLineDash([]);
       ctx.restore();
+      lab.queueLabel('Bağıl kuvvet · log₁₀', chartX + 0.35, baseY + maxH + 0.35,
+        { color: c.text, plain: true, bold: true });
 
       bars.forEach((b, i) => {
-        const bx = -5.65 + i * 1.55;
-        const frac = clamp((b.val + 45) / 50, 0.04, 1.0);
-        const hW = frac * maxH;
-        const pTop = lab.toScreen(bx - 0.45, baseY + hW);
-        const pBot = lab.toScreen(bx + 0.45, baseY);
+        const innerLeft = chartX - chartHalf + 0.95;
+        const slot = (2 * chartHalf - 1.23) / bars.length;
+        const bx = innerLeft + (i + 0.50) * slot;
+        const hW = clamp((b.val + 45) / 50, 0, 1) * maxH;
+        const pTop = lab.toScreen(bx - slot * 0.27, baseY + hW);
+        const pBot = lab.toScreen(bx + slot * 0.27, baseY);
         const bw = pBot.x - pTop.x;
         const bh = pBot.y - pTop.y;
         ctx.save();
@@ -1884,24 +2111,24 @@ export const GRADE9_EXTRA_TYMM = [
         ctx.fillStyle = b.color;
         ctx.globalAlpha = 0.88;
         ctx.beginPath();
-        ctx.roundRect(pTop.x, pTop.y, bw, bh, [6, 6, 2, 2]);
+        ctx.roundRect(pTop.x, pBot.y - Math.max(1, bh), bw, Math.max(1, bh), Math.min(5, bw / 4, bh / 2));
         ctx.fill();
         // Specular center highlight strip
         ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-        ctx.fillRect(pTop.x + bw * 0.22, pTop.y + 3, bw * 0.22, Math.max(2, bh - 6));
+        if (bh > 6) ctx.fillRect(pTop.x + bw * 0.22, pTop.y + 3, bw * 0.22, bh - 6);
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
         ctx.lineWidth = 1.2;
         ctx.stroke();
         ctx.restore();
-        lab.queueLabel(b.name, bx, baseY - 0.42, { color: b.color });
+        lab.queueLabel(b.name, bx, baseY - 0.27, { color: c.text, plain: true });
       });
 
       // Right panel: Precision Brushed Metallic Observation Bezel Lens
-      const cx = 3.25;
-      const cy = 0.45;
+      const cx = compact ? 0 : 3.55;
+      const cy = compact ? -2.48 : 0.45;
       const cp = lab.toScreen(cx, cy);
       const rPx = 2.25 * lab.scale;
-      const pBenchR = lab.toScreen(cx, -2.6);
+      const pBenchR = lab.toScreen(cx, benchY);
 
       ctx.save();
       // Steel pedestal connecting lens bezel to bench
@@ -2014,9 +2241,11 @@ export const GRADE9_EXTRA_TYMM = [
       ctx.restore();
 
       // Interactive horizontal log-scale rail at bottom bench so user can drag directly
-      const railY = -3.15;
-      const rL = lab.toScreen(-6.2, railY);
-      const rR = lab.toScreen(6.2, railY);
+      const railY = compact ? -6.10 : -3.28;
+      const railLeft = compact ? -4.03 : -6.2;
+      const railRight = -railLeft;
+      const rL = lab.toScreen(railLeft, railY);
+      const rR = lab.toScreen(railRight, railY);
       ctx.save();
       ctx.strokeStyle = c.metalLight;
       ctx.lineWidth = 4;
@@ -2026,15 +2255,15 @@ export const GRADE9_EXTRA_TYMM = [
       ctx.lineTo(rR.x, rR.y);
       ctx.stroke();
       ctx.restore();
-      const knobX = lerp(-6.2, 6.2, (state.logR - (-16)) / 23);
+      const knobX = lerp(railLeft, railRight, (state.logR + 16) / 23);
       lab.registerHandle('force_range', knobX, railY, (wx) => {
-        const u = clamp((wx + 6.2) / 12.4, 0, 1);
+        const u = clamp((wx - railLeft) / (railRight - railLeft), 0, 1);
         state.logR = Math.round((-16 + u * 23) * 2) / 2;
         if (state.syncUI) state.syncUI();
       }, { color: PALETTE.red, radius: 13 });
 
-      lab.queueLabel(`Mesafe: 10^${fmt(state.logR, 1)} m • Baskın: ${f.dominant}`, 0, 3.65, { color: c.text });
-      lab.queueLabel(`Taşıyıcı: ${f.carrier} • ${f.rangeType}`, 3.25, -2.15, { color: PALETTE.amber });
+      lab.queueLabel(`Mesafe: 10^${fmt(state.logR, 1)} m • Baskın: ${f.dominant}`, 0, compact ? 5.82 : 3.65, { color: c.text });
+      lab.queueLabel(`Taşıyıcı: ${f.carrier} • ${f.rangeType}`, cx, compact ? -5.49 : -2.86, { color: PALETTE.amber });
     },
     measure(state) {
       const f = evalFourForces(state.logR);
@@ -2118,7 +2347,7 @@ export const GRADE9_EXTRA_TYMM = [
       if (state.rollT >= tEnd) state.finished = true;
     },
     render2D(lab, state) {
-      lab.setView(0, 0.8, 16);
+      lab.setView(0, 0.7, 17.3, '', 8.9);
       const ctx = lab.ctx;
       const c = lab.colors;
 
@@ -2131,8 +2360,10 @@ export const GRADE9_EXTRA_TYMM = [
       const cx = xStart + R * phi;
       const cy = yGround + R;
 
-      // Precision laboratory optical bench / track for rolling wheel
-      lab.drawLabBench(yGround, -7.6, 7.6, { thickness: 0.42, ticks: true });
+      lab.drawCircuitPanel(-8.12, 4.78, -0.25, 1.42);
+      lab.drawCircuitPanel(0.25, 4.78, 8.12, 1.42);
+      lab.drawCircuitPanel(-8.12, 1.13, 8.12, -3.38);
+      lab.drawLabBench(yGround, -7.78, 7.78, { thickness: 0.29, ticks: true, material: 'steel' });
 
       // Glowing cycloid trail behind wheel
       ctx.save();
@@ -2185,15 +2416,15 @@ export const GRADE9_EXTRA_TYMM = [
       const vCm = R * w;
       const vPx = R * w * (1 - Math.cos(phi));
       const vPy = R * w * Math.sin(phi);
-      const vScale = 0.45;
+      const vScale = Math.min(0.45, 1.34 / Math.max(0.01, 2 * vCm));
       lab.drawVector(cx, cy, vCm * vScale, 0, { color: PALETTE.emerald, label: 'v_km' });
       if (Math.hypot(vPx, vPy) > 0.08) {
         lab.drawVector(px, py, vPx * vScale, vPy * vScale, { color: PALETTE.red, label: 'v_P' });
       }
 
       // Top-left comparison: Pure Translation (Öteleme) on anodized linear rail with stroboscopic markers
-      const transY = 2.05;
-      lab.drawLabBench(transY, -6.8, -1.0, { thickness: 0.24, ticks: true });
+      const transY = 2.08;
+      lab.drawLabBench(transY, -7.58, -0.83, { thickness: 0.22, ticks: true, material: 'steel' });
       const cartX = -6.0 + ((vCm * t) % 4.0);
       // Stroboscopic equal-spacing trail dots behind cart
       ctx.save();
@@ -2207,16 +2438,21 @@ export const GRADE9_EXTRA_TYMM = [
       ctx.restore();
       lab.drawCart(cartX, transY, 1.15, 0.44, { color: PALETTE.blue, wheelAngle: 0 });
       lab.drawVector(cartX + 0.58, transY + 0.42, clamp(vCm * 0.28, 0.35, 1.1), 0, { color: PALETTE.cyan, label: 'v' });
-      lab.queueLabel('1. Öteleme (Doğrusal)', -3.9, 3.35, { color: PALETTE.blue });
+      lab.queueLabel('Öteleme', -4.2, 4.27, { color: c.text, bold: true, plain: true });
 
       // Top-right comparison: Vibration (Titreşim - Harmonic Pendulum with equilibrium axis & sweep envelope)
       const pivX = 4.1;
-      const pivY = 3.55;
-      const Lpend = 1.5;
+      const pivY = 3.74;
+      const Lpend = 1.50;
       const thPend = 0.44 * Math.cos(Math.sqrt(CONST.g / Lpend) * t);
       const bx = pivX + Lpend * Math.sin(thPend);
       const by = pivY - Lpend * Math.cos(thPend);
-      lab.drawGround(pivY + 0.05, 2.7, 5.5);
+      const pendBase = 1.80;
+      lab.drawBlock(pivX, pendBase, 4.65, 0.18, { color: '#455f70' });
+      for (const side of [-1, 1]) {
+        lab.drawBlock(pivX + side * 1.93, (pendBase + pivY) * 0.5, 0.15, pivY - pendBase, { color: '#667e8f' });
+      }
+      lab.drawBlock(pivX, pivY + 0.03, 4.03, 0.15, { color: '#455f70' });
       // Dashed vertical equilibrium axis + swing arc
       const pEqT = lab.toScreen(pivX, pivY);
       const pEqB = lab.toScreen(pivX, pivY - Lpend);
@@ -2232,20 +2468,22 @@ export const GRADE9_EXTRA_TYMM = [
       ctx.arc(pEqT.x, pEqT.y, Lpend * lab.scale, Math.PI * 0.5 - 0.44, Math.PI * 0.5 + 0.44);
       ctx.stroke();
       ctx.restore();
-      lab.drawCord(pivX, pivY, bx, by, c.metalLight);
+      lab.drawCord(pivX, pivY, bx, by, lab.isDark ? '#bdc7df' : '#405771');
+      lab.drawCircuitTerminal(pivX, pivY, '#aabec9');
       const bp = lab.toScreen(bx, by);
       ctx.save();
-      const bobG = ctx.createRadialGradient(bp.x - 3, bp.y - 3, 1, bp.x, bp.y, 12);
+      const radius = clamp(0.26 * lab.scale, 4, 16);
+      const bobG = ctx.createRadialGradient(bp.x - radius * 0.29, bp.y - radius * 0.32, 0, bp.x, bp.y, radius);
       bobG.addColorStop(0, '#a5b4fc');
       bobG.addColorStop(0.55, PALETTE.indigo);
       bobG.addColorStop(1, '#312e81');
       ctx.fillStyle = bobG;
       ctx.beginPath();
-      ctx.arc(bp.x, bp.y, 11.5, 0, Math.PI * 2);
+      ctx.arc(bp.x, bp.y, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      lab.queueLabel('2. Titreşim (Sarkaç)', pivX, 3.9, { color: PALETTE.indigo });
-      lab.queueLabel('3. Yuvarlanma (Sikloid)', 0, -2.95, { color: PALETTE.red });
+      lab.queueLabel('Titreşim', pivX, 4.27, { color: c.text, bold: true, plain: true });
+      lab.queueLabel('Yuvarlanma ve sikloid', 0, -2.97, { color: c.text, bold: true, plain: true });
     },
     measure(state) {
       const R = state.radius;
@@ -2324,7 +2562,7 @@ export const GRADE9_EXTRA_TYMM = [
     init() {},
     update() {},
     render2D(lab, state) {
-      lab.setView(0, 0.2, 15);
+      lab.setView(0, 0.66, 13.7, '', 8.6);
       const ctx = lab.ctx;
       const c = lab.colors;
 
@@ -2342,8 +2580,14 @@ export const GRADE9_EXTRA_TYMM = [
       const y1 = 0.7 - state.h1 * 2.2;
       const y2 = 0.2 + clamp(h2 * 14, 0, 1.5);
 
-      // Laboratory workbench underneath hydraulic lift
-      lab.drawLabBench(yBot, -7.6, 7.6, { thickness: 0.42, ticks: true });
+      const shellTop = Math.max(1.78, y2 + 0.43);
+      lab.drawCircuitPanel(-6.30, 4.35, 6.31, -3.21);
+      lab.drawLabBench(yBot - 0.18, -5.73, 5.64, { thickness: 0.31, ticks: true, material: 'steel' });
+      for (const [x, w, y] of [[x1, w1, 1.49], [x2, w2, shellTop]]) {
+        lab.drawBlock(x, yBot - 0.04, w + 0.46, 0.29, { color: '#304f5c' });
+        lab.drawBlock(x - w * 0.5 - 0.075, (y + yBot) * 0.5, 0.15, y - yBot, { color: '#79929f' });
+        lab.drawBlock(x + w * 0.5 + 0.075, (y + yBot) * 0.5, 0.15, y - yBot, { color: '#79929f' });
+      }
 
       // Hydraulic fluid U-pipe body with contact shadow & borosilicate specular highlights
       ctx.save();
@@ -2393,7 +2637,7 @@ export const GRADE9_EXTRA_TYMM = [
         ctx.fillRect(pR1.x - 3, pR1.y - 3, 8, 7);
       };
       strokeTube(x1, w1, 1.5);
-      strokeTube(x2, w2, 1.8);
+      strokeTube(x2, w2, shellTop);
       ctx.beginPath();
       ctx.moveTo(lab.toScreen(x1 - w1 * 0.5, yBot).x, lab.toScreen(0, yBot).y);
       ctx.lineTo(lab.toScreen(x2 + w2 * 0.5, yBot).x, lab.toScreen(0, yBot).y);
@@ -2417,16 +2661,17 @@ export const GRADE9_EXTRA_TYMM = [
 
       // Left and right pistons with chrome hydraulic shafts
       const p1S = lab.toScreen(x1, y1 + 0.32);
-      const p2S = lab.toScreen(x2, y2 + 0.36);
       ctx.save();
-      const rodG1 = ctx.createLinearGradient(p1S.x - 6, 0, p1S.x + 6, 0);
+      const rodHalf = clamp(lab.scale * 0.10, 2, 7);
+      const rodHeight = lab.scale * 0.37;
+      const rodG1 = ctx.createLinearGradient(p1S.x - rodHalf, 0, p1S.x + rodHalf, 0);
       rodG1.addColorStop(0, '#475569');
       rodG1.addColorStop(0.5, '#f8fafc');
       rodG1.addColorStop(1, '#1e293b');
       ctx.fillStyle = rodG1;
-      ctx.fillRect(p1S.x - 5, p1S.y - 26, 10, 26);
+      ctx.fillRect(p1S.x - rodHalf, p1S.y - rodHeight, rodHalf * 2, rodHeight);
       ctx.fillStyle = '#d97706';
-      ctx.fillRect(p1S.x - 16, p1S.y - 30, 32, 6);
+      ctx.fillRect(p1S.x - rodHalf * 2.4, p1S.y - rodHeight - 4, rodHalf * 4.8, 5);
       ctx.restore();
 
       lab.drawBlock(x1, y1 + 0.16, w1 * 0.96, 0.32, { color: PALETTE.slate, label: 'A_1' });
@@ -2449,7 +2694,9 @@ export const GRADE9_EXTRA_TYMM = [
 
       // Scalar pressure badge inside fluid
       lab.queueLabel(`Sıvı Basıncı: ${fmt(P / 1000, 1)} kPa`, -0.6, yBot + 0.38, { color: PALETTE.cyan });
-      lab.queueLabel(`Kuvvet Kazancı: ${fmt(gain, 1)} kat`, 0, 3.65, { color: PALETTE.amber });
+      lab.queueLabel(`Kuvvet kazancı: ${fmt(gain, 1)} kat`, -3.18, 3.80, { color: PALETTE.amber });
+      lab.queueLabel('Giriş pistonu', x1, -2.81, { color: c.text, plain: true });
+      lab.queueLabel('Kaldırma pistonu', x2, -2.81, { color: c.text, plain: true });
     },
     measure(state) {
       const P = state.f1 / state.a1;
@@ -2639,8 +2886,8 @@ export const GRADE9_EXTRA_TYMM = [
       }, { color: PALETTE.amber, radius: 15 });
 
       lab.queueLabel(`h₁: ${fmt(h1, 1)} m`, -3.35, (surfY + blockTopY) * 0.5, { color: PALETTE.amber });
-      lab.queueLabel('Yatay Kuvvetler Dengeli', -5.45, cy - 0.85, { color: PALETTE.blue });
-      lab.queueLabel(`Kaldırma Kuvveti: ${fmt(fK / 1000, 2)} kN`, 0, 3.45, { color: PALETTE.amber });
+      lab.queueLabel('Yatay bileşke = 0', -4.9, cy - 1.28, { color: PALETTE.blue });
+      lab.queueLabel(`Kaldırma: ${fmt(fK / 1000, 2)} kN`, 0, 3.45, { color: PALETTE.amber });
     },
     measure(state) {
       const V = state.blockH * state.area;
@@ -3135,7 +3382,8 @@ export const GRADE9_EXTRA_TYMM = [
     },
     update() {},
     render2D(lab, state) {
-      lab.setView(0, 0.25, 14.5, '', 9.65);
+      const compact = lab.width - lab.insets.left - lab.insets.right < 465;
+      lab.setView(0, compact ? 0.65 : 0.25, 14.5, '', compact ? 10.4 : 9.65);
       const ctx = lab.ctx;
       const c = lab.colors;
 
@@ -3255,10 +3503,13 @@ export const GRADE9_EXTRA_TYMM = [
         });
       }
 
-      // Expanding thermal energy transfer rings & convection swirl when T1 > T2
+      // Keep the schematic heat-transfer rings within the calorimeter cutaway.
       if (dTNow > 0.6) {
         ctx.save();
         const cp = lab.toScreen(0, sampleCy);
+        ctx.beginPath();
+        ctx.rect(vTL.x + 2, vTL.y + 2, calW - 4, calH - 4);
+        ctx.clip();
         ctx.strokeStyle = PALETTE.amber;
         ctx.lineWidth = 2.2;
         for (let k = 0; k < 3; k++) {
@@ -3337,13 +3588,14 @@ export const GRADE9_EXTRA_TYMM = [
 
       // Two photorealistic capillary glass thermometers for T_1(t) and T_2(t)
       lab.drawThermometer(-5.85, -2.15, 4.15, curT1, 0, 100);
-      lab.queueLabel(`T₁: ${fmt(curT1, 1)} °C`, -5.85, 2.55, { color: PALETTE.red });
+      lab.queueLabel(`T₁: ${fmt(curT1, 1)} °C`, -5.85, compact ? -2.72 : 2.55, { color: PALETTE.red });
       lab.drawThermometer(5.85, -2.15, 4.15, curT2, 0, 100);
-      lab.queueLabel(`T₂: ${fmt(curT2, 1)} °C`, 5.85, 2.55, { color: PALETTE.blue });
+      lab.queueLabel(`T₂: ${fmt(curT2, 1)} °C`, 5.85, compact ? -2.72 : 2.55, { color: PALETTE.blue });
 
       // Top Thermal Equilibrium Convergence Scale & Heat-Capacity Weight Bar
-      const pBarL = lab.toScreen(-4.5, 3.35);
-      const pBarR = lab.toScreen(4.5, 3.35);
+      const barY = compact ? 4.15 : 3.35;
+      const pBarL = lab.toScreen(-4.5, barY);
+      const pBarR = lab.toScreen(4.5, barY);
       const barW = pBarR.x - pBarL.x;
       ctx.save();
       // Background instrument pill
@@ -3508,73 +3760,103 @@ export const GRADE9_EXTRA_TYMM = [
       const T0 = 300;
       const dT = Math.max(0, state.tHot - T0);
 
+      lab.drawCircuitPanel(-7.85, 3.86, 7.85, -3.27);
+      const methods = ['Katıda iletim', 'Sıvıda konveksiyon', 'Boşlukta ışıma'];
+      lab.queueLabel(methods[mode], 0, 3.28, { color: c.text, plain: true, bold: true, size: 14 });
+
       if (mode === 0) {
-        // Laboratory bench underneath conduction apparatus
-        lab.drawLabBench(-1.95, -7.8, 7.8, { thickness: 0.42, ticks: true });
-
-        // Conduction rod between Hot (left) and Cold (right) reservoirs
-        const rodHalf = 1.6 + state.length * 2.4;
-        const rTL = lab.toScreen(-rodHalf, 0.8);
-        const rBR = lab.toScreen(rodHalf, -0.5);
+        const rodHalf = 1.55 + state.length * 2.1;
+        const bench = -2.27;
+        lab.drawLabBench(bench, -7.2, 7.2, { thickness: 0.24, ticks: true, material: 'steel' });
+        const rodTop = lab.toScreen(-rodHalf, 0.83);
+        const rodBottom = lab.toScreen(rodHalf, -0.58);
+        const w = rodBottom.x - rodTop.x;
+        const h = rodBottom.y - rodTop.y;
         ctx.save();
-        // Support pedestals resting on lab bench
-        ctx.strokeStyle = c.metal;
-        ctx.lineWidth = 4;
-        [-rodHalf - 0.9, rodHalf + 0.9].forEach((sx) => {
-          const pTop = lab.toScreen(sx, -1.05);
-          const pBot = lab.toScreen(sx, -1.95);
-          ctx.beginPath();
-          ctx.moveTo(pTop.x, pTop.y);
-          ctx.lineTo(pBot.x, pBot.y);
-          ctx.stroke();
-        });
+        const heat = ctx.createLinearGradient(rodTop.x, 0, rodBottom.x, 0);
+        heat.addColorStop(0, '#bb4d29');
+        heat.addColorStop(0.35, '#b97246');
+        heat.addColorStop(0.67, '#71868e');
+        heat.addColorStop(1, '#31597e');
+        ctx.fillStyle = heat;
+        ctx.strokeStyle = '#334755';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.roundRect(rodTop.x, rodTop.y, w, h, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
 
-        const grad = ctx.createLinearGradient(rTL.x, 0, rBR.x, 0);
-        grad.addColorStop(0, PALETTE.red);
-        grad.addColorStop(0.5, PALETTE.amber);
-        grad.addColorStop(1, PALETTE.blue);
-        ctx.fillStyle = grad;
-        ctx.fillRect(rTL.x, rTL.y, rBR.x - rTL.x, rBR.y - rTL.y);
-        ctx.strokeStyle = c.metalLight;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(rTL.x, rTL.y, rBR.x - rTL.x, rBR.y - rTL.y);
+        for (const side of [-1, 1]) {
+          const hot = side < 0;
+          const x = side * (rodHalf + 1.0);
+          const shell = hot ? '#9d4b35' : '#34607e';
+          const clampColor = hot ? '#d78c55' : '#79abc5';
+          lab.drawBlock(x, bench + 0.12, 2.15, 0.24, { color: '#40596a' });
+          lab.drawBlock(x - side * 0.56, -1.55, 0.27, 1.23, { color: '#68838d' });
+          lab.drawBlock(x + side * 0.56, -1.55, 0.27, 1.23, { color: '#68838d' });
+          lab.drawBlock(x, 0.08, 2.06, 2.18, { color: shell });
+          lab.drawBlock(x - side * 0.78, 0.11, 0.24, 1.84, { color: clampColor });
+          const scaleMark = lab.toScreen(x + side * 0.18, -0.45);
+          ctx.save();
+          ctx.strokeStyle = hot ? '#f0ac79' : '#a9d4e5';
+          ctx.lineWidth = 1.1;
+          for (let slot = 0; slot < 3; slot++) {
+            const y = scaleMark.y + slot * clamp(lab.scale * 0.11, 1.5, 6);
+            const length = lab.scale * 0.38;
+            ctx.beginPath();
+            ctx.moveTo(scaleMark.x - length, y);
+            ctx.lineTo(scaleMark.x + length, y);
+            ctx.stroke();
+          }
+          ctx.restore();
+          lab.queueLabel(hot ? 'Isıtıcı' : 'Soğutucu', x, 1.58, { color: c.text, plain: true, bold: true });
+          lab.queueLabel(hot ? `${state.tHot} K` : '300 K', x, 0.48, { color: hot ? '#af5033' : '#256486' });
+        }
 
-        // Vibrating lattice atoms (amplitude decays from hot to cold)
-        const nAtoms = 12;
-        for (let i = 0; i < nAtoms; i++) {
-          const u = (i + 0.5) / nAtoms;
-          const ax = lerp(-rodHalf + 0.2, rodHalf - 0.2, u);
+        const count = 13;
+        ctx.save();
+        ctx.strokeStyle = '#f4dfc4';
+        ctx.fillStyle = '#fff4df';
+        ctx.globalAlpha = 0.83;
+        for (let i = 0; i < count; i++) {
+          const u = (i + 0.5) / count;
           const amp = (1 - u * 0.75) * clamp(dT / 800, 0.15, 1.0) * 0.14;
-          const jx = Math.sin(t * 18 + i * 1.3) * amp;
-          const jy = Math.cos(t * 15 + i * 1.9) * amp;
-          const sp = lab.toScreen(ax + jx, 0.15 + jy);
-          ctx.fillStyle = '#ffffff';
-          ctx.globalAlpha = 0.85;
+          const px = lerp(-rodHalf, rodHalf, u) + Math.sin(t * 18 + i * 1.3) * amp;
+          const py = 0.14 + Math.cos(t * 15 + i * 1.9) * amp;
+          const atom = lab.toScreen(px, py);
           ctx.beginPath();
-          ctx.arc(sp.x, sp.y, 4.5, 0, Math.PI * 2);
+          ctx.arc(atom.x, atom.y, clamp(lab.scale * 0.062, 1.1, 3.8), 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
 
-        for (const fraction of [0.24, 0.50, 0.76]) {
-          const x = lerp(-rodHalf, rodHalf, fraction);
+        const sampleXs = [-rodHalf * 0.52, 0, rodHalf * 0.52];
+        for (const [i, x] of sampleXs.entries()) {
+          const fraction = (x + rodHalf) / (2 * rodHalf);
           const value = state.tHot - fraction * dT;
-          lab.drawVector(x - 0.35, -0.97, 0.7, 0, { color: PALETTE.amber });
-          lab.queueLabel(`${fmt(value, 0)} K`, x, 1.15, { color: c.text });
+          const sensorY = i === 1 ? 2.29 : 1.57;
+          lab.drawCord(x, 0.80, x, sensorY - 0.28, lab.isDark ? '#aac3ca' : '#516e7d');
+          lab.drawCircuitTerminal(x, 0.87, '#5895a6');
+          lab.queueLabel(`${fmt(value, 0)} K`, x, sensorY, { color: c.text, bold: true });
         }
-
-        lab.drawBlock(-rodHalf - 0.9, 0.15, 1.6, 2.4, { color: PALETTE.red, label: `${state.tHot} K` });
-        lab.drawBlock(rodHalf + 0.9, 0.15, 1.6, 2.4, { color: PALETTE.blue, label: '300 K' });
-        lab.queueLabel('Kararlı iletim', 0, 2.6, { color: PALETTE.amber });
+        for (const fraction of [0.20, 0.50, 0.80]) {
+          const x = lerp(-rodHalf, rodHalf, fraction);
+          lab.drawVector(x - 0.29, -1.24, 0.58, 0, { color: PALETTE.amber });
+        }
       } else if (mode === 1) {
         // Laboratory bench + Borosilicate glass convection beaker
-        lab.drawLabBench(-2.35, -7.8, 7.8, { thickness: 0.42, ticks: true });
+        lab.drawLabBench(-2.48, -7.2, 7.2, { thickness: 0.27, material: 'steel' });
         lab.drawGlassBeaker(0, -2.0, 8.0, 4.5, 0.88, '#06b6d4');
 
         ctx.save();
-        // Heater centered at bottom resting on lab bench
+        lab.drawBlock(0, -2.16, 2.92, 0.57, { color: '#40596a' });
+        lab.drawCircuitTerminal(0.85, -2.25, '#d7975f');
+        lab.drawCircuitTerminal(-0.85, -2.25, '#d7975f');
+
+        // Heater centered under the beaker.
         const hL = lab.toScreen(-1.3, -2.0);
-        const hR = lab.toScreen(1.3, -2.35);
+        const hR = lab.toScreen(1.3, -2.12);
         ctx.fillStyle = PALETTE.red;
         ctx.fillRect(hL.x, hL.y, hR.x - hL.x, hR.y - hL.y);
 
@@ -3607,11 +3889,15 @@ export const GRADE9_EXTRA_TYMM = [
         }
         ctx.restore();
 
-        lab.queueLabel('Yükselen akış', 0, 2.85, { color: PALETTE.red });
-        lab.queueLabel('Alçalan akış', 3.05, 1.88, { color: PALETTE.blue });
+        lab.queueLabel('Yükselen akış', -3.25, 2.66, { color: PALETTE.red });
+        lab.queueLabel('Alçalan akış', 3.25, 2.66, { color: PALETTE.blue });
       } else {
         // Vacuum bell jar studio apparatus showing infrared electromagnetic radiation across empty space
-        lab.drawLabBench(-2.45, -7.8, 7.8, { thickness: 0.42, ticks: true });
+        lab.drawLabBench(-2.64, -7.2, 7.2, { thickness: 0.26, material: 'steel' });
+        lab.drawBlock(-0.2, -2.44, 10.18, 0.32, { color: '#40596a' });
+        lab.drawBlock(4.92, -2.22, 0.48, 0.26, { color: '#68838d' });
+        lab.drawCord(5.05, -2.20, 5.60, -2.20, '#68838d');
+        lab.drawCircuitTerminal(5.60, -2.20, '#447b91');
         const cp = lab.toScreen(-1.4, 0.1);
         const glowU = (state.tHot - 340) / 760;
         ctx.save();
@@ -3624,7 +3910,7 @@ export const GRADE9_EXTRA_TYMM = [
         jarGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.05)');
         jarGrad.addColorStop(1, 'rgba(148, 163, 184, 0.14)');
         ctx.fillStyle = jarGrad;
-        ctx.strokeStyle = 'rgba(186, 230, 253, 0.42)';
+        ctx.strokeStyle = lab.isDark ? '#809fae' : '#688b9a';
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(jarL.x, jarL.y);
@@ -3665,7 +3951,7 @@ export const GRADE9_EXTRA_TYMM = [
 
         ctx.restore();
         lab.drawMechanicsBody(-1.4, 0.1, 0.7, { color: state.tHot >= 750 ? '#ed8c46' : '#bd6046' });
-        lab.queueLabel('Vakum', 1.85, 2.68, { color: PALETTE.cyan });
+        lab.queueLabel('Vakum', 1.85, 2.16, { color: PALETTE.cyan });
         lab.queueLabel(`Kaynak · ${state.tHot} K`, -1.4, -2.95, { color: c.text });
       }
     },

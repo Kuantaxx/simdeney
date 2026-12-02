@@ -2,15 +2,9 @@
  * TYMM 10. Sınıf Fizik — 4. Tema: Dalgalar
  * Simülasyonlar: FİZ.10.4.1, FİZ.10.4.2, FİZ.10.4.6
  */
-import { CONST, clamp, deg2rad, fmt } from '../../core/math.js';
+import { CONST, clamp, deg2rad, fmt, baseExcitationResponse } from '../../core/math.js';
 import { PALETTE } from '../../core/canvas2d.js';
-
-/** Exact base-excitation relative displacement amplitude Z = A0 * r^2 / sqrt((1-r^2)^2 + (2*zeta*r)^2) */
-function resonanceAmplitude(A0, f, f0, zeta) {
-  const r = f / Math.max(0.05, f0);
-  const denom = Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * zeta * r, 2));
-  return (A0 * r * r) / Math.max(0.08, denom);
-}
+import { addBench, addInstrumentDisplay, orientCylinderSegment, pbrMat } from '../../core/rigs3d_helpers.js';
 
 // Limit longitudinal strain so the displacement map preserves particle order.
 function displacementAmplitude(state, k) {
@@ -308,6 +302,9 @@ export const GRADE10_WAVES = [
       springCyl.position.set(1.5, 3.0, 0);
       springCyl.castShadow = true;
       vp.simRoot.add(springCyl);
+      const springClamp = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.095, 0.11, 0.12, 16)), brassMat);
+      springClamp.position.set(1.5, 3.77, 0);
+      vp.simRoot.add(springClamp);
 
       const rulerScale = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.16, 2.8, 0.04)), vp.pbr ? vp.pbr('ruler') : steelMat);
       rulerScale.position.set(2.25, 1.65, -0.15);
@@ -318,8 +315,12 @@ export const GRADE10_WAVES = [
       massBox.position.set(1.5, 2.0, 0);
       massBox.castShadow = true;
       vp.simRoot.add(massBox);
+      const massCollar = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.083, 0.109, 0.077, 16)), brassMat);
+      vp.simRoot.add(massCollar);
+      const leftScreen = addInstrumentDisplay(vp, vp.simRoot, [-1.55, 0.83, -0.29], 1.62, 0.47);
+      const rightScreen = addInstrumentDisplay(vp, vp.simRoot, [1.55, 0.79, -0.29], 1.62, 0.47);
 
-      return { pendPivot, rod, bob, springCyl, massBox };
+      return { pendPivot, rod, bob, springCyl, massBox, massCollar, leftScreen, rightScreen };
     },
     update3D(vp, ctx3D, state) {
       if (!ctx3D || !ctx3D.pendPivot) return;
@@ -337,11 +338,24 @@ export const GRADE10_WAVES = [
       const yDisp = 0.72 * state.A * Math.cos(wS * state.simT);
       const eqY = 1.9;
       const massY = eqY + yDisp;
-      const springLen = Math.max(0.35, 3.8 - massY);
+      const massScale = 0.75 + state.m * 0.12;
+      const hookTop = massY + 0.24 * massScale + 0.072;
+      const springTop = 3.72;
+      const springLen = springTop - hookTop;
       ctx3D.springCyl.scale.y = springLen;
-      ctx3D.springCyl.position.y = 3.8 - springLen * 0.5;
+      ctx3D.springCyl.position.y = springTop - springLen * 0.5;
       ctx3D.massBox.position.y = massY;
-      ctx3D.massBox.scale.setScalar(0.75 + state.m * 0.12);
+      ctx3D.massBox.scale.setScalar(massScale);
+      ctx3D.massCollar.position.set(1.5, hookTop - 0.034, 0);
+      const periodLabel = (screen, label, period) => {
+        const value = fmt(period, 2);
+        screen.paint(value, g => {
+          g.fillStyle = '#e0edf5'; g.font = '600 32px system-ui'; g.fillText(label, 24, 50);
+          g.fillStyle = '#81e6ec'; g.font = '600 37px system-ui'; g.fillText(`T ${value} s`, 24, 105);
+        });
+      };
+      periodLabel(ctx3D.leftScreen, 'Basit sarkaç', 2 * Math.PI / wP);
+      periodLabel(ctx3D.rightScreen, 'Yaylı sistem', 2 * Math.PI / wS);
     },
     render3D(vp, state) {
       if (!vp._ctx3D) vp._ctx3D = this.setup3D(vp, state);
@@ -675,25 +689,49 @@ export const GRADE10_WAVES = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([0, 3.2, 8.2], [0, 0.8, 0]);
+      vp.setCamera([0.1, 3.0, 9.8], [0, 1.05, 0]);
+      addBench(vp, 10.9, 2.48, 0);
+      const root = new THREE.Group();
+      vp.simRoot.add(root);
+
+      const box = (w, h, d, mat, x, y, z) => {
+        const mesh = new THREE.Mesh(vp.track(new THREE.BoxGeometry(w, h, d)), mat);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        root.add(mesh);
+        return mesh;
+      };
+      const frame = pbrMat(vp, 'darkSteel');
+      const steel = pbrMat(vp, 'steel');
+      box(10.4, 0.13, 1.1, frame, 0, 0.065, 0);
+      box(10.0, 0.018, 0.21, pbrMat(vp, 'ruler'), 0, 0.14, 0.38);
+      for (const x of [-5.04, 5.04]) {
+        box(0.30, 1.02, 0.24, steel, x, 0.64, -0.14);
+        box(0.38, 0.20, 0.41, frame, x, 1.19, -0.14);
+        box(0.21, 0.08, 0.02, pbrMat(vp, 'glow', x < 0 ? 0x22d3ee : 0xfbbf24), x, 1.18, 0.08);
+      }
+      const longitudinalGuide = box(10.23, 0.053, 0.036, steel, 0, 1.2, -0.15);
+      const screen = addInstrumentDisplay(vp, root, [1.18, 2.29, 0], 3.15, 0.76);
 
       const count = 42;
       const beads = [];
-      const sphereGeo = vp.track(new THREE.SphereGeometry(0.13, 16, 14));
+      const sphereGeo = vp.track(new THREE.SphereGeometry(0.104, 16, 14));
+      const markerMaterial = pbrMat(vp, 'glow', 0xf59e0b);
+      const beadMaterial = pbrMat(vp, 'ceramic', 0x32aabe);
       for (let i = 0; i < count; i++) {
-        const isMarker = i === 14;
-        const mat = vp.track(new THREE.MeshStandardMaterial({
-          color: isMarker ? 0xf59e0b : 0x06b6d4,
-          roughness: 0.25,
-          metalness: 0.2,
-          emissive: isMarker ? 0xd97706 : 0x0891b2,
-          emissiveIntensity: 0.18
-        }));
-        const mesh = new THREE.Mesh(sphereGeo, mat);
-        vp.simRoot.add(mesh);
+        const mesh = new THREE.Mesh(sphereGeo, i === 14 ? markerMaterial : beadMaterial);
+        root.add(mesh);
         beads.push(mesh);
       }
-      return { beads, count };
+      const linkGeometry = vp.track(new THREE.CylinderGeometry(0.023, 0.023, 1, 7));
+      const linkMaterial = vp.track(new THREE.MeshBasicMaterial({ color: 0x15738d }));
+      const links = Array.from({ length: count - 1 }, () => {
+        const link = new THREE.Mesh(linkGeometry, linkMaterial);
+        root.add(link);
+        return link;
+      });
+      return { beads, count, links, longitudinalGuide, screen };
     },
     update3D(vp, ctx3D, state) {
       if (!ctx3D || !ctx3D.beads) return;
@@ -713,6 +751,22 @@ export const GRADE10_WAVES = [
           ctx3D.beads[i].position.set(x0 + disp * (10 / 12), 1.2, 0);
         }
       }
+      ctx3D.longitudinalGuide.visible = !isTrans;
+      ctx3D.links.forEach((link, i) => {
+        link.visible = isTrans;
+        if (!isTrans) return;
+        const a = ctx3D.beads[i].position;
+        const b = ctx3D.beads[i + 1].position;
+        orientCylinderSegment(vp.THREE, link, a.x, a.y, a.z, b.x, b.y, b.z);
+      });
+      ctx3D.screen.paint([state.waveType, state.v, state.f].join('/'), g => {
+        g.font = '650 31px system-ui';
+        g.fillStyle = '#bdeef2';
+        g.fillText(isTrans ? 'Enine dalga' : 'Boyuna dalga', 23, 50);
+        g.font = '600 27px system-ui';
+        g.fillStyle = '#f4f7fa';
+        g.fillText(`λ ${fmt(lambda, 2)} m     f ${fmt(state.f, 1)} Hz`, 23, 95);
+      });
     },
     render3D(vp, state) {
       if (!vp._ctx3D) vp._ctx3D = this.setup3D(vp, state);
@@ -789,9 +843,6 @@ export const GRADE10_WAVES = [
       const t = state.simT;
       const omega = 2 * Math.PI * state.fGround;
       const isolated = Number(state.isolator) === 1;
-      const zeta = isolated ? 0.34 : 0.08;
-      // Base isolator attenuates transmitted base excitation above f_iso = 0.45 Hz
-      const isoGain = isolated ? 0.38 : 1.0;
 
       // Ground shake table horizontal displacement (amplified slightly visually for clarity)
       const tableX = state.A0 * 2.2 * Math.sin(omega * t);
@@ -886,10 +937,8 @@ export const GRADE10_WAVES = [
 
       // Render 3 realistic multi-story structural buildings
       for (const b of state.buildings) {
-        const Aeff = resonanceAmplitude(state.A0 * isoGain, state.fGround, b.f0, zeta);
+        const { amplitude: Aeff, phase: phi } = baseExcitationResponse(state.A0, state.fGround, b.f0, isolated);
         const ratio = Aeff / Math.max(1e-4, state.A0);
-        const r = state.fGround / b.f0;
-        const phi = Math.atan2(2 * zeta * r, 1 - r * r);
         const swayAmp = clamp(Aeff * 2.0, 0, 1.55);
         const topDisp = swayAmp * Math.sin(omega * t - phi);
         const inResonance = ratio > 2.6;
@@ -1035,12 +1084,11 @@ export const GRADE10_WAVES = [
     },
     measure(state) {
       const isolated = Number(state.isolator) === 1;
-      const zeta = isolated ? 0.34 : 0.08;
-      const isoGain = isolated ? 0.38 : 1.0;
+      const amplitudeAt = (f, f0) => baseExcitationResponse(state.A0, f, f0, isolated).amplitude;
 
-      const Ashort = resonanceAmplitude(state.A0 * isoGain, state.fGround, 3.2, zeta);
-      const Amid = resonanceAmplitude(state.A0 * isoGain, state.fGround, 1.8, zeta);
-      const Atall = resonanceAmplitude(state.A0 * isoGain, state.fGround, 0.95, zeta);
+      const Ashort = amplitudeAt(state.fGround, 3.2);
+      const Amid = amplitudeAt(state.fGround, 1.8);
+      const Atall = amplitudeAt(state.fGround, 0.95);
       const maxGain = Math.max(Ashort, Amid, Atall) / Math.max(1e-4, state.A0);
 
       return {
@@ -1063,8 +1111,8 @@ export const GRADE10_WAVES = [
           yMin: 0,
           yMax: Math.max(0.8, state.A0 * 7.5),
           color: PALETTE.blue,
-          curveFn: (ff) => resonanceAmplitude(state.A0 * isoGain, ff, 1.8, zeta),
-          secondaryFn: (ff) => resonanceAmplitude(state.A0 * isoGain, ff, 0.95, zeta),
+          curveFn: (ff) => amplitudeAt(ff, 1.8),
+          secondaryFn: (ff) => amplitudeAt(ff, 0.95),
           secondaryColor: PALETTE.red,
           point: { x: state.fGround, y: Amid }
         }

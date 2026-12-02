@@ -8,7 +8,65 @@ import {
   addLabPowerSupply, addJumperCable, addOpticalLantern, addOpticsLens,
   addBindingPostPair, makeDragKnob, addInstrumentDisplay
 } from './rigs3d_helpers.js';
-import { CONST, fmt, solveDryFriction, solveOptics } from './math.js';
+import { CONST, fmt, solveDryFriction, solveOptics, bankedTurnBalance } from './math.js';
+
+/** U-shaped magnet assembly with a clear working gap and bolted pole shoes. */
+export function addFieldBench3D(vp, xPole, fieldY, floorY = -1.34) {
+  const { THREE, simRoot } = vp;
+  const frame = pbrMat(vp, 'darkSteel');
+  const steel = pbrMat(vp, 'steel');
+  const brass = pbrMat(vp, 'brass');
+  const poleHeight = 2.08;
+  const poleBottom = fieldY - poleHeight / 2;
+  addBench(vp, xPole * 2 + 1.96, 3.45, floorY);
+  const box = (dimensions, position, material) => {
+    const mesh = new THREE.Mesh(vp.track(new THREE.BoxGeometry(...dimensions)), material);
+    mesh.position.fromArray(position);
+    mesh.castShadow = mesh.receiveShadow = true;
+    simRoot.add(mesh);
+    return mesh;
+  };
+  box([xPole * 2 + 1.04, 0.18, 1.82], [0, floorY + 0.09, 0], frame);
+  box([xPole * 2 + 0.94, 0.025, 0.08], [0, floorY + 0.193, 0.78], steel);
+  box([xPole * 2, 0.31, 0.25], [0, poleBottom + 0.22, -1.15], frame);
+  for (const side of [-1, 1]) {
+    const x = side * xPole;
+    const material = customMat(vp, {
+      color: side < 0 ? 0xb32f38 : 0x245ca4, roughness: 0.46, metalness: 0.23
+    });
+    const standHeight = poleBottom - floorY - 0.18;
+    box([0.64, standHeight, 1.30], [x, floorY + 0.18 + standHeight / 2, 0], frame);
+    box([0.84, poleHeight, 1.60], [x, fieldY, 0], material);
+    box([0.12, poleHeight - 0.18, 1.48], [x - side * 0.43, fieldY, 0], steel);
+    box([0.90, 0.08, 1.64], [x, poleBottom + 0.04, 0], frame);
+    for (const z of [-0.66, 0.66]) {
+      const bolt = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.042, 0.047, 0.035, 6)), brass);
+      bolt.position.set(x, floorY + 0.20, z);
+      simRoot.add(bolt);
+    }
+    const pole = addInstrumentDisplay(vp, simRoot, [x, fieldY + 0.87, 0.83], 0.47, 0.40);
+    pole.paint(side, ctx => {
+      ctx.textAlign = 'center';
+      ctx.font = '700 252px system-ui';
+      ctx.fillStyle = side < 0 ? '#ffafb5' : '#b1d7ff';
+      ctx.fillText(side < 0 ? 'N' : 'S', 256, 297);
+    });
+  }
+}
+
+/** Insulated bearing and column for a vertically rotating experimental frame. */
+export function addFieldRotorStand3D(vp, axisHeight) {
+  const { THREE, simRoot } = vp;
+  const bottom = -1.16;
+  const disk = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.46, 0.51, 0.12, 28)), pbrMat(vp, 'castIron'));
+  disk.position.y = bottom + 0.06;
+  const columnHeight = axisHeight - bottom - 0.14;
+  const column = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.045, 0.06, columnHeight, 16)), pbrMat(vp, 'ceramic'));
+  column.position.y = (axisHeight + bottom + 0.14) / 2;
+  const collar = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.14, 0.14, 0.13, 20)), pbrMat(vp, 'steel'));
+  collar.position.y = bottom + 0.18;
+  simRoot.add(disk, column, collar);
+}
 
 export function createGrade11Rig3D(sim) {
   const code = sim?.code || '';
@@ -203,7 +261,7 @@ export function createGrade11Rig3D(sim) {
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([4.2, 3.6, 5.8], [0, 0.8, 0]);
+        vp.setCamera([3.3, 4.1, 5.6], [0, 0.9, 0]);
         addBench(vp, 6.4, 3.0, 0);
         const root = new THREE.Group();
         vp.simRoot.add(root);
@@ -243,11 +301,11 @@ export function createGrade11Rig3D(sim) {
         // Concrete Jersey barrier curbstones on outer/inner shoulders
         const concreteMat = customMat(vp, { color: 0xcbd5e1, roughness: 0.78, metalness: 0.05 });
         [-1.46, 1.46].forEach((bx) => {
-          const baseBlock = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.24, 0.14, 4.18)), concreteMat);
-          baseBlock.position.set(bx, 0.14, 0);
+          const baseBlock = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.24, 0.08, 4.18)), concreteMat);
+          baseBlock.position.set(bx, 0.10, 0);
           baseBlock.castShadow = true;
-          const topWall = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.13, 0.22, 4.18)), concreteMat);
-          topWall.position.set(bx + (bx > 0 ? 0.04 : -0.04), 0.30, 0);
+          const topWall = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.13, 0.06, 4.18)), concreteMat);
+          topWall.position.set(bx + (bx > 0 ? 0.04 : -0.04), 0.16, 0);
           topWall.castShadow = true;
           bankGroup.add(baseBlock, topWall);
         });
@@ -264,13 +322,11 @@ export function createGrade11Rig3D(sim) {
         roof.position.set(0, 0.37, -0.05);
         const headLight = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.60, 0.04, 0.03)), pbrMat(vp, 'glow', 0xfef08a));
         headLight.position.set(0, 0.09, 0.62);
-        const wheels = [];
         [[-0.38, 0.38], [0.38, 0.38], [-0.38, -0.38], [0.38, -0.38]].forEach(([wx, wz]) => {
           const w = makeWheel3D(vp, 0.15, 0.09, 0xd97706);
           w.rotation.y = Math.PI / 2;
           w.position.set(wx, 0, wz);
           car.add(w);
-          wheels.push(w);
         });
         car.add(chassis, cabin, roof, headLight);
 
@@ -280,25 +336,32 @@ export function createGrade11Rig3D(sim) {
         const arrG = vp.makeArrow3D(0xf97316, 0.036);
         const arrN = vp.makeArrow3D(0x10b981, 0.036);
         const arrFc = vp.makeArrow3D(0xef4444, 0.036);
-        return { root, bankGroup, car, wheels, arrG, arrN, arrFc };
+        const arrFriction = vp.makeArrow3D(0xf59e0b, 0.03);
+        const readout = addInstrumentDisplay(vp, root, [2.15, 1.58, -0.6], 1.55);
+        return { root, bankGroup, car, arrG, arrN, arrFc, arrFriction, readout };
       },
       update3D(vp, ctx, st) {
         if (!ctx?.bankGroup) return;
-        const rad = deg2rad(st.theta || 25);
-        ctx.bankGroup.rotation.z = rad;
-        ctx.bankGroup.position.y = 0.25 + Math.sin(rad) * 1.3;
-        const zPos = Math.sin(Number(st.t || 0) * ((st.v || 18) / 15)) * 1.35;
-        ctx.car.position.z = zPos;
-        if (ctx.wheels) {
-          const spin = Number(st.t || 0) * ((st.v || 18) * 0.45);
-          ctx.wheels.forEach((w) => { w.rotation.z = spin; });
-        }
-        const fcMag = ((st.v || 18) ** 2) / Math.max(10, Number(st.r || 40));
-        const safeFactor = clamp(1 - Math.abs(fcMag - CONST.g * Math.tan(rad)) / Math.max(1, CONST.g * (Number(st.muS || 0) + 0.15)), 0, 1);
-        ctx.arrG.set([0, ctx.bankGroup.position.y + 0.3, zPos], [0, -0.95, 0]);
-        ctx.arrN.set([0, ctx.bankGroup.position.y + 0.3, zPos], [-Math.sin(rad) * 1.1, Math.cos(rad) * 1.1, 0]);
-        ctx.arrFc.set([0, ctx.bankGroup.position.y + 0.3, zPos], [-clamp(fcMag * 0.14, 0.25, 1.45), 0, 0]);
-        ctx.car.position.x = (1 - safeFactor) * 0.18;
+        const balance = bankedTurnBalance(st);
+        const { angle, sine, cosine, centripetal, normal, friction, slips } = balance;
+        ctx.bankGroup.rotation.z = angle;
+        ctx.bankGroup.position.y = 0.25 + sine * 1.6;
+        const center = [-0.35 * sine, ctx.bankGroup.position.y + 0.35 * cosine, 0];
+        const scale = Math.min(0.095, 1.75 / Math.max(CONST.g, normal, centripetal, Math.abs(friction)));
+        ctx.arrG.set(center, [0, -CONST.g * scale, 0]);
+        ctx.arrN.set(center, [-normal * sine * scale, normal * cosine * scale, 0]);
+        ctx.arrFc.set(center, [-centripetal * scale, 0, 0]);
+        ctx.arrFriction.set(center, [-friction * cosine * scale, -friction * sine * scale, 0]);
+        const status = slips ? (st.v > balance.idealSpeed ? 'Dışa kayma sınırı aşıldı' : 'İçe kayma sınırı aşıldı') : 'Statik sürtünme yeterli';
+        const detail = `Gerekli aₘ ${fmt(centripetal, 2)} m/s²`;
+        ctx.readout?.paint(`${status}:${detail}`, canvas => {
+          canvas.fillStyle = slips ? '#fda4af' : '#86efac';
+          canvas.font = '600 32px system-ui';
+          canvas.fillText(status, 22, 76);
+          canvas.fillStyle = '#f8fafc';
+          canvas.font = '600 36px system-ui';
+          canvas.fillText(detail, 22, 152);
+        });
       },
       render3D(vp, ctx, st) { return this.update3D(vp, ctx, st); }
     };

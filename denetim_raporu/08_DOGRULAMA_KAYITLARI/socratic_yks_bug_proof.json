@@ -1,0 +1,24 @@
+[
+  {
+    "code": "FİZ.11.2.12",
+    "title": "Alternatör ve Sinüs Dalgası",
+    "ctrl": "Dönme Frekansı",
+    "metric": "Anlık Gerilim",
+    "quizClaimed": "Azalır",
+    "trueV1": "-11.78",
+    "trueV2": "0.00",
+    "question": "\"Alternatör ve Sinüs Dalgası\" düzeneğinde diğer parametreler sabit tutulup \"Dönme Frekansı\" 2 katına çıkarılırsa, ölçülen \"Anlık Gerilim\" nasıl değişir?",
+    "explain": "\"Anlık Gerilim\" değeri -11.78 → -23.56 V değerine düştü. Sürgüyü oynatarak bu sonucu canlı grafikte de görebilirsin!"
+  },
+  {
+    "code": "FİZ.12.1.3",
+    "title": "İtme ve Çizgisel Momentum",
+    "ctrl": "İlk Hız v₁",
+    "metric": "Kinetik Enerji",
+    "quizClaimed": "Değişmez",
+    "trueV1": "5.1",
+    "trueV2": "10.6",
+    "question": "\"İtme ve Çizgisel Momentum\" düzeneğinde diğer parametreler sabit tutulup \"İlk Hız v₁\" -2.25 m/s değerinden 3.25 m/s değerine artırılırsa, ölçülen \"Kinetik Enerji\" nasıl değişir?",
+    "explain": "\"Kinetik Enerji\" değeri 16.00 J olarak değişmedi. Sürgüyü oynatarak bu sonucu canlı grafikte de görebilirsin!"
+  }
+]

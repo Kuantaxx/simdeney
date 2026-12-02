@@ -471,6 +471,7 @@ export const GRADE9_VECTORS_MOTION = [
     init() {},
     update() {},
     render2D(lab, state) {
+      const compact = lab.width - lab.insets.left - lab.insets.right < 460;
       lab.setView(0, 0.2, 22);
       const ctx = lab.ctx;
       const c = lab.colors;
@@ -533,10 +534,10 @@ export const GRADE9_VECTORS_MOTION = [
 
       const mTot = state.m1 + state.m2;
       ctx.fillStyle = lab.isDark ? '#34d399' : '#065f46';
-      ctx.font = '700 15px "JetBrains Mono", monospace';
+      ctx.font = `700 ${compact ? 11 : 15}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`${fmt(mTot, 1)} kg`, baseP.x, baseP.y + 1);
+      ctx.fillText(`${fmt(mTot, 1)} kg`, baseP.x, baseP.y + 1, lcdW * 0.88);
       ctx.restore();
 
       // Stainless steel weighing pan stem & plate with metallic sheen
@@ -571,13 +572,16 @@ export const GRADE9_VECTORS_MOTION = [
       const h2 = clamp(0.85 + state.m2 * 0.14, 0.9, 2.3);
       lab.drawBlock(sx - 1.15, panY + h1 / 2 + 0.08, 1.8, h1, {
         color: PALETTE.amber,
-        label: `m₁=${fmt(state.m1, 1)}kg`
+        label: compact ? '1' : `${fmt(state.m1, 1)} kg`
       });
       lab.drawBlock(sx + 1.15, panY + h2 / 2 + 0.08, 1.8, h2, {
         color: PALETTE.orange,
-        label: `m₂=${fmt(state.m2, 1)}kg`
+        label: compact ? '2' : `${fmt(state.m2, 1)} kg`
       });
-      lab.queueLabel(`Toplam Kütle: ${fmt(mTot, 1)} kg`, sx, 2.8, { color: PALETTE.amber });
+      if (compact) {
+        lab.queueLabel(`1: ${fmt(state.m1, 1)} kg · 2: ${fmt(state.m2, 1)} kg`, sx, 1.78, { color: c.text });
+      }
+      lab.queueLabel(`Toplam: ${fmt(mTot, 1)} kg`, sx, 3.14, { color: PALETTE.amber });
 
       // ---- RIGHT SIDE: GRADUATED METALLIC VECTOR FORCE TABLE ----
       const fx = 4.6;
@@ -1181,7 +1185,7 @@ export const GRADE9_VECTORS_MOTION = [
       if (Math.hypot(dx, dy) > 0.12) {
         lab.drawVector(p1x, p1y, dx, dy, { color: PALETTE.emerald, label: 'Δx', width: 3.6 });
       } else {
-        lab.queueLabel('Tam Tur — Başlangıç Noktasına Dönüş', p1x + 0.8, 0.9, { color: PALETTE.emerald });
+        lab.queueLabel('Tam tur · Yer değiştirme sıfır', 0, R + 0.95, { color: PALETTE.emerald });
       }
 
       // Label arc midpoint for path length s
@@ -1205,7 +1209,7 @@ export const GRADE9_VECTORS_MOTION = [
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.restore();
-      lab.queueLabel('P₁ (Başlangıç)', p1x + 0.65, -0.8, { color: PALETTE.amber });
+      lab.queueLabel('P₁ Başlangıç', p1x, -1.12, { color: PALETTE.amber });
 
       // Sleek top-down lab rover vehicle at P2 with soft contact shadow
       const sP2 = lab.toScreen(p2x, p2y);

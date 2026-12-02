@@ -3,8 +3,10 @@
  * FİZ.11.1.3, FİZ.11.1.4, FİZ.11.1.7,
  * FİZ.11.2.3, FİZ.11.2.4, FİZ.11.2.8, FİZ.11.2.6, FİZ.11.2.10, FİZ.11.2.11, FİZ.11.2.12
  */
-import { CONST, clamp, deg2rad, rad2deg, fmt, sci, rk4Step, solveDryFriction } from '../../core/math.js';
+import { CONST, clamp, deg2rad, rad2deg, fmt, sci, rk4Step, solveDryFriction, bankedTurnBalance } from '../../core/math.js';
 import { PALETTE } from '../../core/canvas2d.js';
+import { addFieldBench3D, addFieldRotorStand3D } from '../../core/rigs3d_g11.js';
+import { addBench, addInstrumentDisplay, addLabPowerSupply, orientCylinderSegment, pbrMat } from '../../core/rigs3d_helpers.js';
 
 const PLANETS = {
   earth: { name: 'Dünya', g: 9.81, color: PALETTE.blue },
@@ -23,7 +25,11 @@ function drawMagnetBar(lab, cx, cy, lenW, hW, flipNS = false) {
   lab.drawBarMagnet(cx, cy, lenW, hW, flipNS ? 0 : Math.PI);
 }
 
-function drawPoleShoeA(lab, wx, wy, wWorld, hWorld, pole = 'N') {
+function drawPoleShoeA(lab, wx, wy, wWorld, hWorld, pole, benchY) {
+  const bottom = wy - hWorld / 2;
+  const footY = benchY + 0.13;
+  lab.drawBlock(wx, (bottom + footY) / 2, wWorld * 0.49, bottom - footY, { color: '#526a7a' });
+  lab.drawBlock(wx, footY, wWorld * 0.94, 0.26, { color: '#334b5d' });
   const ctx = lab.ctx;
   const p = lab.toScreen(wx, wy);
   const pw = wWorld * lab.scale;
@@ -383,19 +389,23 @@ export const GRADE11_EXTRA_A = [
       }
     },
     render2D(lab, st) {
-      lab.setView(0, 1.35, 12.5);
+      const bw = 1.8;
+      const bh = 1.05;
+      const bx = st.x ?? -2.0;
+      const by = bh * 0.5;
+      const stretch = 1.15 + (st.fApp / 80) * 1.45;
+      const hookX = bx + bw * 0.5;
+      const pullX = hookX + stretch;
+      const fScale = 0.042;
+      const right = Math.max(6.75, pullX + st.fApp * fScale + 0.48);
+      lab.setView((right - 6.75) / 2, 1.15, right + 6.75, '', 6.35);
       const ctx = lab.ctx;
       const N = st.m * CONST.g;
       const effMuK = Math.min(st.muK, st.muS);
       const res = solveDryFriction(st.fApp, N, st.muS, effMuK, st.v);
 
       // Photorealistic laboratory track bench
-      lab.drawLabBench(0, -6.5, 6.5, { thickness: 0.36, ticks: true });
-
-      const bw = 1.8;
-      const bh = 1.05;
-      const bx = st.x || -2.0;
-      const by = bh * 0.5;
+      lab.drawLabBench(0, -6.5, 6.5, { thickness: 0.36, ticks: true, material: 'steel' });
 
       // Textured high-friction emery/rubber strip bonded to lab benchtop
       const pTrackL = lab.toScreen(-6.2, 0.03);
@@ -442,12 +452,8 @@ export const GRADE11_EXTRA_A = [
       });
 
       // Calibrated tubular spring dynamometer attached to right side of block
-      const stretch = 1.15 + (st.fApp / 80) * 1.45;
-      const hookX = bx + bw * 0.5;
-      const pullX = hookX + stretch;
       drawTubularDynamometer(lab, hookX, pullX, by, st.fApp, 80);
 
-      const fScale = 0.042;
       if (st.fApp > 0.2) {
         lab.drawVector(pullX, by, st.fApp * fScale, 0, { color: PALETTE.red, label: 'F' });
       }
@@ -579,7 +585,6 @@ export const GRADE11_EXTRA_A = [
       if (st.x >= 3.2) st.finished = true;
     },
     render2D(lab, st) {
-      lab.setView(0, 1.45, 11.8);
       const areaMap = {
         wide: { A: 0.24, w: 2.6, h: 0.75 },
         medium: { A: 0.12, w: 1.5, h: 1.3 },
@@ -589,11 +594,14 @@ export const GRADE11_EXTRA_A = [
       const N = st.m * CONST.g;
       const fk = st.muK * N;
       const P = N / cfg.A;
-
-      lab.drawLabBench(0, -6.5, 6.5, { thickness: 0.36, ticks: true });
-
-      const bx = st.x || -1.5;
+      const bx = st.x ?? -2.2;
       const by = cfg.h * 0.5;
+      const springLen = 1.25 + clamp(fk * 0.018, 0.15, 0.95);
+      const hookX = bx + cfg.w * 0.5;
+      const fLen = clamp(fk * 0.065, 0.5, 2.4);
+      const right = Math.max(6.75, hookX + springLen + fLen + 0.48);
+      lab.setView((right - 6.75) / 2, 1.15, right + 6.75, '', 6.35);
+      lab.drawLabBench(0, -6.5, 6.5, { thickness: 0.36, ticks: true, material: 'steel' });
       lab.drawBlock(bx, by, cfg.w, cfg.h, {
         color: '#2563eb',
         label: `${fmt(st.m, 1)} kg`
@@ -630,8 +638,6 @@ export const GRADE11_EXTRA_A = [
       lab.queueLabel(`A = ${fmt(cfg.A, 2)} m^2`, bx, -pBarH - 0.42, { color: PALETTE.cyan });
 
       // Constant velocity motion streaks & calibrated tubular spring dynamometer
-      const springLen = 1.25 + clamp(fk * 0.018, 0.15, 0.95);
-      const hookX = bx + cfg.w * 0.5;
       if (!st.finished) {
         ctx.save();
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
@@ -649,8 +655,6 @@ export const GRADE11_EXTRA_A = [
       }
       drawTubularDynamometer(lab, hookX, hookX + springLen, by, fk, 80);
 
-      const fScale = 0.065;
-      const fLen = clamp(fk * fScale, 0.5, 2.4);
       lab.drawVector(hookX + springLen, by, fLen, 0, { color: PALETTE.red, label: 'F' });
       lab.drawVector(bx - cfg.w * 0.5, 0.16, -fLen, 0, { color: PALETTE.orange, label: 'f_k' });
       lab.drawVector(bx, cfg.h, 0, 1.15, { color: PALETTE.emerald, label: 'N' });
@@ -710,11 +714,11 @@ export const GRADE11_EXTRA_A = [
       'Eğim açısını (θ) artırarak güvenli ideal viraj hızının nasıl yükseldiğini grafikten doğrula.'
     ],
     misconception: 'Virajda araca dışa doğru gerçek bir "merkezkaç kuvveti" etki ettiği sanılır. Oysa eylemsiz gözlem çerçevesinde dışa doğru kuvvet yoktur; merkeze doğru net merkezcil kuvvet aracı dairesel yörüngede tutar.',
-    boundary: 'Araç noktasal kütle olarak modellenir; devrilme yerine kayma eşiği analiz edilir.',
+    boundary: 'Kesitte, seçilen hızda dairesel hareket için gereken kuvvetler gösterilir. Kayma başladıktan sonraki araç yörüngesi çözümlenmez.',
     legend: [
       { color: PALETTE.emerald, label: 'Normal Kuvvet' },
       { color: PALETTE.orange, label: 'Ağırlık' },
-      { color: PALETTE.red, label: 'Merkezcil Kuvvet' },
+      { color: PALETTE.red, label: 'Gerekli Merkezcil Kuvvet' },
       { color: PALETTE.amber, label: 'Statik Sürtünme' }
     ],
     controls: [
@@ -746,21 +750,19 @@ export const GRADE11_EXTRA_A = [
       st.dashPhase = ((st.dashPhase || 0) + dt * Math.max(0.5, Number(st.v) || 10) * 0.45) % 1000;
     },
     render2D(lab, st) {
-      lab.setView(0, 1.4, 11.8);
       const ctx = lab.ctx;
       const c = lab.colors;
-      const rad = deg2rad(st.theta);
+      const { angle: rad, idealSpeed: vIdeal, centripetal: ac, normal: nAcc, friction: fs, slips } = bankedTurnBalance(st);
       const g = CONST.g;
-      const vIdeal = Math.sqrt(g * st.r * Math.tan(rad));
-
-      // Grounded laboratory track foundation
-      lab.drawLabBench(-0.35, -5.6, 5.6, { thickness: 0.32, ticks: false });
-
-      // Banked velodrome track cross-section (center of curvature to the LEFT at -x)
       const x0 = -3.8;
       const x1 = 3.8;
       const y0 = 0;
       const y1 = (x1 - x0) * Math.tan(rad);
+      const sceneTop = Math.max(4.5, y1 + 0.9);
+      lab.setView(0, (sceneTop - 0.8) / 2, 11.8, '', sceneTop + 0.8);
+      lab.drawLabBench(y0, -5.6, 5.6, { thickness: 0.30, ticks: false, material: 'steel' });
+
+      // Banked track cross-section, with the center of curvature to the left.
       const p0 = lab.toScreen(x0, y0);
       const p1 = lab.toScreen(x1, y1);
       const pBase = lab.toScreen(x1, y0);
@@ -819,6 +821,8 @@ export const GRADE11_EXTRA_A = [
       ctx.save();
       ctx.translate(pCar.x, pCar.y);
       ctx.rotate(-rad);
+      const carScale = lab.scale * 0.48 / 23;
+      ctx.scale(carScale, carScale);
 
       // Left & right rubber tires resting on slope
       ctx.fillStyle = '#0f172a';
@@ -856,13 +860,7 @@ export const GRADE11_EXTRA_A = [
       ctx.restore();
 
       // Force analysis (per unit mass m=1 -> scaled to world units)
-      const ac = (st.v * st.v) / st.r;
-      const nAcc = g * Math.cos(rad) + ac * Math.sin(rad);
-      const fsReq = ac * Math.cos(rad) - g * Math.sin(rad);
-      const fsMax = st.muS * nAcc;
-      const slips = Math.abs(fsReq) > fsMax && Math.abs(st.v - vIdeal) > 0.005;
-
-      const s = 0.14;
+      const s = Math.min(0.14, 3 / Math.max(g, Math.abs(fs), ac, nAcc));
       // Weight G (downward)
       lab.drawVector(cx, cy, 0, -g * s, { color: PALETTE.orange, label: 'G' });
       // Normal force N (perpendicular up-left)
@@ -870,19 +868,18 @@ export const GRADE11_EXTRA_A = [
       const ny = nAcc * Math.cos(rad) * s;
       lab.drawVector(cx, cy, nx, ny, { color: PALETTE.emerald, label: 'N' });
       // Horizontal centripetal force F_m pointing left toward curve center
-      const fmLen = clamp(ac * s, 0.4, 3.0);
-      lab.drawVector(cx, cy, -fmLen, 0, { color: PALETTE.red, label: 'F_m' });
+      const fmLen = ac * s;
+      lab.drawVector(cx, cy, -fmLen, 0, { color: PALETTE.red, label: 'F_gerekli' });
 
       // Friction along slope if significant
-      if (Math.abs(fsReq) > 0.35 && st.muS > 0) {
-        const fsActual = clamp(fsReq, -fsMax, fsMax);
-        const fx = -fsActual * Math.cos(rad) * s;
-        const fy = -fsActual * Math.sin(rad) * s;
+      if (Math.abs(fs) > 0.02) {
+        const fx = -fs * Math.cos(rad) * s;
+        const fy = -fs * Math.sin(rad) * s;
         lab.drawVector(cx, cy, fx, fy, { color: PALETTE.amber, label: 'f_s' });
       }
 
       // Speedometer analog gauge on top-left
-      lab.drawAnalogGauge(-4.2, 2.75, 0.78, st.v, 40, 'Hız (v)', 'm/s', slips ? PALETTE.red : PALETTE.emerald, false);
+      lab.drawAnalogGauge(-4.2, 2.75, 0.9, st.v, 40, 'Hız', 'm/s', slips ? PALETTE.red : PALETTE.emerald, false);
 
       // Direct drag handle on top of banked track to adjust angle theta
       lab.registerHandle('bank_angle', x1, y1, (wx, wy) => {
@@ -894,25 +891,17 @@ export const GRADE11_EXTRA_A = [
       const status = slips
         ? (st.v > vIdeal ? 'Dışa Savrulma Riski!' : 'İçe Kayma Riski!')
         : 'Güvenli Viraj Dengesi';
-      lab.queueLabel(status, -0.5, 3.55, { color: slips ? PALETTE.red : PALETTE.emerald });
+      lab.queueLabel(status, -0.8, sceneTop - 0.35, { color: slips ? PALETTE.red : PALETTE.emerald });
     },
     measure(st) {
-      const rad = deg2rad(st.theta);
+      const { idealSpeed: vIdeal, minSpeed: vMin, maxSpeed: vMax, centripetal: ac, slips } = bankedTurnBalance(st);
       const g = CONST.g;
-      const vIdeal = Math.sqrt(g * st.r * Math.tan(rad));
-      const numMax = Math.sin(rad) + st.muS * Math.cos(rad);
-      const denMax = Math.cos(rad) - st.muS * Math.sin(rad);
-      const vMax = denMax > 0.05 ? Math.sqrt((g * st.r * numMax) / denMax) : 99.9;
-      const numMin = Math.sin(rad) - st.muS * Math.cos(rad);
-      const denMin = Math.cos(rad) + st.muS * Math.sin(rad);
-      const vMin = numMin > 0 ? Math.sqrt((g * st.r * numMin) / denMin) : 0;
-      const ac = (st.v * st.v) / st.r;
       return {
         metrics: [
           { label: 'İdeal Hız', value: fmt(vIdeal, 2), unit: 'm/s' },
           { label: 'Güvenli Aralık', value: `${fmt(vMin, 2)}–${fmt(vMax, 2)}`, unit: 'm/s' },
-          { label: 'Merkezcil İvme', value: fmt(ac, 2), unit: 'm/s²' },
-          { label: 'Durum', value: st.v >= vMin - 0.005 && st.v <= vMax + 0.005 ? 'Güvenli' : 'Kayar', unit: '' }
+          { label: 'Gerekli Merkezcil İvme', value: fmt(ac, 2), unit: 'm/s²' },
+          { label: 'Durum', value: slips ? 'Kayar' : 'Güvenli', unit: '' }
         ],
         headers: ['θ (°)', 'r (m)', 'v (m/s)', 'v_ideal (m/s)', 'a_m (m/s²)'],
         row: [fmt(st.theta, 0), fmt(st.r, 0), fmt(st.v, 1), fmt(vIdeal, 2), fmt(ac, 2)],
@@ -1542,11 +1531,12 @@ export const GRADE11_EXTRA_A = [
       const signedForce = -st.B * st.I * st.L * sine;
 
       // Grounded laboratory benchtop
-      lab.drawLabBench(-2.95, -5.8, 5.8, { thickness: 0.34, ticks: false });
+      const benchY = -2.95;
+      lab.drawLabBench(benchY, -5.8, 5.8, { thickness: 0.34, material: 'steel' });
 
       // Left N and Right S Alnico magnet pole shoes producing horizontal uniform B
-      drawPoleShoeA(lab, -4.45, 0.25, 2.0, 2.9, 'N');
-      drawPoleShoeA(lab, 4.45, 0.25, 2.0, 2.9, 'S');
+      drawPoleShoeA(lab, -4.45, 0.25, 2.0, 2.9, 'N', benchY);
+      drawPoleShoeA(lab, 4.45, 0.25, 2.0, 2.9, 'S', benchY);
 
       // Horizontal uniform B field lines between poles (-3.3 to +3.3)
       ctx.save();
@@ -1672,9 +1662,11 @@ export const GRADE11_EXTRA_A = [
         if (st.syncUI) st.syncUI();
       }, { radius: 18, color: PALETTE.amber, hint: 'Açı ve Uzunluk' });
 
-      // Bottom-left Magnetic Rail Deflection View (top-down rail deflection Δz ∝ F)
-      const railBoxTL = lab.toScreen(-5.4, -1.55);
-      const railBoxBR = lab.toScreen(-1.6, -2.75);
+      // The inset depicts the sign of the displacement along its own rails.
+      const railBoxTL = lab.toScreen(-3.88, -1.55);
+      const railBoxBR = lab.toScreen(-0.72, -2.73);
+      const railW = railBoxBR.x - railBoxTL.x;
+      const railH = railBoxBR.y - railBoxTL.y;
       ctx.save();
       ctx.fillStyle = lab.isDark ? 'rgba(9, 14, 28, 0.85)' : 'rgba(15, 23, 42, 0.9)';
       ctx.strokeStyle = '#475569';
@@ -1684,34 +1676,37 @@ export const GRADE11_EXTRA_A = [
       ctx.fill();
       ctx.stroke();
 
-      const rMidY = (railBoxTL.y + railBoxBR.y) * 0.5 + 4;
+      const rMidY = railBoxTL.y + railH * 0.64;
       const rMidX = (railBoxTL.x + railBoxBR.x) * 0.5;
+      const railGap = Math.min(12, railH * 0.18);
+      const railPad = railW * 0.12;
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 9.5px "Outfit", sans-serif';
+      ctx.font = '700 10px "Outfit", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Manyetik Ray Sapması (Üst Görünüm)', rMidX, railBoxTL.y + 12);
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Ray sapması', rMidX, railBoxTL.y + railH * 0.24, railW * 0.86);
 
       // Parallel conductive rails
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(railBoxTL.x + 18, rMidY - 12); ctx.lineTo(railBoxBR.x - 18, rMidY - 12);
-      ctx.moveTo(railBoxTL.x + 18, rMidY + 12); ctx.lineTo(railBoxBR.x - 18, rMidY + 12);
+      ctx.moveTo(railBoxTL.x + railPad, rMidY - railGap); ctx.lineTo(railBoxBR.x - railPad, rMidY - railGap);
+      ctx.moveTo(railBoxTL.x + railPad, rMidY + railGap); ctx.lineTo(railBoxBR.x - railPad, rMidY + railGap);
       ctx.stroke();
 
       // Sliding rod displaced by signedForce
-      const rodShift = clamp(signedForce / 14, -1, 1) * 58;
+      const rodShift = clamp(signedForce / 14, -1, 1) * railW * 0.29;
       ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 6;
+      ctx.lineWidth = Math.min(6, railH * 0.11);
       ctx.beginPath();
-      ctx.moveTo(rMidX + rodShift, rMidY - 16);
-      ctx.lineTo(rMidX + rodShift, rMidY + 16);
+      ctx.moveTo(rMidX + rodShift, rMidY - railGap - 1);
+      ctx.lineTo(rMidX + rodShift, rMidY + railGap + 1);
       ctx.stroke();
       ctx.restore();
 
       // Live bipolar analog dynamometer & ammeter on right side of bench
       lab.drawAnalogGauge(1.9, -2.05, 0.72, st.I, 8, 'Akım', 'A', PALETTE.amber, true);
-      lab.drawAnalogGauge(4.2, -2.05, 0.78, signedForce, 19.2, 'Kuvvet', 'N', PALETTE.red, true);
+      lab.drawAnalogGauge(3.35, -2.05, 0.64, signedForce, 19.2, 'Kuvvet', 'N', PALETTE.red, true);
 
       lab.queueLabel('Manyetik Alan', 0, 2.05, { color: PALETTE.cyan });
       lab.queueLabel(
@@ -1722,31 +1717,18 @@ export const GRADE11_EXTRA_A = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([4.2, 3.2, 6.2], [0, 0.6, 0]);
+      vp.setCamera([3.4, 3.35, 7.1], [0, 0.40, 0], 1.09);
+      addFieldBench3D(vp, 2.63, 0.7);
+      const { simRoot: root } = vp;
+      const pivot = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.16, 0.16, 0.72, 20)), pbrMat(vp, 'darkSteel'));
+      pivot.rotation.x = Math.PI / 2;
+      pivot.position.set(0, 0.7, -0.42);
+      const support = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.23, 1.86, 0.22)), pbrMat(vp, 'steel'));
+      support.position.set(0, -0.23, -0.76);
+      root.add(pivot, support);
 
-      const bench = new THREE.Mesh(
-        vp.track(new THREE.BoxGeometry(7.2, 0.2, 3.2)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 }))
-      );
-      bench.position.set(0, -0.5, 0);
-      vp.simRoot.add(bench);
-
-      const nPole = new THREE.Mesh(
-        vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 }))
-      );
-      nPole.position.set(-2.7, 0.7, 0);
-      const sPole = new THREE.Mesh(
-        vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35 }))
-      );
-      sPole.position.set(2.7, 0.7, 0);
-      vp.simRoot.add(nPole, sPole);
-
-      for (const yOff of [-0.1, 0.7, 1.5]) {
-        const bArr = vp.makeArrow3D(0x06b6d4, 0.022);
-        bArr.set([-2.0, yOff, 0], [4.0, 0, 0]);
-      }
+      const fields = [-0.06, 0.70, 1.46].map(() => vp.makeArrow3D(0x138fbb, 0.023));
+      const readout = addInstrumentDisplay(vp, root, [0, 2.18, 0], 1.76, 0.55);
 
       const wire = new THREE.Mesh(
         vp.track(new THREE.CylinderGeometry(0.06, 0.06, 1, 16)),
@@ -1757,7 +1739,21 @@ export const GRADE11_EXTRA_A = [
 
       const arrowI = vp.makeArrow3D(0xf59e0b, 0.032);
       const arrowF = vp.makeArrow3D(0xef4444, 0.040);
-      return { wire, arrowI, arrowF };
+      const capGeo = vp.track(new THREE.CylinderGeometry(0.088, 0.088, 0.20, 16));
+      const capMat = pbrMat(vp, 'ceramic');
+      const endCaps = [-1, 1].map(() => {
+        const cap = new THREE.Mesh(capGeo, capMat);
+        root.add(cap);
+        return cap;
+      });
+      const particleGeo = vp.track(new THREE.SphereGeometry(0.045, 10, 8));
+      const particleMat = vp.track(new THREE.MeshBasicMaterial({ color: 0xffcf71 }));
+      const markers = Array.from({length: 6}, () => {
+        const marker = new THREE.Mesh(particleGeo, particleMat);
+        root.add(marker);
+        return marker;
+      });
+      return { wire, arrowI, arrowF, endCaps, fields, readout, markers };
     },
     update3D(vp, ctx, st) {
       if (!ctx || !ctx.wire) return;
@@ -1769,6 +1765,21 @@ export const GRADE11_EXTRA_A = [
       ctx.wire.rotation.z = rad - Math.PI / 2;
 
       const signI = Math.sign(st.I);
+      ctx.endCaps.forEach((cap, i) => {
+        const t = (i === 0 ? -1 : 1) * len / 2;
+        cap.position.set(t * dx, 0.7 + t * dy, 0);
+        cap.rotation.z = ctx.wire.rotation.z;
+      });
+      ctx.fields.forEach((arrow, i) => {
+        const span = 3.1 + (st.B - 0.2) * 0.54;
+        arrow.set([-span / 2, [-0.06, 0.70, 1.46][i], -0.17], [span, 0, 0]);
+      });
+      ctx.markers.forEach((marker, i) => {
+        const cycle = (i / ctx.markers.length + (st.phase || 0) * 0.32) % 1;
+        const t = (cycle < 0 ? cycle + 0.5 : cycle - 0.5) * len;
+        marker.position.set(t * dx, 0.7 + t * dy, 0.076);
+        marker.visible = signI !== 0;
+      });
       if (signI !== 0) {
         ctx.arrowI.set([-dx * len * 0.4 * signI, 0.7 - dy * len * 0.4 * signI, 0.14], [dx * len * 0.8 * signI, dy * len * 0.8 * signI, 0]);
       } else {
@@ -1778,6 +1789,15 @@ export const GRADE11_EXTRA_A = [
       const sine = Math.abs(Math.sin(rad)) < 1e-9 ? 0 : Math.sin(rad);
       const force = -st.B * st.I * st.L * sine;
       ctx.arrowF.set([0, 0.7, 0], [0, 0, 2.0 * Math.tanh(force / 4)]);
+      const text = fmt(Math.abs(force), 2);
+      ctx.readout.paint(text, g => {
+        g.font = '700 37px system-ui';
+        g.fillStyle = '#e4f9ff';
+        g.fillText('Manyetik kuvvet', 21, 56);
+        g.font = '650 48px system-ui';
+        g.fillStyle = '#ffb3b9';
+        g.fillText(text + ' N', 21, 117);
+      });
     },
     render3D(vp, st) {
       if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
@@ -2098,48 +2118,91 @@ export const GRADE11_EXTRA_A = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([3.8, 2.8, 5.2], [0, 0.5, 0]);
+      vp.setCamera([3.8, 3.0, 6.0], [0, 0.68, 0], 1.15);
+      addBench(vp, 6.95, 2.70, -0.36);
+      const root = vp.simRoot;
       const core = new THREE.Mesh(
-        vp.track(new THREE.CylinderGeometry(0.65, 0.65, 3.6, 24, 1, true)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0x334155, transparent: true, opacity: 0.28, side: THREE.DoubleSide }))
+        vp.track(new THREE.CylinderGeometry(0.65, 0.65, 1, 36, 1, true)),
+        vp.track(new THREE.MeshStandardMaterial({ color: 0x2e9ab5, transparent: true, opacity: 0.24,
+          roughness: 0.25, depthWrite: false, side: THREE.DoubleSide }))
       );
       core.rotation.z = Math.PI / 2;
-      core.position.y = 0.6;
+      core.position.y = 0.68;
       const coils = new THREE.Group();
-      const ringGeo = vp.track(new THREE.TorusGeometry(0.7, 0.035, 10, 28));
-      const ringMat = vp.track(new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.55, roughness: 0.3 }));
-      const maxTurns = 18;
-      const rings = [];
-      for (let i = 0; i < maxTurns; i++) {
-        const ring = new THREE.Mesh(ringGeo, ringMat);
-        ring.rotation.y = Math.PI / 2;
-        coils.add(ring);
-        rings.push(ring);
-      }
+      coils.position.y = 0.68;
+      const winding = new THREE.Mesh(vp.track(new THREE.BufferGeometry()), pbrMat(vp, 'brass', 0xc47840));
+      coils.add(winding);
+      const cradle = (x) => {
+        const foot = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.46, 0.13, 1.47)), pbrMat(vp, 'darkSteel'));
+        foot.position.set(x, -0.29, 0);
+        const stem = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.18, 0.43, 0.78)), pbrMat(vp, 'steel'));
+        stem.position.set(x, -0.04, 0);
+        const collar = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.69, 0.064, 12, 32)), pbrMat(vp, 'darkSteel'));
+        collar.rotation.y = Math.PI / 2;
+        collar.position.set(x, 0.68, 0);
+        const end = new THREE.Group();
+        end.add(foot, stem, collar);
+        root.add(end);
+        return end;
+      };
+      const cradles = [cradle(0), cradle(0)];
+      addLabPowerSupply(vp, root, -2.47, -0.36, 0.28);
+      const readout = addInstrumentDisplay(vp, root, [0, 1.70, 0], 2.15, 0.62);
+      const leadGeo = vp.track(new THREE.CylinderGeometry(0.025, 0.025, 1, 10));
+      const leads = [0x245ca4, 0xd24345].map(color => {
+        const material = vp.track(new THREE.MeshStandardMaterial({ color, roughness: 0.42 }));
+        return Array.from({ length: 4 }, () => {
+          const segment = new THREE.Mesh(leadGeo, material);
+          root.add(segment);
+          return segment;
+        });
+      });
       const bArrows = [];
       for (let i = 0; i < 3; i++) {
         bArrows.push(vp.makeArrow3D(0x3b82f6, 0.028));
       }
       vp.simRoot.add(core, coils);
-      return { coils, rings, bArrows, lastN: -1, lastL: -1 };
+      return { core, winding, cradles, leads, bArrows, readout, lastN: -1, lastL: -1 };
     },
     update3D(vp, ctx, st) {
-      if (!ctx || !ctx.rings) return;
+      if (!ctx?.winding) return;
       if (ctx.lastN !== st.N || ctx.lastL !== st.L) {
-        const turns = clamp(Math.round(st.N / 40), 5, ctx.rings.length);
-        const len = clamp(st.L * 3.0, 1.5, 3.6);
-        for (let i = 0; i < ctx.rings.length; i++) {
-          const r = ctx.rings[i];
-          if (i < turns) {
-            r.visible = true;
-            r.position.set(-len * 0.5 + (len * i) / Math.max(1, turns - 1), 0.6, 0);
-          } else {
-            r.visible = false;
-          }
-        }
+        const turns = Math.round(clamp(st.N / 35, 4, 28));
+        const len = 1.3 + (st.L - 0.1) * 4.4;
+        const points = Array.from({ length: turns * 16 + 1 }, (_, i) => {
+          const t = i / (turns * 16);
+          const theta = t * turns * 2 * Math.PI;
+          return new vp.THREE.Vector3((t - 0.5) * len, 0.70 * Math.cos(theta), 0.70 * Math.sin(theta));
+        });
+        const winding = new vp.THREE.TubeGeometry(new vp.THREE.CatmullRomCurve3(points), points.length - 1, 0.028, 7, false);
+        ctx.winding.geometry.dispose();
+        ctx.winding.geometry = winding;
+        ctx.core.scale.y = len + 0.23;
+        ctx.cradles.forEach((end, index) => { end.position.x = (index === 0 ? -1 : 1) * (len / 2 + 0.10); });
+        ctx.leads.forEach((lead, i) => {
+          const x = (i === 0 ? -1 : 1) * len / 2;
+          const startX = -2.22 - 0.16 * i;
+          const z = i === 0 ? 0.76 : -0.76;
+          const points = [[startX, -0.14, 0.65], [startX, -0.24, z], [x, -0.23, z],
+            [x, 1.36, z], [x, 1.38, 0]];
+          lead.forEach((segment, j) => orientCylinderSegment(vp.THREE, segment, ...points[j], ...points[j + 1]));
+        });
         ctx.lastN = st.N;
         ctx.lastL = st.L;
       }
+      const field = fmt(CONST.mu0 * st.N * st.I / st.L * 1000, 2);
+      ctx.readout.paint(field + '|' + st.N, g => {
+        g.textAlign = 'left';
+        g.font = '700 37px system-ui';
+        g.fillStyle = '#dbf6ff';
+        g.fillText('Eksen alanı', 24, 51);
+        g.font = '650 45px system-ui';
+        g.fillStyle = '#9ae5ff';
+        g.fillText(field + ' mT', 24, 115);
+        g.textAlign = 'right';
+        g.font = '650 29px system-ui';
+        g.fillText(st.N + ' sarım', 488, 112);
+      });
       const dir = st.I > 0.1 ? 1 : st.I < -0.1 ? -1 : 0;
       const yOffsets = [0.3, 0.6, 0.9];
       ctx.bArrows.forEach((arr, idx) => {
@@ -2220,11 +2283,12 @@ export const GRADE11_EXTRA_A = [
       const phiMWb = fluxWb * 1000;
 
       // Grounded laboratory benchtop
-      lab.drawLabBench(-2.95, -5.8, 5.8, { thickness: 0.34, ticks: false });
+      const benchY = -2.95;
+      lab.drawLabBench(benchY, -5.8, 5.8, { thickness: 0.34, material: 'steel' });
 
       // Brushed Alnico N and S pole shoes (N on left, S on right -> uniform B along +x)
-      drawPoleShoeA(lab, -4.35, 0.25, 1.35, 3.4, 'N');
-      drawPoleShoeA(lab, 2.55, 0.25, 1.35, 3.4, 'S');
+      drawPoleShoeA(lab, -4.35, 0.25, 1.35, 3.4, 'N', benchY);
+      drawPoleShoeA(lab, 2.55, 0.25, 1.35, 3.4, 'S', benchY);
 
       // Frame geometry centered at (-0.9, 0.25) — shared exact line-counting with measure()
       const cx = -0.9;
@@ -2370,34 +2434,11 @@ export const GRADE11_EXTRA_A = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([4.4, 3.2, 5.8], [0, 0.6, 0]);
-
-      const bench = new THREE.Mesh(
-        vp.track(new THREE.BoxGeometry(6.8, 0.2, 3.2)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 }))
-      );
-      bench.position.set(0, -0.5, 0);
-      vp.simRoot.add(bench);
-
-      const nPole = new THREE.Mesh(
-        vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 }))
-      );
-      nPole.position.set(-2.6, 0.7, 0);
-      const sPole = new THREE.Mesh(
-        vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35 }))
-      );
-      sPole.position.set(2.6, 0.7, 0);
-      vp.simRoot.add(nPole, sPole);
-
-      for (const yOff of [-0.1, 0.7, 1.5]) {
-        for (const zOff of [-0.5, 0.5]) {
-          const bArr = vp.makeArrow3D(0x06b6d4, 0.022);
-          bArr.set([-2.0, yOff, zOff], [4.0, 0, 0]);
-        }
-      }
-
+      vp.setCamera([3.55, 3.05, 6.95], [0, 0.31, 0], 1.08);
+      addFieldBench3D(vp, 2.58, 0.7);
+      addFieldRotorStand3D(vp, 0.7);
+      const fields = [-0.06, 0.7, 1.40].map(() => vp.makeArrow3D(0x138fbb, 0.021));
+      const readout = addInstrumentDisplay(vp, vp.simRoot, [0, 2.08, 0.15], 2.10, 0.56);
       const coilGroup = new THREE.Group();
       coilGroup.position.set(0, 0.7, 0);
       const frame = new THREE.Mesh(
@@ -2408,16 +2449,28 @@ export const GRADE11_EXTRA_A = [
       coilGroup.add(frame);
       const nArrow = vp.makeArrow3D(0x10b981, 0.032);
       vp.simRoot.add(coilGroup);
-      return { coilGroup, nArrow };
+      return { coilGroup, nArrow, fields, readout };
     },
     update3D(vp, ctx, st) {
       if (!ctx || !ctx.coilGroup) return;
       const rad = deg2rad(st.thetaDeg);
       const sc = Math.sqrt(st.A / 0.10);
-      const bScale = clamp(0.65 + Number(st.B || 0.5) * 0.95, 0.65, 2.1);
       ctx.coilGroup.scale.set(sc, sc, 1);
       ctx.coilGroup.rotation.y = rad + Math.PI / 2;
-      ctx.nArrow.set([0, 0.7, 0], [Math.cos(rad) * 1.15 * bScale, 0, -Math.sin(rad) * 1.15 * bScale]);
+      ctx.nArrow.set([0, 0.7, 0], [Math.cos(rad) * 1.15, 0, -Math.sin(rad) * 1.15]);
+      ctx.fields.forEach((arrow, i) => {
+        const span = 3.2 + Math.min(0.92, st.B * 0.56);
+        arrow.set([-span / 2, [-0.06, 0.7, 1.40][i], -0.30], [span, 0, 0]);
+      });
+      const flux = fmt(st.B * st.A * Math.cos(rad) * 1000, 1);
+      ctx.readout.paint(flux, g => {
+        g.font = '700 38px system-ui';
+        g.fillStyle = '#e4f9ff';
+        g.fillText('Manyetik akı', 21, 54);
+        g.font = '650 47px system-ui';
+        g.fillStyle = '#83ecda';
+        g.fillText(flux + ' mWb', 21, 112);
+      });
     },
     render3D(vp, st) {
       if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
@@ -2748,15 +2801,17 @@ export const GRADE11_EXTRA_A = [
 
 
       // Grounded laboratory workbench
-      if (compact) lab.drawLabBench(-0.65, -3.75, 3.75, { thickness: 0.26 });
-      else lab.drawLabBench(-3.2, -6.4, 6.4, { thickness: 0.36 });
+      const benchY = compact ? -0.65 : -3.2;
+      lab.drawLabBench(benchY, compact ? -3.75 : -6.4, compact ? 3.75 : 6.4, {
+        thickness: compact ? 0.26 : 0.36, material: 'steel'
+      });
 
       // Left side: Brushed Alnico stator pole shoes (N left, S right) & rotating armature centered at (-3.35, 0.65)
       const cx = compact ? 0 : -3.35;
       const cy = compact ? 2.55 : 0.65;
       const instrumentY = cy - 2.55;
-      drawPoleShoeA(lab, cx - 2.1, cy, 1.1, 2.75, 'N');
-      drawPoleShoeA(lab, cx + 2.1, cy, 1.1, 2.75, 'S');
+      drawPoleShoeA(lab, cx - 2.1, cy, 1.1, 2.75, 'N', benchY);
+      drawPoleShoeA(lab, cx + 2.1, cy, 1.1, 2.75, 'S', benchY);
 
       // Glowing uniform B-field lines with animated flux chevrons
       ctx.save();
@@ -3012,19 +3067,11 @@ export const GRADE11_EXTRA_A = [
     setup3D(vp) {
       const THREE = vp.THREE;
       if (!THREE) return {};
-      vp.setCamera([4.8, 3.2, 5.2], [0, 0.5, 0]);
-      const nPole = new THREE.Mesh(
-        vp.track(new THREE.BoxGeometry(0.8, 1.8, 1.8)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 }))
-      );
-      nPole.position.set(-2.3, 0.6, 0);
-      const sPole = new THREE.Mesh(
-        vp.track(new THREE.BoxGeometry(0.8, 1.8, 1.8)),
-        vp.track(new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.4 }))
-      );
-      sPole.position.set(2.3, 0.6, 0);
-      const bArr = vp.makeArrow3D(0x3b82f6, 0.024);
-      bArr.set([-1.7, 0.6, 0], [3.4, 0, 0]);
+      vp.setCamera([3.55, 3.05, 6.95], [0, 0.31, 0], 1.08);
+      addFieldBench3D(vp, 2.58, 0.6);
+      addFieldRotorStand3D(vp, 0.6);
+      const fields = [-0.06, 0.6, 1.40].map(() => vp.makeArrow3D(0x138fbb, 0.021));
+      const readout = addInstrumentDisplay(vp, vp.simRoot, [0, 2.08, 0.15], 2.10, 0.56);
       const rotor = new THREE.Mesh(
         vp.track(new THREE.TorusGeometry(0.95, 0.06, 12, 4)),
         vp.track(new THREE.MeshStandardMaterial({ color: 0x06b6d4, metalness: 0.6, roughness: 0.25 }))
@@ -3033,8 +3080,8 @@ export const GRADE11_EXTRA_A = [
       const rotorGroup = new THREE.Group();
       rotorGroup.position.set(0, 0.6, 0);
       rotorGroup.add(rotor);
-      vp.simRoot.add(nPole, sPole, rotorGroup);
-      return { rotorGroup };
+      vp.simRoot.add(rotorGroup);
+      return { rotorGroup, fields, readout };
     },
     update3D(vp, ctx, st) {
       if (!ctx || !ctx.rotorGroup) return;
@@ -3042,6 +3089,22 @@ export const GRADE11_EXTRA_A = [
       const nSc = clamp(0.78 + Number(st.N || 50) / 180, 0.78, 1.32);
       const bSc = clamp(0.85 + Number(st.B || 0.5) * 0.45, 0.85, 1.35);
       ctx.rotorGroup.scale.set(nSc, nSc, bSc);
+      ctx.fields.forEach((arrow, i) => {
+        const span = 3.2 + Math.min(0.92, st.B * 0.56);
+        arrow.set([-span / 2, [-0.06, 0.6, 1.40][i], -0.30], [span, 0, 0]);
+      });
+      const output = fmt(st.N * st.B * 0.025 * (2 * Math.PI * st.freq) * Math.sin(st.phase), 1);
+      ctx.readout.paint(output + '|' + st.freq, g => {
+        g.textAlign = 'left';
+        g.font = '700 37px system-ui';
+        g.fillStyle = '#e4f9ff';
+        g.fillText('Alternatör çıkışı', 21, 53);
+        g.font = '650 45px system-ui';
+        g.fillStyle = '#ffd18f';
+        g.fillText(output + ' V', 21, 112);
+        g.textAlign = 'right';
+        g.fillText(st.freq + ' Hz', 490, 112);
+      });
     },
     render3D(vp, st) {
       if (!vp._ctx) vp._ctx = this.setup3D(vp, st);

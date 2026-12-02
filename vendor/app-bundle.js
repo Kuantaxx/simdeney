@@ -9,6 +9,8 @@
     // N·m²/kg²
     c: 299792458,
     // m/s
+    c_sound_air: 343,
+    // m/s in air near 20 °C
     k_e: 8987551790,
     // N·m²/C²
     eps0: 88541878e-19,
@@ -199,6 +201,57 @@
       else high = mid;
     }
     return omega / ((low + high) / 2);
+  }
+  function bankedTurnBalance({ theta, r, v, muS }) {
+    const angle = deg2rad(theta);
+    const sine = Math.sin(angle);
+    const cosine = Math.cos(angle);
+    const centripetal = v ** 2 / r;
+    const normal = CONST.g * cosine + centripetal * sine;
+    const requiredFriction = centripetal * cosine - CONST.g * sine;
+    const frictionLimit = muS * normal;
+    const minSpeed = Math.sqrt(Math.max(0, CONST.g * r * (sine - muS * cosine) / (cosine + muS * sine)));
+    const upperDenominator = cosine - muS * sine;
+    const maxSpeed = upperDenominator > 0 ? Math.sqrt(CONST.g * r * (sine + muS * cosine) / upperDenominator) : Infinity;
+    return {
+      angle,
+      sine,
+      cosine,
+      centripetal,
+      normal,
+      minSpeed,
+      maxSpeed,
+      idealSpeed: Math.sqrt(CONST.g * r * Math.tan(angle)),
+      friction: clamp(requiredFriction, -frictionLimit, frictionLimit),
+      slips: v < minSpeed - 5e-3 || v > maxSpeed + 5e-3
+    };
+  }
+  function workbenchForces(state) {
+    const rad = deg2rad(state.theta);
+    const Fx = state.F * Math.cos(rad);
+    const Fy = state.F * Math.sin(rad);
+    const G = state.m * CONST.g;
+    const N = Math.max(0, G - Fy);
+    const muK = state.mu;
+    const muS = muK * 1.25;
+    const fr = solveDryFriction(Fx, N, muS, muK, state.v);
+    return { Fx, Fy, G, N, ...fr };
+  }
+  function baseExcitationResponse(baseAmplitude, frequency, naturalFrequency, isolated) {
+    const ratio = frequency / naturalFrequency;
+    const damping = isolated ? 0.34 : 0.08;
+    const baseGain = isolated ? 0.38 : 1;
+    const real = 1 - ratio * ratio;
+    const quadrature = 2 * damping * ratio;
+    return {
+      amplitude: baseAmplitude * baseGain * ratio * ratio / Math.hypot(real, quadrature),
+      phase: Math.atan2(quadrature, real)
+    };
+  }
+  function barometerColumn({ altitude, fluidRho, tiltDeg }) {
+    const pressure = CONST.P_atm * Math.exp(-altitude / 8400);
+    const height = pressure / (fluidRho * CONST.g);
+    return { pressure, height, length: height / Math.cos(deg2rad(tiltDeg)) };
   }
   function waterWaveRefraction({ f, h1, h2, theta1 }) {
     const v1 = gravityWavePhaseSpeed(f, h1);
@@ -841,20 +894,20 @@
       }
       if (this.theme === "okul-lab") {
         return {
-          bg: "#f5f0e5",
-          bgGrad: "#ebe3d3",
-          gridMinor: "rgba(15, 118, 110, 0.08)",
-          gridMajor: "rgba(15, 118, 110, 0.20)",
+          bg: "#f5f9f8",
+          bgGrad: "#e4efee",
+          gridMinor: "rgba(37, 90, 93, 0.055)",
+          gridMajor: "rgba(37, 90, 93, 0.13)",
           axis: "rgba(19, 78, 74, 0.55)",
           text: "#0f172a",
           textMuted: "#334155",
           metal: "#475569",
           metalLight: "#cbd5e1",
           metalDark: "#0f172a",
-          groundFill: "#dfd6c5",
+          groundFill: "#cbdcda",
           groundLine: "#0f766e",
-          pillBg: "rgba(255, 253, 248, 0.94)",
-          pillBorder: "rgba(15, 118, 110, 0.35)",
+          pillBg: "rgba(252, 255, 254, 0.96)",
+          pillBorder: "rgba(42, 94, 96, 0.30)",
           pillText: "#0f172a",
           glassFill: "rgba(15, 118, 110, 0.14)",
           glassStroke: "rgba(15, 118, 110, 0.72)"
@@ -1461,24 +1514,28 @@
       const w = b.x - a.x;
       const h = b.y - a.y;
       const gradient = ctx.createLinearGradient(a.x, a.y, a.x, b.y);
-      gradient.addColorStop(0, this.isDark ? "#263545" : "#edf3f8");
-      gradient.addColorStop(1, this.isDark ? "#121c29" : "#c7d4df");
+      gradient.addColorStop(0, this.isDark ? "#243945" : "#f8fcfb");
+      gradient.addColorStop(1, this.isDark ? "#142631" : "#e2edee");
       ctx.save();
       ctx.fillStyle = gradient;
-      ctx.strokeStyle = this.isDark ? "#527086" : "#8199ac";
+      ctx.strokeStyle = this.isDark ? "#55747e" : "#90aaae";
       ctx.lineWidth = 1.15;
       ctx.beginPath();
-      ctx.roundRect(a.x, a.y, w, h, 9);
+      ctx.roundRect(a.x, a.y, w, h, Math.min(12, w / 12, h / 12));
+      ctx.shadowColor = this.isDark ? "#0005" : "#214c5026";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
       ctx.fill();
+      ctx.shadowColor = "transparent";
       ctx.stroke();
-      ctx.strokeStyle = this.isDark ? "#37495b" : "#f7fbff";
-      ctx.strokeRect(a.x + 5, a.y + 5, w - 10, h - 10);
-      for (const x of [a.x + 10, b.x - 10]) {
-        for (const y of [a.y + 10, b.y - 10]) {
-          ctx.fillStyle = "#9b773b";
-          ctx.strokeStyle = "#d2b270";
+      const inset = Math.min(12, w / 8, h / 8);
+      const fastenerRadius = Math.min(2.5, inset / 3);
+      for (const x of [a.x + inset, b.x - inset]) {
+        for (const y of [a.y + inset, b.y - inset]) {
+          ctx.fillStyle = this.isDark ? "#6c848d" : "#b1c5c9";
+          ctx.strokeStyle = this.isDark ? "#99b2b7" : "#7d989e";
           ctx.beginPath();
-          ctx.arc(x, y, 2.8, 0, 2 * Math.PI);
+          ctx.arc(x, y, fastenerRadius, 0, 2 * Math.PI);
           ctx.fill();
           ctx.stroke();
         }
@@ -2237,12 +2294,14 @@
       ctx.beginPath();
       ctx.arc(p.x, p.y + r * 0.18, 3.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = color;
-      ctx.font = '700 10.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = this.colors.text;
+      const valueSize = clamp(r * 0.37, 8, 11.5);
+      ctx.font = `700 ${valueSize}px "JetBrains Mono", monospace`;
       ctx.textAlign = "center";
-      ctx.fillText(`${Number(value).toFixed(1)} ${unit}`, p.x, p.y + r * 0.56);
+      ctx.textBaseline = "middle";
+      ctx.fillText(`${Number(value).toFixed(1)} ${unit}`, p.x, p.y + r * 0.56, r * 1.55);
       ctx.fillStyle = this.colors.textMuted;
-      drawRichText(ctx, label2, p.x, p.y - r * 0.14, 10, "700", "center");
+      drawRichText(ctx, label2, p.x, p.y - r * 0.16, clamp(r * 0.37, 8, 10), "700", "center");
       ctx.restore();
     }
     /**
@@ -2313,12 +2372,20 @@
     drawLabBench(yWorld, xMin = -8, xMax = 8, opts = {}) {
       const pL = this.toScreen(xMin, yWorld);
       const pR = this.toScreen(xMax, yWorld);
-      const thick = Math.max(14, (opts.thickness || 0.36) * this.scale);
+      const steel = opts.material === "steel";
+      const thick = Math.max(steel ? 4 : 14, (opts.thickness || 0.36) * this.scale);
       const ctx = this.ctx;
       ctx.save();
       ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
       ctx.fillRect(pL.x + 2, pL.y + thick, pR.x - pL.x - 4, 5);
-      if (this._oakPat) {
+      if (steel) {
+        const finish = ctx.createLinearGradient(0, pL.y, 0, pL.y + thick);
+        finish.addColorStop(0, "#a8c0c8");
+        finish.addColorStop(0.32, "#68838f");
+        finish.addColorStop(1, "#344d5a");
+        ctx.fillStyle = finish;
+        ctx.fillRect(pL.x, pL.y, pR.x - pL.x, thick);
+      } else if (this._oakPat) {
         ctx.save();
         ctx.translate(pL.x, pL.y);
         ctx.fillStyle = this._oakPat;
@@ -2475,12 +2542,13 @@
     /**
      * Realistic Anodized Laboratory Laser Diode Emitter Housing
      */
-    drawLaserHousing(wx, wy, angleRad = 0, beamColor = "#ef4444") {
+    drawLaserHousing(wx, wy, angleRad = 0, beamColor = "#ef4444", size = 1) {
       const p = this.toScreen(wx, wy);
       const ctx = this.ctx;
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(-angleRad);
+      ctx.scale(size, size);
       const bodyGrad = ctx.createLinearGradient(0, -11, 0, 11);
       bodyGrad.addColorStop(0, "#52525b");
       bodyGrad.addColorStop(0.45, "#27272a");
@@ -2896,6 +2964,7 @@
         anchorY: opts.anchorY ?? pos.y,
         color: opts.color || this.colors.text,
         customColor: Boolean(opts.color),
+        plain: Boolean(opts.plain),
         isVector: Boolean(opts.isVector),
         size: opts.size,
         bold: opts.bold
@@ -2979,9 +3048,9 @@
         const size = label2.size || (label2.isVector ? 12.5 : 11.5);
         const weight = label2.bold || label2.isVector ? "700" : "600";
         const textWidth = measureRichText(ctx, label2.text, size, weight).width;
-        const padX = label2.isVector ? 9 : 10;
+        const padX = label2.plain ? 3 : label2.isVector ? 7 : 8;
         const w = Math.min(Math.ceil(textWidth) + padX * 2, maxX - minX);
-        const h = Math.max(24, size + 12);
+        const h = size + (label2.plain ? 4 : 8);
         const fit = Math.min(1, (w - padX * 2) / Math.max(1, textWidth));
         return { ...label2, w, h, size, weight, fit };
       });
@@ -3057,27 +3126,32 @@
         }
         const isVector = box.isVector;
         const colored = isVector || box.customColor;
-        const textColor = colored ? box.color : c.pillText;
-        const luminance = this._getColorLuminance(textColor);
-        const dark = "#070c14";
-        const light = "#fbfdff";
-        const darkContrast = (luminance + 0.05) / (this._getColorLuminance(dark) + 0.05);
-        const lightContrast = (this._getColorLuminance(light) + 0.05) / (luminance + 0.05);
-        const pillBg = colored ? darkContrast >= lightContrast ? dark : light : c.pillBg;
+        let textColor = colored ? box.color : c.pillText;
+        const backgroundLuminance = this._getColorLuminance(c.pillBg);
+        if (colored && !box.plain) {
+          const direction = this.isDark ? 1 : -1;
+          const readability = (ink) => {
+            const luminance = this._getColorLuminance(ink);
+            return (Math.max(luminance, backgroundLuminance) + 0.05) / (Math.min(luminance, backgroundLuminance) + 0.05);
+          };
+          for (let step = 1; step <= 8 && readability(textColor) < 5; step++) {
+            textColor = this._shadeColor(box.color, direction * step * 7);
+          }
+          if (readability(textColor) < 5) textColor = c.pillText;
+        }
         const strokeColor = colored ? box.color : c.pillBorder;
         const rx = box.x - box.w * 0.5;
         const ry = box.y - box.h * 0.5;
-        const rad = isVector ? 12 : 8;
-        ctx.fillStyle = this.isDark ? "rgba(0, 0, 0, 0.36)" : "rgba(15, 23, 42, 0.14)";
-        this._roundRect(ctx, rx, ry + 2, box.w, box.h, rad);
-        ctx.fill();
-        ctx.fillStyle = pillBg;
-        this._roundRect(ctx, rx, ry, box.w, box.h, rad);
-        ctx.fill();
-        ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = isVector ? 1.6 : 1.1;
-        this._roundRect(ctx, rx, ry, box.w, box.h, rad);
-        ctx.stroke();
+        if (!box.plain) {
+          ctx.fillStyle = c.pillBg;
+          this._roundRect(ctx, rx, ry, box.w, box.h, 5);
+          ctx.fill();
+          ctx.strokeStyle = strokeColor;
+          ctx.globalAlpha = isVector ? 0.64 : 0.36;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
         ctx.save();
         ctx.translate(box.x, box.y + 0.5);
         ctx.scale(box.fit, 1);
@@ -3346,15 +3420,15 @@
       exposure: 1.05
     },
     "okul-lab": {
-      bg: 16052196,
-      fog: 16052196,
-      floorTint: 15590868,
-      rimTint: 1013358,
-      gridMajor: 1013358,
-      gridMinor: 11050893,
-      gridOpacity: 0.22,
-      hemiSky: 16776695,
-      hemiGround: 14077888,
+      bg: 15331823,
+      fog: 15331823,
+      floorTint: 14477799,
+      rimTint: 4884357,
+      gridMajor: 5210499,
+      gridMinor: 10205111,
+      gridOpacity: 0.16,
+      hemiSky: 16121340,
+      hemiGround: 12964819,
       hemiInt: 1,
       keyColor: 16777215,
       keyInt: 1.82,
@@ -4968,7 +5042,7 @@
       nordic: "#f8fafc",
       sepia: "#fdfbf5",
       projector: "#ffffff",
-      "okul-lab": "#fdfbf7",
+      "okul-lab": "#f7fbfa",
       blueprint: "#0b1b33",
       chalkboard: "#14261e",
       obsidian: "#121214",
@@ -4981,10 +5055,11 @@
     };
     const cBg = bgMap[theme] || (isDark ? "#141415" : "#fdfbf7");
     const darkScope = isDark || theme === "phet-light";
-    const cGrid = darkScope ? "rgba(237, 237, 237, 0.08)" : "rgba(31, 27, 22, 0.08)";
-    const cAxis = darkScope ? "rgba(237, 237, 237, 0.34)" : "rgba(31, 27, 22, 0.38)";
-    const cText = darkScope ? "#85858b" : "#6f685e";
-    const cTitle = darkScope ? "#ededed" : "#1f1b16";
+    const school = theme === "okul-lab";
+    const cGrid = darkScope ? "rgba(237, 237, 237, 0.08)" : school ? "#dce8e6" : "rgba(31, 27, 22, 0.08)";
+    const cAxis = darkScope ? "rgba(237, 237, 237, 0.34)" : school ? "#7d989e" : "rgba(31, 27, 22, 0.38)";
+    const cText = darkScope ? "#85858b" : school ? "#546a71" : "#6f685e";
+    const cTitle = darkScope ? "#ededed" : school ? "#142f36" : "#1f1b16";
     const cCurve = spec.color || (darkScope ? "#2dd4bf" : "#0f766e");
     canvas.setAttribute("aria-label", [spec.title, spec.xLabel, spec.yLabel, spec.status].filter(Boolean).join(", "));
     ctx.save();
@@ -23847,7 +23922,7 @@
     {
       id: "prism",
       label: "I\u015F\u0131k Prizmas\u0131",
-      simCode: "F\u0130Z.11.3.5",
+      simCode: "F\u0130Z.11.3.8-tayf",
       paramLabel: "Geli\u015F a\xE7\u0131s\u0131",
       min: 18,
       max: 62,
@@ -23858,7 +23933,7 @@
     {
       id: "waves",
       label: "Dalga Giri\u015Fimi",
-      simCode: "F\u0130Z.12.2.1",
+      simCode: "F\u0130Z.12.3.2",
       paramLabel: "Frekans",
       min: 1.2,
       max: 3.6,
@@ -23935,8 +24010,8 @@
     function resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      const w = Math.max(320, Math.round(rect.width));
-      const h = Math.max(220, Math.round(rect.height));
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -23945,9 +24020,9 @@
       return { w, h };
     }
     function drawGrid(w, h, isDark) {
-      ctx.fillStyle = isDark ? "#141415" : "#f8f5ee";
+      ctx.fillStyle = isDark ? "#102f38" : "#f4f9f8";
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = isDark ? "rgba(237,237,237,0.06)" : "rgba(31,27,22,0.06)";
+      ctx.strokeStyle = isDark ? "rgba(181,225,221,0.12)" : "rgba(37,90,93,0.10)";
       ctx.lineWidth = 1;
       const step = 28;
       for (let x = step; x < w; x += step) {
@@ -23972,11 +24047,12 @@
       const tFlight = 2 * vy0 / g;
       const range = vx * tFlight;
       const hMax = vy0 * vy0 / (2 * g);
-      const padX = 44;
       const groundY = h - 38;
-      const scaleX = (w - padX * 2) / 62;
-      const scaleY = (groundY - 34) / 32;
-      ctx.fillStyle = isDark ? "#2a2622" : "#d6c6ae";
+      const scale = Math.max(0.1, Math.min((w - 60) / 64, (groundY - 35) / 31));
+      const padX = Math.max(30, (w - 64 * scale) / 2);
+      const scaleX = scale;
+      const scaleY = scale;
+      ctx.fillStyle = isDark ? "#557981" : "#abc1c1";
       ctx.fillRect(padX - 12, groundY, w - (padX - 12) * 2, 7);
       ctx.strokeStyle = isDark ? "rgba(237,237,237,0.18)" : "rgba(31,27,22,0.18)";
       ctx.beginPath();
@@ -24012,7 +24088,7 @@
         else ctx.lineTo(px, py);
       }
       ctx.stroke();
-      const vScale = 2.1;
+      const vScale = scale * 0.27;
       const ex = bx + vx * vScale;
       const ey = by - vyNow * vScale;
       ctx.strokeStyle = "#d97706";
@@ -24055,6 +24131,11 @@
       ctx.lineTo(peakX, groundY);
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.fillStyle = isDark ? "#d6f3eb" : "#375359";
+      ctx.font = "600 12px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${hMax.toFixed(1).replace(".", ",")} m`, peakX, peakY - 12);
+      ctx.textAlign = "start";
       if (readoutEl) {
         readoutEl.innerHTML = `<span>Menzil <b>${range.toFixed(1)} m</b></span><span>Tepe <b>${hMax.toFixed(1)} m</b></span><span>S\xFCre <b>${tFlight.toFixed(2)} s</b></span>`;
       }
@@ -24154,7 +24235,7 @@
     function drawFrame() {
       const { w, h } = resizeCanvas();
       const theme = document.documentElement.getAttribute("data-theme") || "okul-lab";
-      const isDark = !["okul-lab", "daylight", "nordic", "sepia", "projector", "phet-light"].includes(theme);
+      const isDark = !["daylight", "nordic", "sepia", "projector", "phet-light"].includes(theme);
       drawGrid(w, h, isDark);
       if (activeMode.id === "projectile") drawProjectile(w, h, isDark);
       else if (activeMode.id === "prism") drawPrism(w, h, isDark);
@@ -24955,6 +25036,7 @@
       update() {
       },
       render2D(lab, state) {
+        const compact = lab.width - lab.insets.left - lab.insets.right < 460;
         lab.setView(0, 0.2, 22);
         const ctx = lab.ctx;
         const c = lab.colors;
@@ -25002,10 +25084,10 @@
         ctx.stroke();
         const mTot = state.m1 + state.m2;
         ctx.fillStyle = lab.isDark ? "#34d399" : "#065f46";
-        ctx.font = '700 15px "JetBrains Mono", monospace';
+        ctx.font = `700 ${compact ? 11 : 15}px "JetBrains Mono", monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(`${fmt(mTot, 1)} kg`, baseP.x, baseP.y + 1);
+        ctx.fillText(`${fmt(mTot, 1)} kg`, baseP.x, baseP.y + 1, lcdW * 0.88);
         ctx.restore();
         const panY = -1.42;
         const stemTop = lab.toScreen(sx, panY);
@@ -25035,13 +25117,16 @@
         const h2 = clamp(0.85 + state.m2 * 0.14, 0.9, 2.3);
         lab.drawBlock(sx - 1.15, panY + h1 / 2 + 0.08, 1.8, h1, {
           color: PALETTE.amber,
-          label: `m\u2081=${fmt(state.m1, 1)}kg`
+          label: compact ? "1" : `${fmt(state.m1, 1)} kg`
         });
         lab.drawBlock(sx + 1.15, panY + h2 / 2 + 0.08, 1.8, h2, {
           color: PALETTE.orange,
-          label: `m\u2082=${fmt(state.m2, 1)}kg`
+          label: compact ? "2" : `${fmt(state.m2, 1)} kg`
         });
-        lab.queueLabel(`Toplam K\xFCtle: ${fmt(mTot, 1)} kg`, sx, 2.8, { color: PALETTE.amber });
+        if (compact) {
+          lab.queueLabel(`1: ${fmt(state.m1, 1)} kg \xB7 2: ${fmt(state.m2, 1)} kg`, sx, 1.78, { color: c.text });
+        }
+        lab.queueLabel(`Toplam: ${fmt(mTot, 1)} kg`, sx, 3.14, { color: PALETTE.amber });
         const fx = 4.6;
         const fy = -0.2;
         const tableR = 3.95;
@@ -25571,7 +25656,7 @@
         if (Math.hypot(dx, dy) > 0.12) {
           lab.drawVector(p1x, p1y, dx, dy, { color: PALETTE.emerald, label: "\u0394x", width: 3.6 });
         } else {
-          lab.queueLabel("Tam Tur \u2014 Ba\u015Flang\u0131\xE7 Noktas\u0131na D\xF6n\xFC\u015F", p1x + 0.8, 0.9, { color: PALETTE.emerald });
+          lab.queueLabel("Tam tur \xB7 Yer de\u011Fi\u015Ftirme s\u0131f\u0131r", 0, R + 0.95, { color: PALETTE.emerald });
         }
         const midPhi = phi * 0.5;
         lab.queueLabel("s", (R + 0.78) * Math.cos(midPhi), (R + 0.78) * Math.sin(midPhi), { color: PALETTE.cyan });
@@ -25591,7 +25676,7 @@
         ctx.lineWidth = 2;
         ctx.stroke();
         ctx.restore();
-        lab.queueLabel("P\u2081 (Ba\u015Flang\u0131\xE7)", p1x + 0.65, -0.8, { color: PALETTE.amber });
+        lab.queueLabel("P\u2081 Ba\u015Flang\u0131\xE7", p1x, -1.12, { color: PALETTE.amber });
         const sP2 = lab.toScreen(p2x, p2y);
         ctx.save();
         ctx.translate(sP2.x, sP2.y);
@@ -25663,6 +25748,539 @@
       }
     }
   ];
+
+  // src/core/rigs3d_helpers.js
+  function clamp5(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+  function lerp3(a, b, t) {
+    return a + (b - a) * t;
+  }
+  function deg2rad2(d) {
+    return d * Math.PI / 180;
+  }
+  function pbrMat(vp, kind, colorOverride) {
+    if (typeof vp.pbr === "function") return vp.pbr(kind, colorOverride);
+    const THREE = vp.THREE;
+    return vp.track(new THREE.MeshStandardMaterial({ color: colorOverride || 9741240, roughness: 0.4, metalness: 0.4 }));
+  }
+  function customMat(vp, opts) {
+    const THREE = vp.THREE;
+    return vp.track(new THREE.MeshStandardMaterial(opts));
+  }
+  function addBench(vp, w = 6.2, d = 2.8, yTop = 0) {
+    if (typeof vp.makeStudioBench === "function") return vp.makeStudioBench(w, d, yTop);
+    return null;
+  }
+  var _tmpV = { v: null, up: null };
+  function orientCylinderSegment(THREE, mesh, x1, y1, z1, x2, y2, z2, baseLen = 1) {
+    if (!THREE || !mesh) return;
+    if (!_tmpV.v) {
+      _tmpV.v = new THREE.Vector3();
+      _tmpV.up = new THREE.Vector3(0, 1, 0);
+    }
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const dz = z2 - z1;
+    const len = Math.max(0.02, Math.hypot(dx, dy, dz));
+    mesh.position.set((x1 + x2) * 0.5, (y1 + y2) * 0.5, (z1 + z2) * 0.5);
+    mesh.scale.set(1, len / baseLen, 1);
+    _tmpV.v.set(dx / len, dy / len, dz / len);
+    mesh.quaternion.setFromUnitVectors(_tmpV.up, _tmpV.v);
+  }
+  function makeHelixSpring(vp, coils = 8, radius = 0.22, tubeR = 0.024, colorHex = 9741240) {
+    const THREE = vp.THREE;
+    const pts = [];
+    const steps = coils * 16;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const ang = u * coils * Math.PI * 2;
+      pts.push(new THREE.Vector3(Math.cos(ang) * radius, u - 0.5, Math.sin(ang) * radius));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const geo = vp.track(new THREE.TubeGeometry(curve, steps, tubeR, 8, false));
+    const mat = pbrMat(vp, "steel", colorHex);
+    return new THREE.Mesh(geo, mat);
+  }
+  function makeWheel3D(vp, radius = 0.52, thickness = 0.14, rimColor = 14251782) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const tire = new THREE.Mesh(vp.track(new THREE.TorusGeometry(radius, thickness * 0.42, 12, 32)), pbrMat(vp, "darkSteel", 1976635));
+    const hub = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(radius * 0.22, radius * 0.22, thickness, 16)), pbrMat(vp, "brass", rimColor));
+    hub.rotation.x = Math.PI / 2;
+    grp.add(tire, hub);
+    const spokeGeo = vp.track(new THREE.BoxGeometry(radius * 1.9, 0.045, thickness * 0.45));
+    const spokeMat = pbrMat(vp, "steel", 13358561);
+    for (let i = 0; i < 3; i++) {
+      const sp = new THREE.Mesh(spokeGeo, spokeMat);
+      sp.rotation.z = i * Math.PI / 3;
+      grp.add(sp);
+    }
+    return grp;
+  }
+  function makeBarMagnet(vp, len = 1.4, h = 0.38, d = 0.46) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const nMesh = new THREE.Mesh(
+      vp.track(new THREE.BoxGeometry(len * 0.44, h, d)),
+      customMat(vp, { color: 14427686, roughness: 0.28, metalness: 0.28 })
+    );
+    nMesh.position.x = -len * 0.28;
+    nMesh.castShadow = true;
+    const midMesh = new THREE.Mesh(
+      vp.track(new THREE.BoxGeometry(len * 0.12, h * 1.01, d * 1.01)),
+      pbrMat(vp, "steel")
+    );
+    const sMesh = new THREE.Mesh(
+      vp.track(new THREE.BoxGeometry(len * 0.44, h, d)),
+      customMat(vp, { color: 2450411, roughness: 0.28, metalness: 0.28 })
+    );
+    sMesh.position.x = len * 0.28;
+    sMesh.castShadow = true;
+    grp.add(nMesh, midMesh, sMesh);
+    return grp;
+  }
+  function addBeakerWithFluid(vp, root, x, yBot, z, r = 0.72, h = 1.65, fluidHex = 959977) {
+    const THREE = vp.THREE;
+    const glassMat = pbrMat(vp, "glass");
+    const wallProfile = [
+      new THREE.Vector2(0, 0),
+      new THREE.Vector2(r * 0.96, 0),
+      new THREE.Vector2(r * 1.03, 0.045),
+      new THREE.Vector2(r, 0.1),
+      new THREE.Vector2(r, h - 0.06),
+      new THREE.Vector2(r * 1.08, h),
+      new THREE.Vector2(r * 1.05, h + 0.015),
+      new THREE.Vector2(r * 0.96, h - 0.05),
+      new THREE.Vector2(r * 0.96, 0.06),
+      new THREE.Vector2(0, 0.06)
+    ];
+    const wallGeo = THREE.LatheGeometry ? vp.track(new THREE.LatheGeometry(wallProfile, 36)) : vp.track(new THREE.CylinderGeometry(r, r, h, 32, 1, true));
+    const wall = new THREE.Mesh(wallGeo, glassMat);
+    wall.position.set(x, yBot, z);
+    const ticks = new THREE.Mesh(
+      vp.track(new THREE.CylinderGeometry(r * 1.008, r * 1.008, h * 0.86, 32, 1, true)),
+      pbrMat(vp, "beakerTicks")
+    );
+    ticks.position.set(x, yBot + h * 0.46, z);
+    const fluidMat = customMat(vp, { color: fluidHex, transparent: true, opacity: 0.66, roughness: 0.07, metalness: 0.08 });
+    const fluid = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(r * 0.94, r * 0.94, 1, 28)), fluidMat);
+    fluid.position.set(x, yBot + h * 0.38, z);
+    const ao = addContactAO(vp, root, x, yBot + 4e-3, z, r * 2.5, r * 2.5);
+    root.add(wall, ticks, fluid);
+    return { base: wall, wall, fluid, fluidMat, ao };
+  }
+  function addContactAO(vp, root, x = 0, y = 4e-3, z = 0, w = 0.8, d = 0.8) {
+    const THREE = vp.THREE;
+    if (!THREE || !root) return null;
+    const ao = new THREE.Mesh(vp.track(new THREE.PlaneGeometry(w, d)), pbrMat(vp, "contactAO"));
+    ao.rotation.x = -Math.PI / 2;
+    ao.position.set(x, y, z);
+    root.add(ao);
+    return ao;
+  }
+  function addRetortStand(vp, root, x = -2, yBot = 0, z = 0, height = 2.6, armDir = 1) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const baseMat = pbrMat(vp, "castIron");
+    const steelMat = pbrMat(vp, "steel");
+    const brassMat = pbrMat(vp, "brass");
+    const foot = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.95, 0.075, 0.64)), baseMat);
+    foot.position.set(0, 0.0375, 0);
+    foot.castShadow = true;
+    foot.receiveShadow = true;
+    const boss = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.11, 0.145, 0.095, 20)), brassMat);
+    boss.position.set(-armDir * 0.24, 0.1, 0);
+    const rod = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.036, 0.036, height, 18)), steelMat);
+    rod.position.set(-armDir * 0.24, height * 0.5 + 0.05, 0);
+    rod.castShadow = true;
+    const clampY = height * 0.9;
+    const clampCollar = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.16, 0.14, 0.14)), brassMat);
+    clampCollar.position.set(-armDir * 0.24, clampY, 0);
+    const thumb = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.02, 0.02, 0.14, 10)), brassMat);
+    thumb.rotation.x = Math.PI / 2;
+    thumb.position.set(-armDir * 0.24, clampY, 0.08);
+    const armLen = 0.78;
+    const arm = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.025, 0.025, armLen, 14)), steelMat);
+    arm.rotation.z = Math.PI / 2;
+    arm.position.set(-armDir * 0.24 + armDir * (armLen * 0.5), clampY, 0);
+    grp.add(foot, boss, rod, clampCollar, thumb, arm);
+    addContactAO(vp, grp, 0, 4e-3, 0, 1.15, 0.84);
+    grp.position.set(x, yBot, z);
+    root.add(grp);
+    return grp;
+  }
+  function addOpticalPost(vp, root, x, yBot, z, height = 1) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const base = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.42, 0.08, 0.44)), pbrMat(vp, "castIron"));
+    base.position.y = 0.04;
+    base.castShadow = true;
+    const sleeve = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.1, 0.12, 0.18, 20)), pbrMat(vp, "darkSteel"));
+    sleeve.position.y = 0.16;
+    const collar = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.088, 0.088, 0.07, 18)), pbrMat(vp, "brass"));
+    collar.position.y = 0.28;
+    const knob = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.028, 0.028, 0.08, 12)), pbrMat(vp, "brass"));
+    knob.rotation.x = Math.PI / 2;
+    knob.position.set(0, 0.28, 0.1);
+    const shaft = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.042, 0.042, Math.max(0.15, height - 0.14), 16)), pbrMat(vp, "steel"));
+    shaft.position.y = 0.14 + (height - 0.14) * 0.5;
+    shaft.castShadow = true;
+    grp.add(base, sleeve, collar, knob, shaft);
+    grp.position.set(x, yBot, z);
+    root.add(grp);
+    return grp;
+  }
+  function addInsulatedPedestal(vp, root, x, yBot, z, topY) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const h = Math.max(0.28, topY - yBot);
+    const foot = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.24, 0.29, 0.08, 24)), pbrMat(vp, "castIron"));
+    foot.position.y = 0.04;
+    foot.castShadow = true;
+    const core = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.055, 0.068, h - 0.12, 20)), pbrMat(vp, "ceramic"));
+    core.position.y = 0.08 + (h - 0.12) * 0.5;
+    core.castShadow = true;
+    const sheds = 4;
+    for (let i = 0; i < sheds; i++) {
+      const sy = 0.18 + (h - 0.28) * i / Math.max(1, sheds - 1);
+      const shed = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.09, 0.135, 0.055, 22)), pbrMat(vp, "glass"));
+      shed.position.y = sy;
+      grp.add(shed);
+    }
+    const cap = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.1, 0.075, 0.07, 20)), pbrMat(vp, "brass"));
+    cap.position.y = h - 0.025;
+    grp.add(foot, core, cap);
+    addContactAO(vp, grp, 0, 4e-3, 0, 0.72, 0.72);
+    grp.position.set(x, yBot, z);
+    root.add(grp);
+    return grp;
+  }
+  function addResonanceBuilding(vp, root, x, yBot, z, height = 2, w = 0.72, d = 0.72, accentHex = 3718648) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const rubber = new THREE.Mesh(vp.track(new THREE.BoxGeometry(w * 1.12, 0.06, d * 1.12)), pbrMat(vp, "darkSteel", 1976635));
+    rubber.position.y = 0.03;
+    const facadeMat = pbrMat(vp, "facade");
+    facadeMat.map = vp._getBuildingFacadeTexture ? vp._getBuildingFacadeTexture() : facadeMat.map;
+    const tower = new THREE.Mesh(vp.track(new THREE.BoxGeometry(w, height, d)), facadeMat);
+    tower.position.y = 0.06 + height * 0.5;
+    tower.castShadow = true;
+    tower.receiveShadow = true;
+    const parapet = new THREE.Mesh(vp.track(new THREE.BoxGeometry(w * 1.06, 0.07, d * 1.06)), customMat(vp, { color: accentHex, roughness: 0.35, metalness: 0.45 }));
+    parapet.position.y = 0.06 + height + 0.035;
+    const damper = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(w * 0.22, w * 0.25, 0.14, 18)), pbrMat(vp, "brass"));
+    damper.position.y = 0.06 + height + 0.12;
+    grp.add(rubber, tower, parapet, damper);
+    grp.position.set(x, yBot, z);
+    root.add(grp);
+    return grp;
+  }
+  function addNucleonCluster(vp, root, count = 18, clusterR = 0.36, x = 0, y = 0, z = 0, protonCount) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const pMat = customMat(vp, { color: 15680580, emissive: 8330525, emissiveIntensity: 0.35, roughness: 0.24, metalness: 0.28 });
+    const nMat = customMat(vp, { color: 6583435, roughness: 0.3, metalness: 0.44 });
+    const sphereR = Math.max(0.065, clusterR * 0.34);
+    const sGeo = vp.track(new THREE.SphereGeometry(sphereR, 16, 14));
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < count; i++) {
+      const t = count <= 1 ? 0 : i / (count - 1);
+      const yy = 1 - 2 * t;
+      const radAtY = Math.sqrt(Math.max(0, 1 - yy * yy));
+      const theta = golden * i;
+      const shell = (i % 3 === 0 ? 0.38 : 0.78) * clusterR;
+      const isProton = protonCount === void 0 ? i % 2 === 0 : Math.floor((i + 1) * protonCount / count) > Math.floor(i * protonCount / count);
+      const m = new THREE.Mesh(sGeo, isProton ? pMat : nMat);
+      m.position.set(Math.cos(theta) * radAtY * shell, yy * shell, Math.sin(theta) * radAtY * shell);
+      m.castShadow = true;
+      grp.add(m);
+    }
+    grp.position.set(x, y, z);
+    root.add(grp);
+    return grp;
+  }
+  function addDialGauge(vp, root, x, y, z, radius = 0.38, rotY = 0) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const bezel = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(radius * 1.1, radius * 1.12, 0.11, 32)), pbrMat(vp, "brass"));
+    bezel.rotation.x = Math.PI / 2;
+    bezel.castShadow = true;
+    const lip = new THREE.Mesh(vp.track(new THREE.TorusGeometry(radius * 1.02, 0.025, 10, 32)), pbrMat(vp, "brass"));
+    lip.position.z = 0.056;
+    const face = new THREE.Mesh(vp.track(new THREE.CircleGeometry(radius * 0.96, 32)), pbrMat(vp, "dialFace"));
+    face.position.z = 0.054;
+    const glassCover = new THREE.Mesh(vp.track(new THREE.CircleGeometry(radius * 0.98, 28)), pbrMat(vp, "glass"));
+    glassCover.position.z = 0.072;
+    const needle = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.025, radius * 0.72, 0.015)), customMat(vp, { color: 14427686, roughness: 0.25 }));
+    needle.geometry.translate(0, radius * 0.32, 0);
+    needle.position.z = 0.062;
+    const cap = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(radius * 0.1, radius * 0.1, 0.032, 16)), pbrMat(vp, "darkSteel"));
+    cap.rotation.x = Math.PI / 2;
+    cap.position.z = 0.064;
+    grp.add(bezel, lip, face, needle, cap, glassCover);
+    grp.position.set(x, y, z);
+    grp.rotation.y = rotY;
+    root.add(grp);
+    return { group: grp, needle };
+  }
+  function addCalibratedMass(vp, root, x, yBot, z, w = 0.6, h = 0.45, d = 0.5, colorHex = 14251782) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const baseMat = pbrMat(vp, "brass", colorHex);
+    let body;
+    if (THREE.LatheGeometry) {
+      const r = Math.min(w, d) * 0.52;
+      const pts = [
+        new THREE.Vector2(0, 0),
+        new THREE.Vector2(r * 1.02, 0),
+        new THREE.Vector2(r * 1.05, h * 0.08),
+        new THREE.Vector2(r * 0.96, h * 0.15),
+        new THREE.Vector2(r * 0.96, h * 0.85),
+        new THREE.Vector2(r * 1.03, h * 0.92),
+        new THREE.Vector2(r * 0.72, h),
+        new THREE.Vector2(r * 0.22, h),
+        new THREE.Vector2(r * 0.18, h + 0.06),
+        new THREE.Vector2(r * 0.28, h + 0.11),
+        new THREE.Vector2(r * 0.2, h + 0.15),
+        new THREE.Vector2(0, h + 0.15)
+      ];
+      body = new THREE.Mesh(vp.track(new THREE.LatheGeometry(pts, 28)), baseMat);
+    } else {
+      body = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(w * 0.45, w * 0.48, h, 24)), baseMat);
+      body.position.y = h * 0.5;
+    }
+    body.castShadow = true;
+    body.receiveShadow = true;
+    const stripe = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(Math.min(w, d) * 0.51, Math.min(w, d) * 0.51, h * 0.12, 24)), pbrMat(vp, "darkSteel"));
+    stripe.position.y = h * 0.52;
+    grp.add(body, stripe);
+    addContactAO(vp, grp, 0, 3e-3, 0, w * 1.35, d * 1.35);
+    grp.position.set(x, yBot, z);
+    root.add(grp);
+    return { group: grp, body };
+  }
+  function addLabPowerSupply(vp, root, x, yBot, z, rotY = 0) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const housing = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.12, 0.62, 0.72)), pbrMat(vp, "castIron"));
+    housing.position.y = 0.31;
+    housing.castShadow = true;
+    housing.receiveShadow = true;
+    const bezel = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.06, 0.56, 0.03)), pbrMat(vp, "darkSteel"));
+    bezel.position.set(0, 0.31, 0.36);
+    const screen = new THREE.Mesh(vp.track(new THREE.PlaneGeometry(0.68, 0.36)), pbrMat(vp, "labScreen"));
+    screen.position.set(-0.14, 0.35, 0.378);
+    const knob1 = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.06, 0.065, 0.06, 18)), pbrMat(vp, "brass"));
+    knob1.rotation.x = Math.PI / 2;
+    knob1.position.set(0.35, 0.39, 0.38);
+    const knob2 = knob1.clone();
+    knob2.position.set(0.35, 0.22, 0.38);
+    const jackR = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.032, 0.032, 0.05, 12)), customMat(vp, { color: 14427686, roughness: 0.3 }));
+    jackR.rotation.x = Math.PI / 2;
+    jackR.position.set(-0.34, 0.11, 0.38);
+    const jackB = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.032, 0.032, 0.05, 12)), pbrMat(vp, "darkSteel"));
+    jackB.rotation.x = Math.PI / 2;
+    jackB.position.set(-0.18, 0.11, 0.38);
+    grp.add(housing, bezel, screen, knob1, knob2, jackR, jackB);
+    addContactAO(vp, grp, 0, 4e-3, 0, 1.32, 0.92);
+    grp.position.set(x, yBot, z);
+    grp.rotation.y = rotY;
+    root.add(grp);
+    return grp;
+  }
+  function addJumperCable(vp, root, p1, p2, sag = 0.22, colorHex = 15680580) {
+    const THREE = vp.THREE;
+    const v1 = new THREE.Vector3(p1[0], p1[1], p1[2]);
+    const v2 = new THREE.Vector3(p2[0], p2[1], p2[2]);
+    const mid = v1.clone().add(v2).multiplyScalar(0.5);
+    mid.y = Math.max(0.03, mid.y - sag);
+    mid.z += sag * 0.45;
+    const curve = new THREE.CatmullRomCurve3([v1, mid, v2]);
+    const geo = vp.track(new THREE.TubeGeometry(curve, 24, 0.022, 10, false));
+    const mesh = new THREE.Mesh(geo, customMat(vp, { color: colorHex, roughness: 0.48, metalness: 0.08 }));
+    mesh.castShadow = true;
+    root.add(mesh);
+    return mesh;
+  }
+  function addOpticalLantern(vp, root, x, yAxis, z = 0, colorHex = 16498468) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const barrel = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.16, 0.18, 0.48, 22)), pbrMat(vp, "castIron"));
+    barrel.rotation.z = Math.PI / 2;
+    barrel.castShadow = true;
+    grp.add(barrel);
+    for (let i = -2; i <= 1; i++) {
+      const fin = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.21, 0.21, 0.025, 22)), pbrMat(vp, "darkSteel"));
+      fin.rotation.z = Math.PI / 2;
+      fin.position.x = i * 0.08;
+      grp.add(fin);
+    }
+    const brassRing = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.16, 0.022, 10, 24)), pbrMat(vp, "brass"));
+    brassRing.rotation.y = Math.PI / 2;
+    brassRing.position.x = 0.24;
+    const emitter = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.13, 18, 16)), pbrMat(vp, "glow", colorHex));
+    emitter.scale.set(0.35, 1, 1);
+    emitter.position.x = 0.25;
+    grp.add(brassRing, emitter);
+    grp.position.set(x, yAxis, z);
+    root.add(grp);
+    return { group: grp, emitter };
+  }
+  function addOpticsLens(vp, root, isConvex = true, r = 0.86, axY = 1.15) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const ring = new THREE.Mesh(vp.track(new THREE.TorusGeometry(r, 0.045, 12, 36)), pbrMat(vp, "brass"));
+    ring.rotation.y = Math.PI / 2;
+    let lens;
+    if (THREE.LatheGeometry) {
+      const pts = [];
+      const segs = 14;
+      for (let i = 0; i <= segs; i++) {
+        const rr = i / segs * r;
+        const u = rr / r;
+        const halfT = isConvex ? 0.03 + 0.14 * (1 - u * u) : 0.02 + 0.11 * (u * u);
+        pts.push(new THREE.Vector2(rr, halfT));
+      }
+      for (let i = segs; i >= 0; i--) {
+        const rr = i / segs * r;
+        const u = rr / r;
+        const halfT = isConvex ? -(0.03 + 0.14 * (1 - u * u)) : -(0.02 + 0.11 * (u * u));
+        pts.push(new THREE.Vector2(rr, halfT));
+      }
+      const geo = vp.track(new THREE.LatheGeometry(pts, 32));
+      geo.rotateZ(Math.PI / 2);
+      lens = new THREE.Mesh(geo, pbrMat(vp, "glass"));
+    } else {
+      lens = new THREE.Mesh(vp.track(new THREE.SphereGeometry(r, 24, 20)), pbrMat(vp, "glass"));
+      lens.scale.set(0.22, 1, 1);
+    }
+    const screwTop = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.035, 0.035, 0.11, 14)), pbrMat(vp, "brass"));
+    screwTop.position.y = r + 0.07;
+    grp.add(ring, lens, screwTop);
+    grp.position.set(0, axY, 0);
+    root.add(grp);
+    return grp;
+  }
+  function addBindingPostPair(vp, root, x1, x2, yBot, z) {
+    const THREE = vp.THREE;
+    const mk = (x, col) => {
+      const base = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.065, 0.075, 0.08, 16)), customMat(vp, { color: col, roughness: 0.35 }));
+      base.position.set(x, yBot + 0.04, z);
+      const pin = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.028, 0.028, 0.09, 14)), pbrMat(vp, "brass"));
+      pin.position.set(x, yBot + 0.1, z);
+      root.add(base, pin);
+    };
+    mk(x1, 14427686);
+    mk(x2, 1976635);
+  }
+  function makeDragKnob(vp, root, opts) {
+    const THREE = vp.THREE;
+    const grp = new THREE.Group();
+    const r = opts.radius || 0.085;
+    const knob = new THREE.Mesh(
+      vp.track(new THREE.CylinderGeometry(r, r * 1.08, r * 1.1, 18)),
+      pbrMat(vp, "brass")
+    );
+    const ring = new THREE.Mesh(
+      vp.track(new THREE.TorusGeometry(r * 1.25, 0.012, 8, 22)),
+      pbrMat(vp, "glow", 16096779)
+    );
+    ring.rotation.x = Math.PI / 2;
+    grp.add(knob, ring);
+    grp.position.set(opts.x || 0, opts.y || 0.5, opts.z || 0);
+    root.add(grp);
+    if (typeof vp.registerDragHandle3D === "function") {
+      vp.registerDragHandle3D(grp, opts);
+    }
+    return grp;
+  }
+  function wavelengthToHex(nm) {
+    if (nm < 420) return 9133302;
+    if (nm < 490) return 3900150;
+    if (nm < 540) return 1096065;
+    if (nm < 585) return 16436245;
+    if (nm < 625) return 16347926;
+    return 15680580;
+  }
+  function addOpticalFringePlate(vp, group, width, height) {
+    const THREE = vp.THREE;
+    const canvas = document.createElement("canvas");
+    canvas.width = 448;
+    canvas.height = 224;
+    const ctx = canvas.getContext("2d");
+    const texture = vp.track(new THREE.CanvasTexture(canvas));
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const front = new THREE.Mesh(
+      vp.track(new THREE.PlaneGeometry(width, height)),
+      vp.track(new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }))
+    );
+    front.rotation.y = -Math.PI / 2;
+    group.add(front);
+    let prevKey;
+    return {
+      front,
+      paint(key, { extentMm, intensityAt, color, markerMm }) {
+        if (key === prevKey) return;
+        prevKey = key;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#101d24";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = color;
+        for (let x = 0; x < w; x++) {
+          const mm = (2 * (x + 0.5) / w - 1) * extentMm;
+          ctx.globalAlpha = Math.pow(clamp5(intensityAt(mm), 0, 1), 0.64) * 0.96;
+          ctx.fillRect(x, h * 0.1, 1, h * 0.78);
+        }
+        ctx.globalAlpha = 0.82;
+        ctx.strokeStyle = "#bcd9de";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (const mm of [-markerMm, 0, markerMm]) {
+          const x = (mm / extentMm + 1) * w / 2;
+          ctx.moveTo(x, h * 0.9);
+          ctx.lineTo(x, h * 0.97);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        texture.needsUpdate = true;
+      }
+    };
+  }
+  function addInstrumentDisplay(vp, group, position, width, height = width / 2) {
+    const THREE = vp.THREE;
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = Math.round(512 * height / width);
+    const g = canvas.getContext("2d");
+    const texture = vp.track(new THREE.CanvasTexture(canvas));
+    if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
+    const material = vp.track(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false }));
+    const sprite = new THREE.Sprite(material);
+    sprite.position.fromArray(position);
+    sprite.scale.set(width, height, 1);
+    group.add(sprite);
+    let previous;
+    return {
+      sprite,
+      paint(key, draw) {
+        if (previous === key) return;
+        previous = key;
+        g.clearRect(0, 0, canvas.width, canvas.height);
+        g.fillStyle = "#0b1626";
+        g.strokeStyle = "#637990";
+        g.lineWidth = 3;
+        g.beginPath();
+        g.roundRect(3, 3, canvas.width - 6, canvas.height - 6, 13);
+        g.fill();
+        g.stroke();
+        draw(g);
+        texture.needsUpdate = true;
+      }
+    };
+  }
 
   // src/sims/grade9/fluids.js
   var VENTURI_INLET_DIAMETER = 0.2;
@@ -26185,8 +26803,17 @@
         ctx.fill();
         ctx.restore();
         lab.drawAnalogGauge(gaugeX, gaugeY, 1.32, pLiquid / 1e3, maxGaugeKPa, "P_s\u0131v\u0131", "kPa", PALETTE.red, false);
-        lab.queueLabel(`Derinlik: ${fmt(state.depth, 2)} m`, probeX + 0.9, (surfaceY + probeY) * 0.5, { color: PALETTE.amber });
-        lab.queueLabel(`S\u0131v\u0131 Bas\u0131nc\u0131: ${fmt(pLiquid / 1e3, 2)} kPa`, probeX, probeY - 0.75, { color: PALETTE.red });
+        if (lab.scale < 27) {
+          lab.queueLabel(
+            `Sonda \xB7 ${fmt(state.depth, 2)} m \xB7 ${fmt(pLiquid / 1e3, 2)} kPa`,
+            0,
+            baseBottom - 0.7,
+            { color: PALETTE.amber }
+          );
+        } else {
+          lab.queueLabel(`Derinlik: ${fmt(state.depth, 2)} m`, probeX + 0.9, (surfaceY + probeY) * 0.5, { color: PALETTE.amber });
+          lab.queueLabel(`S\u0131v\u0131 bas\u0131nc\u0131: ${fmt(pLiquid / 1e3, 2)} kPa`, probeX, probeY - 0.75, { color: PALETTE.red });
+        }
         lab.registerHandle("depthProbe", probeX, probeY, (wx, wy) => {
           const vesselRanges = [[-4.9, -3.5], [-2.2, -0.6], [0.7, 2.2], [3.5, 4.9]];
           let bestX = clamp(wx, -4.9, 4.9);
@@ -26305,8 +26932,7 @@
         lab.setView(0.5, 0.5, 17.5);
         const ctx = lab.ctx;
         const c = lab.colors;
-        const P0 = CONST.P_atm * Math.exp(-state.altitude / 8400);
-        const hMeters = P0 / (state.fluidRho * CONST.g);
+        const { pressure: P0, height: hMeters } = barometerColumn(state);
         const tiltRad = deg2rad(state.tiltDeg);
         const tubeLenM = 1.15;
         const colLenM = Math.min(tubeLenM, hMeters / Math.cos(tiltRad));
@@ -26483,10 +27109,8 @@
         }
       },
       measure(state) {
-        const P0 = CONST.P_atm * Math.exp(-state.altitude / 8400);
-        const hMeters = P0 / (state.fluidRho * CONST.g);
-        const tiltRad = deg2rad(state.tiltDeg);
-        const colLenCm = hMeters / Math.cos(tiltRad) * 100;
+        const { pressure: P0, height: hMeters, length } = barometerColumn(state);
+        const colLenCm = length * 100;
         return {
           metrics: [
             { label: "A\xE7\u0131k Hava Bas\u0131nc\u0131", value: fmt(P0 / 1e3, 2), unit: "kPa" },
@@ -26505,7 +27129,7 @@
             yMin: 50,
             yMax: 105,
             color: PALETTE.blue,
-            curveFn: (z) => CONST.P_atm * Math.exp(-z / 8400) / 1e3,
+            curveFn: (altitude) => barometerColumn({ ...state, altitude }).pressure / 1e3,
             point: { x: state.altitude, y: P0 / 1e3 }
           }
         };
@@ -26811,68 +27435,163 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([4.8, 3.5, 5.8], [0, 1.2, 0]);
-        const tankMat = vp.track(new THREE.MeshStandardMaterial({
-          color: 9741240,
-          transparent: true,
-          opacity: 0.16,
-          roughness: 0.15,
-          metalness: 0.1,
-          depthWrite: false
-        }));
-        const tank = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3.2, 2.8, 2.4)), tankMat);
-        tank.position.set(0, 1.4, 0);
-        vp.simRoot.add(tank);
-        const fluidMat = vp.track(new THREE.MeshStandardMaterial({
-          color: 440020,
-          transparent: true,
-          opacity: 0.42,
-          roughness: 0.2,
-          depthWrite: false
-        }));
-        const fluid = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3.12, 2.1, 2.32)), fluidMat);
-        fluid.position.set(0, 1.05, 0);
-        vp.simRoot.add(fluid);
-        const blockMat = vp.track(new THREE.MeshStandardMaterial({
-          color: 14251782,
-          roughness: 0.45,
-          metalness: 0.25
-        }));
-        const block = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1, 1, 1)), blockMat);
-        vp.simRoot.add(block);
-        const arrowG = vp.makeArrow3D(16347926, 0.04);
-        const arrowFk = vp.makeArrow3D(440020, 0.04);
-        const arrowT = vp.makeArrow3D(1096065, 0.036);
-        return { fluidMat, block, blockMat, arrowG, arrowFk, arrowT };
+        vp.setCamera([2.7, 3.4, 7.1], [0, 1.55, 0]);
+        addBench(vp, 6.6, 2.65, 0);
+        const frame = pbrMat(vp, "darkSteel");
+        const steel = pbrMat(vp, "steel");
+        const brass = pbrMat(vp, "brass");
+        const glass = customMat(vp, { color: 9157069, transparent: true, opacity: 0.13, roughness: 0.13, depthWrite: false });
+        const liquid = customMat(vp, { color: 959977, transparent: true, opacity: 0.47, roughness: 0.08, depthWrite: false });
+        const meniscus = customMat(vp, { color: 6936299, transparent: true, opacity: 0.6, roughness: 0.06, depthWrite: false });
+        const box = (material, size, position, parent = vp.simRoot) => {
+          const m = new THREE.Mesh(vp.track(new THREE.BoxGeometry(...size)), material);
+          m.position.set(...position);
+          m.castShadow = !material.transparent;
+          m.receiveShadow = true;
+          parent.add(m);
+          return m;
+        };
+        const tankX = -1.08;
+        const tankW = 2.85;
+        const tankD = 1.62;
+        const waterTop = 1.6;
+        const tankFloor = 0.19;
+        const tankTop = 1.92;
+        box(frame, [3.06, 0.16, 1.82], [tankX, 0.09, 0]);
+        box(glass, [tankW, 0.04, tankD], [tankX, tankFloor - 0.02, 0]);
+        for (const z of [-tankD / 2, tankD / 2]) {
+          box(glass, [tankW, tankTop - tankFloor, 0.035], [tankX, (tankTop + tankFloor) / 2, z]);
+          box(steel, [tankW + 0.07, 0.045, 0.06], [tankX, tankTop, z]);
+          for (const x of [tankX - tankW / 2, tankX + tankW / 2]) {
+            box(frame, [0.06, tankTop - 0.12, 0.06], [x, (tankTop + 0.12) / 2, z]);
+          }
+        }
+        for (const x of [tankX - tankW / 2, tankX + tankW / 2]) {
+          box(glass, [0.035, tankTop - tankFloor, tankD], [x, (tankTop + tankFloor) / 2, 0]);
+          box(steel, [0.06, 0.045, tankD], [x, tankTop, 0]);
+        }
+        const water = box(liquid, [tankW - 0.065, waterTop - tankFloor, tankD - 0.065], [tankX, (waterTop + tankFloor) / 2, 0]);
+        water.renderOrder = 1;
+        const surface = box(meniscus, [tankW - 0.068, 0.012, tankD - 0.068], [tankX, waterTop, 0]);
+        surface.renderOrder = 2;
+        const cupX = 1.72;
+        const cupY = 0.08;
+        const cup = addBeakerWithFluid(vp, vp.simRoot, cupX, cupY, 0, 0.46, 1.34, 959977);
+        box(frame, [1.1, 0.08, 1.12], [cupX, cupY / 2, 0]);
+        const spoutStart = tankX + tankW / 2;
+        const spout = box(steel, [1.28, 0.045, 0.25], [(spoutStart + cupX) / 2 - 0.04, waterTop - 0.1, 0]);
+        spout.rotation.z = -0.14;
+        for (const z of [-0.125, 0.125]) {
+          const edge = box(steel, [1.28, 0.075, 0.028], [spout.position.x, spout.position.y + 0.045, z]);
+          edge.rotation.z = spout.rotation.z;
+        }
+        const drip = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.025, 0.025, 1, 10)), meniscus);
+        vp.simRoot.add(drip);
+        const blockMat = pbrMat(vp, "steel", 6583435);
+        const block = box(blockMat, [1, 1, 1], [tankX, waterTop + 0.4, 0]);
+        const badge = box(brass, [0.28, 0.1, 0.014], [0, 0, 0.507], block);
+        badge.castShadow = false;
+        const rack = new THREE.Group();
+        vp.simRoot.add(rack);
+        box(frame, [0.4, 0.08, 0.65], [tankX - 1.63, 0.04, -0.68], rack);
+        box(steel, [0.06, 3.65, 0.06], [tankX - 1.63, 1.86, -0.68], rack);
+        box(steel, [1.63, 0.06, 0.06], [tankX - 0.815, 3.62, -0.68], rack);
+        box(steel, [0.06, 0.06, 0.71], [tankX, 3.62, -0.325], rack);
+        const housing = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.11, 0.11, 0.6, 20, 1, true)), glass);
+        housing.position.set(tankX, 3.27, 0);
+        rack.add(housing);
+        box(brass, [0.23, 0.055, 0.23], [tankX, 3.58, 0], rack);
+        const spring = makeHelixSpring(vp, 9, 0.071, 0.012, 16498468);
+        rack.add(spring);
+        const cord = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.013, 0.013, 1, 10)), frame);
+        rack.add(cord);
+        const display2 = addInstrumentDisplay(vp, vp.simRoot, [1.55, 2.7, -0.38], 2.15, 0.82);
+        return {
+          tankX,
+          tankFloor,
+          waterTop,
+          cup,
+          cupX,
+          cupY,
+          water,
+          surface,
+          block,
+          blockMat,
+          rack,
+          spring,
+          cord,
+          drip,
+          display: display2,
+          arrowG: vp.makeArrow3D(16347926, 0.04),
+          arrowFk: vp.makeArrow3D(440020, 0.04),
+          arrowT: vp.makeArrow3D(1096065, 0.036),
+          arrowN: vp.makeArrow3D(10980346, 0.036)
+        };
       },
       update3D(vp, ctx, state) {
-        if (!ctx || !ctx.block) return;
-        const Vm3 = state.volL * 1e-3;
-        const G = Vm3 * state.rhoObj * CONST.g;
-        const maxFloatFrac = state.rhoObj < state.rhoFluid ? state.rhoObj / state.rhoFluid : 1;
-        const subFrac = state.suspendMode === "free" ? maxFloatFrac : Math.min(state.immersion / 100, maxFloatFrac);
-        const Fk = Vm3 * subFrac * state.rhoFluid * CONST.g;
-        const T = state.suspendMode === "dynamo" ? Math.max(0, G - Fk) : 0;
-        if (state.rhoFluid >= 1400) ctx.fluidMat.color.setHex(6514417);
-        else if (state.rhoFluid >= 1200) ctx.fluidMat.color.setHex(16096779);
-        else ctx.fluidMat.color.setHex(440020);
-        const side = clamp(0.65 + state.volL * 0.14, 0.72, 1.22);
-        ctx.block.scale.set(side, side, side);
-        if (state.rhoObj < 900) ctx.blockMat.color.setHex(14251782);
-        else if (state.rhoObj <= 1200) ctx.blockMat.color.setHex(1096065);
-        else ctx.blockMat.color.setHex(6583435);
-        const waterTopY = 2.1;
-        let blockCY = waterTopY - subFrac * side + side * 0.5;
-        if (state.suspendMode === "free" && state.rhoObj > state.rhoFluid) {
-          blockCY = side * 0.5 + 0.02;
-        } else if (state.suspendMode === "free" && state.rhoObj === state.rhoFluid) {
-          blockCY = 1.15;
+        if (!ctx?.block) return;
+        const volume = state.volL * 1e-3;
+        const weight = volume * state.rhoObj * CONST.g;
+        const floatingFraction = Math.min(1, state.rhoObj / state.rhoFluid);
+        const suspended = state.suspendMode === "dynamo";
+        const targetFraction = suspended ? Math.min(state.immersion / 100, floatingFraction) : floatingFraction;
+        const side = Math.cbrt(state.volL / 2) * 0.84;
+        const { tankX, tankFloor, waterTop } = ctx;
+        const sinks = state.rhoObj > state.rhoFluid;
+        let targetY = waterTop + (0.5 - targetFraction) * side;
+        if (suspended && state.immersion === 0) targetY += 0.26;
+        if (!suspended && sinks) targetY = tankFloor + side * 0.5;
+        if (!suspended && state.rhoObj === state.rhoFluid) targetY = (waterTop + tankFloor) / 2;
+        const u = clamp(state.settleU ?? 1, 0, 1);
+        const cy = suspended ? targetY : lerp(waterTop + side * 0.51, targetY, 1 - (1 - u) ** 3);
+        const subFraction = clamp((waterTop - (cy - side / 2)) / side, 0, 1);
+        const displaced = state.volL * subFraction;
+        const buoyancy = displaced * 1e-3 * state.rhoFluid * CONST.g;
+        const tension = suspended ? Math.max(0, weight - buoyancy) : 0;
+        const normal = !suspended && sinks && cy - side / 2 <= tankFloor + 5e-3 ? Math.max(0, weight - buoyancy) : 0;
+        const fluidColor = state.rhoFluid >= 1500 ? 6514417 : state.rhoFluid <= 800 ? 15381256 : 959977;
+        ctx.water.material.color.setHex(fluidColor);
+        ctx.surface.material.color.setHex(fluidColor);
+        ctx.cup.fluidMat.color.setHex(fluidColor);
+        ctx.cup.fluid.visible = displaced > 5e-3;
+        const receivedHeight = displaced / 4 * 1.16;
+        ctx.cup.fluid.position.y = ctx.cupY + 0.07 + receivedHeight * 0.5;
+        ctx.cup.fluid.scale.y = Math.max(1e-3, receivedHeight);
+        const overflow = !suspended && u > 0 && u < 0.99 && displaced > 0.01;
+        ctx.drip.visible = overflow;
+        if (overflow) orientCylinderSegment(vp.THREE, ctx.drip, ctx.cupX - 0.1, waterTop - 0.2, 0, ctx.cupX - 0.1, ctx.cupY + 0.07 + receivedHeight, 0);
+        ctx.block.scale.setScalar(side);
+        ctx.block.position.set(tankX, cy, 0);
+        ctx.blockMat.color.setHex(state.rhoObj < 900 ? 12088361 : state.rhoObj <= 1200 ? 4427136 : 5661559);
+        ctx.rack.visible = suspended;
+        if (suspended) {
+          const springLength = 0.31 + clamp(tension / 130, 0, 1) * 0.24;
+          const springEnd = 3.53 - springLength;
+          ctx.spring.position.set(tankX, 3.53 - springLength / 2, 0);
+          ctx.spring.scale.y = springLength;
+          ctx.cord.visible = tension > 0.01;
+          if (ctx.cord.visible) orientCylinderSegment(vp.THREE, ctx.cord, tankX, springEnd, 0, tankX, cy + side / 2, 0);
         }
-        ctx.block.position.set(0, blockCY, 0);
-        const fScale = 0.032;
-        ctx.arrowG.set([0, blockCY, 0], [0, -clamp(G * fScale, 0.35, 1.8), 0]);
-        ctx.arrowFk.set([0.22, blockCY, 0], [0, Fk > 0.1 ? clamp(Fk * fScale, 0.25, 1.8) : 0, 0]);
-        ctx.arrowT.set([-0.22, blockCY + side * 0.5, 0], [0, T > 0.1 ? clamp(T * fScale, 0.25, 1.6) : 0, 0]);
+        const scaled = (force) => force > 0.02 ? clamp(force * 0.022, 0.16, 0.86) : 0;
+        const vectors = vp.showVectors !== false;
+        ctx.arrowG.set([tankX - side * 0.21, cy, 0.86], [0, vectors ? -scaled(weight) : 0, 0]);
+        ctx.arrowFk.set([tankX + side * 0.1, cy, 0.86], [0, vectors ? scaled(buoyancy) : 0, 0]);
+        ctx.arrowT.set([tankX + side * 0.42, cy, 0.86], [0, vectors ? scaled(tension) : 0, 0]);
+        ctx.arrowN.set([tankX + side * 0.42, cy, 0.86], [0, vectors ? scaled(normal) : 0, 0]);
+        const reading = `${fmt(displaced, 2)} L   \xB7   ${fmt(buoyancy, 1)} N`;
+        const support = suspended ? `Dinamometre  ${fmt(tension, 1)} N` : sinks ? `Taban tepkisi  ${fmt(normal, 1)} N` : "Serbest cisim";
+        ctx.display.paint(`${reading}|${support}`, (g) => {
+          g.textAlign = "center";
+          g.fillStyle = "#a5e8f7";
+          g.font = "600 31px system-ui";
+          g.fillText("Ta\u015Fan hacim ve kald\u0131rma", 256, 48);
+          g.fillStyle = "#f4f8ff";
+          g.font = "600 40px system-ui";
+          g.fillText(reading, 256, 107);
+          g.fillStyle = "#b5c5db";
+          g.font = "500 30px system-ui";
+          g.fillText(support, 256, 160);
+        });
       },
       render3D(vp, ctx, state) {
         return this.update3D(vp, ctx, state);
@@ -27165,7 +27884,9 @@
           ctx.moveTo(br.x, tl.y);
           ctx.lineTo(br.x, br.y);
           ctx.stroke();
-          lab.queueLabel(`${tag}: ${fmt(pPa / 1e3, 1)} kPa`, mx, freeSurfY + 0.55, { color: PALETTE.cyan });
+          const compact = lab.scale < 27;
+          const reading = compact ? tag : `${tag}: ${fmt(pPa / 1e3, 1)} kPa`;
+          lab.queueLabel(reading, mx, freeSurfY + 0.55, { color: PALETTE.cyan, size: compact ? 10 : void 0 });
         };
         drawManometer(-4.6, P1, "P\u2081");
         if (valid) drawManometer(0, P2, "P\u2082");
@@ -27192,6 +27913,14 @@
           return;
         }
         lab.drawAnalogGauge(g2X, gY, 1.12, P2 / 1e3, 240, "P_2", "kPa", PALETTE.red, false);
+        if (lab.scale < 27) {
+          lab.queueLabel(
+            `P\u2081 = P\u2083 ${fmt(P1 / 1e3, 1)} \xB7 P\u2082 ${fmt(P2 / 1e3, 1)} kPa`,
+            0,
+            4.58,
+            { color: c.text, bold: true }
+          );
+        }
         const vScale = 0.55;
         lab.drawVector(-6, pipeY, clamp(state.v1 * vScale, 0.5, 2.2), 0, { color: PALETTE.emerald, label: "v\u2081", width: 2.8 });
         lab.drawVector(-1.1, pipeY, clamp(v2 * vScale, 0.6, 3), 0, { color: PALETTE.emerald, label: "v\u2082", width: 3.3 });
@@ -27200,77 +27929,169 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([0.8, 3.4, 7.6], [0, 1.2, 0]);
-        const glassMat = vp.track(new THREE.MeshStandardMaterial({
-          color: 9741240,
+        vp.setCamera([0.85, 3.55, 8.2], [0, 1.47, 0]);
+        addBench(vp, 7.1, 2.55, 0);
+        const root = vp.simRoot;
+        const yCenter = 0.83;
+        const halfSpan = 3.04;
+        const steel = pbrMat(vp, "steel");
+        const frame = pbrMat(vp, "darkSteel");
+        const brass = pbrMat(vp, "brass");
+        const glass = customMat(vp, {
+          color: 12048365,
           transparent: true,
-          opacity: 0.28,
-          roughness: 0.15,
-          metalness: 0.15,
-          side: THREE.DoubleSide,
+          opacity: 0.21,
+          roughness: 0.12,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+        const water = customMat(vp, {
+          color: 2530751,
+          transparent: true,
+          opacity: 0.41,
+          roughness: 0.23,
           depthWrite: false
-        }));
-        const pipeIn = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.65, 0.65, 2.4, 24, 1, true)), glassMat);
-        pipeIn.rotation.z = Math.PI / 2;
-        pipeIn.position.set(-2.6, 0.7, 0);
-        const pipeOut = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.65, 0.65, 2.4, 24, 1, true)), glassMat);
-        pipeOut.rotation.z = Math.PI / 2;
-        pipeOut.position.set(2.6, 0.7, 0);
-        const pipeThroat = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.65, 0.65, 1.4, 24, 1, true)), glassMat);
-        pipeThroat.rotation.z = Math.PI / 2;
-        pipeThroat.position.set(0, 0.7, 0);
-        const coneL = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.65, 0.65, 0.8, 24, 1, true)), glassMat);
-        coneL.rotation.z = Math.PI / 2;
-        coneL.position.set(-1.05, 0.7, 0);
-        const coneR = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.65, 0.65, 0.8, 24, 1, true)), glassMat);
-        coneR.rotation.z = Math.PI / 2;
-        coneR.position.set(1.05, 0.7, 0);
-        vp.simRoot.add(pipeIn, pipeOut, pipeThroat, coneL, coneR);
-        const colMat = vp.track(new THREE.MeshStandardMaterial({ color: 440020, transparent: true, opacity: 0.82, roughness: 0.2 }));
-        const cols = [-2.6, 0, 2.6].map((mx) => {
-          const tube = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.14, 0.14, 2.6, 16, 1, true)), glassMat);
-          tube.position.set(mx, 2.3, 0);
-          vp.simRoot.add(tube);
-          const col = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.11, 0.11, 1, 16)), colMat);
-          vp.simRoot.add(col);
-          return col;
         });
-        const pMat = vp.track(new THREE.MeshStandardMaterial({ color: 3718648, emissive: 165063, emissiveIntensity: 0.35 }));
-        const pGeo = vp.track(new THREE.SphereGeometry(0.08, 12, 10));
-        const tracers = Array.from({ length: 18 }, () => {
-          const m = new THREE.Mesh(pGeo, pMat);
-          vp.simRoot.add(m);
-          return m;
+        const meniscusMat = customMat(vp, { color: 555157, roughness: 0.24 });
+        const mesh = (geometry, material, xyz = [0, 0, 0]) => {
+          const part = new THREE.Mesh(vp.track(geometry), material);
+          part.position.set(...xyz);
+          part.castShadow = !material.transparent;
+          part.receiveShadow = true;
+          root.add(part);
+          return part;
+        };
+        const box = (size, material, xyz) => mesh(new THREE.BoxGeometry(...size), material, xyz);
+        box([6.54, 0.085, 1.54], frame, [0, 0.047, 0]);
+        const rail = box([6.2, 0.034, 0.07], steel, [0, 0.106, 0.57]);
+        rail.castShadow = false;
+        for (const x of [-2.57, 2.57]) {
+          box([0.6, 0.1, 0.84], steel, [x, 0.13, 0]);
+          box([0.19, 0.45, 0.26], frame, [x, 0.38, 0]);
+          const collar = mesh(new THREE.TorusGeometry(0.5, 0.045, 12, 36), brass, [x, yCenter, 0]);
+          collar.rotation.y = Math.PI / 2;
+        }
+        for (const x of [-halfSpan, halfSpan]) {
+          const fitting = mesh(new THREE.TorusGeometry(0.48, 0.064, 12, 36), brass, [x, yCenter, 0]);
+          fitting.rotation.y = Math.PI / 2;
+          const rim = mesh(new THREE.TorusGeometry(0.53, 0.023, 10, 32), frame, [x, yCenter, 0]);
+          rim.rotation.y = Math.PI / 2;
+          for (let i = 0; i < 6; i++) {
+            const angle = i * Math.PI / 3;
+            const bolt = mesh(
+              new THREE.CylinderGeometry(0.025, 0.025, 0.028, 6),
+              steel,
+              [x, yCenter + 0.52 * Math.sin(angle), 0.52 * Math.cos(angle)]
+            );
+            bolt.rotation.z = Math.PI / 2;
+          }
+        }
+        const axial = 52;
+        const radial = 32;
+        const makeSurface = (material, order) => {
+          const vertices = new Float32Array((axial + 1) * (radial + 1) * 3);
+          const indices = [];
+          for (let i = 0; i < axial; i++) {
+            for (let j = 0; j < radial; j++) {
+              const a = i * (radial + 1) + j;
+              const b = a + radial + 1;
+              indices.push(a, b, a + 1, b, b + 1, a + 1);
+            }
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
+          geo.setIndex(indices);
+          const surface = mesh(geo, material, [0, yCenter, 0]);
+          surface.frustumCulled = false;
+          surface.renderOrder = order;
+          return surface;
+        };
+        const pipe = makeSurface(glass, 4);
+        const fluid = makeSurface(water, 2);
+        const tracks = [-2.19, 0, 2.19].map((x) => {
+          box([0.39, 2.49, 0.065], frame, [x + 0.045, 2, -0.16]);
+          for (let i = 0; i <= 10; i++) {
+            box(
+              [i % 5 === 0 ? 0.113 : 0.058, 0.011, 0.013],
+              steel,
+              [x + 0.182, 0.91 + 0.205 * i, -0.115]
+            );
+          }
+          const tube = mesh(new THREE.CylinderGeometry(0.105, 0.105, 2.38, 22, 1, true), glass, [x, 2.02, 0]);
+          tube.renderOrder = 4;
+          const fitting = mesh(new THREE.CylinderGeometry(0.12, 0.12, 1, 18), brass, [x, 1.3, 0]);
+          const column = mesh(new THREE.CylinderGeometry(0.08, 0.08, 1, 20), water, [x, 1, 0]);
+          column.renderOrder = 3;
+          const top = mesh(new THREE.CylinderGeometry(0.083, 0.083, 0.012, 20), meniscusMat, [x, 1, 0]);
+          return { x, fitting, column, top };
         });
-        return { pipeThroat, coneL, coneR, cols, tracers };
+        const tracerGeo = vp.track(new THREE.SphereGeometry(0.038, 10, 7));
+        const tracerMat = customMat(vp, { color: 552338, emissive: 1941954, emissiveIntensity: 0.26 });
+        const tracers = Array.from({ length: 28 }, () => {
+          const dot = new THREE.Mesh(tracerGeo, tracerMat);
+          root.add(dot);
+          return dot;
+        });
+        const display2 = addInstrumentDisplay(vp, root, [0, 3.52, -0.3], 3.29, 0.74);
+        return { pipe, fluid, tracks, tracers, display: display2, axial, radial, yCenter, halfSpan, lastDiameter: null };
       },
-      update3D(vp, ctx, state) {
-        if (!ctx || !ctx.cols) return;
-        const D1 = VENTURI_INLET_DIAMETER;
-        const { pressure: P2, valid } = venturiThroat(state);
-        const P1 = state.p1kPa * 1e3;
-        const rScale = state.d2 / D1;
-        ctx.pipeThroat.scale.set(rScale, 1, rScale);
-        const midScale = (1 + rScale) * 0.5;
-        if (ctx.coneL) ctx.coneL.scale.set(midScale, 1, midScale);
-        if (ctx.coneR) ctx.coneR.scale.set(midScale, 1, midScale);
-        const pToH = (pPa) => clamp((pPa - 1e4) / 21e4 * 2.3, 0.12, 2.45);
-        const heights = [pToH(P1), pToH(P2), pToH(P1)];
-        ctx.cols[1].visible = valid;
-        const xs = [-2.6, 0, 2.6];
-        ctx.cols.forEach((col, i) => {
-          const h = heights[i];
-          col.scale.set(1, h, 1);
-          col.position.set(xs[i], 1 + h * 0.5, 0);
+      update3D(_vp, ctx, state) {
+        if (!ctx?.pipe) return;
+        const throat = venturiThroat(state);
+        const inputPressure = state.p1kPa * 1e3;
+        const ratio = state.d2 / VENTURI_INLET_DIAMETER;
+        const radiusAt = (x) => 0.47 * lerp(1, ratio, Math.exp(-(x * x) / 4.2));
+        const { yCenter, halfSpan, axial, radial } = ctx;
+        if (ctx.lastDiameter !== state.d2) {
+          for (const [surface, clearance] of [[ctx.pipe, 0], [ctx.fluid, 0.018]]) {
+            const xyz = surface.geometry.attributes.position;
+            for (let i = 0; i <= axial; i++) {
+              const fraction = i / axial;
+              const radius = radiusAt(15 * fraction - 7.5) - clearance;
+              for (let j = 0; j <= radial; j++) {
+                const theta = j * Math.PI * 2 / radial;
+                xyz.setXYZ(
+                  i * (radial + 1) + j,
+                  (2 * fraction - 1) * halfSpan,
+                  Math.sin(theta) * radius,
+                  Math.cos(theta) * radius
+                );
+              }
+            }
+            xyz.needsUpdate = true;
+            surface.geometry.computeVertexNormals();
+          }
+          ctx.lastDiameter = state.d2;
+        }
+        ctx.tracks.forEach(({ x, column, fitting, top }, i) => {
+          const tapY = yCenter + radiusAt(x / halfSpan * 7.5);
+          const lineStart = 1.32;
+          fitting.scale.y = Math.max(0.075, lineStart - tapY + 0.075);
+          fitting.position.y = (tapY + lineStart) / 2;
+          const pressure = i === 1 ? throat.pressure : inputPressure;
+          const level = 1.32 + clamp(pressure / 22e4, 0, 1) * 1.65;
+          column.visible = top.visible = i !== 1 || throat.valid;
+          column.scale.y = Math.max(0.01, level - 0.83);
+          column.position.y = (level + 0.83) / 2;
+          top.position.y = level;
         });
-        const particles = state.particles || [];
-        ctx.tracers.forEach((mesh, i) => {
-          const pt = particles[i];
-          if (!pt) return;
-          const x3 = pt.x / 7.5 * 3.7;
-          const t = Math.exp(-(pt.x * pt.x) / 4.2);
-          const rLocal = lerp(0.55, 0.55 * rScale, t);
-          mesh.position.set(x3, 0.7 + pt.lane * rLocal * 0.7, (i % 3 - 1) * 0.16 * rLocal);
+        ctx.tracers.forEach((dot, i) => {
+          const p = state.particles?.[i];
+          dot.visible = Boolean(p) && throat.valid;
+          if (!dot.visible) return;
+          const radius = radiusAt(p.x);
+          dot.position.set(p.x / 7.5 * halfSpan, yCenter + p.lane * radius * 0.81, (i % 3 - 1) * radius * 0.29);
+        });
+        const pressures = throat.valid ? `P\u2081 ${fmt(inputPressure / 1e3, 1)}  \xB7  P\u2082 ${fmt(throat.pressure / 1e3, 1)} kPa` : `P\u2081 ${fmt(inputPressure / 1e3, 1)} kPa  \xB7  Kavitasyon s\u0131n\u0131r\u0131`;
+        const sizes = `D\u2082 ${fmt(state.d2, 2)} m   \xB7   v\u2081 ${fmt(state.v1, 2)} m/s`;
+        ctx.display.paint(`${pressures}|${sizes}`, (g) => {
+          g.textAlign = "center";
+          g.fillStyle = "#ddf6ff";
+          g.font = "600 27px system-ui";
+          g.fillText(pressures, 256, 44);
+          g.fillStyle = "#90c4e3";
+          g.font = "500 24px system-ui";
+          g.fillText(sizes, 256, 85);
         });
       },
       render3D(vp, ctx, state) {
@@ -27312,6 +28133,10 @@
   ];
 
   // src/sims/grade9/heat_science.js
+  var THUNDER_SCENE_UNITS_PER_KM = 1.65;
+  function rotorAngularSpeed(intensityFraction) {
+    return 2.5 + intensityFraction * 12;
+  }
   var SCENES_911 = [
     {
       name: "G\xFCne\u015Ften Harekete",
@@ -27348,7 +28173,7 @@
         'c) \xC7\u0131kar\u0131m Yapma: "Is\u0131nan Hava Balonu" sahnesinde \u0131s\u0131 g\xFCc\xFCn\xFC art\u0131r\u0131p tanecik hareketini ve y\xFCkselmeyi izleyerek her \xFC\xE7 olay\u0131n ortak noktas\u0131 olan Madde\u2013Enerji\u2013Uzay\u2013Zaman etkile\u015Fimini tan\u0131mlay\u0131n.'
       ],
       misconception: "Fizi\u011Fin yaln\u0131zca cans\u0131z cisimlerin itilip \xE7ekilmesiyle veya soyut hesaplamalarla ilgili oldu\u011Fu san\u0131l\u0131r; oysa fizik, do\u011Fadaki madde ve enerjinin uzay-zaman i\xE7indeki t\xFCm etkile\u015Fimlerini deney ve g\xF6zlemle a\xE7\u0131klar.",
-      boundary: "Olaylar temel enerji d\xF6n\xFC\u015F\xFCm\xFC, sesin havada yay\u0131lmas\u0131 ve \u0131s\u0131nan gaz\u0131n genle\u015Fmesi ilkeleriyle g\xF6rsel olarak modellenmi\u015Ftir.",
+      boundary: "Olaylar temel enerji d\xF6n\xFC\u015F\xFCm\xFC, sesin 20 \xB0C dolay\u0131ndaki havada 343 m/s ile yay\u0131lmas\u0131 ve \u0131s\u0131nan gaz\u0131n genle\u015Fmesi ilkeleriyle g\xF6rsel olarak modellenmi\u015Ftir.",
       legend: [
         { color: PALETTE.amber, label: "Enerji Kayna\u011F\u0131" },
         { color: PALETTE.cyan, label: "Dalga / Ak\u0131m" },
@@ -27393,11 +28218,11 @@
       update(state, dt) {
         const sIdx = clamp(Math.round(Number(state.sceneIdx) || 0), 0, 2);
         const powerFrac = clamp((state.intensity || 75) / 100, 0.15, 1);
-        state.rotorAng = (state.rotorAng || 0) + dt * (2.5 + powerFrac * 12);
+        state.rotorAng = (state.rotorAng || 0) + dt * rotorAngularSpeed(powerFrac);
         const targetY = lerp(-1.5, 2, clamp((powerFrac - 0.25) / 0.75, 0, 1));
         state.balloonY = lerp(state.balloonY ?? -1.2, targetY, clamp(dt * 2.5, 0, 1));
         if (sIdx === 1) {
-          const tSound = Number(state.distance || 3) * 1e3 / 343;
+          const tSound = Number(state.distance || 3) * 1e3 / CONST.c_sound_air;
           if (state.t >= tSound) {
             state.t = tSound;
             state.finished = true;
@@ -27411,118 +28236,124 @@
         const sIdx = clamp(Math.round(Number(state.sceneIdx) || 0), 0, 2);
         const t = state.t || 0;
         const pFrac = clamp((state.intensity || 75) / 100, 0.15, 1);
-        lab.drawLabBench(-3.1, -7.8, 7.8, { thickness: 0.42, ticks: true });
+        if (sIdx !== 0) lab.drawLabBench(-3.1, -7.8, 7.8, { thickness: 0.42, ticks: true });
         if (sIdx === 0) {
-          const sunX = -5.4;
-          const sunY = 2.65;
+          const benchY = -3.1;
+          const panX = -2.68;
+          const panY = -1.44;
+          const motX = 2.77;
+          const motY = 0.27;
+          const angle = 0.33;
+          const panelHalf = 1.72;
+          const sunX = -5.12;
+          const sunY = 2.19;
           const pSun = lab.toScreen(sunX, sunY);
-          const panX = -2.2;
-          const panY = -1.7;
           const pPan = lab.toScreen(panX, panY);
+          const pMot = lab.toScreen(motX, motY);
+          const px = lab.scale;
+          lab.drawCircuitPanel(-7.74, 3.75, 7.74, -3.16);
+          lab.drawLabBench(benchY, -7.48, 7.48, { thickness: 0.33, ticks: true, material: "steel" });
           ctx.save();
-          const sunHalo = ctx.createRadialGradient(pSun.x, pSun.y, 8, pSun.x, pSun.y, 48 + pFrac * 26);
-          sunHalo.addColorStop(0, "#fef08a");
-          sunHalo.addColorStop(0.45, `rgba(250, 204, 21, ${(0.35 + pFrac * 0.45).toFixed(2)})`);
+          const sunHalo = ctx.createRadialGradient(pSun.x, pSun.y, 0, pSun.x, pSun.y, px * 1.15);
+          sunHalo.addColorStop(0, "#ffdc63");
+          sunHalo.addColorStop(0.45, `rgba(250, 204, 21, ${0.3 + pFrac * 0.5})`);
           sunHalo.addColorStop(1, "rgba(245, 158, 11, 0)");
           ctx.fillStyle = sunHalo;
           ctx.beginPath();
-          ctx.arc(pSun.x, pSun.y, 48 + pFrac * 26, 0, Math.PI * 2);
+          ctx.arc(pSun.x, pSun.y, px * 1.15, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#fde047";
+          ctx.fillStyle = "#f5b91f";
           ctx.beginPath();
-          ctx.arc(pSun.x, pSun.y, 20, 0, Math.PI * 2);
+          ctx.arc(pSun.x, pSun.y, px * 0.38, 0, Math.PI * 2);
           ctx.fill();
-          const nRays = 4;
-          for (let r = 0; r < nRays; r++) {
-            const sx = sunX + 0.5 + (r - 1.5) * 0.35;
-            const sy = sunY - 0.5;
-            const ex = panX + (r - 1.5) * 0.42;
-            const ey = panY + 0.35;
+          for (let r = 0; r < 4; r++) {
+            const u = (r - 1.5) / 2;
+            const sx = sunX + 0.18 + u * 0.32;
+            const sy = sunY - 0.22;
+            const ex = panX + u * panelHalf * Math.cos(angle) - 0.13 * Math.sin(angle);
+            const ey = panY + u * panelHalf * Math.sin(angle) + 0.13 * Math.cos(angle);
             lab.drawLightRay(sx, sy, ex, ey, { color: PALETTE.amber, chevron: r === 1 });
-            const u = (t * (0.9 + pFrac * 0.9) + r * 0.25) % 1;
-            const pp = lab.toScreen(lerp(sx, ex, u), lerp(sy, ey, u));
-            ctx.fillStyle = "#fef9c3";
+            const phase = (t * (0.9 + pFrac * 0.9) + r * 0.25) % 1;
+            const packet = lab.toScreen(lerp(sx, ex, phase), lerp(sy, ey, phase));
+            ctx.fillStyle = "#fff7c0";
             ctx.beginPath();
-            ctx.arc(pp.x, pp.y, 4, 0, Math.PI * 2);
+            ctx.arc(packet.x, packet.y, Math.max(1.5, px * 0.075), 0, Math.PI * 2);
             ctx.fill();
           }
-          ctx.translate(pPan.x, pPan.y);
-          ctx.rotate(-0.42);
-          const pvG = ctx.createLinearGradient(-56, -12, 56, 12);
-          pvG.addColorStop(0, "#1d4ed8");
-          pvG.addColorStop(0.5, "#0284c7");
-          pvG.addColorStop(1, "#1e3a8a");
-          ctx.fillStyle = pvG;
-          ctx.strokeStyle = "#93c5fd";
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.roundRect(-58, -10, 116, 20, 4);
-          ctx.fill();
-          ctx.stroke();
           ctx.restore();
-          const motX = 3.2;
-          const motY = 0.5;
-          const w1 = lab.toScreen(panX + 0.8, -2.55);
-          const w2 = lab.toScreen(motX, -2.55);
-          const pMot = lab.toScreen(motX, motY);
+          lab.drawBlock(panX, (benchY + panY) / 2, 0.19, panY - benchY, { color: "#5d7683" });
+          lab.drawBlock(panX, benchY + 0.1, 0.91, 0.2, { color: "#35515e" });
+          lab.drawBlock(motX, (benchY + motY) / 2, 0.31, motY - benchY, { color: "#5d7683" });
+          lab.drawBlock(motX, benchY + 0.1, 0.97, 0.2, { color: "#35515e" });
           ctx.save();
-          ctx.strokeStyle = "#f59e0b";
-          ctx.lineWidth = 3.2;
+          ctx.translate(pPan.x, pPan.y);
+          ctx.rotate(-angle);
+          ctx.fillStyle = "#243e4a";
+          ctx.strokeStyle = "#b9d2df";
+          ctx.lineWidth = 1.8;
+          const panelH = px * 0.31;
           ctx.beginPath();
-          ctx.moveTo(pPan.x, pPan.y + 16);
-          ctx.lineTo(w1.x, w1.y);
-          ctx.lineTo(w2.x, w2.y);
-          ctx.lineTo(pMot.x, pMot.y + 22);
-          ctx.stroke();
-          for (let k = 0; k < 7; k++) {
-            const u = (t * (0.6 + pFrac * 1.6) + k / 7) % 1;
-            const ex = lerp(w1.x, w2.x, u);
-            ctx.fillStyle = "#38bdf8";
-            ctx.beginPath();
-            ctx.arc(ex, w1.y, 4.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.fillStyle = "#475569";
-          ctx.fillRect(pMot.x - 8, pMot.y + 18, 16, w2.y - (pMot.y + 18));
-          ctx.fillStyle = "#1e293b";
-          ctx.strokeStyle = PALETTE.emerald;
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.arc(pMot.x, pMot.y, 24, 0, Math.PI * 2);
+          ctx.roundRect(-panelHalf * px, -panelH / 2, panelHalf * px * 2, panelH, 3);
           ctx.fill();
+          ctx.stroke();
+          for (let i = 0; i < 8; i++) {
+            const cellW = panelHalf * px / 4;
+            ctx.fillStyle = i % 2 ? "#266d9a" : "#3084ab";
+            ctx.fillRect(-panelHalf * px + i * cellW + 1.3, -panelH * 0.32, cellW - 2.6, panelH * 0.64);
+          }
+          ctx.restore();
+          for (const [wireY, wireColor] of [[-2.48, "#b45309"], [-2.7, "#264b5c"]]) {
+            const joints = [[panX + 0.14, panY - 0.25], [panX + 0.6, wireY], [motX - 0.24, wireY], [motX + 0.2, motY - 0.2]];
+            ctx.save();
+            ctx.strokeStyle = wireColor;
+            ctx.lineWidth = Math.max(1.25, px * 0.047);
+            ctx.beginPath();
+            joints.forEach(([x, y], i) => {
+              const p = lab.toScreen(x, y);
+              if (i === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.translate(pMot.x, pMot.y);
+          const rim = clamp(px * 0.11, 2, 7);
+          ctx.strokeStyle = "#587586";
+          ctx.lineWidth = rim;
+          ctx.beginPath();
+          ctx.arc(0, 0, px * 1.34, 0, Math.PI * 2);
           ctx.stroke();
           const ang = state.rotorAng || 0;
           for (let b = 0; b < 3; b++) {
-            const ba = ang + b * Math.PI * 2 / 3;
             ctx.save();
-            ctx.translate(pMot.x, pMot.y);
-            ctx.rotate(ba);
-            const blG = ctx.createLinearGradient(0, -6, 68, 6);
-            blG.addColorStop(0, "#34d399");
-            blG.addColorStop(1, "#059669");
-            ctx.fillStyle = blG;
+            ctx.rotate(ang + b * Math.PI * 2 / 3);
+            ctx.fillStyle = "#168b77";
             ctx.beginPath();
-            ctx.ellipse(38, 0, 34, 7.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(px * 0.68, 0, px * 0.56, px * 0.16, 0.1, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
           }
-          ctx.fillStyle = "#f8fafc";
+          ctx.fillStyle = "#22404c";
+          ctx.strokeStyle = "#c4e0df";
+          ctx.lineWidth = 1.7;
           ctx.beginPath();
-          ctx.arc(pMot.x, pMot.y, 6, 0, Math.PI * 2);
+          ctx.arc(0, 0, px * 0.29, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
           ctx.restore();
-          lab.drawAnalogGauge(5.85, 1.85, 0.92, pFrac * 120, 120, "G\xFC\xE7", "W", PALETTE.emerald, false);
-          lab.queueLabel("1. I\u015F\u0131k Enerjisi", -5, 3.6, { color: PALETTE.amber });
-          lab.queueLabel("2. Elektrik (G\xFCne\u015F Paneli)", -2.2, -0.5, { color: PALETTE.cyan });
-          lab.queueLabel("3. Hareket (T\xFCrbin)", 3.2, 2.55, { color: PALETTE.emerald });
+          lab.drawAnalogGauge(5.62, 1.52, 1.02, pFrac * 120, 120, "G\xFC\xE7", "W", PALETTE.emerald, false);
+          lab.queueLabel("I\u015F\u0131k enerjisi", sunX, 3.1, { color: "#9a4d04", plain: !lab.isDark });
+          lab.queueLabel("Fotovoltaik panel", panX, -0.6, { color: PALETTE.blue });
+          lab.queueLabel("Motor ve pervane", motX, 2.23, { color: PALETTE.emerald });
         } else if (sIdx === 1) {
           const stormX = -4.8;
           const stormY = 2.3;
-          const obsX = clamp(-4.8 + state.distance * 1.75, -2.8, 5.8);
-          const soundDelay = state.distance * 1e3 / 340;
+          const obsX = stormX + state.distance * THUNDER_SCENE_UNITS_PER_KM;
+          const soundDelay = state.distance * 1e3 / CONST.c_sound_air;
           const cycle = t % Math.max(4.5, soundDelay + 1.5);
           const flashOn = cycle < 0.35;
-          const waveR = cycle * 0.34 * 1.75;
+          const waveR = cycle * CONST.c_sound_air / 1e3 * THUNDER_SCENE_UNITS_PER_KM;
           const pStorm = lab.toScreen(stormX, stormY);
           const pGround = lab.toScreen(stormX, -2.7);
           const pObs = lab.toScreen(obsX, -2.7);
@@ -27547,11 +28378,11 @@
             ctx.lineWidth = 3.2;
             ctx.globalAlpha = clamp(1 - rPx / 680, 0.15, 0.92);
             ctx.beginPath();
-            ctx.arc(pStorm.x, pGround.y - 30, rPx, -Math.PI * 0.55, 0.08);
+            ctx.arc(pStorm.x, pGround.y - 88, rPx, -Math.PI * 0.55, 0.08);
             ctx.stroke();
             ctx.globalAlpha = 1;
           }
-          const hitSound = Math.abs(cycle - soundDelay) < 0.45;
+          const hitSound = cycle >= soundDelay - 1e-9;
           ctx.fillStyle = hitSound ? "#10b981" : "#475569";
           ctx.fillRect(pObs.x - 12, pObs.y - 86, 24, 86);
           ctx.strokeStyle = hitSound ? "#6ee7b7" : "#cbd5e1";
@@ -27563,7 +28394,7 @@
           ctx.fill();
           ctx.restore();
           lab.registerHandle("obs_tower", obsX, -1.6, (wx) => {
-            const dist = clamp((wx + 4.8) / 1.75, 1, 6);
+            const dist = clamp((wx - stormX) / THUNDER_SCENE_UNITS_PER_KM, 1, 6);
             state.distance = Math.round(dist * 5) / 5;
             if (state.syncUI) state.syncUI();
           }, { color: PALETTE.cyan, radius: 16 });
@@ -27632,7 +28463,7 @@
         const pFrac = clamp((state.intensity || 75) / 100, 0.15, 1);
         if (sIdx === 0) {
           const watts = pFrac * 120;
-          const rpm = Math.round(60 + pFrac * 340);
+          const rpm = Math.round(rotorAngularSpeed(pFrac) * 60 / (2 * Math.PI));
           return {
             metrics: [
               { label: "\xDCretilen G\xFC\xE7", value: fmt(watts, 1), unit: "W" },
@@ -27657,7 +28488,7 @@
           };
         }
         if (sIdx === 1) {
-          const delayS = state.distance * 1e3 / 340;
+          const delayS = state.distance * 1e3 / CONST.c_sound_air;
           return {
             metrics: [
               { label: "Y\u0131ld\u0131r\u0131m Uzakl\u0131\u011F\u0131", value: fmt(state.distance, 1), unit: "km" },
@@ -27676,7 +28507,7 @@
               yMin: 0,
               yMax: 20,
               color: PALETTE.cyan,
-              curveFn: (dv) => dv * 1e3 / 340,
+              curveFn: (dv) => dv * 1e3 / CONST.c_sound_air,
               point: { x: state.distance, y: delayS }
             }
           };
@@ -28214,67 +29045,150 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([4.8, 3.6, 6.2], [0, 0.8, 0]);
-        const benchMat = vp.track(new THREE.MeshStandardMaterial({ color: 3359061, roughness: 0.7, metalness: 0.15 }));
-        const bench = new THREE.Mesh(vp.track(new THREE.BoxGeometry(7.5, 0.18, 4.2)), benchMat);
-        bench.position.set(0, -0.09, 0);
-        vp.simRoot.add(bench);
-        const wallMat = vp.track(new THREE.MeshStandardMaterial({
-          color: 16096779,
-          roughness: 0.45,
-          metalness: 0.15
-        }));
-        const wall = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1, 1, 1)), wallMat);
-        vp.simRoot.add(wall);
-        const hotMat = vp.track(new THREE.MeshStandardMaterial({
-          color: 15680580,
-          emissive: 15680580,
-          emissiveIntensity: 0.4,
-          roughness: 0.35
-        }));
-        const coldMat = vp.track(new THREE.MeshStandardMaterial({
-          color: 3900150,
-          emissive: 2450411,
-          emissiveIntensity: 0.25,
-          roughness: 0.35
-        }));
-        const hotPlate = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.18, 1, 1)), hotMat);
-        const coldPlate = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.18, 1, 1)), coldMat);
-        vp.simRoot.add(hotPlate, coldPlate);
-        const fluxArrows = [];
-        for (let i = 0; i < 4; i++) {
-          fluxArrows.push(vp.makeArrow3D(16498468, 0.032));
+        vp.setCamera([3.34, 3.27, 7.35], [0, 1.62, 0]);
+        addBench(vp, 6.65, 3.25, 0);
+        const root = vp.simRoot;
+        const aluminum = pbrMat(vp, "steel");
+        const frame = pbrMat(vp, "darkSteel");
+        const brass = pbrMat(vp, "brass");
+        const box = (parent, mat, size, xyz) => {
+          const part = new THREE.Mesh(vp.track(new THREE.BoxGeometry(...size)), mat);
+          part.castShadow = true;
+          part.receiveShadow = true;
+          part.position.set(...xyz);
+          parent.add(part);
+          return part;
+        };
+        box(root, frame, [5.88, 0.1, 2.99], [0, 0.055, 0]);
+        for (const z of [-1.29, 1.29]) {
+          box(root, aluminum, [5.53, 0.048, 0.105], [0, 0.13, z]);
+          for (let i = -13; i <= 13; i++) {
+            box(root, frame, [0.011, 6e-3, i % 5 === 0 ? 0.088 : 0.05], [i * 0.2, 0.156, z]);
+          }
         }
-        return { wall, wallMat, hotPlate, hotMat, coldPlate, coldMat, fluxArrows };
+        const faceMat = customMat(vp, { color: 16777215, roughness: 0.67 });
+        const heatColor = customMat(vp, { color: 12733476, emissive: 15751716, roughness: 0.4 });
+        const coldColor = customMat(vp, { color: 2456475, emissive: 1409995, roughness: 0.32 });
+        const textures = /* @__PURE__ */ new Map();
+        for (const material of [
+          { value: 0.035, base: "#d8d3b0", feature: "#aaa385", style: "foam" },
+          { value: 0.15, base: "#c39461", feature: "#8c6042", style: "wood" },
+          { value: 0.72, base: "#b65b42", feature: "#e1b998", style: "brick" },
+          { value: 1.05, base: "#8fbfc5", feature: "#d2e4e7", style: "glass" },
+          { value: 1.7, base: "#8c969a", feature: "#b5bbba", style: "concrete" },
+          { value: 50, base: "#a6b5bf", feature: "#d4e3e8", style: "steel" }
+        ]) {
+          const tile = document.createElement("canvas");
+          tile.width = tile.height = 128;
+          const g = tile.getContext("2d");
+          g.fillStyle = material.base;
+          g.fillRect(0, 0, 128, 128);
+          g.fillStyle = material.feature;
+          if (material.style === "brick") {
+            for (let row = 0; row <= 6; row++) {
+              g.fillRect(0, row * 22, 128, 2);
+              for (let x = row % 2 ? 16 : 0; x <= 128; x += 32) g.fillRect(x, row * 22, 2, 22);
+            }
+          } else if (material.style === "concrete" || material.style === "foam") {
+            for (let i = 0; i < 294; i++) {
+              const x = (i * 47 + i * i) % 127;
+              const y = (i * 73 + i * i * 2) % 127;
+              g.globalAlpha = i % 3 === 0 ? 0.72 : 0.35;
+              g.beginPath();
+              g.arc(x, y, material.style === "foam" ? 1.4 : 0.93, 0, Math.PI * 2);
+              g.fill();
+            }
+          } else if (material.style === "wood") {
+            g.strokeStyle = material.feature;
+            g.lineWidth = 0.9;
+            for (let y = 3; y < 128; y += 5) {
+              g.globalAlpha = 0.3 + 0.4 * Math.abs(Math.sin(y));
+              g.beginPath();
+              g.moveTo(0, y);
+              g.bezierCurveTo(43, y - 5, 74, y + 7, 128, y - 1);
+              g.stroke();
+            }
+          } else {
+            g.globalAlpha = 0.32;
+            for (let i = -128; i < 128; i += material.style === "glass" ? 34 : 6) {
+              g.setTransform(1, material.style === "glass" ? 0.42 : 0.07, 0, 1, 0, 0);
+              g.fillRect(0, i, 128, material.style === "glass" ? 8 : 1);
+            }
+          }
+          const texture = vp.track(new THREE.CanvasTexture(tile));
+          texture.colorSpace = THREE.SRGBColorSpace;
+          texture.anisotropy = 4;
+          textures.set(material.value, texture);
+        }
+        const sample = box(root, faceMat, [1, 1, 1], [0, 1, 0]);
+        const module = (plateMat, hot2) => {
+          const group = new THREE.Group();
+          root.add(group);
+          const plate2 = box(group, plateMat, [0.14, 1, 1], [0, 0, 0]);
+          const housing = box(group, frame, [0.29, 1, 1], [hot2 ? -0.215 : 0.215, 0, 0]);
+          const topBrace = box(group, aluminum, [0.45, 0.062, 1], [0, 0.48, 0]);
+          const baseBrace = box(group, aluminum, [0.45, 0.062, 1], [0, -0.48, 0]);
+          const dial = box(group, brass, [0.074, 0.27, 0.32], [hot2 ? -0.25 : 0.25, 0.32, 0.5]);
+          const foot = box(group, frame, [0.57, 0.15, 0.58], [0, -0.5, 0]);
+          return { group, plate: plate2, housing, topBrace, baseBrace, dial, foot };
+        };
+        const hot = module(heatColor, true);
+        const cold = module(coldColor, false);
+        const fluxArrows = Array.from({ length: 4 }, () => vp.makeArrow3D(16096779, 0.034));
+        const display2 = addInstrumentDisplay(vp, root, [0, 3.54, -0.65], 3.33, 1.12);
+        return { sample, faceMat, heatColor, coldColor, hot, cold, fluxArrows, textures, display: display2, material: null };
       },
       update3D(vp, ctx, state) {
-        if (!ctx || !ctx.wall) return;
-        const wThick = lerp(0.5, 2.6, (state.thickCm - 2) / 38);
-        const side = Math.sqrt(clamp(state.area, 0.5, 6)) * 1.15;
-        const cy = side * 0.5 + 0.02;
-        ctx.wall.scale.set(wThick, side, side);
-        ctx.wall.position.set(0, cy, 0);
-        if (state.kMat >= 20) ctx.wallMat.color.setHex(9741240);
-        else if (state.kMat <= 0.05) ctx.wallMat.color.setHex(16708551);
-        else if (state.kMat <= 0.2) ctx.wallMat.color.setHex(14251782);
-        else ctx.wallMat.color.setHex(12730636);
-        ctx.hotPlate.scale.set(1, side + 0.06, side + 0.06);
-        ctx.hotPlate.position.set(-wThick * 0.5 - 0.11, cy, 0);
-        ctx.hotMat.emissiveIntensity = clamp((state.tHot - 10) / 90, 0.1, 0.85);
-        ctx.coldPlate.scale.set(1, side + 0.06, side + 0.06);
-        ctx.coldPlate.position.set(wThick * 0.5 + 0.11, cy, 0);
+        if (!ctx?.sample) return;
+        const depth = lerp(0.5, 2.55, (state.thickCm - 2) / 38);
+        const width = Math.sqrt(clamp(state.area, 0.5, 6)) * 1.035;
+        const centerY = width / 2 + 0.16;
+        ctx.sample.scale.set(depth, width, width);
+        ctx.sample.position.set(0, centerY, 0);
+        if (ctx.material !== state.kMat) {
+          ctx.faceMat.map = ctx.textures.get(state.kMat) || ctx.textures.get(0.72);
+          ctx.faceMat.needsUpdate = true;
+          ctx.material = state.kMat;
+        }
+        for (const [module, sign] of [[ctx.hot, -1], [ctx.cold, 1]]) {
+          const { group, plate: plate2, housing, topBrace, baseBrace, dial, foot } = module;
+          group.position.set(sign * (depth / 2 + 0.07), centerY, 0);
+          plate2.scale.set(1, width + 0.065, width + 0.065);
+          housing.scale.set(1, width * 0.97, width * 0.97);
+          topBrace.scale.z = baseBrace.scale.z = width + 0.13;
+          topBrace.position.y = width / 2 + 0.014;
+          baseBrace.position.y = -width / 2;
+          foot.position.y = -centerY + 0.13;
+          dial.position.y = width * 0.31;
+          dial.position.z = width * 0.5 + 0.04;
+        }
+        ctx.heatColor.emissiveIntensity = clamp((state.tHot - 10) / 105, 0.08, 0.72);
+        ctx.coldColor.emissiveIntensity = clamp((20 - state.tCold) / 65, 0.08, 0.57);
         const dT = Math.max(0, state.tHot - state.tCold);
+        const power = state.kMat * state.area * dT / (state.thickCm / 100);
+        const canShow = vp.showVectors !== false && power > 0;
         const phase = state.fluxPhase || 0;
-        const arrowLen = dT > 0 ? clamp(0.45 + Math.log10(1 + state.kMat * state.area * dT / (state.thickCm / 100)) * 0.18, 0.4, 1.2) : 0;
-        ctx.fluxArrows.forEach((arr, i) => {
-          if (dT <= 0) {
-            arr.set([0, cy, 0], [0, 0, 0]);
-            return;
-          }
+        const scale = clamp(0.38 + Math.log10(1 + power) * 0.11, 0.38, 0.89);
+        ctx.fluxArrows.forEach((arrow, i) => {
           const u = (phase + i * 0.25) % 1;
-          const xPos = lerp(-wThick * 0.5 - 0.3, wThick * 0.5 + 0.3, u);
-          const zOff = (i % 2 === 0 ? -0.35 : 0.35) * side * 0.5;
-          arr.set([xPos, cy + side * 0.5 + 0.32, zOff], [arrowLen, 0, 0]);
+          const x = lerp(-depth / 2 - 0.42, depth / 2 + 0.34, u);
+          const length = Math.min(scale, depth / 2 + 0.54 - x);
+          arrow.set([x, centerY + width / 2 + 0.18, (i % 2 ? 1 : -1) * width * 0.31], [canShow ? length : 0, 0, 0]);
+        });
+        const temperatures = `${fmt(state.tHot, 0)} \xB0C   \u2192   ${fmt(state.tCold, 0)} \xB0C`;
+        const values = `${fmt(state.thickCm, 0)} cm   \xB7   ${fmt(state.area, 1)} m\xB2   \xB7   ${fmt(power, 1)} W`;
+        const material = this.controls.find((control) => control.id === "kMat").options.find((option) => option.value === state.kMat);
+        ctx.display.paint(`${state.kMat}|${temperatures}|${values}`, (g) => {
+          g.textAlign = "center";
+          g.fillStyle = "#b6d6ef";
+          g.font = "500 27px system-ui";
+          g.fillText(material?.label.replace(/ \(.*$/, "") || "Malzeme kesiti", 256, 38);
+          g.fillStyle = "#fff4ec";
+          g.font = "600 37px system-ui";
+          g.fillText(temperatures, 256, 94);
+          g.fillStyle = "#a8dbed";
+          g.font = "500 29px system-ui";
+          g.fillText(values, 256, 145);
         });
       },
       render3D(vp, ctx, state) {
@@ -28359,6 +29273,36 @@
     { name: "ASELSAN (T\xFCrkiye)", role: "Elektro-Optik ve Radar M\xFChendisi", project: "Faz Dizinli Hava Radar\u0131", mode: "radar", color: PALETTE.cyan },
     { name: "TENMAK (T\xFCrkiye)", role: "Radyasyon G\xFCvenli\u011Fi Fizik\xE7isi", project: "\u0130zotop ve Z\u0131rhlama Laboratuvar\u0131", mode: "shield", color: PALETTE.amber }
   ];
+  var RESEARCH_RANGES = {
+    orbit: { parameter: "altKm", min: 500, max: 3500, initial: 2e3 },
+    lhc: { parameter: "beamTeV", min: 1, max: 14, initial: 8.5 },
+    radar: { parameter: "radarKm", min: 50, max: 300, initial: 200 },
+    shield: { parameter: "shieldCm", min: 0, max: 20, initial: 12 }
+  };
+  var RADAR_TARGETS = [
+    { rFrac: 0.34, baseA: 0.7, speed: 0.08 },
+    { rFrac: 0.56, baseA: 2.3, speed: -0.06 },
+    { rFrac: 0.74, baseA: 4.1, speed: 0.05 },
+    { rFrac: 0.9, baseA: 5.4, speed: -0.04 }
+  ];
+  function researchFraction(mode, value) {
+    const { min, max } = RESEARCH_RANGES[mode];
+    return clamp((value - min) / (max - min), 0, 1);
+  }
+  function researchSetup(state, mode) {
+    const { parameter, initial } = RESEARCH_RANGES[mode];
+    const value = Number(state[parameter] ?? initial);
+    return { value, fraction: researchFraction(mode, value) };
+  }
+  function orbitalSpeed(altKm) {
+    return Math.sqrt(CONST.G * M_EARTH / (R_EARTH + altKm * 1e3)) / 1e3;
+  }
+  function simulatedTrackCount(energyTeV, precision) {
+    return Math.round(8 + researchFraction("lhc", energyTeV) * 26 + precision * 3);
+  }
+  function simulatedDoseRate(thicknessCm) {
+    return 100 * Math.exp(-0.58 * thicknessCm);
+  }
   var DERIVED_921 = [
     { name: "Kuvvet", symbol: "N", tool: "Dinamometre", expM: 1, expL: 1, expT: -2, color: PALETTE.red },
     { name: "Bas\u0131n\xE7", symbol: "Pa", tool: "Manometre", expM: 1, expL: -1, expT: -2, color: PALETTE.amber },
@@ -28559,38 +29503,90 @@
           lab.drawThermometer(-4.5, -2.3, 4.2, val, 0, 100);
           lab.queueLabel("Vakum Yal\u0131t\u0131m Bo\u015Flu\u011Fu", -0.9, 2.75, { color: PALETTE.orange });
         } else if (bIdx === 2) {
-          const railY = -1.65;
+          const railY = -1.39;
+          const railLeft = -6.75;
+          const railRight = 5.65;
           const levH = 0.25 + pFrac * 0.35 + Math.sin(t * 5) * 0.04;
-          const trainX = -4.2 + t * (1.8 + pFrac * 5.2) % 8.4;
-          const pRailL = lab.toScreen(-6.2, railY);
-          const pRailR = lab.toScreen(3.8, railY);
-          ctx.save();
-          ctx.fillStyle = "#1e293b";
-          ctx.fillRect(pRailL.x, pRailL.y, pRailR.x - pRailL.x, 18);
-          for (let k = 0; k < 11; k++) {
-            const cx = lerp(pRailL.x + 20, pRailR.x - 20, k / 10);
-            ctx.fillStyle = k % 2 === 0 ? "#3b82f6" : "#06b6d4";
-            ctx.fillRect(cx - 10, pRailL.y + 3, 20, 10);
+          const trainX = -4.25 + t * (1.8 + pFrac * 5.2) % 7.45;
+          const bodyBottom = railY + levH;
+          const railEnd = lab.toScreen(railRight, railY - 0.5);
+          const railStart = lab.toScreen(railLeft, railY);
+          for (const x of [-5.55, -2.1, 1.35, 4.8]) {
+            lab.drawBlock(x, -2.42, 0.38, 1.06, { color: "#526975" });
+            lab.drawBlock(x, -2.85, 0.94, 0.19, { color: "#2f4e5e" });
           }
-          const pTr = lab.toScreen(trainX, railY + levH);
-          const glow = ctx.createRadialGradient(pTr.x, pTr.y + 14, 4, pTr.x, pTr.y + 14, 60);
-          glow.addColorStop(0, "rgba(56, 189, 248, 0.52)");
-          glow.addColorStop(1, "rgba(56, 189, 248, 0)");
-          ctx.fillStyle = glow;
-          ctx.fillRect(pTr.x - 62, pTr.y, 124, 24);
-          const trG = ctx.createLinearGradient(pTr.x - 64, pTr.y - 26, pTr.x + 64, pTr.y + 6);
-          trG.addColorStop(0, "#e2e8f0");
-          trG.addColorStop(0.6, "#38bdf8");
-          trG.addColorStop(1, "#1d4ed8");
-          ctx.fillStyle = trG;
+          ctx.save();
+          const rails = ctx.createLinearGradient(railStart.x, railStart.y, railStart.x, railEnd.y);
+          rails.addColorStop(0, "#b2c3cb");
+          rails.addColorStop(0.22, "#607c8c");
+          rails.addColorStop(1, "#233f51");
+          ctx.fillStyle = rails;
+          ctx.strokeStyle = "#284355";
+          ctx.lineWidth = 1.05;
           ctx.beginPath();
-          ctx.roundRect(pTr.x - 62, pTr.y - 24, 124, 24, [8, 20, 4, 4]);
+          ctx.roundRect(railStart.x, railStart.y, railEnd.x - railStart.x, railEnd.y - railStart.y, 2);
           ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 1.6;
           ctx.stroke();
+          for (let segment = 0; segment < 11; segment++) {
+            const mid = lerp(railLeft + 0.57, railRight - 0.57, segment / 10);
+            const left = lab.toScreen(mid - 0.4, railY - 0.1);
+            const right = lab.toScreen(mid + 0.4, railY - 0.36);
+            const energized = Math.abs(mid - trainX) < 2;
+            ctx.fillStyle = energized ? "#28bad3" : "#47788d";
+            ctx.fillRect(left.x, left.y, right.x - left.x, right.y - left.y);
+          }
+          for (const offset of [-1.23, 0, 1.23]) {
+            const bottom2 = lab.toScreen(trainX + offset, railY + 0.035);
+            const top = lab.toScreen(trainX + offset, bodyBottom);
+            const curve = 0.34 * lab.scale;
+            ctx.strokeStyle = lab.isDark ? "#72d5e9" : "#237f9d";
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(bottom2.x, bottom2.y);
+            ctx.bezierCurveTo(bottom2.x + curve, bottom2.y, top.x + curve, top.y, top.x, top.y);
+            ctx.stroke();
+          }
+          const toTrain = (x, y) => lab.toScreen(trainX + x, bodyBottom + y);
+          const rear = toTrain(-1.87, 0.13);
+          const roof = toTrain(-1.35, 1);
+          const roofEnd = toTrain(0.91, 1);
+          const nose = toTrain(1.93, 0.19);
+          const tip = toTrain(2.04, 0.13);
+          const bottom = toTrain(1.66, 0.07);
+          const shell = ctx.createLinearGradient(rear.x, roof.y, rear.x, rear.y);
+          shell.addColorStop(0, "#effcff");
+          shell.addColorStop(0.54, "#90d3e8");
+          shell.addColorStop(0.59, "#34798e");
+          shell.addColorStop(1, "#214f6a");
+          ctx.fillStyle = shell;
+          ctx.strokeStyle = "#27495b";
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(rear.x, rear.y);
+          ctx.quadraticCurveTo(rear.x, roof.y, roof.x, roof.y);
+          ctx.lineTo(roofEnd.x, roofEnd.y);
+          ctx.quadraticCurveTo(nose.x - lab.scale * 0.28, roofEnd.y, tip.x, tip.y);
+          ctx.lineTo(bottom.x, bottom.y);
+          ctx.lineTo(rear.x, bottom.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          for (const offset of [-1.4, -0.72, -0.04, 0.64]) {
+            const a = toTrain(offset, 0.81);
+            const b = toTrain(offset + 0.48, 0.57);
+            ctx.fillStyle = "#244f65";
+            ctx.beginPath();
+            ctx.roundRect(a.x, a.y, b.x - a.x, b.y - a.y, 1.5);
+            ctx.fill();
+          }
+          const lamp = toTrain(1.57, 0.3);
+          ctx.fillStyle = "#fff1a9";
+          ctx.beginPath();
+          ctx.arc(lamp.x, lamp.y, clamp(lab.scale * 0.075, 1.2, 3.3), 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
-          lab.queueLabel("Manyetik Kald\u0131rma (S\xFCrt\xFCnmesiz)", -1.2, -2.3, { color: PALETTE.blue });
+          lab.queueLabel("Manyetik ray", 0, -2.16, { color: c.text, plain: true });
+          lab.queueLabel("Kald\u0131rma bo\u015Flu\u011Fu", 3.72, railY + 0.72, { color: PALETTE.blue });
         } else if (bIdx === 3) {
           const pL = lab.toScreen(-5.4, 0.2);
           const pR = lab.toScreen(3.4, 0.2);
@@ -28854,73 +29850,113 @@
         }
       },
       render2D(lab, state) {
-        lab.setView(0, 0.2, 16);
-        const ctx = lab.ctx;
+        const { ctx, colors: c } = lab;
         const scIdx = clamp(Math.round(Number(state.scientist) || 0), 0, 2);
         const t = state.t || 0;
         const ang = deg2rad(clamp(state.angleDeg || 25, 10, 55));
+        if (scIdx === 0) {
+          const trackPeak = -2.45 + 10.2 * Math.sin(ang);
+          const upperEdge = Math.max(3.95, trackPeak + 1.58);
+          lab.setView(0, (upperEdge - 3.45) * 0.5, 16, "", upperEdge + 3.45);
+        } else {
+          lab.setView(0, 0.2, 16);
+        }
         lab.drawLabBench(-2.9, -7.8, 7.8, { thickness: 0.42, ticks: true });
         if (scIdx === 0) {
           const L = 10.2;
           const x1 = -5.4;
-          const y1 = -2.45 + L * Math.sin(ang);
-          const x2 = x1 + L * Math.cos(ang);
           const y2 = -2.45;
+          const y1 = y2 + L * Math.sin(ang);
+          const x2 = x1 + L * Math.cos(ang);
           const aRamp = 5 / 7 * CONST.g * Math.sin(ang);
           const tMax = Math.sqrt(2 * L / Math.max(0.5, aRamp));
           const tLoc = Math.min(tMax, t);
           const sDist = Math.min(L, 0.5 * aRamp * tLoc * tLoc);
+          const ballRadius = 0.28;
+          const scale = lab.scale;
           const p1 = lab.toScreen(x1, y1);
           const p2 = lab.toScreen(x2, y2);
-          ctx.save();
-          ctx.strokeStyle = "#b45309";
-          ctx.lineWidth = 14;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.stroke();
-          ctx.strokeStyle = "#64748b";
-          ctx.lineWidth = 8;
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y + 6);
-          ctx.lineTo(p1.x, p2.y + 4);
-          ctx.stroke();
-          [1 / 16, 4 / 16, 9 / 16, 16 / 16].forEach((u, idx) => {
-            const bx = lerp(x1, x2, u);
-            const by = lerp(y1, y2, u) + 0.55;
-            const pb = lab.toScreen(bx, by);
-            const ringing = Math.abs(sDist / L - u) < 0.05;
-            ctx.fillStyle = ringing ? "#fef08a" : "#f59e0b";
+          for (const point of [0, 0.51]) {
+            const x = lerp(x1, x2, point);
+            const height = lerp(y1, y2, point) + 2.86;
+            lab.drawBlock(x, -2.86 + height * 0.5, 0.38, height, { color: "#486171" });
+            lab.drawBlock(x, -2.81, 1.25, 0.17, { color: "#263f50" });
+            const guide = lab.toScreen(x + 0.13, -2.68);
+            const guideEnd = lab.toScreen(x + 0.13, -2.86 + height - 0.2);
+            ctx.save();
+            ctx.strokeStyle = "#a4bdc5";
+            ctx.lineWidth = 1.1;
             ctx.beginPath();
-            ctx.arc(pb.x, pb.y, ringing ? 11 : 8, Math.PI, 0);
-            ctx.lineTo(pb.x + 8, pb.y + 6);
-            ctx.lineTo(pb.x - 8, pb.y + 6);
+            ctx.moveTo(guide.x, guide.y);
+            ctx.lineTo(guideEnd.x, guideEnd.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+          lab.drawBlock(x2, -2.75, 0.78, 0.29, { color: "#2f4859" });
+          ctx.save();
+          ctx.translate(p1.x, p1.y);
+          ctx.rotate(ang);
+          const length = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          const deckDepth = scale * 0.4;
+          const ramp = ctx.createLinearGradient(0, 0, 0, deckDepth);
+          ramp.addColorStop(0, "#e2bc85");
+          ramp.addColorStop(0.28, "#bb8553");
+          ramp.addColorStop(1, "#6d472c");
+          ctx.fillStyle = ramp;
+          ctx.strokeStyle = "#795432";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(-deckDepth * 0.4, 0, length + deckDepth * 0.8, deckDepth, 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = "#fff1cc";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, 1);
+          ctx.lineTo(length, 1);
+          ctx.stroke();
+          ctx.strokeStyle = "#795635";
+          ctx.lineWidth = 0.85;
+          for (let tick = 0; tick < 17; tick++) {
+            const x = length * tick / 16;
+            ctx.beginPath();
+            ctx.moveTo(x, 2);
+            ctx.lineTo(x, deckDepth * (tick % 4 ? 0.4 : 0.68));
+            ctx.stroke();
+          }
+          ctx.restore();
+          [1 / 16, 4 / 16, 9 / 16, 16 / 16].forEach((u, idx) => {
+            const bx = lerp(x1, x2, u) + Math.sin(ang) * 0.1;
+            const by = lerp(y1, y2, u) + 0.61;
+            const bell = lab.toScreen(bx, by);
+            const r = clamp(scale * 0.12, 2.1, 8);
+            const ringing = Math.abs(sDist / L - u) < 0.035;
+            ctx.save();
+            ctx.strokeStyle = "#986025";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(bell.x, bell.y + r);
+            ctx.lineTo(bell.x, bell.y + scale * 0.54);
+            ctx.stroke();
+            ctx.fillStyle = ringing ? "#f9d37c" : "#d89234";
+            ctx.beginPath();
+            ctx.arc(bell.x, bell.y, r, Math.PI, 0);
+            ctx.lineTo(bell.x + r, bell.y + r * 0.37);
+            ctx.lineTo(bell.x - r, bell.y + r * 0.37);
             ctx.closePath();
             ctx.fill();
-            if (ringing) {
-              ctx.strokeStyle = "rgba(253, 224, 71, 0.7)";
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.arc(pb.x, pb.y, 17, 0, Math.PI * 2);
-              ctx.stroke();
-            }
-            drawRichText(ctx, `${idx + 1}\u0394t`, pb.x, pb.y - 16, 10, "700", "center");
+            ctx.stroke();
+            ctx.fillStyle = lab.isDark ? "#ffe2ab" : "#795126";
+            drawRichText(ctx, `${idx + 1}\u0394t`, bell.x, bell.y - r - 6, 9, "700", "center");
+            ctx.restore();
           });
           const uBall = sDist / L;
-          const ballX = lerp(x1, x2, uBall) + Math.sin(ang) * 0.25;
-          const ballY = lerp(y1, y2, uBall) + Math.cos(ang) * 0.25;
-          const pBall = lab.toScreen(ballX, ballY);
-          const bg = ctx.createRadialGradient(pBall.x - 4, pBall.y - 4, 2, pBall.x, pBall.y, 14);
-          bg.addColorStop(0, "#fef08a");
-          bg.addColorStop(0.55, "#d97706");
-          bg.addColorStop(1, "#78350f");
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.arc(pBall.x, pBall.y, 13, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-          lab.queueLabel("Galileo (1604): E\u015Fit S\xFCrede 1\u20133\u20135 Mesafe", 0, 3.65, { color: PALETTE.amber });
+          const ballX = lerp(x1, x2, uBall) + Math.sin(ang) * ballRadius;
+          const ballY = lerp(y1, y2, uBall) + Math.cos(ang) * ballRadius;
+          lab.drawMechanicsBody(ballX, ballY, ballRadius, { color: "#b98748", minPx: 4 });
+          const headingY = Math.max(3.55, y1 + 1.06);
+          lab.queueLabel("Galileo\u2019nun e\u011Fik d\xFCzlemi", 0.15, headingY, { bold: true });
+          lab.queueLabel("E\u015Fit s\xFCrelerde artan yol", (x1 + x2) * 0.5, -3.2, { color: c.text, plain: true });
         } else if (scIdx === 1) {
           const flow = clamp((state.driveLevel || 70) / 100, 0.2, 1);
           const wheelAng = t * (0.8 + flow * 2.8);
@@ -29084,13 +30120,13 @@
       outcome: "T\xDCB\u0130TAK UZAY, CERN, ASELSAN ve TENMAK gibi ulusal ve uluslararas\u0131 bilim ara\u015Ft\u0131rma merkezlerindeki fizik temelli g\xF6revleri ve kariyer alanlar\u0131n\u0131 ke\u015Ffeder.",
       context: "D\xF6rt farkl\u0131 bilim merkezinin g\xF6rev konsoluna ge\xE7in: Uydu yer taramas\u0131 yap\u0131n, h\u0131zland\u0131r\u0131c\u0131 dedekt\xF6r\xFCnde par\xE7ac\u0131k \xE7arp\u0131\u015Ft\u0131r\u0131n, ASELSAN radar\u0131nda hava hedeflerini izleyin veya TENMAK laboratuvar\u0131nda radyasyon z\u0131rhlama g\xFCvenli\u011Fini sa\u011Flay\u0131n.",
       steps: [
-        "T\xDCB\u0130TAK UZAY konsolunda G\xF6rev Ayar\u0131 s\xFCrg\xFCs\xFCyle uydu y\xFCksekli\u011Fini de\u011Fi\u015Ftirerek yer tarama geni\u015Fli\u011Fi ve y\xF6r\xFCnge h\u0131z\u0131ndaki de\u011Fi\u015Fimi g\xF6zlemleyin.",
-        "CERN konsoluna ge\xE7erek demet enerjisini art\u0131r\u0131n ve \xE7arp\u0131\u015Fma dedekt\xF6r\xFCnde olu\u015Fan par\xE7ac\u0131k izi say\u0131s\u0131n\u0131n nas\u0131l artt\u0131\u011F\u0131n\u0131 inceleyin.",
-        "ASELSAN radar konsolunda yay\u0131n g\xFCc\xFCn\xFC y\xFCkselterek uzak hedeflerin ekranda nas\u0131l belirdi\u011Fini test edin.",
-        "TENMAK konsolunda kur\u015Fun z\u0131rh kal\u0131nl\u0131\u011F\u0131n\u0131 art\u0131rarak dedekt\xF6re ula\u015Fan radyasyon dozunu g\xFCvenli ye\u015Fil b\xF6lgeye indirin."
+        "T\xDCB\u0130TAK UZAY konsolunda y\xF6r\xFCnge y\xFCksekli\u011Fini de\u011Fi\u015Ftirerek tarama geni\u015Fli\u011Fi ve y\xF6r\xFCnge h\u0131z\u0131n\u0131 kar\u015F\u0131la\u015Ft\u0131r\u0131n.",
+        "CERN konsolunda \xE7arp\u0131\u015Fma enerjisini art\u0131r\u0131n ve \xE7arp\u0131\u015Fma dedekt\xF6r\xFCnde olu\u015Fan par\xE7ac\u0131k izi say\u0131s\u0131n\u0131n nas\u0131l artt\u0131\u011F\u0131n\u0131 inceleyin.",
+        "ASELSAN konsolunda menzili de\u011Fi\u015Ftirip g\xF6sterim alan\u0131na giren hedef say\u0131s\u0131n\u0131 g\xF6zlemleyin.",
+        "TENMAK konsolunda kur\u015Fun z\u0131rh\u0131 de\u011Fi\u015Ftirip temsili doz h\u0131z\u0131n\u0131 kar\u015F\u0131la\u015Ft\u0131r\u0131n. Bir kariyer sorusu yaz\u0131n ve kurum kayna\u011F\u0131ndan buldu\u011Funuz bilgiyi not edin."
       ],
       misconception: "Fizik okuyanlar\u0131n yaln\u0131zca teorik masa ba\u015F\u0131 i\u015Fler yapt\u0131\u011F\u0131 san\u0131l\u0131r; oysa uydu m\xFChendisli\u011Fi, radar sistemleri, t\u0131bbi radyasyon g\xFCvenli\u011Fi ve par\xE7ac\u0131k dedekt\xF6rleri do\u011Frudan uygulamal\u0131 fizik kariyerleridir.",
-      boundary: "Her merkez, o kurumun ger\xE7ek g\xF6rev alan\u0131n\u0131 temsil eden basitle\u015Ftirilmi\u015F bir g\xF6rev kontrol konsolu ile modellenmi\u015Ftir.",
+      boundary: "Y\xF6r\xFCnge dairesel kabul edilir. Tarama geni\u015Fli\u011Fi, iz say\u0131s\u0131, radar hedefleri ve doz h\u0131z\u0131 temsili de\u011Ferlerdir; ger\xE7ek ayg\u0131t verisi veya g\xFCvenlik e\u015Fi\u011Fi de\u011Fildir.",
       legend: [
         { color: PALETTE.blue, label: "T\xDCB\u0130TAK UZAY \u2014 Uydu" },
         { color: PALETTE.violet, label: "CERN \u2014 H\u0131zland\u0131r\u0131c\u0131" },
@@ -29106,7 +30142,7 @@
           options: CENTERS_914.map((ct, idx) => ({ value: idx, label: ct.name }))
         },
         { id: "altKm", label: "Y\xF6r\xFCnge Y\xFCksekli\u011Fi", min: 500, max: 3500, step: 100, default: 2e3, unit: "km", visibleWhen: (st) => Math.round(Number(st.center) || 0) === 0 },
-        { id: "beamTeV", label: "Demet Enerjisi", min: 1, max: 14, step: 0.5, default: 8.5, unit: "TeV", visibleWhen: (st) => Math.round(Number(st.center) || 0) === 1 },
+        { id: "beamTeV", label: "\xC7arp\u0131\u015Fma Enerjisi", min: 1, max: 14, step: 0.5, default: 8.5, unit: "TeV", visibleWhen: (st) => Math.round(Number(st.center) || 0) === 1 },
         { id: "radarKm", label: "Radar Menzili", min: 50, max: 300, step: 10, default: 200, unit: "km", visibleWhen: (st) => Math.round(Number(st.center) || 0) === 2 },
         { id: "shieldCm", label: "Kur\u015Fun Z\u0131rh Kal\u0131nl\u0131\u011F\u0131", min: 0, max: 20, step: 1, default: 12, unit: "cm", visibleWhen: (st) => Math.round(Number(st.center) || 0) === 3 },
         { id: "precision", label: "Sens\xF6r Hassasiyeti", min: 1, max: 5, step: 1, default: 3, unit: "svy", visibleWhen: (st) => Math.round(Number(st.center) || 0) !== 3 }
@@ -29123,30 +30159,19 @@
         correct: 1,
         explanation: "Yo\u011Fun kur\u015Fun z\u0131rh tabakas\u0131 y\xFCksek enerjili \u0131\u015F\u0131nlar\u0131n b\xFCy\xFCk k\u0131sm\u0131n\u0131 so\u011Furdu\u011Fu i\xE7in kal\u0131nl\u0131k artt\u0131k\xE7a dedekt\xF6re ula\u015Fan radyasyon dozu h\u0131zla azal\u0131r."
       },
-      _syncMissionParam(state) {
-        const cIdx = clamp(Math.round(Number(state.center) || 0), 0, CENTERS_914.length - 1);
-        if (cIdx === 0) state.missionParam = clamp(10 + (Number(state.altKm ?? 2e3) - 500) / 3e3 * 90, 10, 100);
-        else if (cIdx === 1) state.missionParam = clamp(10 + (Number(state.beamTeV ?? 8.5) - 1) / 13 * 90, 10, 100);
-        else if (cIdx === 2) state.missionParam = clamp(10 + (Number(state.radarKm ?? 200) - 50) / 250 * 90, 10, 100);
-        else state.missionParam = clamp(10 + Number(state.shieldCm ?? 12) / 20 * 90, 10, 100);
-      },
       init(state) {
         state.angle = 0;
         state.time = 0;
         state.burst = 0;
-        this._syncMissionParam(state);
-      },
-      onControlChange(state) {
-        this._syncMissionParam(state);
       },
       update(state, dt) {
-        this._syncMissionParam(state);
         const cIdx = clamp(Math.round(Number(state.center) || 0), 0, CENTERS_914.length - 1);
         const mode = CENTERS_914[cIdx].mode;
-        const p = clamp(Number(state.missionParam) || 60, 10, 100) / 100;
+        const { value, fraction: p } = researchSetup(state, mode);
         state.time = (state.time || 0) + dt;
         if (mode === "orbit") {
-          const speed = lerp(1.9, 0.55, p);
+          const radiusKm = R_EARTH / 1e3 + value;
+          const speed = 1500 * orbitalSpeed(value) / radiusKm;
           state.angle = ((state.angle || 0) + dt * speed) % (Math.PI * 2);
         } else if (mode === "lhc") {
           const speed = lerp(1.8, 4.2, p);
@@ -29169,15 +30194,13 @@
         const c = lab.colors;
         const cIdx = clamp(Math.round(Number(state.center) || 0), 0, CENTERS_914.length - 1);
         const info = CENTERS_914[cIdx];
-        const p = clamp(Number(state.missionParam) || 60, 10, 100) / 100;
+        const { value, fraction: p } = researchSetup(state, info.mode);
         const prec = clamp(Number(state.precision) || 3, 1, 5);
         const ang = state.angle || 0;
         const t = state.time || 0;
         lab.drawLabBench(-3.3, -7.6, 7.6, { thickness: 0.42, ticks: true });
         if (info.mode === "orbit") {
-          const altKm = lerp(500, 3500, p);
-          const rOrb = R_EARTH + altKm * 1e3;
-          const vOrb = Math.sqrt(CONST.G * M_EARTH / rOrb) / 1e3;
+          const vOrb = orbitalSpeed(value);
           const swathKm = Math.round(120 + p * 680);
           const visR = lerp(1.75, 3.05, p);
           const cp = lab.toScreen(-0.8, 0.15);
@@ -29247,14 +30270,14 @@
           ctx.stroke();
           ctx.restore();
           lab.drawAnalogGauge(5.1, 1.15, 1.05, vOrb, 8.5, "Y\xF6r\xFCnge H\u0131z\u0131", "km/s", info.color, false);
-          lab.drawAnalogGauge(5.1, -1.45, 0.95, swathKm, 900, "Tarama Alan\u0131", "km", PALETTE.emerald, false);
+          lab.drawAnalogGauge(5.1, -1.45, 0.95, swathKm, 900, "Tarama Geni\u015Fli\u011Fi", "km", PALETTE.emerald, false);
           lab.drawVector(sx, sy, -Math.sin(ang) * 1.25, Math.cos(ang) * 1.25, { color: PALETTE.emerald, label: "H\u0131z" });
         } else if (info.mode === "lhc") {
           const visR = 2.45;
           const cp = lab.toScreen(-0.8, 0.15);
           const rPx = visR * lab.scale;
-          const energyTeV = lerp(2, 13.6, p);
-          const tracks = Math.round(8 + p * 26 + prec * 3);
+          const energyTeV = value;
+          const tracks = simulatedTrackCount(energyTeV, prec);
           ctx.save();
           const tunG = ctx.createRadialGradient(cp.x, cp.y, Math.max(0, rPx - 16), cp.x, cp.y, rPx + 16);
           tunG.addColorStop(0, "rgba(139, 92, 246, 0)");
@@ -29348,8 +30371,8 @@
         } else if (info.mode === "radar") {
           const cp = lab.toScreen(-0.8, 0.15);
           const radR = 2.65 * lab.scale;
-          const maxRangeKm = Math.round(60 + p * 260);
-          const activeR = radR * lerp(0.38, 1, p);
+          const maxRangeKm = value;
+          const activeR = radR * maxRangeKm / RESEARCH_RANGES.radar.max;
           ctx.save();
           const bezelG = ctx.createRadialGradient(cp.x, cp.y, radR * 0.1, cp.x, cp.y, radR * 1.08);
           bezelG.addColorStop(0, "#042f2e");
@@ -29399,16 +30422,10 @@
           ctx.moveTo(cp.x, cp.y);
           ctx.lineTo(cp.x + Math.cos(ang) * activeR, cp.y - Math.sin(ang) * activeR);
           ctx.stroke();
-          const targets = [
-            { rFrac: 0.34, baseA: 0.7, speed: 0.08, label: "H1" },
-            { rFrac: 0.56, baseA: 2.3, speed: -0.06, label: "H2" },
-            { rFrac: 0.74, baseA: 4.1, speed: 0.05, label: "H3" },
-            { rFrac: 0.9, baseA: 5.4, speed: -0.04, label: "H4" }
-          ];
           let detectedCount = 0;
-          targets.forEach((tg) => {
+          RADAR_TARGETS.forEach((tg) => {
             const tR = radR * tg.rFrac;
-            if (tR <= activeR + 4) {
+            if (tg.rFrac * RESEARCH_RANGES.radar.max <= maxRangeKm) {
               detectedCount++;
               const ta = ((tg.baseA + t * tg.speed) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
               const diff = ((ang - ta) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
@@ -29430,13 +30447,13 @@
           lab.drawAnalogGauge(5.1, 1.15, 1.05, maxRangeKm, 350, "Radar Menzili", "km", info.color, false);
           lab.drawAnalogGauge(5.1, -1.45, 0.95, detectedCount, 4, "Tespit Edilen", "hedef", PALETTE.emerald, false);
         } else {
-          const thickCm = lerp(0.5, 5, p);
-          const doseRate = 100 * Math.exp(-0.58 * thickCm);
-          const isSafe = doseRate < 20;
+          const thickCm = value;
+          const doseRate = simulatedDoseRate(thickCm);
+          const lowReading = doseRate < 20;
           const srcPos = lab.toScreen(-5.4, 0.25);
           const wallPos = lab.toScreen(-1.1, 0.25);
           const detPos = lab.toScreen(2.7, 0.25);
-          const wallW = lerp(14, 78, p);
+          const wallW = p * 78;
           ctx.save();
           ctx.fillStyle = "#334155";
           ctx.strokeStyle = "#94a3b8";
@@ -29482,7 +30499,7 @@
           for (let i = 0; i < passedLines; i++) {
             const yOff = (i - (passedLines - 1) / 2) * 16;
             const phase = (t * 90 + i * 21) % 60;
-            ctx.strokeStyle = isSafe ? `rgba(16, 185, 129, ${(0.35 + passRatio * 0.5).toFixed(2)})` : `rgba(239, 68, 68, ${(0.45 + passRatio * 0.5).toFixed(2)})`;
+            ctx.strokeStyle = lowReading ? `rgba(16, 185, 129, ${(0.35 + passRatio * 0.5).toFixed(2)})` : `rgba(239, 68, 68, ${(0.45 + passRatio * 0.5).toFixed(2)})`;
             ctx.lineWidth = 1.9;
             ctx.beginPath();
             for (let x = wallPos.x + wallW / 2; x <= detPos.x - 24; x += 6) {
@@ -29493,22 +30510,22 @@
             ctx.stroke();
           }
           ctx.fillStyle = "#1e293b";
-          ctx.strokeStyle = isSafe ? PALETTE.emerald : PALETTE.red;
+          ctx.strokeStyle = lowReading ? PALETTE.emerald : PALETTE.red;
           ctx.lineWidth = 2.6;
           ctx.beginPath();
           ctx.roundRect(detPos.x - 24, detPos.y - 44, 48, 88, 12);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = isSafe ? "#10b981" : "#ef4444";
+          ctx.fillStyle = lowReading ? "#10b981" : "#ef4444";
           ctx.beginPath();
           ctx.arc(detPos.x, detPos.y - 20, 7, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-          lab.drawAnalogGauge(5.4, 1.15, 1.05, doseRate, 100, "Doz H\u0131z\u0131", "\xB5Sv/h", isSafe ? PALETTE.emerald : PALETTE.red, false);
-          lab.drawAnalogGauge(5.4, -1.45, 0.95, thickCm, 5.5, "Kur\u015Fun Z\u0131rh", "cm", info.color, false);
+          lab.drawAnalogGauge(5.4, 1.15, 1.05, doseRate, 100, "Doz H\u0131z\u0131", "\xB5Sv/h", lowReading ? PALETTE.emerald : PALETTE.red, false);
+          lab.drawAnalogGauge(5.4, -1.45, 0.95, thickCm, RESEARCH_RANGES.shield.max, "Kur\u015Fun Z\u0131rh", "cm", info.color, false);
           lab.queueLabel("\u0130zotop Kayna\u011F\u0131", -5.4, -1.65, { color: PALETTE.amber });
           lab.queueLabel(`Kur\u015Fun Z\u0131rh (${fmt(thickCm, 1)} cm)`, -1.1, -2.55, { color: c.text });
-          lab.queueLabel(isSafe ? "Dedekt\xF6r: G\xDCVENL\u0130" : "Dedekt\xF6r: Y\xDCKSEK DOZ", 2.7, -1.65, { color: isSafe ? PALETTE.emerald : PALETTE.red });
+          lab.queueLabel("Temsili dedekt\xF6r okumas\u0131", 2.7, -1.65, { color: lowReading ? PALETTE.emerald : PALETTE.red });
         }
         lab.queueLabel(`${info.name} \u2014 ${info.role}`, -0.8, 3.75, { color: info.color });
         lab.queueLabel(`G\xF6rev: ${info.project}`, -0.8, -3.05, { color: c.text });
@@ -29516,14 +30533,64 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([0, 6.2, 7.2], [0, 0.4, 0]);
+        vp.setCamera([2.1, 5.2, 7.8], [0, 0.72, 0]);
+        addBench(vp, 6.85, 5.65, -0.44);
+        const fabric = pbrMat(vp, "darkSteel");
+        const hardware2 = pbrMat(vp, "steel");
+        const brass = pbrMat(vp, "brass");
+        const add = (group, geo, mat, x, y, z) => {
+          const part = new THREE.Mesh(vp.track(geo), mat);
+          part.position.set(x, y, z);
+          part.castShadow = !mat.transparent;
+          part.receiveShadow = true;
+          group.add(part);
+          return part;
+        };
+        const box = (group, mat, w, h, d, x, y, z) => add(group, new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+        const base = (group, w, d) => box(group, fabric, w, 0.12, d, 0, -0.37, 0);
+        const surface = document.createElement("canvas");
+        surface.width = 256;
+        surface.height = 128;
+        const g = surface.getContext("2d");
+        g.fillStyle = "#1975a4";
+        g.fillRect(0, 0, 256, 128);
+        g.fillStyle = "#68a383";
+        g.strokeStyle = "#438c7a";
+        g.lineWidth = 2;
+        const continents = [
+          [[17, 41], [26, 26], [47, 21], [52, 31], [64, 34], [59, 48], [49, 55], [46, 68], [39, 62], [35, 50], [25, 49]],
+          [[45, 61], [62, 67], [70, 80], [61, 101], [57, 113], [51, 106], [49, 84], [43, 73]],
+          [[103, 48], [113, 37], [119, 32], [126, 35], [129, 27], [153, 23], [176, 21], [197, 28], [215, 36], [211, 51], [200, 57], [195, 48], [183, 65], [168, 59], [158, 55], [147, 60], [140, 50], [137, 41], [124, 45], [118, 48]],
+          [[109, 53], [120, 48], [134, 53], [142, 68], [132, 83], [126, 93], [118, 83], [116, 71], [109, 65]],
+          [[149, 54], [160, 54], [163, 71], [154, 74]],
+          [[184, 76], [193, 71], [207, 72], [204, 78], [195, 79]],
+          [[190, 88], [204, 82], [215, 84], [221, 99], [208, 106], [190, 100]],
+          [[60, 14], [79, 14], [76, 30], [66, 33]]
+        ];
+        for (const shape2 of continents) {
+          g.beginPath();
+          shape2.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+          g.closePath();
+          g.fill();
+          g.stroke();
+        }
+        g.fillStyle = "#d7eff4";
+        g.fillRect(0, 0, 256, 7);
+        g.fillRect(0, 122, 256, 6);
+        const globeMap = vp.track(new THREE.CanvasTexture(surface));
+        globeMap.colorSpace = THREE.SRGBColorSpace;
         const orbitGroup = new THREE.Group();
         const earth = new THREE.Mesh(
           vp.track(new THREE.SphereGeometry(1.05, 32, 24)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 165063, roughness: 0.55 }))
+          vp.track(new THREE.MeshStandardMaterial({ map: globeMap, roughness: 0.53 }))
         );
         earth.position.y = 0.8;
         orbitGroup.add(earth);
+        const exhibit = add(orbitGroup, new THREE.CylinderGeometry(1.4, 1.57, 0.15, 48), fabric, 0, -0.33, 0);
+        const cradle = add(orbitGroup, new THREE.TorusGeometry(0.98, 0.036, 10, 64), brass, 0, 0.8, 0);
+        cradle.rotation.y = Math.PI / 7;
+        for (const x of [-0.94, 0.94]) box(orbitGroup, hardware2, 0.08, 0.95, 0.1, x, 0.19, 0);
+        exhibit.receiveShadow = true;
         const orbRing = new THREE.Mesh(
           vp.track(new THREE.TorusGeometry(2.5, 0.03, 8, 64)),
           vp.track(new THREE.MeshBasicMaterial({ color: 9741240, transparent: true, opacity: 0.55 }))
@@ -29541,9 +30608,29 @@
           vp.track(new THREE.MeshStandardMaterial({ color: 1920728, metalness: 0.4 }))
         );
         sat.add(satBody, satPanel);
+        const solarCell = customMat(vp, { color: 4357562, roughness: 0.35, metalness: 0.45 });
+        for (const dir of [-1, 1]) {
+          for (let col = 0; col < 3; col++) {
+            for (const row of [-1, 1]) {
+              box(sat, solarCell, 0.071, 0.01, 0.087, dir * (0.18 + col * 0.078), 0.018, row * 0.053);
+            }
+          }
+        }
+        const antenna = add(sat, new THREE.CylinderGeometry(0.089, 0.035, 0.043, 16), hardware2, 0, 0.139, 0);
+        antenna.rotation.x = -Math.PI * 0.26;
         orbitGroup.add(sat);
         vp.simRoot.add(orbitGroup);
         const lhcGroup = new THREE.Group();
+        base(lhcGroup, 5.55, 5.1);
+        const cryostat = pbrMat(vp, "steel", 3440030);
+        for (let i = 0; i < 12; i++) {
+          const a = i * Math.PI / 6;
+          const x = 2.4 * Math.cos(a);
+          const z = 2.4 * Math.sin(a);
+          box(lhcGroup, hardware2, 0.16, 0.78, 0.16, x, 0.12, z);
+          const module = box(lhcGroup, cryostat, 0.38, 0.27, 0.51, x, 0.49, z);
+          module.rotation.y = -a;
+        }
         const torus = new THREE.Mesh(
           vp.track(new THREE.TorusGeometry(2.4, 0.14, 16, 64)),
           vp.track(new THREE.MeshStandardMaterial({ color: 3359061, roughness: 0.4, metalness: 0.6 }))
@@ -29560,14 +30647,46 @@
           vp.track(new THREE.MeshStandardMaterial({ color: 440020, emissive: 440020, emissiveIntensity: 0.8 }))
         );
         lhcGroup.add(p1, p2);
+        const detector = new THREE.Group();
+        detector.position.set(0, 0.59, 2.4);
+        for (const radius of [0.25, 0.36, 0.48]) {
+          const layer = add(detector, new THREE.TorusGeometry(radius, 0.026, 9, 32), brass, 0, 0, 0);
+          layer.rotation.y = Math.PI / 2;
+        }
+        const eventLamp = add(
+          detector,
+          new THREE.SphereGeometry(0.097, 12, 10),
+          customMat(vp, { color: 15975768, emissive: 16750882, emissiveIntensity: 1 }),
+          0,
+          0,
+          0
+        );
+        lhcGroup.add(detector);
         vp.simRoot.add(lhcGroup);
         const radarGroup = new THREE.Group();
+        base(radarGroup, 5.43, 5.12);
         const radarDisk = new THREE.Mesh(
           vp.track(new THREE.CylinderGeometry(2.4, 2.4, 0.12, 48)),
           vp.track(new THREE.MeshStandardMaterial({ color: 413243, roughness: 0.6 }))
         );
         radarDisk.position.y = 0.2;
         radarGroup.add(radarDisk);
+        const radarTrace = customMat(vp, { color: 5942942, emissive: 1602399, emissiveIntensity: 0.4 });
+        for (const radius of [0.6, 1.2, 1.8, 2.38]) {
+          const scaleRing = add(radarGroup, new THREE.TorusGeometry(radius, 0.012, 6, 64), radarTrace, 0, 0.267, 0);
+          scaleRing.rotation.x = Math.PI / 2;
+        }
+        box(radarGroup, radarTrace, 4.71, 0.012, 0.018, 0, 0.267, 0);
+        box(radarGroup, radarTrace, 0.018, 0.012, 4.71, 0, 0.267, 0);
+        const echoMat = customMat(vp, { color: 11204076, emissive: 3590844, emissiveIntensity: 0.85 });
+        const radarTargets = RADAR_TARGETS.map(() => add(
+          radarGroup,
+          new THREE.SphereGeometry(0.074, 12, 10),
+          echoMat,
+          0,
+          0.296,
+          0
+        ));
         const sweepArm = new THREE.Mesh(
           vp.track(new THREE.BoxGeometry(2.2, 0.06, 0.08)),
           vp.track(new THREE.MeshStandardMaterial({ color: 3462041, emissive: 1096065, emissiveIntensity: 0.7 }))
@@ -29578,6 +30697,14 @@
         radarGroup.add(sweepPivot);
         vp.simRoot.add(radarGroup);
         const shieldGroup = new THREE.Group();
+        base(shieldGroup, 5.86, 2.65);
+        for (const x of [-2.2, 2.2]) {
+          box(shieldGroup, hardware2, 0.9, 0.11, 1.03, x, -0.24, 0);
+          box(shieldGroup, fabric, 0.18, 0.61, 0.28, x, 0.09, 0);
+        }
+        for (const z of [-1.03, 1.03]) box(shieldGroup, hardware2, 4.1, 0.055, 0.056, 0, -0.23, z);
+        const moduleBase = box(shieldGroup, fabric, 0.94, 0.32, 2.18, 0, -0.14, 0);
+        moduleBase.castShadow = false;
         const srcBox = new THREE.Mesh(
           vp.track(new THREE.BoxGeometry(0.8, 0.8, 0.8)),
           vp.track(new THREE.MeshStandardMaterial({ color: 16096779, emissive: 14251782, emissiveIntensity: 0.45 }))
@@ -29593,22 +30720,71 @@
           vp.track(new THREE.MeshStandardMaterial({ color: 1096065, metalness: 0.4, roughness: 0.4 }))
         );
         detCyl.position.set(2.2, 0.7, 0);
+        detCyl.rotation.z = Math.PI / 2;
+        const detectionWindow = add(
+          shieldGroup,
+          new THREE.CylinderGeometry(0.27, 0.27, 0.055, 24),
+          brass,
+          1.59,
+          0.7,
+          0
+        );
+        detectionWindow.rotation.z = Math.PI / 2;
         shieldGroup.add(srcBox, leadWall, detCyl);
         vp.simRoot.add(shieldGroup);
-        return { orbitGroup, orbRing, sat, lhcGroup, p1, p2, radarGroup, sweepPivot, sweepArm, shieldGroup, leadWall, detCyl };
+        const display2 = addInstrumentDisplay(vp, vp.simRoot, [0, 2.08, -1.55], 3.12, 0.75);
+        return {
+          orbitGroup,
+          earth,
+          orbRing,
+          sat,
+          lhcGroup,
+          p1,
+          p2,
+          eventLamp,
+          radarGroup,
+          radarTargets,
+          sweepPivot,
+          sweepArm,
+          shieldGroup,
+          leadWall,
+          detCyl,
+          display: display2
+        };
       },
       update3D(vp, ctx, state) {
         if (!ctx || !ctx.orbitGroup) return;
-        this._syncMissionParam(state);
         const cIdx = clamp(Math.round(Number(state.center) || 0), 0, CENTERS_914.length - 1);
         const mode = CENTERS_914[cIdx].mode;
-        const p = clamp(Number(state.missionParam) || 60, 10, 100) / 100;
+        const { value, fraction: p } = researchSetup(state, mode);
         const prec = clamp(Number(state.precision) || 3, 1, 5);
         const precScale = 0.72 + prec * 0.14;
         const ang = state.angle || 0;
         ctx.orbitGroup.visible = mode === "orbit";
         ctx.lhcGroup.visible = mode === "lhc";
         ctx.radarGroup.visible = mode === "radar";
+        const headings = {
+          orbit: "Uydu y\xF6r\xFCngesi",
+          lhc: "Par\xE7ac\u0131k demetleri",
+          radar: "Radar menzili",
+          shield: "Malzeme ve zay\u0131flama"
+        };
+        const descriptions = {
+          orbit: `${fmt(value, 0)} km  \xB7  ${fmt(orbitalSpeed(value), 2)} km/s`,
+          lhc: `${fmt(value, 1)} TeV  \xB7  ${simulatedTrackCount(value, prec)} iz`,
+          radar: `${fmt(value, 0)} km  \xB7  ${RADAR_TARGETS.filter((t) => t.rFrac * RESEARCH_RANGES.radar.max <= value).length} hedef`,
+          shield: `${fmt(value, 0)} cm  \xB7  ${fmt(simulatedDoseRate(value), 2)} \xB5Sv/sa`
+        };
+        const detail = descriptions[mode];
+        ctx.display.paint(`${mode}|${detail}`, (g) => {
+          g.textAlign = "center";
+          g.fillStyle = "#9fcae7";
+          g.font = "600 28px system-ui";
+          g.fillText(headings[mode], 256, 43);
+          g.fillStyle = "#eff9fc";
+          g.font = "600 34px system-ui";
+          g.fillText(detail, 256, 92);
+        });
         ctx.shieldGroup.visible = mode === "shield";
         if (mode === "orbit") {
           const visR = lerp(1.7, 3, p);
@@ -29617,62 +30793,71 @@
           ctx.sat.position.set(Math.cos(ang) * visR, 0.8, Math.sin(ang) * visR);
           ctx.sat.rotation.y = -ang;
           ctx.sat.scale.setScalar(precScale);
+          ctx.earth.rotation.y = ang * 0.13;
         } else if (mode === "lhc") {
           ctx.p1.position.set(Math.cos(ang) * 2.4, 0.6, Math.sin(ang) * 2.4);
-          ctx.p2.position.set(Math.cos(-ang) * 2.4, 0.6, Math.sin(-ang) * 2.4);
+          ctx.p2.position.set(Math.cos(Math.PI - ang) * 2.4, 0.6, Math.sin(Math.PI - ang) * 2.4);
           ctx.p1.scale.setScalar(precScale);
           ctx.p2.scale.setScalar(precScale);
+          ctx.eventLamp.scale.setScalar(1 + 2.2 * (state.burst || 0));
+          ctx.eventLamp.visible = (state.burst || 0) > 0.02;
         } else if (mode === "radar") {
-          ctx.sweepPivot.rotation.y = ang;
-          ctx.sweepArm.scale.z = precScale;
+          ctx.sweepPivot.rotation.y = -ang;
+          const sweepScale = value / RESEARCH_RANGES.radar.max;
+          ctx.sweepArm.scale.set(sweepScale, 1, precScale);
+          ctx.sweepArm.position.x = 1.1 * sweepScale;
+          ctx.radarTargets.forEach((target, i) => {
+            const specification = RADAR_TARGETS[i];
+            const distance = specification.rFrac * 2.4;
+            const position = specification.baseA + (state.time || 0) * specification.speed;
+            target.visible = specification.rFrac <= sweepScale;
+            target.position.set(distance * Math.cos(position), 0.3, distance * Math.sin(position));
+          });
         } else {
-          ctx.leadWall.scale.x = lerp(0.5, 3.2, p);
-          if (ctx.detCyl) ctx.detCyl.scale.set(precScale, 1, precScale);
+          ctx.leadWall.visible = value > 0;
+          ctx.leadWall.scale.x = p * 3.2;
+          if (ctx.detCyl) ctx.detCyl.material.color.setHex(simulatedDoseRate(value) < 20 ? 1096065 : 15680580);
         }
       },
       render3D(vp, ctx, state) {
         return this.update3D(vp, ctx, state);
       },
       measure(state) {
-        this._syncMissionParam(state);
         const cIdx = clamp(Math.round(Number(state.center) || 0), 0, CENTERS_914.length - 1);
         const info = CENTERS_914[cIdx];
-        const p = clamp(Number(state.missionParam) || 60, 10, 100) / 100;
+        const { value, fraction: p } = researchSetup(state, info.mode);
+        const { min, max } = RESEARCH_RANGES[info.mode];
         const prec = clamp(Number(state.precision) || 3, 1, 5);
         if (info.mode === "orbit") {
-          const altKm = Number(state.altKm ?? lerp(500, 3500, p));
-          const rOrb = R_EARTH + altKm * 1e3;
-          const vOrb = Math.sqrt(CONST.G * M_EARTH / rOrb) / 1e3;
+          const altKm = value;
+          const vOrb = orbitalSpeed(altKm);
           const swathKm = Math.round(120 + p * 680);
           return {
             metrics: [
               { label: "Y\xF6r\xFCnge Y\xFCksekli\u011Fi", value: fmt(altKm, 0), unit: "km" },
               { label: "Y\xF6r\xFCnge H\u0131z\u0131", value: fmt(vOrb, 2), unit: "km/s" },
-              { label: "Yer Tarama Alan\u0131", value: fmt(swathKm, 0), unit: "km" },
+              { label: "Yer Tarama Geni\u015Fli\u011Fi", value: fmt(swathKm, 0), unit: "km" },
               { label: "Yer \xC7\xF6z\xFCn\xFCrl\xFC\u011F\xFC", value: fmt(6 - prec * 0.9, 1), unit: "m" }
             ],
-            headers: ["Merkez", "G\xF6rev Ayar\u0131 (%)", "Y\xFCkseklik (km)", "H\u0131z (km/s)"],
-            row: ["T\xDCB\u0130TAK UZAY", fmt(state.missionParam, 0), fmt(altKm, 0), fmt(vOrb, 2)],
+            headers: ["Merkez", "Y\xFCkseklik (km)", "H\u0131z (km/s)", "Tarama geni\u015Fli\u011Fi (km)"],
+            row: ["T\xDCB\u0130TAK UZAY", fmt(altKm, 0), fmt(vOrb, 2), fmt(swathKm, 0)],
             plot: {
-              title: "Y\xF6r\xFCnge Ayar\u0131 \u2013 Uydu H\u0131z\u0131",
-              xLabel: "G\xF6rev Ayar\u0131 (%)",
+              title: "Y\xF6r\xFCnge Y\xFCksekli\u011Fi \u2013 Uydu H\u0131z\u0131",
+              xLabel: "Y\xFCkseklik (km)",
               yLabel: "Uydu h\u0131z\u0131 (km/s)",
-              xMin: 10,
-              xMax: 100,
+              xMin: min,
+              xMax: max,
               yMin: 5.5,
               yMax: 8.2,
               color: info.color,
-              curveFn: (pct) => {
-                const hk = lerp(500, 3500, clamp(pct, 10, 100) / 100);
-                return Math.sqrt(CONST.G * M_EARTH / (R_EARTH + hk * 1e3)) / 1e3;
-              },
-              point: { x: state.missionParam, y: vOrb }
+              curveFn: orbitalSpeed,
+              point: { x: altKm, y: vOrb }
             }
           };
         }
         if (info.mode === "lhc") {
-          const energyTeV = lerp(2, 13.6, p);
-          const tracks = Math.round(8 + p * 26 + prec * 3);
+          const energyTeV = value;
+          const tracks = simulatedTrackCount(energyTeV, prec);
           return {
             metrics: [
               { label: "\xC7arp\u0131\u015Fma Enerjisi", value: fmt(energyTeV, 1), unit: "TeV" },
@@ -29680,26 +30865,26 @@
               { label: "Sens\xF6r Hassasiyeti", value: fmt(prec, 0), unit: "svy" },
               { label: "Kariyer Rol\xFC", value: "Par\xE7ac\u0131k Fiz.", unit: "" }
             ],
-            headers: ["Merkez", "G\xF6rev Ayar\u0131 (%)", "Enerji (TeV)", "\u0130z Say\u0131s\u0131"],
-            row: ["CERN", fmt(state.missionParam, 0), fmt(energyTeV, 1), fmt(tracks, 0)],
+            headers: ["Merkez", "Enerji (TeV)", "\u0130z Say\u0131s\u0131"],
+            row: ["CERN", fmt(energyTeV, 1), fmt(tracks, 0)],
             plot: {
-              title: "Demet Ayar\u0131 \u2013 Par\xE7ac\u0131k \u0130zi",
-              xLabel: "G\xF6rev Ayar\u0131 (%)",
+              title: "\xC7arp\u0131\u015Fma Enerjisi \u2013 Par\xE7ac\u0131k \u0130zi",
+              xLabel: "\xC7arp\u0131\u015Fma enerjisi (TeV)",
               yLabel: "\u0130z say\u0131s\u0131",
-              xMin: 10,
-              xMax: 100,
+              xMin: min,
+              xMax: max,
               yMin: 0,
               yMax: 55,
               color: info.color,
-              curveFn: (pct) => Math.round(8 + clamp(pct, 10, 100) / 100 * 26 + prec * 3),
-              point: { x: state.missionParam, y: tracks }
+              curveFn: (energy) => simulatedTrackCount(energy, prec),
+              point: { x: energyTeV, y: tracks }
             }
           };
         }
         if (info.mode === "radar") {
-          const rangeKm = 60 + p * 260;
-          const fracR = lerp(0.38, 1, p);
-          const targets = [0.34, 0.56, 0.74, 0.9].filter((rf) => rf <= fracR).length;
+          const rangeKm = value;
+          const targetCount = (range) => RADAR_TARGETS.filter((target) => target.rFrac * max <= range).length;
+          const targets = targetCount(rangeKm);
           return {
             metrics: [
               { label: "Radar Menzili", value: fmt(rangeKm, 0), unit: "km" },
@@ -29707,44 +30892,44 @@
               { label: "Tarama Hassasiyeti", value: fmt(prec, 0), unit: "svy" },
               { label: "Kariyer Rol\xFC", value: "Radar M\xFCh.", unit: "" }
             ],
-            headers: ["Merkez", "G\xF6rev Ayar\u0131 (%)", "Menzil (km)", "Hedef"],
-            row: ["ASELSAN", fmt(state.missionParam, 0), fmt(rangeKm, 0), fmt(targets, 0)],
+            headers: ["Merkez", "Menzil (km)", "Hedef"],
+            row: ["ASELSAN", fmt(rangeKm, 0), fmt(targets, 0)],
             plot: {
-              title: "Yay\u0131n G\xFCc\xFC \u2013 Radar Menzili",
-              xLabel: "G\xF6rev Ayar\u0131 (%)",
-              yLabel: "Radar menzili (km)",
-              xMin: 10,
-              xMax: 100,
+              title: "Radar Menzili \u2013 Tespit Edilen Hedef",
+              xLabel: "Radar menzili (km)",
+              yLabel: "Hedef say\u0131s\u0131",
+              xMin: min,
+              xMax: max,
               yMin: 0,
-              yMax: 350,
+              yMax: RADAR_TARGETS.length,
               color: info.color,
-              curveFn: (pct) => 60 + clamp(pct, 10, 100) / 100 * 260,
-              point: { x: state.missionParam, y: rangeKm }
+              curveFn: targetCount,
+              point: { x: rangeKm, y: targets }
             }
           };
         }
-        const thickCm = lerp(0.5, 5, p);
-        const doseRate = 100 * Math.exp(-0.58 * thickCm);
+        const thickCm = value;
+        const doseRate = simulatedDoseRate(thickCm);
         return {
           metrics: [
             { label: "Kur\u015Fun Z\u0131rh", value: fmt(thickCm, 1), unit: "cm" },
             { label: "Doz H\u0131z\u0131", value: fmt(doseRate, 1), unit: "\xB5Sv/h" },
-            { label: "G\xFCvenlik", value: doseRate < 20 ? "G\xFCvenli" : "Y\xFCksek", unit: "" },
+            { label: "Kaynak Okumas\u0131na Oran", value: fmt(doseRate, 1), unit: "%" },
             { label: "Kariyer Rol\xFC", value: "Sa\u011Fl\u0131k Fiz.", unit: "" }
           ],
-          headers: ["Merkez", "Z\u0131rh Ayar\u0131 (%)", "Kal\u0131nl\u0131k (cm)", "Doz h\u0131z\u0131 (\xB5Sv/h)"],
-          row: ["TENMAK", fmt(state.missionParam, 0), fmt(thickCm, 1), fmt(doseRate, 1)],
+          headers: ["Merkez", "Kal\u0131nl\u0131k (cm)", "Temsili doz h\u0131z\u0131 (\xB5Sv/h)"],
+          row: ["TENMAK", fmt(thickCm, 1), fmt(doseRate, 1)],
           plot: {
             title: "Z\u0131rh Kal\u0131nl\u0131\u011F\u0131 \u2013 Doz H\u0131z\u0131",
-            xLabel: "Z\u0131rh Ayar\u0131 (%)",
+            xLabel: "Z\u0131rh kal\u0131nl\u0131\u011F\u0131 (cm)",
             yLabel: "Doz h\u0131z\u0131 (\xB5Sv/h)",
-            xMin: 10,
-            xMax: 100,
+            xMin: min,
+            xMax: max,
             yMin: 0,
-            yMax: 90,
+            yMax: 110,
             color: info.color,
-            curveFn: (pct) => 100 * Math.exp(-0.58 * lerp(0.5, 5, clamp(pct, 10, 100) / 100)),
-            point: { x: state.missionParam, y: doseRate }
+            curveFn: simulatedDoseRate,
+            point: { x: thickCm, y: doseRate }
           }
         };
       }
@@ -29802,118 +30987,117 @@
       update() {
       },
       render2D(lab, state) {
-        lab.setView(0, 0.1, 16);
-        const ctx = lab.ctx;
-        const c = lab.colors;
+        const narrow = lab.width - lab.insets.left - lab.insets.right < 610;
+        lab.setView(0, 0, narrow ? 12.2 : 16.2, "", narrow ? 14 : 8.2);
+        const { ctx, colors: c } = lab;
         const dIdx = clamp(Math.round(Number(state.derived) || 0), 0, DERIVED_921.length - 1);
         const d = DERIVED_921[dIdx];
-        const val = Math.pow(state.mVal, d.expM) * Math.pow(state.lVal, d.expL) * Math.pow(state.tVal, d.expT);
+        const val = state.mVal ** d.expM * state.lVal ** d.expL * state.tVal ** d.expT;
         const t = state.t || 0;
-        lab.drawLabBench(-3.2, -7.8, 7.8, { thickness: 0.42, ticks: true });
-        const activeIndices = /* @__PURE__ */ new Set();
-        if (d.expM !== 0) activeIndices.add(0);
-        if (d.expL !== 0) activeIndices.add(5);
-        if (d.expT !== 0) activeIndices.add(6);
-        const targetScreen = lab.toScreen(2.2, 0.1);
+        const rigX = narrow ? 0 : 3.7;
+        const rigY = narrow ? -3.1 : 0;
+        const listX = narrow ? 0 : -4.4;
+        const listY = narrow ? 3.15 : 0;
+        const accent = lab.isDark ? "#65dcc5" : "#07695f";
+        const active = /* @__PURE__ */ new Set();
+        if (d.expM !== 0) active.add(0);
+        if (d.expL !== 0) active.add(5);
+        if (d.expT !== 0) active.add(6);
+        const listHalfW = narrow ? 5.65 : 3.15;
+        const listHalfH = narrow ? 3.12 : 3.62;
+        const rigHalfW = narrow ? 5.65 : 3.65;
+        const rigHalfH = narrow ? 2.99 : 3.62;
+        lab.drawCircuitPanel(listX - listHalfW, listY + listHalfH, listX + listHalfW, listY - listHalfH);
+        lab.drawCircuitPanel(rigX - rigHalfW, rigY + rigHalfH, rigX + rigHalfW, rigY - rigHalfH);
+        lab.queueLabel("SI temel nicelikleri", listX, listY + listHalfH - 0.48, { plain: true, bold: true, size: 13 });
+        lab.queueLabel(
+          `${d.name} \xB7 ${fmt(val, 2)} ${d.symbol}`,
+          rigX,
+          rigY + rigHalfH - 0.48,
+          { color: d.color, bold: true, size: 13 }
+        );
         FUNDAMENTAL_SI.forEach((item, i) => {
-          const wy = 2.95 - i * 0.9;
-          const wx = -4.75;
-          const sp = lab.toScreen(wx, wy);
-          const isAct = activeIndices.has(i);
-          const bw = 224;
-          const bh = 36;
+          const halfWidth = narrow ? 2.53 : 2.68;
+          const halfHeight = narrow ? 0.53 : 0.34;
+          const x = narrow ? i % 2 ? 2.73 : -2.73 : listX;
+          const y = listY + (narrow ? 1.7 - Math.floor(i / 2) * 1.18 : 2.34 - i * 0.81);
+          const left = lab.toScreen(x - halfWidth, y + halfHeight);
+          const right = lab.toScreen(x + halfWidth, y - halfHeight);
+          const mid = lab.toScreen(x, y);
+          const bw = right.x - left.x;
+          const bh = right.y - left.y;
+          const on = active.has(i);
           ctx.save();
-          if (isAct) {
-            ctx.strokeStyle = d.color;
-            ctx.globalAlpha = 0.28;
-            ctx.lineWidth = 6.5;
-            ctx.beginPath();
-            ctx.moveTo(sp.x + bw * 0.5, sp.y);
-            ctx.bezierCurveTo(sp.x + bw * 0.5 + 75, sp.y, targetScreen.x - 135, targetScreen.y, targetScreen.x - 115, targetScreen.y);
-            ctx.stroke();
-            ctx.globalAlpha = 0.96;
-            ctx.lineWidth = 2.4;
-            ctx.setLineDash([8, 6]);
-            ctx.lineDashOffset = -t * 38;
-            ctx.stroke();
-            ctx.setLineDash([]);
-          }
-          const cardG = ctx.createLinearGradient(sp.x - bw * 0.5, sp.y - bh * 0.5, sp.x + bw * 0.5, sp.y + bh * 0.5);
-          if (isAct) {
-            cardG.addColorStop(0, lab.isDark ? "rgba(6, 78, 59, 0.92)" : "rgba(209, 250, 229, 0.96)");
-            cardG.addColorStop(1, lab.isDark ? "rgba(15, 23, 42, 0.94)" : "rgba(167, 243, 208, 0.92)");
-          } else {
-            cardG.addColorStop(0, lab.isDark ? "rgba(39, 39, 42, 0.85)" : "rgba(248, 250, 252, 0.95)");
-            cardG.addColorStop(1, lab.isDark ? "rgba(24, 24, 27, 0.88)" : "rgba(226, 232, 240, 0.92)");
-          }
-          ctx.fillStyle = cardG;
-          ctx.strokeStyle = isAct ? PALETTE.emerald : c.pillBorder;
-          ctx.lineWidth = isAct ? 2.2 : 1.2;
+          ctx.fillStyle = on ? lab.isDark ? "#17463f" : "#dcf3ee" : c.pillBg;
+          ctx.strokeStyle = on ? accent : c.pillBorder;
+          ctx.lineWidth = on ? 1.2 : 0.75;
           ctx.beginPath();
-          ctx.roundRect(sp.x - bw * 0.5, sp.y - bh * 0.5, bw, bh, 8);
+          ctx.roundRect(left.x, left.y, bw, bh, 4);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = isAct ? "#10b981" : "#64748b";
+          ctx.fillStyle = on ? accent : c.textMuted;
           ctx.beginPath();
-          ctx.arc(sp.x - bw * 0.5 + 12, sp.y, 4.2, 0, Math.PI * 2);
+          ctx.arc(left.x + 7, mid.y, 2.6, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = isAct ? lab.isDark ? "#34d399" : "#065f46" : c.textMuted;
-          drawRichText(ctx, `${item.name} (${item.unit}) \u2022 ${item.tool}`, sp.x + 6, sp.y, 11, "700", "center");
+          const textSize = clamp(lab.scale * (narrow ? 0.38 : 0.21), 8.5, 13.5);
+          const draw = (label2, yPx, size, weight) => {
+            ctx.font = `${weight} ${size}px system-ui, sans-serif`;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label2, left.x + 14, yPx, Math.max(1, bw - 21));
+          };
+          ctx.fillStyle = c.text;
+          const name = `${item.name} (${item.unit})`;
+          if (narrow || bw < 225) {
+            draw(name, mid.y - bh * 0.23, textSize, 650);
+            ctx.fillStyle = on ? accent : c.textMuted;
+            draw(item.tool, mid.y + bh * 0.22, textSize * 0.92, 500);
+          } else {
+            draw(`${name}   \xB7   ${item.tool}`, mid.y, textSize, 600);
+          }
           ctx.restore();
         });
-        ctx.save();
-        const rigTL = lab.toScreen(-0.3, 2.55);
-        const rigBR = lab.toScreen(4.75, -2.55);
-        const rw = rigBR.x - rigTL.x;
-        const rh = rigBR.y - rigTL.y;
-        const rigG = ctx.createLinearGradient(rigTL.x, rigTL.y, rigTL.x, rigBR.y);
-        rigG.addColorStop(0, lab.isDark ? "rgba(30, 41, 59, 0.94)" : "rgba(241, 245, 249, 0.96)");
-        rigG.addColorStop(1, lab.isDark ? "rgba(15, 23, 42, 0.96)" : "rgba(226, 232, 240, 0.95)");
-        ctx.fillStyle = rigG;
-        ctx.strokeStyle = d.color;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.roundRect(rigTL.x, rigTL.y, rw, rh, 14);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-        const cyRig = -0.1;
+        const deck = rigY - 1.65;
+        lab.drawLabBench(deck, rigX - rigHalfW + 0.35, rigX + rigHalfW - 0.35, { thickness: 0.22, material: "steel" });
         if (dIdx === 0 || dIdx === 4) {
-          lab.drawLabBench(-1.25, 0.2, 4.25, { thickness: 0.22, ticks: true });
           const cycle = t * clamp(1.2 / state.tVal, 0.4, 2.6) % 1;
-          const carX = lerp(0.6, 3.6, dIdx === 0 ? cycle * cycle : cycle);
-          lab.drawCart(carX, -1.25, 1.05, 0.46, { color: d.color, label: dIdx === 4 ? "Ara\xE7" : `${state.mVal}kg`, wheelAngle: carX * 2 });
+          const carX = rigX + lerp(-2.45, 0.42, dIdx === 0 ? cycle * cycle : cycle);
+          lab.drawCart(carX, deck, 1.22, 0.54, { color: d.color, label: dIdx === 0 ? `${state.mVal} kg` : "", wheelAngle: carX * 2 });
+          const mastX = rigX + 1.73;
+          lab.drawBlock(mastX, deck + 0.13, 1.04, 0.26, { color: "#355569" });
+          lab.drawBlock(mastX, deck + 0.78, 0.27, 1.28, { color: "#728896" });
           if (dIdx === 0) {
-            lab.drawVector(carX + 0.55, -0.95, clamp(val * 0.04, 0.4, 1.3), 0, { color: PALETTE.red, label: "F" });
+            lab.drawSpring(carX + 0.68, deck + 0.57, mastX, deck + 0.57, 11, 0.2, "#607c88");
+            lab.drawVector(carX + 0.44, deck + 0.9, clamp(val * 0.04, 0.38, 0.92), 0, { color: d.color, label: "F" });
           } else {
-            lab.drawVector(carX + 0.55, -0.95, clamp(val * 0.2, 0.4, 1.3), 0, { color: PALETTE.cyan, label: "v" });
+            lab.drawBlock(mastX - 0.38, deck + 1.28, 0.94, 0.21, { color: "#2b4f67" });
+            lab.drawVector(carX + 0.62, deck + 0.93, clamp(val * 0.2, 0.39, 0.92), 0, { color: d.color, label: "v" });
           }
         } else if (dIdx === 1) {
-          const pComp = clamp(val / 25, 0.15, 0.75);
-          const pistY = 0.7 - pComp * 1.1 + Math.sin(t * 2) * 0.06;
-          const cL = lab.toScreen(1, 1.2);
-          const cR = lab.toScreen(3.4, -1.7);
+          const pistonY = rigY + 0.34 - clamp(val / 25, 0.15, 0.75) * 1.05 + Math.sin(t * 2) * 0.06;
+          const left = lab.toScreen(rigX - 1.45, rigY + 0.54);
+          const right = lab.toScreen(rigX + 1.45, deck);
+          const topFluid = lab.toScreen(rigX, pistonY);
           ctx.save();
-          ctx.fillStyle = "rgba(245, 158, 11, 0.22)";
-          ctx.fillRect(cL.x, lab.toScreen(0, pistY).y, cR.x - cL.x, cR.y - lab.toScreen(0, pistY).y);
-          ctx.strokeStyle = c.metalLight;
-          ctx.lineWidth = 2.4;
-          ctx.strokeRect(cL.x, cL.y, cR.x - cL.x, cR.y - cL.y);
-          ctx.fillStyle = "#94a3b8";
-          ctx.fillRect(cL.x + 2, lab.toScreen(0, pistY).y - 10, cR.x - cL.x - 4, 12);
+          ctx.fillStyle = lab.isDark ? "#945c28" : "#e8b35f";
+          ctx.fillRect(left.x, topFluid.y, right.x - left.x, right.y - topFluid.y);
+          ctx.strokeStyle = c.metal;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(left.x, left.y, right.x - left.x, right.y - left.y);
           ctx.restore();
-          lab.drawVector(2.2, pistY + 0.9, 0, -0.75, { color: PALETTE.amber, label: "F" });
+          lab.drawBlock(rigX, pistonY + 0.1, 2.87, 0.2, { color: "#6e8897" });
+          lab.drawBlock(rigX, pistonY + 0.6, 0.3, 1, { color: "#6e8897" });
+          lab.drawVector(rigX, pistonY + 1.62, 0, -0.61, { color: d.color, label: "F" });
         } else {
-          const liftU = 0.5 - 0.5 * Math.cos(t * clamp(3 / state.tVal, 0.8, 4));
-          const loadY = lerp(-1.3, 0.65, liftU);
-          lab.drawPulley(2.2, 1.65, 0.42, liftU * Math.PI * 2);
-          lab.drawCord(2.2, 1.25, 2.2, loadY + 0.35, c.metalLight);
-          lab.drawBlock(2.2, loadY, 1.15, 0.72, { color: d.color, label: `${state.mVal} kg` });
+          const lift = 0.5 - 0.5 * Math.cos(t * clamp(3 / state.tVal, 0.8, 4));
+          const loadY = rigY + lerp(-1.19, 0.53, lift);
+          lab.drawBlock(rigX - 1.94, deck + 1.47, 0.3, 2.94, { color: "#6e8897" });
+          lab.drawBlock(rigX - 1.03, deck + 2.95, 2.12, 0.21, { color: "#4c6576" });
+          lab.drawPulley(rigX, deck + 2.61, 0.39, lift * Math.PI * 2);
+          lab.drawCord(rigX, deck + 2.24, rigX, loadY + 0.34, c.metal);
+          lab.drawBlock(rigX, loadY, 1.12, 0.61, { color: d.color, label: `${state.mVal} kg` });
         }
-        const maxGauge = Math.max(20, Math.ceil(val * 1.25));
-        lab.drawAnalogGauge(6.1, 0.1, 0.96, val, maxGauge, d.symbol, "", d.color, false);
-        lab.queueLabel(`${d.name}: ${fmt(val, 2)} ${d.symbol}`, 2.2, 2.95, { color: d.color });
-        lab.queueLabel(`\xD6l\xE7\xFC Aleti: ${d.tool}`, 2.2, -2.9, { color: c.text });
+        lab.queueLabel(d.tool, rigX, rigY - rigHalfH + 0.56, { color: c.text, plain: true, bold: true });
       },
       measure(state) {
         const dIdx = clamp(Math.round(Number(state.derived) || 0), 0, DERIVED_921.length - 1);
@@ -29993,22 +31177,31 @@
         state.phase = (state.phase || 0) + dt;
       },
       render2D(lab, state) {
-        lab.setView(0, 0.2, 16);
+        const compact = lab.width - lab.insets.left - lab.insets.right < 600;
+        lab.setView(0, compact ? 0.02 : 0.2, compact ? 10.5 : 16, "", compact ? 14 : 9);
         const ctx = lab.ctx;
         const c = lab.colors;
         const f = evalFourForces(state.logR);
         const t = state.phase || 0;
-        lab.drawLabBench(-2.6, -7.8, 7.8, { thickness: 0.42, ticks: true });
+        const benchY = compact ? -5.22 : -2.62;
+        lab.drawLabBench(
+          benchY,
+          compact ? -4.72 : -7.71,
+          compact ? 4.72 : 7.71,
+          { thickness: 0.32, ticks: true, material: "steel" }
+        );
         const bars = [
           { name: "G\xFC\xE7l\xFC", val: f.strongLog, color: PALETTE.red },
           { name: "EM", val: f.emLog, color: PALETTE.blue },
           { name: "Zay\u0131f", val: f.weakLog, color: PALETTE.violet },
           { name: "\xC7ekim", val: f.gravLog, color: PALETTE.amber }
         ];
-        const baseY = -2.1;
-        const maxH = 4.55;
-        const pnlTL = lab.toScreen(-6.45, baseY + maxH + 0.35);
-        const pnlBR = lab.toScreen(-0.15, baseY - 0.12);
+        const chartX = compact ? 0 : -3.59;
+        const chartHalf = compact ? 4.65 : 3.56;
+        const baseY = compact ? 0.77 : -1.94;
+        const maxH = compact ? 3.72 : 4.18;
+        const pnlTL = lab.toScreen(chartX - chartHalf, baseY + maxH + 0.7);
+        const pnlBR = lab.toScreen(chartX + chartHalf, baseY - 0.55);
         ctx.save();
         ctx.fillStyle = lab.isDark ? "rgba(15, 23, 42, 0.86)" : "rgba(248, 250, 252, 0.92)";
         ctx.strokeStyle = c.metalLight;
@@ -30017,24 +31210,36 @@
         ctx.roundRect(pnlTL.x, pnlTL.y, pnlBR.x - pnlTL.x, pnlBR.y - pnlTL.y, 10);
         ctx.fill();
         ctx.stroke();
+        const chartStart = lab.toScreen(chartX - chartHalf + 0.95, baseY);
+        const chartEnd = lab.toScreen(chartX + chartHalf - 0.28, baseY);
         ctx.strokeStyle = c.gridMajor;
         ctx.lineWidth = 1;
-        ctx.setLineDash([4, 4]);
-        [0.25, 0.5, 0.75].forEach((uf) => {
-          const yy = lerp(pnlBR.y, pnlTL.y + 12, uf);
+        ctx.fillStyle = c.textMuted;
+        ctx.font = `600 ${clamp(lab.scale * 0.18, 8, 11)}px system-ui`;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        [-45, -35, -25, -15, -5, 5].forEach((refValue) => {
+          const y = chartStart.y - (refValue + 45) / 50 * maxH * lab.scale;
           ctx.beginPath();
-          ctx.moveTo(pnlTL.x + 8, yy);
-          ctx.lineTo(pnlBR.x - 8, yy);
+          ctx.moveTo(chartStart.x, y);
+          ctx.lineTo(chartEnd.x, y);
           ctx.stroke();
+          ctx.fillText(String(refValue), chartStart.x - 4, y);
         });
-        ctx.setLineDash([]);
         ctx.restore();
+        lab.queueLabel(
+          "Ba\u011F\u0131l kuvvet \xB7 log\u2081\u2080",
+          chartX + 0.35,
+          baseY + maxH + 0.35,
+          { color: c.text, plain: true, bold: true }
+        );
         bars.forEach((b, i) => {
-          const bx = -5.65 + i * 1.55;
-          const frac = clamp((b.val + 45) / 50, 0.04, 1);
-          const hW = frac * maxH;
-          const pTop = lab.toScreen(bx - 0.45, baseY + hW);
-          const pBot = lab.toScreen(bx + 0.45, baseY);
+          const innerLeft = chartX - chartHalf + 0.95;
+          const slot = (2 * chartHalf - 1.23) / bars.length;
+          const bx = innerLeft + (i + 0.5) * slot;
+          const hW = clamp((b.val + 45) / 50, 0, 1) * maxH;
+          const pTop = lab.toScreen(bx - slot * 0.27, baseY + hW);
+          const pBot = lab.toScreen(bx + slot * 0.27, baseY);
           const bw = pBot.x - pTop.x;
           const bh = pBot.y - pTop.y;
           ctx.save();
@@ -30045,21 +31250,21 @@
           ctx.fillStyle = b.color;
           ctx.globalAlpha = 0.88;
           ctx.beginPath();
-          ctx.roundRect(pTop.x, pTop.y, bw, bh, [6, 6, 2, 2]);
+          ctx.roundRect(pTop.x, pBot.y - Math.max(1, bh), bw, Math.max(1, bh), Math.min(5, bw / 4, bh / 2));
           ctx.fill();
           ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
-          ctx.fillRect(pTop.x + bw * 0.22, pTop.y + 3, bw * 0.22, Math.max(2, bh - 6));
+          if (bh > 6) ctx.fillRect(pTop.x + bw * 0.22, pTop.y + 3, bw * 0.22, bh - 6);
           ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
           ctx.lineWidth = 1.2;
           ctx.stroke();
           ctx.restore();
-          lab.queueLabel(b.name, bx, baseY - 0.42, { color: b.color });
+          lab.queueLabel(b.name, bx, baseY - 0.27, { color: c.text, plain: true });
         });
-        const cx = 3.25;
-        const cy = 0.45;
+        const cx = compact ? 0 : 3.55;
+        const cy = compact ? -2.48 : 0.45;
         const cp = lab.toScreen(cx, cy);
         const rPx = 2.25 * lab.scale;
-        const pBenchR = lab.toScreen(cx, -2.6);
+        const pBenchR = lab.toScreen(cx, benchY);
         ctx.save();
         const pilG = ctx.createLinearGradient(cp.x - 8, 0, cp.x + 8, 0);
         pilG.addColorStop(0, "#334155");
@@ -30158,9 +31363,11 @@
         ctx.arc(cp.x, cp.y, rPx * 0.84, -Math.PI * 0.78, -Math.PI * 0.42);
         ctx.stroke();
         ctx.restore();
-        const railY = -3.15;
-        const rL = lab.toScreen(-6.2, railY);
-        const rR = lab.toScreen(6.2, railY);
+        const railY = compact ? -6.1 : -3.28;
+        const railLeft = compact ? -4.03 : -6.2;
+        const railRight = -railLeft;
+        const rL = lab.toScreen(railLeft, railY);
+        const rR = lab.toScreen(railRight, railY);
         ctx.save();
         ctx.strokeStyle = c.metalLight;
         ctx.lineWidth = 4;
@@ -30170,14 +31377,14 @@
         ctx.lineTo(rR.x, rR.y);
         ctx.stroke();
         ctx.restore();
-        const knobX = lerp(-6.2, 6.2, (state.logR - -16) / 23);
+        const knobX = lerp(railLeft, railRight, (state.logR + 16) / 23);
         lab.registerHandle("force_range", knobX, railY, (wx) => {
-          const u = clamp((wx + 6.2) / 12.4, 0, 1);
+          const u = clamp((wx - railLeft) / (railRight - railLeft), 0, 1);
           state.logR = Math.round((-16 + u * 23) * 2) / 2;
           if (state.syncUI) state.syncUI();
         }, { color: PALETTE.red, radius: 13 });
-        lab.queueLabel(`Mesafe: 10^${fmt(state.logR, 1)} m \u2022 Bask\u0131n: ${f.dominant}`, 0, 3.65, { color: c.text });
-        lab.queueLabel(`Ta\u015F\u0131y\u0131c\u0131: ${f.carrier} \u2022 ${f.rangeType}`, 3.25, -2.15, { color: PALETTE.amber });
+        lab.queueLabel(`Mesafe: 10^${fmt(state.logR, 1)} m \u2022 Bask\u0131n: ${f.dominant}`, 0, compact ? 5.82 : 3.65, { color: c.text });
+        lab.queueLabel(`Ta\u015F\u0131y\u0131c\u0131: ${f.carrier} \u2022 ${f.rangeType}`, cx, compact ? -5.49 : -2.86, { color: PALETTE.amber });
       },
       measure(state) {
         const f = evalFourForces(state.logR);
@@ -30260,7 +31467,7 @@
         if (state.rollT >= tEnd) state.finished = true;
       },
       render2D(lab, state) {
-        lab.setView(0, 0.8, 16);
+        lab.setView(0, 0.7, 17.3, "", 8.9);
         const ctx = lab.ctx;
         const c = lab.colors;
         const R = state.radius;
@@ -30271,7 +31478,10 @@
         const yGround = -2.2;
         const cx = xStart + R * phi;
         const cy = yGround + R;
-        lab.drawLabBench(yGround, -7.6, 7.6, { thickness: 0.42, ticks: true });
+        lab.drawCircuitPanel(-8.12, 4.78, -0.25, 1.42);
+        lab.drawCircuitPanel(0.25, 4.78, 8.12, 1.42);
+        lab.drawCircuitPanel(-8.12, 1.13, 8.12, -3.38);
+        lab.drawLabBench(yGround, -7.78, 7.78, { thickness: 0.29, ticks: true, material: "steel" });
         ctx.save();
         ctx.strokeStyle = PALETTE.red;
         ctx.globalAlpha = 0.24;
@@ -30313,13 +31523,13 @@
         const vCm = R * w;
         const vPx = R * w * (1 - Math.cos(phi));
         const vPy = R * w * Math.sin(phi);
-        const vScale = 0.45;
+        const vScale = Math.min(0.45, 1.34 / Math.max(0.01, 2 * vCm));
         lab.drawVector(cx, cy, vCm * vScale, 0, { color: PALETTE.emerald, label: "v_km" });
         if (Math.hypot(vPx, vPy) > 0.08) {
           lab.drawVector(px, py, vPx * vScale, vPy * vScale, { color: PALETTE.red, label: "v_P" });
         }
-        const transY = 2.05;
-        lab.drawLabBench(transY, -6.8, -1, { thickness: 0.24, ticks: true });
+        const transY = 2.08;
+        lab.drawLabBench(transY, -7.58, -0.83, { thickness: 0.22, ticks: true, material: "steel" });
         const cartX = -6 + vCm * t % 4;
         ctx.save();
         for (let g = -5.6; g < cartX - 0.5; g += 0.7) {
@@ -30332,14 +31542,19 @@
         ctx.restore();
         lab.drawCart(cartX, transY, 1.15, 0.44, { color: PALETTE.blue, wheelAngle: 0 });
         lab.drawVector(cartX + 0.58, transY + 0.42, clamp(vCm * 0.28, 0.35, 1.1), 0, { color: PALETTE.cyan, label: "v" });
-        lab.queueLabel("1. \xD6teleme (Do\u011Frusal)", -3.9, 3.35, { color: PALETTE.blue });
+        lab.queueLabel("\xD6teleme", -4.2, 4.27, { color: c.text, bold: true, plain: true });
         const pivX = 4.1;
-        const pivY = 3.55;
+        const pivY = 3.74;
         const Lpend = 1.5;
         const thPend = 0.44 * Math.cos(Math.sqrt(CONST.g / Lpend) * t);
         const bx = pivX + Lpend * Math.sin(thPend);
         const by = pivY - Lpend * Math.cos(thPend);
-        lab.drawGround(pivY + 0.05, 2.7, 5.5);
+        const pendBase = 1.8;
+        lab.drawBlock(pivX, pendBase, 4.65, 0.18, { color: "#455f70" });
+        for (const side of [-1, 1]) {
+          lab.drawBlock(pivX + side * 1.93, (pendBase + pivY) * 0.5, 0.15, pivY - pendBase, { color: "#667e8f" });
+        }
+        lab.drawBlock(pivX, pivY + 0.03, 4.03, 0.15, { color: "#455f70" });
         const pEqT = lab.toScreen(pivX, pivY);
         const pEqB = lab.toScreen(pivX, pivY - Lpend);
         ctx.save();
@@ -30354,20 +31569,22 @@
         ctx.arc(pEqT.x, pEqT.y, Lpend * lab.scale, Math.PI * 0.5 - 0.44, Math.PI * 0.5 + 0.44);
         ctx.stroke();
         ctx.restore();
-        lab.drawCord(pivX, pivY, bx, by, c.metalLight);
+        lab.drawCord(pivX, pivY, bx, by, lab.isDark ? "#bdc7df" : "#405771");
+        lab.drawCircuitTerminal(pivX, pivY, "#aabec9");
         const bp = lab.toScreen(bx, by);
         ctx.save();
-        const bobG = ctx.createRadialGradient(bp.x - 3, bp.y - 3, 1, bp.x, bp.y, 12);
+        const radius = clamp(0.26 * lab.scale, 4, 16);
+        const bobG = ctx.createRadialGradient(bp.x - radius * 0.29, bp.y - radius * 0.32, 0, bp.x, bp.y, radius);
         bobG.addColorStop(0, "#a5b4fc");
         bobG.addColorStop(0.55, PALETTE.indigo);
         bobG.addColorStop(1, "#312e81");
         ctx.fillStyle = bobG;
         ctx.beginPath();
-        ctx.arc(bp.x, bp.y, 11.5, 0, Math.PI * 2);
+        ctx.arc(bp.x, bp.y, radius, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-        lab.queueLabel("2. Titre\u015Fim (Sarka\xE7)", pivX, 3.9, { color: PALETTE.indigo });
-        lab.queueLabel("3. Yuvarlanma (Sikloid)", 0, -2.95, { color: PALETTE.red });
+        lab.queueLabel("Titre\u015Fim", pivX, 4.27, { color: c.text, bold: true, plain: true });
+        lab.queueLabel("Yuvarlanma ve sikloid", 0, -2.97, { color: c.text, bold: true, plain: true });
       },
       measure(state) {
         const R = state.radius;
@@ -30447,7 +31664,7 @@
       update() {
       },
       render2D(lab, state) {
-        lab.setView(0, 0.2, 15);
+        lab.setView(0, 0.66, 13.7, "", 8.6);
         const ctx = lab.ctx;
         const c = lab.colors;
         const P = state.f1 / state.a1;
@@ -30461,7 +31678,14 @@
         const yBot = -2.4;
         const y1 = 0.7 - state.h1 * 2.2;
         const y2 = 0.2 + clamp(h2 * 14, 0, 1.5);
-        lab.drawLabBench(yBot, -7.6, 7.6, { thickness: 0.42, ticks: true });
+        const shellTop = Math.max(1.78, y2 + 0.43);
+        lab.drawCircuitPanel(-6.3, 4.35, 6.31, -3.21);
+        lab.drawLabBench(yBot - 0.18, -5.73, 5.64, { thickness: 0.31, ticks: true, material: "steel" });
+        for (const [x, w, y] of [[x1, w1, 1.49], [x2, w2, shellTop]]) {
+          lab.drawBlock(x, yBot - 0.04, w + 0.46, 0.29, { color: "#304f5c" });
+          lab.drawBlock(x - w * 0.5 - 0.075, (y + yBot) * 0.5, 0.15, y - yBot, { color: "#79929f" });
+          lab.drawBlock(x + w * 0.5 + 0.075, (y + yBot) * 0.5, 0.15, y - yBot, { color: "#79929f" });
+        }
         ctx.save();
         const chL = lab.toScreen(x1 - w1 * 0.5, yBot + 0.75);
         const chR = lab.toScreen(x2 + w2 * 0.5, yBot);
@@ -30501,7 +31725,7 @@
           ctx.fillRect(pR1.x - 3, pR1.y - 3, 8, 7);
         };
         strokeTube(x1, w1, 1.5);
-        strokeTube(x2, w2, 1.8);
+        strokeTube(x2, w2, shellTop);
         ctx.beginPath();
         ctx.moveTo(lab.toScreen(x1 - w1 * 0.5, yBot).x, lab.toScreen(0, yBot).y);
         ctx.lineTo(lab.toScreen(x2 + w2 * 0.5, yBot).x, lab.toScreen(0, yBot).y);
@@ -30519,16 +31743,17 @@
         ctx.restore();
         lab.drawAnalogGauge(gX, gY, 0.98, P / 1e3, 100, "P_s\u0131v\u0131", "kPa", PALETTE.cyan, false);
         const p1S = lab.toScreen(x1, y1 + 0.32);
-        const p2S = lab.toScreen(x2, y2 + 0.36);
         ctx.save();
-        const rodG1 = ctx.createLinearGradient(p1S.x - 6, 0, p1S.x + 6, 0);
+        const rodHalf = clamp(lab.scale * 0.1, 2, 7);
+        const rodHeight = lab.scale * 0.37;
+        const rodG1 = ctx.createLinearGradient(p1S.x - rodHalf, 0, p1S.x + rodHalf, 0);
         rodG1.addColorStop(0, "#475569");
         rodG1.addColorStop(0.5, "#f8fafc");
         rodG1.addColorStop(1, "#1e293b");
         ctx.fillStyle = rodG1;
-        ctx.fillRect(p1S.x - 5, p1S.y - 26, 10, 26);
+        ctx.fillRect(p1S.x - rodHalf, p1S.y - rodHeight, rodHalf * 2, rodHeight);
         ctx.fillStyle = "#d97706";
-        ctx.fillRect(p1S.x - 16, p1S.y - 30, 32, 6);
+        ctx.fillRect(p1S.x - rodHalf * 2.4, p1S.y - rodHeight - 4, rodHalf * 4.8, 5);
         ctx.restore();
         lab.drawBlock(x1, y1 + 0.16, w1 * 0.96, 0.32, { color: PALETTE.slate, label: "A_1" });
         lab.drawBlock(x2, y2 + 0.18, w2 * 0.96, 0.36, { color: PALETTE.slate, label: "A_2" });
@@ -30542,7 +31767,9 @@
           if (state.syncUI) state.syncUI();
         }, { color: PALETTE.red, radius: 13 });
         lab.queueLabel(`S\u0131v\u0131 Bas\u0131nc\u0131: ${fmt(P / 1e3, 1)} kPa`, -0.6, yBot + 0.38, { color: PALETTE.cyan });
-        lab.queueLabel(`Kuvvet Kazanc\u0131: ${fmt(gain, 1)} kat`, 0, 3.65, { color: PALETTE.amber });
+        lab.queueLabel(`Kuvvet kazanc\u0131: ${fmt(gain, 1)} kat`, -3.18, 3.8, { color: PALETTE.amber });
+        lab.queueLabel("Giri\u015F pistonu", x1, -2.81, { color: c.text, plain: true });
+        lab.queueLabel("Kald\u0131rma pistonu", x2, -2.81, { color: c.text, plain: true });
       },
       measure(state) {
         const P = state.f1 / state.a1;
@@ -30709,8 +31936,8 @@
           if (state.syncUI) state.syncUI();
         }, { color: PALETTE.amber, radius: 15 });
         lab.queueLabel(`h\u2081: ${fmt(h1, 1)} m`, -3.35, (surfY + blockTopY) * 0.5, { color: PALETTE.amber });
-        lab.queueLabel("Yatay Kuvvetler Dengeli", -5.45, cy - 0.85, { color: PALETTE.blue });
-        lab.queueLabel(`Kald\u0131rma Kuvveti: ${fmt(fK / 1e3, 2)} kN`, 0, 3.45, { color: PALETTE.amber });
+        lab.queueLabel("Yatay bile\u015Fke = 0", -4.9, cy - 1.28, { color: PALETTE.blue });
+        lab.queueLabel(`Kald\u0131rma: ${fmt(fK / 1e3, 2)} kN`, 0, 3.45, { color: PALETTE.amber });
       },
       measure(state) {
         const V = state.blockH * state.area;
@@ -31196,7 +32423,8 @@
       update() {
       },
       render2D(lab, state) {
-        lab.setView(0, 0.25, 14.5, "", 9.65);
+        const compact = lab.width - lab.insets.left - lab.insets.right < 465;
+        lab.setView(0, compact ? 0.65 : 0.25, 14.5, "", compact ? 10.4 : 9.65);
         const ctx = lab.ctx;
         const c = lab.colors;
         const c1 = Number(state.c1) || 4184;
@@ -31300,6 +32528,9 @@
         if (dTNow > 0.6) {
           ctx.save();
           const cp = lab.toScreen(0, sampleCy);
+          ctx.beginPath();
+          ctx.rect(vTL.x + 2, vTL.y + 2, calW - 4, calH - 4);
+          ctx.clip();
           ctx.strokeStyle = PALETTE.amber;
           ctx.lineWidth = 2.2;
           for (let k = 0; k < 3; k++) {
@@ -31367,11 +32598,12 @@
         drawProbeLead(5.55, 1.8, 1.45, -1.35, PALETTE.blue);
         ctx.restore();
         lab.drawThermometer(-5.85, -2.15, 4.15, curT1, 0, 100);
-        lab.queueLabel(`T\u2081: ${fmt(curT1, 1)} \xB0C`, -5.85, 2.55, { color: PALETTE.red });
+        lab.queueLabel(`T\u2081: ${fmt(curT1, 1)} \xB0C`, -5.85, compact ? -2.72 : 2.55, { color: PALETTE.red });
         lab.drawThermometer(5.85, -2.15, 4.15, curT2, 0, 100);
-        lab.queueLabel(`T\u2082: ${fmt(curT2, 1)} \xB0C`, 5.85, 2.55, { color: PALETTE.blue });
-        const pBarL = lab.toScreen(-4.5, 3.35);
-        const pBarR = lab.toScreen(4.5, 3.35);
+        lab.queueLabel(`T\u2082: ${fmt(curT2, 1)} \xB0C`, 5.85, compact ? -2.72 : 2.55, { color: PALETTE.blue });
+        const barY = compact ? 4.15 : 3.35;
+        const pBarL = lab.toScreen(-4.5, barY);
+        const pBarR = lab.toScreen(4.5, barY);
         const barW = pBarR.x - pBarL.x;
         ctx.save();
         ctx.fillStyle = c.pillBg;
@@ -31531,61 +32763,95 @@
         const t = state.t || 0;
         const T0 = 300;
         const dT = Math.max(0, state.tHot - T0);
+        lab.drawCircuitPanel(-7.85, 3.86, 7.85, -3.27);
+        const methods = ["Kat\u0131da iletim", "S\u0131v\u0131da konveksiyon", "Bo\u015Flukta \u0131\u015F\u0131ma"];
+        lab.queueLabel(methods[mode], 0, 3.28, { color: c.text, plain: true, bold: true, size: 14 });
         if (mode === 0) {
-          lab.drawLabBench(-1.95, -7.8, 7.8, { thickness: 0.42, ticks: true });
-          const rodHalf = 1.6 + state.length * 2.4;
-          const rTL = lab.toScreen(-rodHalf, 0.8);
-          const rBR = lab.toScreen(rodHalf, -0.5);
+          const rodHalf = 1.55 + state.length * 2.1;
+          const bench = -2.27;
+          lab.drawLabBench(bench, -7.2, 7.2, { thickness: 0.24, ticks: true, material: "steel" });
+          const rodTop = lab.toScreen(-rodHalf, 0.83);
+          const rodBottom = lab.toScreen(rodHalf, -0.58);
+          const w = rodBottom.x - rodTop.x;
+          const h = rodBottom.y - rodTop.y;
           ctx.save();
-          ctx.strokeStyle = c.metal;
-          ctx.lineWidth = 4;
-          [-rodHalf - 0.9, rodHalf + 0.9].forEach((sx) => {
-            const pTop = lab.toScreen(sx, -1.05);
-            const pBot = lab.toScreen(sx, -1.95);
-            ctx.beginPath();
-            ctx.moveTo(pTop.x, pTop.y);
-            ctx.lineTo(pBot.x, pBot.y);
-            ctx.stroke();
-          });
-          const grad = ctx.createLinearGradient(rTL.x, 0, rBR.x, 0);
-          grad.addColorStop(0, PALETTE.red);
-          grad.addColorStop(0.5, PALETTE.amber);
-          grad.addColorStop(1, PALETTE.blue);
-          ctx.fillStyle = grad;
-          ctx.fillRect(rTL.x, rTL.y, rBR.x - rTL.x, rBR.y - rTL.y);
-          ctx.strokeStyle = c.metalLight;
-          ctx.lineWidth = 2;
-          ctx.strokeRect(rTL.x, rTL.y, rBR.x - rTL.x, rBR.y - rTL.y);
-          const nAtoms = 12;
-          for (let i = 0; i < nAtoms; i++) {
-            const u = (i + 0.5) / nAtoms;
-            const ax = lerp(-rodHalf + 0.2, rodHalf - 0.2, u);
+          const heat = ctx.createLinearGradient(rodTop.x, 0, rodBottom.x, 0);
+          heat.addColorStop(0, "#bb4d29");
+          heat.addColorStop(0.35, "#b97246");
+          heat.addColorStop(0.67, "#71868e");
+          heat.addColorStop(1, "#31597e");
+          ctx.fillStyle = heat;
+          ctx.strokeStyle = "#334755";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.roundRect(rodTop.x, rodTop.y, w, h, 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          for (const side of [-1, 1]) {
+            const hot = side < 0;
+            const x = side * (rodHalf + 1);
+            const shell = hot ? "#9d4b35" : "#34607e";
+            const clampColor = hot ? "#d78c55" : "#79abc5";
+            lab.drawBlock(x, bench + 0.12, 2.15, 0.24, { color: "#40596a" });
+            lab.drawBlock(x - side * 0.56, -1.55, 0.27, 1.23, { color: "#68838d" });
+            lab.drawBlock(x + side * 0.56, -1.55, 0.27, 1.23, { color: "#68838d" });
+            lab.drawBlock(x, 0.08, 2.06, 2.18, { color: shell });
+            lab.drawBlock(x - side * 0.78, 0.11, 0.24, 1.84, { color: clampColor });
+            const scaleMark = lab.toScreen(x + side * 0.18, -0.45);
+            ctx.save();
+            ctx.strokeStyle = hot ? "#f0ac79" : "#a9d4e5";
+            ctx.lineWidth = 1.1;
+            for (let slot = 0; slot < 3; slot++) {
+              const y = scaleMark.y + slot * clamp(lab.scale * 0.11, 1.5, 6);
+              const length = lab.scale * 0.38;
+              ctx.beginPath();
+              ctx.moveTo(scaleMark.x - length, y);
+              ctx.lineTo(scaleMark.x + length, y);
+              ctx.stroke();
+            }
+            ctx.restore();
+            lab.queueLabel(hot ? "Is\u0131t\u0131c\u0131" : "So\u011Futucu", x, 1.58, { color: c.text, plain: true, bold: true });
+            lab.queueLabel(hot ? `${state.tHot} K` : "300 K", x, 0.48, { color: hot ? "#af5033" : "#256486" });
+          }
+          const count = 13;
+          ctx.save();
+          ctx.strokeStyle = "#f4dfc4";
+          ctx.fillStyle = "#fff4df";
+          ctx.globalAlpha = 0.83;
+          for (let i = 0; i < count; i++) {
+            const u = (i + 0.5) / count;
             const amp = (1 - u * 0.75) * clamp(dT / 800, 0.15, 1) * 0.14;
-            const jx = Math.sin(t * 18 + i * 1.3) * amp;
-            const jy = Math.cos(t * 15 + i * 1.9) * amp;
-            const sp = lab.toScreen(ax + jx, 0.15 + jy);
-            ctx.fillStyle = "#ffffff";
-            ctx.globalAlpha = 0.85;
+            const px = lerp(-rodHalf, rodHalf, u) + Math.sin(t * 18 + i * 1.3) * amp;
+            const py = 0.14 + Math.cos(t * 15 + i * 1.9) * amp;
+            const atom = lab.toScreen(px, py);
             ctx.beginPath();
-            ctx.arc(sp.x, sp.y, 4.5, 0, Math.PI * 2);
+            ctx.arc(atom.x, atom.y, clamp(lab.scale * 0.062, 1.1, 3.8), 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
-          for (const fraction of [0.24, 0.5, 0.76]) {
-            const x = lerp(-rodHalf, rodHalf, fraction);
+          const sampleXs = [-rodHalf * 0.52, 0, rodHalf * 0.52];
+          for (const [i, x] of sampleXs.entries()) {
+            const fraction = (x + rodHalf) / (2 * rodHalf);
             const value = state.tHot - fraction * dT;
-            lab.drawVector(x - 0.35, -0.97, 0.7, 0, { color: PALETTE.amber });
-            lab.queueLabel(`${fmt(value, 0)} K`, x, 1.15, { color: c.text });
+            const sensorY = i === 1 ? 2.29 : 1.57;
+            lab.drawCord(x, 0.8, x, sensorY - 0.28, lab.isDark ? "#aac3ca" : "#516e7d");
+            lab.drawCircuitTerminal(x, 0.87, "#5895a6");
+            lab.queueLabel(`${fmt(value, 0)} K`, x, sensorY, { color: c.text, bold: true });
           }
-          lab.drawBlock(-rodHalf - 0.9, 0.15, 1.6, 2.4, { color: PALETTE.red, label: `${state.tHot} K` });
-          lab.drawBlock(rodHalf + 0.9, 0.15, 1.6, 2.4, { color: PALETTE.blue, label: "300 K" });
-          lab.queueLabel("Kararl\u0131 iletim", 0, 2.6, { color: PALETTE.amber });
+          for (const fraction of [0.2, 0.5, 0.8]) {
+            const x = lerp(-rodHalf, rodHalf, fraction);
+            lab.drawVector(x - 0.29, -1.24, 0.58, 0, { color: PALETTE.amber });
+          }
         } else if (mode === 1) {
-          lab.drawLabBench(-2.35, -7.8, 7.8, { thickness: 0.42, ticks: true });
+          lab.drawLabBench(-2.48, -7.2, 7.2, { thickness: 0.27, material: "steel" });
           lab.drawGlassBeaker(0, -2, 8, 4.5, 0.88, "#06b6d4");
           ctx.save();
+          lab.drawBlock(0, -2.16, 2.92, 0.57, { color: "#40596a" });
+          lab.drawCircuitTerminal(0.85, -2.25, "#d7975f");
+          lab.drawCircuitTerminal(-0.85, -2.25, "#d7975f");
           const hL = lab.toScreen(-1.3, -2);
-          const hR = lab.toScreen(1.3, -2.35);
+          const hR = lab.toScreen(1.3, -2.12);
           ctx.fillStyle = PALETTE.red;
           ctx.fillRect(hL.x, hL.y, hR.x - hL.x, hR.y - hL.y);
           const speed = 0.7 + dT / 800 * 1.4;
@@ -31615,10 +32881,14 @@
             }
           }
           ctx.restore();
-          lab.queueLabel("Y\xFCkselen ak\u0131\u015F", 0, 2.85, { color: PALETTE.red });
-          lab.queueLabel("Al\xE7alan ak\u0131\u015F", 3.05, 1.88, { color: PALETTE.blue });
+          lab.queueLabel("Y\xFCkselen ak\u0131\u015F", -3.25, 2.66, { color: PALETTE.red });
+          lab.queueLabel("Al\xE7alan ak\u0131\u015F", 3.25, 2.66, { color: PALETTE.blue });
         } else {
-          lab.drawLabBench(-2.45, -7.8, 7.8, { thickness: 0.42, ticks: true });
+          lab.drawLabBench(-2.64, -7.2, 7.2, { thickness: 0.26, material: "steel" });
+          lab.drawBlock(-0.2, -2.44, 10.18, 0.32, { color: "#40596a" });
+          lab.drawBlock(4.92, -2.22, 0.48, 0.26, { color: "#68838d" });
+          lab.drawCord(5.05, -2.2, 5.6, -2.2, "#68838d");
+          lab.drawCircuitTerminal(5.6, -2.2, "#447b91");
           const cp = lab.toScreen(-1.4, 0.1);
           const glowU = (state.tHot - 340) / 760;
           ctx.save();
@@ -31630,7 +32900,7 @@
           jarGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.05)");
           jarGrad.addColorStop(1, "rgba(148, 163, 184, 0.14)");
           ctx.fillStyle = jarGrad;
-          ctx.strokeStyle = "rgba(186, 230, 253, 0.42)";
+          ctx.strokeStyle = lab.isDark ? "#809fae" : "#688b9a";
           ctx.lineWidth = 2.4;
           ctx.beginPath();
           ctx.moveTo(jarL.x, jarL.y);
@@ -31665,7 +32935,7 @@
           ctx.stroke();
           ctx.restore();
           lab.drawMechanicsBody(-1.4, 0.1, 0.7, { color: state.tHot >= 750 ? "#ed8c46" : "#bd6046" });
-          lab.queueLabel("Vakum", 1.85, 2.68, { color: PALETTE.cyan });
+          lab.queueLabel("Vakum", 1.85, 2.16, { color: PALETTE.cyan });
           lab.queueLabel(`Kaynak \xB7 ${state.tHot} K`, -1.4, -2.95, { color: c.text });
         }
       },
@@ -32667,64 +33937,137 @@
           }
         };
       },
-      setup3D(vp, state) {
+      setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([6.5, 4.8, 9.2], [2.4, 2, 0]);
-        const scale = 0.09;
-        const H3 = state.H * scale;
-        const groundMat = vp.track(new THREE.MeshStandardMaterial({ color: 3359061, roughness: 0.8 }));
-        const ground = new THREE.Mesh(vp.track(new THREE.BoxGeometry(22, 0.16, 4.5)), groundMat);
-        ground.position.set(7.5, -0.08, 0);
-        ground.receiveShadow = true;
-        vp.simRoot.add(ground);
-        const towerMat = vp.track(new THREE.MeshStandardMaterial({ color: 6583435, roughness: 0.5, metalness: 0.35 }));
-        const tower = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.9, H3, 0.9)), towerMat);
-        tower.position.set(-0.6, H3 / 2, 0);
-        tower.castShadow = true;
-        vp.simRoot.add(tower);
-        const ballAMat = vp.track(new THREE.MeshStandardMaterial({ color: 6514417, roughness: 0.25, metalness: 0.25, emissive: 5195493, emissiveIntensity: 0.16 }));
-        const ballBMat = vp.track(new THREE.MeshStandardMaterial({ color: 9741240, roughness: 0.3, metalness: 0.3 }));
-        const sphereGeo = vp.track(new THREE.SphereGeometry(0.22, 24, 18));
-        const ballA = new THREE.Mesh(sphereGeo, ballAMat);
-        const ballB = new THREE.Mesh(sphereGeo, ballBMat);
+        vp.setCamera([0.8, 4.1, 9], [0, 1.42, 0]);
+        addBench(vp, 8.6, 2.75, 0);
+        const root = new THREE.Group();
+        vp.simRoot.add(root);
+        const frame = pbrMat(vp, "darkSteel");
+        const steel = pbrMat(vp, "steel");
+        const brass = pbrMat(vp, "brass");
+        const box = (w, h, d, material, x, y, z, parent = root) => {
+          const mesh = new THREE.Mesh(vp.track(new THREE.BoxGeometry(w, h, d)), material);
+          mesh.position.set(x, y, z);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          parent.add(mesh);
+          return mesh;
+        };
+        const startX = -3.1;
+        const laneZ = 0.47;
+        box(1.3, 0.1, 1.71, frame, startX - 0.4, 0.05, 0.15);
+        box(6.94, 0.055, 0.57, frame, 0.3, 0.0275, 0);
+        box(6.58, 0.015, 0.18, pbrMat(vp, "ruler"), 0.27, 0.063, 0.28);
+        box(0.65, 0.055, 0.48, frame, startX, 0.0275, laneZ);
+        const stop = box(0.18, 0.06, 0.6, brass, 0, 0.06, 0);
+        const posts = [];
+        for (const x of [startX - 0.84, startX - 0.2]) {
+          for (const z of [-0.57, 0.78]) {
+            const post = box(0.082, 1, 0.082, steel, x, 0, z);
+            posts.push(post);
+          }
+        }
+        const braceGeometry = vp.track(new THREE.CylinderGeometry(0.022, 0.022, 1, 8));
+        const braces = Array.from({ length: 4 }, () => {
+          const brace = new THREE.Mesh(braceGeometry, steel);
+          root.add(brace);
+          return brace;
+        });
+        const launch = new THREE.Group();
+        root.add(launch);
+        box(1.05, 0.15, 1.56, frame, -0.43, 0, 0.09, launch);
+        const barrel = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.14, 0.14, 0.56, 20)), brass);
+        barrel.rotation.z = -Math.PI / 2;
+        barrel.position.set(-0.29, 0.2, 0);
+        launch.add(barrel);
+        box(0.47, 0.26, 0.21, steel, -0.09, 0.4, laneZ + 0.26, launch);
+        box(0.13, 0.25, 0.11, brass, 0, 0.54, laneZ, launch);
+        const ballR = 0.13;
+        const sphere = vp.track(new THREE.SphereGeometry(ballR, 22, 18));
+        const ballA = new THREE.Mesh(sphere, vp.track(new THREE.MeshStandardMaterial({ color: 6900187, roughness: 0.27 })));
+        const ballB = new THREE.Mesh(sphere, pbrMat(vp, "steel"));
         ballA.castShadow = true;
         ballB.castShadow = true;
-        vp.simRoot.add(ballA, ballB);
-        const hLineMat = vp.track(new THREE.LineBasicMaterial({ color: 16096779, transparent: true, opacity: 0.75 }));
-        const hLineGeo = vp.track(new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(-0.3, H3, 0.4),
-          new THREE.Vector3(0, H3, 0)
-        ]));
-        const hLine = new THREE.Line(hLineGeo, hLineMat);
-        vp.simRoot.add(hLine);
-        const arrowVx = vp.makeArrow3D(15680580, 0.03);
-        const arrowVy = vp.makeArrow3D(3900150, 0.03);
-        const arrowV = vp.makeArrow3D(1096065, 0.035);
-        return { scale, tower, ballA, ballB, hLine, arrowVx, arrowVy, arrowV };
+        root.add(ballA, ballB);
+        const makeLine = (color, count, opacity) => {
+          const geometry = vp.track(new THREE.BufferGeometry());
+          geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+          const line = new THREE.Line(geometry, vp.track(new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity })));
+          line.frustumCulled = false;
+          root.add(line);
+          return line;
+        };
+        const guide = makeLine(5076882, 97, 0.5);
+        const trail = makeLine(1478314, 97, 1);
+        const hLine = makeLine(11426826, 2, 1);
+        const display2 = addInstrumentDisplay(vp, root, [2.27, 1.62, 0.52], 2.43, 0.74);
+        const arrowVx = vp.makeArrow3D(14960451, 0.024);
+        const arrowVy = vp.makeArrow3D(2321365, 0.024);
+        const arrowV = vp.makeArrow3D(626536, 0.03);
+        return { THREE, startX, laneZ, ballR, posts, braces, launch, stop, ballA, ballB, guide, trail, hLine, display: display2, arrowVx, arrowVy, arrowV };
       },
-      update3D(vp, ctx3D, state) {
-        if (!ctx3D || !ctx3D.ballA) return;
-        const THREE = vp.THREE;
-        const s = ctx3D.scale;
-        const t = state.simT;
-        const xA = state.v0x * t * s;
-        const y = Math.max(0.22, (state.H - 0.5 * state.g * t * t) * s);
-        const H3 = state.H * s;
-        ctx3D.tower.scale.y = Math.max(0.1, H3 / (ctx3D.tower.geometry.parameters.height || 1));
-        ctx3D.tower.position.y = H3 / 2;
-        ctx3D.ballA.position.set(xA, y, 0);
-        ctx3D.ballB.position.set(-0.35, y, 0.45);
-        const pos = ctx3D.hLine.geometry.attributes.position;
-        pos.setXYZ(0, -0.35, y, 0.45);
-        pos.setXYZ(1, xA, y, 0);
-        pos.needsUpdate = true;
-        const vScale = 0.045;
-        const vx = state.v0x * vScale;
-        const vy = -state.g * t * vScale;
-        ctx3D.arrowVx.set([xA, y, 0], [vx, 0, 0]);
-        ctx3D.arrowVy.set([xA, y, 0], [0, vy, 0]);
-        ctx3D.arrowV.set([xA, y, 0], [vx, vy, 0]);
+      update3D(vp, ctx, state) {
+        if (!ctx?.ballA) return;
+        const { H, g, v0x } = state;
+        const flight = Math.sqrt(2 * H / g);
+        const t = Math.min(state.simT, flight);
+        const range = v0x * flight;
+        const scale = Math.min(6.56 / range, 3.05 / H);
+        const datum = 0.055 + ctx.ballR;
+        const x = ctx.startX + v0x * t * scale;
+        const y = datum + Math.max(0, H - 0.5 * g * t ** 2) * scale;
+        const top = datum + H * scale;
+        const towerTop = top - 0.2;
+        ctx.launch.position.set(ctx.startX, towerTop, 0);
+        for (const post of ctx.posts) {
+          post.position.y = (towerTop + 0.1) / 2;
+          post.scale.y = towerTop - 0.1;
+        }
+        ctx.braces.forEach((brace, i) => {
+          const z = i < 2 ? -0.57 : 0.78;
+          const tier = i % 2;
+          const y1 = 0.1 + (towerTop - 0.1) * tier / 2;
+          const y2 = 0.1 + (towerTop - 0.1) * (tier + 1) / 2;
+          orientCylinderSegment(ctx.THREE, brace, ctx.startX - 0.84, y1, z, ctx.startX - 0.2, y2, z);
+        });
+        ctx.stop.position.x = ctx.startX + range * scale;
+        ctx.ballA.position.set(x, y, 0);
+        ctx.ballB.position.set(ctx.startX, y, ctx.laneZ);
+        const hPos = ctx.hLine.geometry.attributes.position;
+        hPos.setXYZ(0, ctx.startX, y, ctx.laneZ);
+        hPos.setXYZ(1, x, y, 0);
+        hPos.needsUpdate = true;
+        const updateArc = (line, time) => {
+          const pos = line.geometry.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const tau = i / (pos.count - 1) * time;
+            pos.setXYZ(i, ctx.startX + v0x * tau * scale, datum + Math.max(0, H - 0.5 * g * tau ** 2) * scale, 0);
+          }
+          pos.needsUpdate = true;
+        };
+        const geometryKey2 = `${H}|${g}|${v0x}`;
+        if (ctx.geometryKey !== geometryKey2) {
+          updateArc(ctx.guide, flight);
+          ctx.geometryKey = geometryKey2;
+        }
+        updateArc(ctx.trail, t);
+        ctx.trail.visible = t > 0.035;
+        const vectorScale = Math.min(0.052, 1.2 / Math.max(v0x, Math.abs(g * t)));
+        const vx = v0x * vectorScale;
+        const vy = -g * t * vectorScale;
+        ctx.arrowVx.set([x, y, 0], [vx, 0, 0]);
+        ctx.arrowVy.set([x, y, 0], [0, vy, 0]);
+        ctx.arrowV.set([x, y, 0], [vx, vy, 0]);
+        ctx.display.paint(`${fmt(H, 0)}|${fmt(range, 1)}|${fmt(t, 1)}`, (pen) => {
+          pen.fillStyle = "#94d7e8";
+          pen.font = "600 33px system-ui";
+          pen.fillText(`E\u015F y\xFCkseklik \xB7 t = ${fmt(t, 1)} s`, 25, 58);
+          pen.fillStyle = "#ebf7fa";
+          pen.font = "600 36px system-ui";
+          pen.fillText(`H ${fmt(H, 0)} m    R ${fmt(range, 1)} m`, 25, 115);
+        });
       },
       render3D(vp, state) {
         if (!vp._ctx3D) vp._ctx3D = this.setup3D(vp, state);
@@ -33794,9 +35137,8 @@
       st.flowOffset = (st.flowOffset + (1.5 + st.v * 0.18) * dt) % 1;
     },
     render2D(lab, st) {
-      lab.setView(0, 0, 11.5);
+      lab.setView(0, -0.15, 11.5, "", 9.5);
       const ctx = lab.ctx;
-      const c = lab.colors;
       const rho = 1.225;
       const G = st.m * CONST.g;
       const Fd = 0.5 * rho * st.Cd * st.A * st.v * st.v;
@@ -33808,6 +35150,43 @@
       const pR2 = lab.toScreen(wallX, -3.4);
       const wPx = pR1.x - pL1.x;
       const hPx = pL2.y - pL1.y;
+      const s = lab.scale;
+      const vFraction = clamp(st.v / vLim, 0, 1);
+      lab.drawLabBench(-4.48, -4.1, 4.1, { thickness: 0.27, material: "steel" });
+      lab.drawBlock(-2.72, -4.27, 0.82, 0.41, { color: "#3d5265" });
+      lab.drawBlock(2.72, -4.27, 0.82, 0.41, { color: "#3d5265" });
+      lab.drawBlock(0, -3.88, 6.3, 0.98, { color: "#35495d" });
+      lab.drawBlock(0, 3.56, 6.6, 0.35, { color: "#526b7e" });
+      const fan = lab.toScreen(0, -3.89);
+      const fanR = 0.37 * s;
+      ctx.save();
+      ctx.fillStyle = "#162638";
+      ctx.strokeStyle = "#8aa7b6";
+      ctx.lineWidth = Math.max(1.5, 0.045 * s);
+      ctx.beginPath();
+      ctx.arc(fan.x, fan.y, fanR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.translate(fan.x, fan.y);
+      ctx.rotate(st.flowOffset * Math.PI * 2);
+      ctx.strokeStyle = "#72aeba";
+      ctx.lineWidth = Math.max(1.5, 0.075 * s);
+      ctx.lineCap = "round";
+      for (let i = 0; i < 5; i++) {
+        ctx.rotate(Math.PI * 2 / 5);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(fanR * 0.6, -fanR * 0.23, fanR * 0.7, fanR * 0.14);
+        ctx.stroke();
+      }
+      ctx.restore();
+      for (const side of [-1, 1]) {
+        for (let slot = 0; slot < 4; slot++) {
+          const vent = lab.toScreen(side * (1.32 + slot * 0.34), -3.88);
+          ctx.fillStyle = "#142436";
+          ctx.fillRect(vent.x - 0.055 * s, vent.y - 0.22 * s, 0.11 * s, 0.44 * s);
+        }
+      }
       ctx.save();
       const ductGrad = ctx.createLinearGradient(pL1.x, 0, pR1.x, 0);
       ductGrad.addColorStop(0, "rgba(15, 23, 42, 0.35)");
@@ -33817,21 +35196,27 @@
       ductGrad.addColorStop(1, "rgba(15, 23, 42, 0.35)");
       ctx.fillStyle = ductGrad;
       ctx.fillRect(pL1.x, pL1.y, wPx, hPx);
+      const frameWidth = clamp(0.14 * s, 3.5, 13);
       [-wallX, wallX].forEach((wxPos) => {
         const pw = lab.toScreen(wxPos, 3.4);
-        const wallGrad = ctx.createLinearGradient(pw.x - 7, 0, pw.x + 7, 0);
+        const wallGrad = ctx.createLinearGradient(pw.x - frameWidth * 0.5, 0, pw.x + frameWidth * 0.5, 0);
         wallGrad.addColorStop(0, "#1e293b");
         wallGrad.addColorStop(0.45, "#94a3b8");
         wallGrad.addColorStop(1, "#0f172a");
         ctx.fillStyle = wallGrad;
-        ctx.fillRect(pw.x - 6, pL1.y, 12, hPx);
+        ctx.fillRect(pw.x - frameWidth * 0.5, pL1.y, frameWidth, hPx);
+        for (const wy of [-2.75, -1.8, -0.9, 0, 0.9, 1.8, 2.75]) {
+          const tick = lab.toScreen(wxPos, wy);
+          ctx.fillStyle = lab.isDark ? "#99c9dd" : "#385166";
+          ctx.fillRect(tick.x, tick.y, -Math.sign(wxPos) * 0.19 * s, 1);
+        }
       });
       ctx.fillStyle = "#1e293b";
       ctx.strokeStyle = "#64748b";
       ctx.lineWidth = 1.4;
-      ctx.fillRect(pL2.x - 6, pL2.y - 10, wPx + 12, 12);
-      ctx.strokeRect(pL2.x - 6, pL2.y - 10, wPx + 12, 12);
-      for (let xi = -2.4; xi <= 2.41; xi += 0.8) {
+      ctx.fillRect(pL2.x - frameWidth * 0.5, pL2.y - 0.14 * s, wPx + frameWidth, 0.14 * s);
+      ctx.strokeRect(pL2.x - frameWidth * 0.5, pL2.y - 0.14 * s, wPx + frameWidth, 0.14 * s);
+      for (let xi = -2.4; st.v > 0.01 && xi <= 2.41; xi += 0.8) {
         for (let k = -3; k <= 3; k++) {
           const wy = k * 1.05 + st.flowOffset * 1.05 - 0.52;
           if (wy < -3.1 || wy > 2.9) continue;
@@ -33839,7 +35224,7 @@
           const sp2 = lab.toScreen(xi, wy + 0.52);
           const sGrad = ctx.createLinearGradient(sp1.x, sp1.y, sp2.x, sp2.y);
           sGrad.addColorStop(0, "rgba(56, 189, 248, 0.05)");
-          sGrad.addColorStop(1, "rgba(56, 189, 248, 0.45)");
+          sGrad.addColorStop(1, lab.isDark ? `rgba(103, 220, 241, ${0.3 + 0.35 * vFraction})` : `rgba(4, 114, 144, ${0.24 + 0.3 * vFraction})`);
           ctx.strokeStyle = sGrad;
           ctx.lineWidth = 1.8;
           ctx.beginPath();
@@ -33888,8 +35273,8 @@
       if (Fd > 2) {
         lab.drawVector(0, 1.02, 0, Fd * scaleF, { color: PALETTE.cyan, label: "F_hava" });
       }
-      lab.drawAnalogGauge(-4.55, 1.6, 0.78, st.v, Math.max(40, Math.ceil(vLim * 1.15)), "H\u0131z (v)", "m/s", PALETTE.emerald, false);
-      lab.drawAnalogGauge(4.55, 1.6, 0.78, Fd, Math.max(200, Math.ceil(G * 1.15)), "F_hava", "N", PALETTE.cyan, false);
+      lab.drawAnalogGauge(-4.55, 1.55, 0.79, st.v, Math.max(40, Math.ceil(vLim * 1.15)), "H\u0131z", "m/s", PALETTE.emerald, false);
+      lab.drawAnalogGauge(4.55, 1.55, 0.79, Fd, Math.max(200, Math.ceil(G * 1.15)), "F_hava", "N", PALETTE.cyan, false);
       lab.registerHandle("canopy_area", canopyW * 0.5, 0.6, (wx) => {
         const wNew = clamp(Math.abs(wx) * 2, 0.95, 3.05);
         st.A = Number(clamp((wNew - 0.85) / 0.55, 0.2, 4).toFixed(1));
@@ -33932,17 +35317,6 @@
   };
 
   // src/sims/grade10/energy.js
-  function getEnergyForces(state) {
-    const rad = deg2rad(state.theta);
-    const Fx = state.F * Math.cos(rad);
-    const Fy = state.F * Math.sin(rad);
-    const G = state.m * CONST.g;
-    const N = Math.max(0, G - Fy);
-    const muK = state.mu;
-    const muS = muK * 1.25;
-    const fr = solveDryFriction(Fx, N, muS, muK, state.v);
-    return { Fx, Fy, G, N, ...fr };
-  }
   var GRADE10_ENERGY = [
     /* =========================================================================
      * FİZ.10.2.1 — Kuvvet-Yer Değiştirme Grafiğinden Mekanik İşe
@@ -34007,7 +35381,7 @@
           state.finished = true;
           return;
         }
-        const { fNet, isSliding } = getEnergyForces(state);
+        const { fNet, isSliding } = workbenchForces(state);
         if (!isSliding) return;
         const acceleration = fNet / state.m;
         const step = acceleration < 0 ? Math.min(dt, -state.v / acceleration) : dt;
@@ -34025,7 +35399,7 @@
         lab.setView(6, 2.2, 16.5);
         const ctx = lab.ctx;
         const c = lab.colors;
-        const res = getEnergyForces(state);
+        const res = workbenchForces(state);
         const rad = deg2rad(state.theta);
         lab.drawLabBench(0, -2, 14.5, { thickness: 0.45, ticks: true });
         ctx.save();
@@ -34164,7 +35538,7 @@
         lab.drawAnalogGauge(12.2, 4.35, 1.05, Math.abs(res.fNet), 120, "F_net", "N", PALETTE.emerald, false);
       },
       measure(state) {
-        const res = getEnergyForces(state);
+        const res = workbenchForces(state);
         const WF = res.Fx * state.x;
         const Wf = res.friction * state.x;
         const Wnet = res.fNet * state.x;
@@ -34663,14 +36037,85 @@
     ctx.stroke();
     ctx.restore();
   }
-  function drawCurrentDots(lab, pts, phase, spacingWorld = 0.85, color = PALETTE.amber, radius = 3.8) {
+  function drawConstrictedPipe(lab, left, right, top, bottom, resistance, phase, flowing, color) {
+    const { ctx, scale } = lab;
+    const a = lab.toScreen(left, top);
+    const b = lab.toScreen(right, bottom);
+    const center = (a.x + b.x) / 2;
+    const bore = scale * 0.255;
+    const throat = bore * (0.75 - 0.48 * (resistance - 2) / 10);
+    const corner = scale * 0.3;
+    const taper = scale * 1.23;
+    const neck = scale * 0.38;
+    function outline(half, waist) {
+      for (const side of [-1, 1]) {
+        const leftEdge = a.x + side * half;
+        const rightEdge = b.x - side * half;
+        const topEdge = a.y + side * half;
+        const bottomEdge = b.y - side * half;
+        const narrowEdge = a.y + side * waist;
+        ctx.moveTo(a.x + corner, topEdge);
+        ctx.lineTo(center - taper, topEdge);
+        ctx.bezierCurveTo(center - taper * 0.7, topEdge, center - neck * 1.45, narrowEdge, center - neck, narrowEdge);
+        ctx.lineTo(center + neck, narrowEdge);
+        ctx.bezierCurveTo(center + neck * 1.45, narrowEdge, center + taper * 0.7, topEdge, center + taper, topEdge);
+        ctx.lineTo(b.x - corner, topEdge);
+        ctx.quadraticCurveTo(rightEdge, topEdge, rightEdge, a.y + corner);
+        ctx.lineTo(rightEdge, b.y - corner);
+        ctx.quadraticCurveTo(rightEdge, bottomEdge, b.x - corner, bottomEdge);
+        ctx.lineTo(a.x + corner, bottomEdge);
+        ctx.quadraticCurveTo(leftEdge, bottomEdge, leftEdge, b.y - corner);
+        ctx.lineTo(leftEdge, a.y + corner);
+        ctx.quadraticCurveTo(leftEdge, topEdge, a.x + corner, topEdge);
+        ctx.closePath();
+      }
+    }
+    ctx.save();
+    const wall = Math.max(1.2, scale * 0.05);
+    ctx.beginPath();
+    outline(bore + wall, throat + wall);
+    ctx.fillStyle = lab.isDark ? "#a5c6d3" : "#284b5d";
+    ctx.fill("evenodd");
+    ctx.beginPath();
+    outline(bore, throat);
+    ctx.clip("evenodd");
+    ctx.fillStyle = lab.isDark ? "#165675" : "#8dd2ee";
+    ctx.fillRect(a.x - bore, a.y - bore, b.x - a.x + bore * 2, b.y - a.y + bore * 2);
+    const sheen = ctx.createLinearGradient(0, a.y - bore, 0, a.y + bore);
+    sheen.addColorStop(0, "rgba(255,255,255,0.64)");
+    sheen.addColorStop(0.55, "rgba(255,255,255,0.10)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(a.x, a.y - bore, b.x - a.x, bore * 2);
+    if (flowing) {
+      const centerWorld = (left + right) / 2;
+      const taperWorld = taper / scale;
+      const neckWorld = neck / scale;
+      const topSections = Array.from({ length: 17 }, (_, i) => [
+        centerWorld + taperWorld * (i / 8 - 1),
+        top
+      ]);
+      const loop = [[left, bottom], [left, top], ...topSections, [right, top], [right, bottom], [left, bottom]];
+      const areaRatio = (x, y) => {
+        if (y !== top) return 1;
+        const t = clamp((Math.abs(x - centerWorld) - neckWorld) / (taperWorld - neckWorld), 0, 1);
+        const radiusRatio = throat / bore + (1 - throat / bore) * t * t * (3 - 2 * t);
+        return radiusRatio ** 2;
+      };
+      drawCurrentDots(lab, loop, phase, 0.52, color, clamp(throat * 0.64, 0.8, 2.8), areaRatio);
+    }
+    ctx.restore();
+    return { x: center, y: a.y, halfWidth: throat + wall };
+  }
+  function drawCurrentDots(lab, pts, phase, spacingWorld = 0.85, color = PALETTE.amber, radius = 3.8, travelWeightAt = null) {
     const ctx = lab.ctx;
     const segs = [];
     let totalLen = 0;
     for (let i = 0; i < pts.length - 1; i++) {
       const [x1, y1] = pts[i];
       const [x2, y2] = pts[i + 1];
-      const len = Math.hypot(x2 - x1, y2 - y1);
+      const distance = Math.hypot(x2 - x1, y2 - y1);
+      const len = travelWeightAt ? distance * travelWeightAt((x1 + x2) / 2, (y1 + y2) / 2) : distance;
       if (len > 1e-4) {
         segs.push({ x1, y1, x2, y2, len, start: totalLen });
         totalLen += len;
@@ -34894,10 +36339,10 @@
         "Pompan\u0131n bas\u0131n\xE7 fark\u0131, pilin potansiyel fark\u0131 olu\u015Fturdu\u011Funu a\xE7\u0131klay\u0131n. \u0130ki sistemde ta\u015F\u0131nan niceliklerin ve \xF6l\xE7\xFCm birimlerinin fark\u0131n\u0131 yaz\u0131n."
       ],
       misconception: "Diren\xE7ten sonra ak\u0131m\u0131n azald\u0131\u011F\u0131 d\xFC\u015F\xFCn\xFCl\xFCr. Kararl\u0131, dallanmayan devrede her kesitte ayn\u0131 ak\u0131m vard\u0131r.",
-      boundary: "Tesisat do\u011Frusal hidrolik diren\xE7li bir \xF6rnekle temsil edilir. Debi ile ak\u0131m\u0131n say\u0131sal \xF6l\xE7ekleri kar\u015F\u0131la\u015Ft\u0131rma i\xE7in se\xE7ilmi\u015Ftir.",
+      boundary: "Tesisat do\u011Frusal hidrolik diren\xE7le modellenir. Boru \xE7ap\u0131 \u015Fematiktir. Debi ile ak\u0131m\u0131n say\u0131sal \xF6l\xE7ekleri kar\u015F\u0131la\u015Ft\u0131rma i\xE7in se\xE7ilmi\u015Ftir.",
       controls: [
-        { id: "drive", label: "Bas\u0131n\xE7 ve potansiyel fark\u0131 ayar\u0131", min: 0, max: 12, step: 1, default: 6 },
-        { id: "resistance", label: "Ak\u0131\u015F ve devre direnci ayar\u0131", min: 2, max: 12, step: 1, default: 4 }
+        { id: "drive", label: "Bas\u0131n\xE7 ve potansiyel fark\u0131", shortLabel: "Fark", min: 0, max: 12, step: 1, default: 6 },
+        { id: "resistance", label: "Ak\u0131\u015F ve devre direnci", shortLabel: "Diren\xE7", min: 2, max: 12, step: 1, default: 4 }
       ],
       probe: {
         question: "Kapal\u0131 su tesisat\u0131nda elektriksel potansiyel farka hangi nicelik kar\u015F\u0131l\u0131k gelir?",
@@ -34912,22 +36357,82 @@
         st.phase += st.drive / st.resistance * dt;
       },
       render2D(lab, st) {
-        lab.setView(0, 0, 17);
+        const usableW = lab.width - lab.insets.left - lab.insets.right;
+        const usableH = lab.height - lab.insets.top - lab.insets.bottom;
+        const stacked = usableW / Math.max(1, usableH) < 1.15;
+        lab.setView(0, 0, stacked ? 7.1 : 14.1, "", stacked ? 9.7 : 5.1);
+        const { ctx, colors } = lab;
+        const water = lab.isDark ? "#67e8f9" : "#075985";
+        const electric = lab.isDark ? "#fcd34d" : "#92400e";
         const flow = st.drive / st.resistance;
-        for (const [x, name, color, unit] of [
-          [-3.65, "Su tesisat\u0131", PALETTE.cyan, "L/s"],
-          [3.65, "Elektrik devresi", PALETTE.amber, "A"]
-        ]) {
-          const path = [[x - 2.45, 0], [x - 2.45, 1.5], [x + 2.45, 1.5], [x + 2.45, -1.5], [x - 2.45, -1.5], [x - 2.45, 0]];
-          drawWire(lab, path, color, x < 0 ? 8 : 3);
-          if (flow > 0) drawCurrentDots(lab, path, st.phase, 0.9, color, 3);
-          lab.queueLabel(name, x, 2.3, { color });
-          lab.queueLabel(`${fmt(flow)} ${unit}`, x, -2.1, { color });
+        const plateW = 6.3;
+        const analogies = [
+          { hydraulic: true, title: "Su tesisat\u0131", color: water, symbol: "\u0394p", unit: "kPa", flowUnit: "L/s" },
+          { hydraulic: false, title: "Elektrik devresi", color: electric, symbol: "\u0394V", unit: "V", flowUnit: "A" }
+        ];
+        for (const [index, apparatus] of analogies.entries()) {
+          const { hydraulic, title, color, symbol, unit, flowUnit } = apparatus;
+          const x = stacked ? 0 : (index * 2 - 1) * 3.35;
+          const y = stacked ? (1 - index * 2) * 2.3 : 0;
+          const left = x - 2.1;
+          const right = x + 2.1;
+          const top = y + 0.68;
+          const bottom = y - 0.92;
+          lab.drawCircuitPanel(x - plateW / 2, y + 2.05, x + plateW / 2, y - 2.03);
+          const loop = [[left, bottom], [left, top], [right, top], [right, bottom], [left, bottom]];
+          if (hydraulic) {
+            const throat = drawConstrictedPipe(lab, left, right, top, bottom, st.resistance, st.phase, flow > 0, water);
+            const guide = lab.toScreen(x, y + 0.98);
+            ctx.save();
+            ctx.strokeStyle = water;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(throat.x, guide.y);
+            ctx.lineTo(throat.x, throat.y - throat.halfWidth - 2);
+            if (lab.showLabels && guide.y < throat.y - throat.halfWidth - 2) ctx.stroke();
+            ctx.restore();
+            const pumpRadius = Math.max(10, lab.scale * 0.34);
+            const p = lab.toScreen(left, y - 0.12);
+            ctx.save();
+            const casing = ctx.createLinearGradient(p.x - pumpRadius, p.y - pumpRadius, p.x + pumpRadius, p.y + pumpRadius);
+            casing.addColorStop(0, "#94a3b8");
+            casing.addColorStop(0.35, "#dbeafe");
+            casing.addColorStop(1, "#334155");
+            ctx.fillStyle = casing;
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, pumpRadius, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(st.phase * 2);
+            ctx.strokeStyle = "#0369a1";
+            ctx.lineWidth = 2;
+            for (let vane = 0; vane < 4; vane++) {
+              ctx.rotate(Math.PI / 2);
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.quadraticCurveTo(pumpRadius * 0.52, -pumpRadius * 0.32, pumpRadius * 0.7, 0);
+              ctx.stroke();
+            }
+            ctx.restore();
+          } else {
+            drawWire(lab, loop, colors.metal, 6);
+            drawWire(lab, loop, "#252d36", 3.5);
+            if (flow > 0) drawCurrentDots(lab, loop, st.phase, 0.68, color, 2.3);
+            drawBatteryV(lab, left, y - 0.12, "", null);
+            drawResistorH(lab, x, top, 1.7, 0, "", st.resistance);
+            lab.drawCircuitTerminal(right, top, color);
+            lab.drawCircuitTerminal(right, bottom, color);
+          }
+          lab.queueLabel(title, x, y + 1.66, { color: colors.text, plain: true, bold: true, size: 15 });
+          const component = hydraulic ? "Daralan kesit" : `Diren\xE7 ${st.resistance} \u03A9`;
+          lab.queueLabel(component, x, y + 1.15, { color, plain: true });
+          lab.queueLabel(hydraulic ? "Pompa" : "\xDCrete\xE7", left + 0.9, y - 0.12, { color: colors.textMuted, plain: true });
+          lab.queueLabel(`${symbol} ${fmt(st.drive, 0)} ${unit}`, x - 1.38, y - 1.51, { color, bold: true });
+          lab.queueLabel(`${hydraulic ? "Debi" : "Ak\u0131m"} ${fmt(flow)} ${flowUnit}`, x + 1.3, y - 1.51, { color, bold: true });
         }
-        lab.queueLabel("Pompa", -6.1, -0.4, { color: PALETTE.cyan });
-        lab.queueLabel("Dar boru", -3.65, 0.95, { color: PALETTE.cyan });
-        drawBatteryV(lab, 1.2, 0, "V", st.drive);
-        drawResistorH(lab, 3.65, 1.5, 2, 0, "Diren\xE7", st.resistance);
       },
       measure(st) {
         const flow = st.drive / st.resistance;
@@ -34980,25 +36485,52 @@
         st.phase += (st.connection === "series" ? 3 : 1.5) / st.R * dt;
       },
       render2D(lab, st) {
-        lab.setView(0, 0.2, 13);
+        lab.setView(0, 0, 11.3, "", 7.8);
+        const { colors } = lab;
         const parallel = st.connection === "parallel";
-        const main = [[-3.1, -2.2], [3.1, -2.2], [3.1, 2.2], [-3.1, 2.2]];
-        drawWire(lab, main);
-        if (parallel) {
-          drawWire(lab, [main[0], [-3.1, 2.2]]);
-          drawWire(lab, [main[0], [-1.3, -2.2], [-1.3, 2.2], main[3]]);
-          drawCurrentDots(lab, [...main].reverse(), st.phase);
-          drawCurrentDots(lab, [main[0], main[3]], st.phase / 2);
-          drawCurrentDots(lab, [main[0], [-1.3, -2.2], [-1.3, 2.2], main[3]], st.phase / 2);
-          drawBatteryV(lab, -3.1, 0, "Pil 1", 1.5);
-          drawBatteryV(lab, -1.3, 0, "Pil 2", 1.5);
-        } else {
-          drawWire(lab, [main[3], main[0]]);
-          drawCurrentDots(lab, [...main].reverse().concat([main[3]]), st.phase);
-          drawBatteryV(lab, -3.1, 1.02, "Pil 1", 1.5);
-          drawBatteryV(lab, -3.1, -1.02, "Pil 2", 1.5);
+        const voltage = parallel ? 1.5 : 3;
+        const current = voltage / st.R;
+        const branch = parallel ? current / 2 : current;
+        const currentColor = lab.isDark ? "#fcd34d" : "#92400e";
+        const positive = "#dc2626";
+        const negative = "#2563eb";
+        const left = -3.4;
+        const middle = -1.22;
+        const right = 3.22;
+        const top = 1.95;
+        const bottom = -1.95;
+        lab.drawCircuitPanel(-5.05, 3.52, 5.05, -3.57);
+        lab.queueLabel(parallel ? "Paralel ba\u011Flant\u0131" : "Seri ba\u011Flant\u0131", 0, 3.05, { color: colors.text, bold: true, size: 15 });
+        const loadPath = [[left, top], [right, top], [right, bottom], [left, bottom]];
+        drawWire(lab, loadPath, colors.metal, 7);
+        drawWire(lab, loadPath, "#253442", 4);
+        drawCurrentDots(lab, loadPath, st.phase, 0.73, currentColor, 2.5);
+        const pillars = parallel ? [left, middle] : [left];
+        for (const x of pillars) {
+          const cellPath = [[x, bottom], [x, top]];
+          drawWire(lab, cellPath, colors.metal, 7);
+          drawWire(lab, cellPath, "#253442", 4);
+          drawCurrentDots(lab, cellPath, parallel ? st.phase / 2 : st.phase, 0.73, currentColor, 2.5);
+          lab.drawCircuitTerminal(x, top, positive);
+          lab.drawCircuitTerminal(x, bottom, negative);
         }
-        drawResistorH(lab, 1.1, 2.2, 2.1, 0, `${st.R} \u03A9`, st.R);
+        if (parallel) {
+          for (const x of pillars) {
+            drawBatteryV(lab, x, 0, "", null);
+            lab.queueLabel("1,5 V", x, -1.03, { color: colors.text, bold: true });
+          }
+          lab.queueLabel(`Pil ba\u015F\u0131na ${fmt(branch, 3)} A`, (left + middle) / 2, -2.5, { color: currentColor });
+        } else {
+          drawBatteryV(lab, left, 0.94, "", null);
+          drawBatteryV(lab, left, -0.94, "", null);
+          lab.queueLabel("1,5 V", left + 0.85, 0.89, { color: colors.text, bold: true });
+          lab.queueLabel("1,5 V", left + 0.85, -0.99, { color: colors.text, bold: true });
+        }
+        drawResistorH(lab, 1.07, top, 2.2, 0, "", st.R);
+        lab.queueLabel(`Y\xFCk ${st.R} \u03A9`, 1.07, 2.56, { color: colors.text });
+        lab.drawAnalogGauge(right, 0, 0.69, current, 1.5, "I", "A", currentColor);
+        lab.queueLabel(`Y\xFCk gerilimi ${fmt(voltage, 1)} V`, 1.66, -2.49, { color: colors.text, bold: true });
+        lab.queueLabel(`T\xFCkenme s\xFCresi ${fmt(2 / branch, 1)} saat`, 0.9, -3.02, { color: colors.text });
       },
       measure(st) {
         const series = st.connection === "series";
@@ -35081,39 +36613,14 @@
         state.qTotal += I * dt;
       },
       render2D(lab, state) {
-        lab.setView(0, 0.35, 13.8);
+        lab.setView(0, -0.37, 13.8, "", 10.5);
+        const compact = lab.width - lab.insets.left - lab.insets.right < 530;
         const ctx = lab.ctx;
         const c = lab.colors;
         const I = state.V / state.R;
         const P = state.V * I;
-        lab.drawLabBench(-3.25, -6.8, 6.8, { thickness: 0.38, ticks: false });
-        const bTL = lab.toScreen(-5.6, 2.75);
-        const bBR = lab.toScreen(5.6, -3.15);
-        ctx.save();
-        ctx.shadowColor = "rgba(0, 0, 0, 0.28)";
-        ctx.shadowBlur = 12;
-        ctx.shadowOffsetY = 4;
-        const boardG = ctx.createLinearGradient(bTL.x, bTL.y, bTL.x, bBR.y);
-        boardG.addColorStop(0, lab.isDark ? "#1e293b" : "#f1f5f9");
-        boardG.addColorStop(1, lab.isDark ? "#0f172a" : "#e2e8f0");
-        ctx.fillStyle = boardG;
-        lab._roundRect(ctx, bTL.x, bTL.y, bBR.x - bTL.x, bBR.y - bTL.y, 12);
-        ctx.fill();
-        ctx.shadowColor = "transparent";
-        ctx.strokeStyle = lab.isDark ? "rgba(148, 163, 184, 0.32)" : "rgba(71, 85, 105, 0.32)";
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        for (const [sx, sy] of [[-5.25, 2.42], [5.25, 2.42], [-5.25, -2.82], [5.25, -2.82]]) {
-          const ps = lab.toScreen(sx, sy);
-          ctx.fillStyle = "#d97706";
-          ctx.beginPath();
-          ctx.arc(ps.x, ps.y, 3.6, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#fef3c7";
-          ctx.lineWidth = 0.9;
-          ctx.stroke();
-        }
-        ctx.restore();
+        lab.drawLabBench(-3.1, -6.4, 6.4, { thickness: 0.3, ticks: false, material: "steel" });
+        lab.drawCircuitPanel(-5.6, compact ? 4.34 : 4.18, 5.6, -3.1);
         const loopPts = [
           [-4, 0.25],
           [-4, 1.85],
@@ -35130,7 +36637,7 @@
           [2.25, 1.85]
         ];
         drawWire(lab, vLeads, PALETTE.blue, 2.4);
-        drawCurrentDots(lab, loopPts, state.phase, 0.85, PALETTE.amber, 3.8);
+        drawCurrentDots(lab, loopPts, state.phase, 0.85, PALETTE.amber, compact ? 2.2 : 3.8);
         ctx.save();
         [[-2.25, 1.85], [2.25, 1.85]].forEach(([nx, ny]) => {
           const sp = lab.toScreen(nx, ny);
@@ -35159,24 +36666,18 @@
           ctx.arc(sx, swL.y, 4.2, 0, Math.PI * 2);
           ctx.fill();
         }
-        const pHud = lab.toScreen(0, -0.22);
-        ctx.fillStyle = lab.isDark ? "#090d16" : "#0f172a";
-        ctx.strokeStyle = PALETTE.amber;
-        ctx.lineWidth = 1.6;
-        lab._roundRect(ctx, pHud.x - 104, pHud.y - 34, 208, 68, 8);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = '700 9.5px "Inter", system-ui, sans-serif';
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("OHM YASASI  \u2022  V = I \xB7 R", pHud.x, pHud.y - 20);
-        ctx.fillStyle = "#fbbf24";
-        ctx.font = '700 13.5px "JetBrains Mono", monospace';
-        ctx.fillText(`${fmt(state.V, 1)} V = ${fmt(I, 2)} A \xD7 ${state.R} \u03A9`, pHud.x, pHud.y + 2);
-        ctx.fillStyle = "#34d399";
-        ctx.font = '600 10px "JetBrains Mono", monospace';
-        ctx.fillText(`G\xFC\xE7 P = ${fmt(P, 1)} W   |   q = ${fmt(state.qTotal, 1)} C`, pHud.x, pHud.y + 21);
+        ctx.restore();
+        lab.drawCircuitPanel(-5.6, -3.5, 5.6, compact ? -5.05 : -4.72);
+        const left = lab.toScreen(-5.25, -3.5);
+        const right = lab.toScreen(5.25, -3.5);
+        const line = (offset) => lab.toScreen(0, -3.5 - offset).y;
+        ctx.save();
+        ctx.fillStyle = lab.isDark ? "#dcebef" : "#163b47";
+        const law = `${fmt(state.V, 1)} V = ${fmt(I, 2)} A \xD7 ${state.R} \u03A9`;
+        const energy = `G\xFC\xE7 ${fmt(P, 1)} W \xB7 Y\xFCk ${fmt(state.qTotal, 1)} C`;
+        drawRichText(ctx, law, left.x, line(compact ? 0.45 : 0.62), 12, "700", "left");
+        ctx.fillStyle = c.textMuted;
+        drawRichText(ctx, energy, compact ? left.x : right.x, line(compact ? 1.12 : 0.62), 11, "600", compact ? "left" : "right");
         ctx.restore();
         drawBatteryV(lab, -4, 0, "V", state.V);
         drawResistorH(lab, 0, 1.85, 2.7, clamp(P / 80, 0, 1), `R = ${state.R} \u03A9`, state.R);
@@ -35291,35 +36792,13 @@
         state.ph2 += I2 * 0.75 * dt;
       },
       render2D(lab, state) {
-        lab.setView(0, 0.15, 13.8);
+        lab.setView(0, -0.43, 13.8, "", 9.5);
+        const compact = lab.width - lab.insets.left - lab.insets.right < 530;
         const ctx = lab.ctx;
         const c = lab.colors;
         const isPar = state.conn === "parallel";
-        lab.drawLabBench(-3.2, -6.8, 6.8, { thickness: 0.36, ticks: false });
-        const bTL = lab.toScreen(-6, 3.55);
-        const bBR = lab.toScreen(5.8, -3.1);
-        ctx.save();
-        ctx.shadowColor = "rgba(0, 0, 0, 0.26)";
-        ctx.shadowBlur = 12;
-        ctx.shadowOffsetY = 4;
-        const boardG = ctx.createLinearGradient(bTL.x, bTL.y, bTL.x, bBR.y);
-        boardG.addColorStop(0, lab.isDark ? "#1e293b" : "#f1f5f9");
-        boardG.addColorStop(1, lab.isDark ? "#0f172a" : "#e2e8f0");
-        ctx.fillStyle = boardG;
-        lab._roundRect(ctx, bTL.x, bTL.y, bBR.x - bTL.x, bBR.y - bTL.y, 12);
-        ctx.fill();
-        ctx.shadowColor = "transparent";
-        ctx.strokeStyle = lab.isDark ? "rgba(148, 163, 184, 0.30)" : "rgba(71, 85, 105, 0.30)";
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-        for (const [sx, sy] of [[-5.65, 3.22], [5.45, 3.22], [-5.65, -2.78], [5.45, -2.78]]) {
-          const ps = lab.toScreen(sx, sy);
-          ctx.fillStyle = "#d97706";
-          ctx.beginPath();
-          ctx.arc(ps.x, ps.y, 3.4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
+        lab.drawLabBench(-3.14, -6.3, 6.3, { thickness: 0.27, ticks: false, material: "steel" });
+        lab.drawCircuitPanel(-6, 3.8, 5.8, -3.14);
         let P1 = 0, P2 = 0, V1 = 0, V2 = 0, I1 = 0, I2 = 0, Req = 0;
         if (!isPar) {
           Req = state.R1 + state.R2;
@@ -35342,8 +36821,8 @@
           drawLamp(lab, -1.6, 1.85, P1, 32, "L_1");
           drawLamp(lab, 1.8, 1.85, P2, 32, "L_2");
           lab.drawAnalogGauge(4.5, 0, 0.74, I1, 12, "A", "A", PALETTE.emerald, false);
-          lab.queueLabel(`V\u2081=${fmt(V1, 1)}V \u2022 P\u2081=${fmt(P1, 1)}W`, -1.6, 0.92, { color: PALETTE.cyan });
-          lab.queueLabel(`V\u2082=${fmt(V2, 1)}V \u2022 P\u2082=${fmt(P2, 1)}W`, 1.8, 0.92, { color: PALETTE.emerald });
+          if (!compact) lab.queueLabel(`V\u2081=${fmt(V1, 1)}V \u2022 P\u2081=${fmt(P1, 1)}W`, -1.6, 0.92, { color: PALETTE.cyan });
+          if (!compact) lab.queueLabel(`V\u2082=${fmt(V2, 1)}V \u2022 P\u2082=${fmt(P2, 1)}W`, 1.8, 0.92, { color: PALETTE.emerald });
         } else {
           Req = state.R1 * state.R2 / (state.R1 + state.R2);
           I1 = state.V / state.R1;
@@ -35387,45 +36866,42 @@
           drawLamp(lab, 1.15, 2.05, P1, 40, "L_1");
           drawLamp(lab, 1.15, -0.25, P2, 40, "L_2");
           lab.drawAnalogGauge(-1.5, -2.05, 0.72, Imain, 24, "A", "A", PALETTE.amber, false);
-          lab.queueLabel(`I\u2081=${fmt(I1, 2)}A \u2022 P\u2081=${fmt(P1, 1)}W`, 1.15, 1.25, { color: PALETTE.cyan });
-          lab.queueLabel(`I\u2082=${fmt(I2, 2)}A \u2022 P\u2082=${fmt(P2, 1)}W`, 1.15, -1.05, { color: PALETTE.emerald });
+          if (!compact) lab.queueLabel(`I\u2081=${fmt(I1, 2)}A \u2022 P\u2081=${fmt(P1, 1)}W`, 1.15, 1.25, { color: PALETTE.cyan });
+          if (!compact) lab.queueLabel(`I\u2082=${fmt(I2, 2)}A \u2022 P\u2082=${fmt(P2, 1)}W`, 1.15, -1.05, { color: PALETTE.emerald });
         }
-        const pComp = lab.toScreen(isPar ? 1.8 : -0.05, isPar ? -2.62 : -0.78);
-        const maxP = Math.max(10, P1, P2);
+        lab.drawCircuitPanel(-6, -3.45, 5.8, -4.9);
+        const maxP = Math.max(P1, P2, 0.1);
+        const lamps = [
+          [P1, I1, V1, lab.isDark ? "#61cce1" : "#1b7889"],
+          [P2, I2, V2, lab.isDark ? "#6ad3a7" : "#23724e"]
+        ];
         ctx.save();
-        ctx.fillStyle = lab.isDark ? "#090d16" : "#0f172a";
-        ctx.strokeStyle = c.pillBorder;
-        ctx.lineWidth = 1.3;
-        lab._roundRect(ctx, pComp.x - 102, pComp.y - 22, 204, 44, 7);
-        ctx.fill();
-        ctx.stroke();
-        const drawPBar = (yOff, lbl, val, col) => {
-          ctx.fillStyle = col;
-          ctx.font = '700 9.5px "JetBrains Mono", monospace';
-          ctx.textAlign = "left";
-          ctx.textBaseline = "middle";
-          ctx.fillText(lbl, pComp.x - 94, pComp.y + yOff);
-          ctx.fillStyle = "rgba(148, 163, 184, 0.20)";
-          ctx.fillRect(pComp.x - 66, pComp.y + yOff - 4, 110, 8);
-          ctx.fillStyle = col;
-          ctx.fillRect(pComp.x - 66, pComp.y + yOff - 4, clamp(val / maxP, 0, 1) * 110, 8);
-          ctx.fillStyle = "#e2e8f0";
-          ctx.textAlign = "right";
-          ctx.fillText(`${fmt(val, 1)}W`, pComp.x + 94, pComp.y + yOff);
-        };
-        drawPBar(-9, "L\u2081", P1, PALETTE.cyan);
-        drawPBar(9, "L\u2082", P2, PALETTE.emerald);
+        for (const [index, [power, current, voltage, color]] of lamps.entries()) {
+          const left = lab.toScreen(-5.6 + index * 5.75, -3.45);
+          const right = lab.toScreen(-0.45 + index * 5.75, -3.45);
+          const w = right.x - left.x;
+          const infoY = lab.toScreen(0, -3.98).y;
+          const barY = lab.toScreen(0, -4.47).y;
+          ctx.fillStyle = c.text;
+          const secondary = isPar ? `${fmt(current, 2)} A` : `${fmt(voltage, 1)} V`;
+          drawRichText(ctx, `L_${index + 1} \xB7 ${fmt(power, 1)} W`, left.x, infoY, 10.5, "700", "left");
+          if (!compact) drawRichText(ctx, secondary, right.x, infoY, 10, "600", "right");
+          ctx.fillStyle = lab.isDark ? "#35505b" : "#cddfe2";
+          ctx.fillRect(left.x, barY, w, 5);
+          ctx.fillStyle = color;
+          ctx.fillRect(left.x, barY, w * power / maxP, 5);
+        }
         ctx.restore();
         const l1Pos = isPar ? { x: 1.15, y: 2.05 } : { x: -1.6, y: 1.85 };
         const l2Pos = isPar ? { x: 1.15, y: -0.25 } : { x: 1.8, y: 1.85 };
         lab.registerScrubHandle("bulb_r1", l1Pos.x, l1Pos.y, (dx) => {
           state.R1 = clamp(Math.round(state.R1 + dx * 0.08), 2, 24);
           if (state.syncUI) state.syncUI();
-        }, { radius: 24, color: PALETTE.cyan, hint: `L\u2081: ${state.R1}\u03A9` });
+        }, { radius: compact ? 13 : 24, color: PALETTE.cyan, hint: `L\u2081: ${state.R1}\u03A9` });
         lab.registerScrubHandle("bulb_r2", l2Pos.x, l2Pos.y, (dx) => {
           state.R2 = clamp(Math.round(state.R2 + dx * 0.08), 2, 24);
           if (state.syncUI) state.syncUI();
-        }, { radius: 24, color: PALETTE.emerald, hint: `L\u2082: ${state.R2}\u03A9` });
+        }, { radius: compact ? 13 : 24, color: PALETTE.emerald, hint: `L\u2082: ${state.R2}\u03A9` });
       },
       measure(state) {
         const isPar = state.conn === "parallel";
@@ -35833,11 +37309,6 @@
   ];
 
   // src/sims/grade10/waves.js
-  function resonanceAmplitude(A0, f, f0, zeta) {
-    const r = f / Math.max(0.05, f0);
-    const denom = Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * zeta * r, 2));
-    return A0 * r * r / Math.max(0.08, denom);
-  }
   function displacementAmplitude(state, k) {
     return state.waveType === "longitudinal" ? Math.min(state.A, 0.8 / k) : state.A;
   }
@@ -36428,24 +37899,47 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([0, 3.2, 8.2], [0, 0.8, 0]);
+        vp.setCamera([0.1, 3, 9.8], [0, 1.05, 0]);
+        addBench(vp, 10.9, 2.48, 0);
+        const root = new THREE.Group();
+        vp.simRoot.add(root);
+        const box = (w, h, d, mat, x, y, z) => {
+          const mesh = new THREE.Mesh(vp.track(new THREE.BoxGeometry(w, h, d)), mat);
+          mesh.position.set(x, y, z);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          root.add(mesh);
+          return mesh;
+        };
+        const frame = pbrMat(vp, "darkSteel");
+        const steel = pbrMat(vp, "steel");
+        box(10.4, 0.13, 1.1, frame, 0, 0.065, 0);
+        box(10, 0.018, 0.21, pbrMat(vp, "ruler"), 0, 0.14, 0.38);
+        for (const x of [-5.04, 5.04]) {
+          box(0.3, 1.02, 0.24, steel, x, 0.64, -0.14);
+          box(0.38, 0.2, 0.41, frame, x, 1.19, -0.14);
+          box(0.21, 0.08, 0.02, pbrMat(vp, "glow", x < 0 ? 2282478 : 16498468), x, 1.18, 0.08);
+        }
+        const longitudinalGuide = box(10.23, 0.053, 0.036, steel, 0, 1.2, -0.15);
+        const screen = addInstrumentDisplay(vp, root, [1.18, 2.29, 0], 3.15, 0.76);
         const count = 42;
         const beads = [];
-        const sphereGeo = vp.track(new THREE.SphereGeometry(0.13, 16, 14));
+        const sphereGeo = vp.track(new THREE.SphereGeometry(0.104, 16, 14));
+        const markerMaterial = pbrMat(vp, "glow", 16096779);
+        const beadMaterial = pbrMat(vp, "ceramic", 3320510);
         for (let i = 0; i < count; i++) {
-          const isMarker = i === 14;
-          const mat = vp.track(new THREE.MeshStandardMaterial({
-            color: isMarker ? 16096779 : 440020,
-            roughness: 0.25,
-            metalness: 0.2,
-            emissive: isMarker ? 14251782 : 561586,
-            emissiveIntensity: 0.18
-          }));
-          const mesh = new THREE.Mesh(sphereGeo, mat);
-          vp.simRoot.add(mesh);
+          const mesh = new THREE.Mesh(sphereGeo, i === 14 ? markerMaterial : beadMaterial);
+          root.add(mesh);
           beads.push(mesh);
         }
-        return { beads, count };
+        const linkGeometry = vp.track(new THREE.CylinderGeometry(0.023, 0.023, 1, 7));
+        const linkMaterial = vp.track(new THREE.MeshBasicMaterial({ color: 1405837 }));
+        const links = Array.from({ length: count - 1 }, () => {
+          const link = new THREE.Mesh(linkGeometry, linkMaterial);
+          root.add(link);
+          return link;
+        });
+        return { beads, count, links, longitudinalGuide, screen };
       },
       update3D(vp, ctx3D, state) {
         if (!ctx3D || !ctx3D.beads) return;
@@ -36465,6 +37959,22 @@
             ctx3D.beads[i].position.set(x0 + disp * (10 / 12), 1.2, 0);
           }
         }
+        ctx3D.longitudinalGuide.visible = !isTrans;
+        ctx3D.links.forEach((link, i) => {
+          link.visible = isTrans;
+          if (!isTrans) return;
+          const a = ctx3D.beads[i].position;
+          const b = ctx3D.beads[i + 1].position;
+          orientCylinderSegment(vp.THREE, link, a.x, a.y, a.z, b.x, b.y, b.z);
+        });
+        ctx3D.screen.paint([state.waveType, state.v, state.f].join("/"), (g) => {
+          g.font = "650 31px system-ui";
+          g.fillStyle = "#bdeef2";
+          g.fillText(isTrans ? "Enine dalga" : "Boyuna dalga", 23, 50);
+          g.font = "600 27px system-ui";
+          g.fillStyle = "#f4f7fa";
+          g.fillText(`\u03BB ${fmt(lambda, 2)} m     f ${fmt(state.f, 1)} Hz`, 23, 95);
+        });
       },
       render3D(vp, state) {
         if (!vp._ctx3D) vp._ctx3D = this.setup3D(vp, state);
@@ -36539,8 +38049,6 @@
         const t = state.simT;
         const omega = 2 * Math.PI * state.fGround;
         const isolated = Number(state.isolator) === 1;
-        const zeta = isolated ? 0.34 : 0.08;
-        const isoGain = isolated ? 0.38 : 1;
         const tableX = state.A0 * 2.2 * Math.sin(omega * t);
         lab.drawLabBench(-0.7, -7.4, 7.4, { thickness: 0.36, ticks: true });
         ctx.save();
@@ -36614,10 +38122,8 @@
         }
         ctx.restore();
         for (const b of state.buildings) {
-          const Aeff = resonanceAmplitude(state.A0 * isoGain, state.fGround, b.f0, zeta);
+          const { amplitude: Aeff, phase: phi } = baseExcitationResponse(state.A0, state.fGround, b.f0, isolated);
           const ratio = Aeff / Math.max(1e-4, state.A0);
-          const r = state.fGround / b.f0;
-          const phi = Math.atan2(2 * zeta * r, 1 - r * r);
           const swayAmp = clamp(Aeff * 2, 0, 1.55);
           const topDisp = swayAmp * Math.sin(omega * t - phi);
           const inResonance = ratio > 2.6;
@@ -36736,11 +38242,10 @@
       },
       measure(state) {
         const isolated = Number(state.isolator) === 1;
-        const zeta = isolated ? 0.34 : 0.08;
-        const isoGain = isolated ? 0.38 : 1;
-        const Ashort = resonanceAmplitude(state.A0 * isoGain, state.fGround, 3.2, zeta);
-        const Amid = resonanceAmplitude(state.A0 * isoGain, state.fGround, 1.8, zeta);
-        const Atall = resonanceAmplitude(state.A0 * isoGain, state.fGround, 0.95, zeta);
+        const amplitudeAt = (f, f0) => baseExcitationResponse(state.A0, f, f0, isolated).amplitude;
+        const Ashort = amplitudeAt(state.fGround, 3.2);
+        const Amid = amplitudeAt(state.fGround, 1.8);
+        const Atall = amplitudeAt(state.fGround, 0.95);
         const maxGain = Math.max(Ashort, Amid, Atall) / Math.max(1e-4, state.A0);
         return {
           metrics: [
@@ -36762,8 +38267,8 @@
             yMin: 0,
             yMax: Math.max(0.8, state.A0 * 7.5),
             color: PALETTE.blue,
-            curveFn: (ff) => resonanceAmplitude(state.A0 * isoGain, ff, 1.8, zeta),
-            secondaryFn: (ff) => resonanceAmplitude(state.A0 * isoGain, ff, 0.95, zeta),
+            curveFn: (ff) => amplitudeAt(ff, 1.8),
+            secondaryFn: (ff) => amplitudeAt(ff, 0.95),
             secondaryColor: PALETTE.red,
             point: { x: state.fGround, y: Amid }
           }
@@ -36970,6 +38475,121 @@
     }
     ctx.restore();
   }
+  function drawEnergyApparatus(lab, wx, wy, size, kind, phase, accent) {
+    const { ctx } = lab;
+    const p = lab.toScreen(wx, wy);
+    const line = (points, stroke2, width = 2) => {
+      ctx.beginPath();
+      ctx.moveTo(...points[0]);
+      for (const point of points.slice(1)) ctx.lineTo(...point);
+      ctx.strokeStyle = stroke2;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    };
+    const plate2 = (x, y, w, h, fill, r = 2) => {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+    };
+    const disk2 = (x, y, r, fill) => {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    const steel = lab.isDark ? "#96b1bd" : "#4e6975";
+    const darkSteel = lab.isDark ? "#2e495a" : "#314e5f";
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(size, size);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (kind === "hydro") {
+      plate2(-27, -9, 23, 22, "#49a9cb");
+      line([[-25, -5], [-21, -7], [-17, -5], [-13, -7], [-9, -5]], "#b7e9f5", 1.5);
+      ctx.fillStyle = steel;
+      ctx.beginPath();
+      ctx.moveTo(-9, -17);
+      ctx.lineTo(0, -17);
+      ctx.lineTo(13, 15);
+      ctx.lineTo(-9, 15);
+      ctx.closePath();
+      ctx.fill();
+      line([[-3, -5], [13, -5], [21, 4], [27, 4]], "#eff8fa", 4);
+      line([[13, 4], [20, 10], [26, 10]], "#4fb3d3", 2);
+      plate2(-27, 14, 54, 4, darkSteel);
+    } else if (kind === "wind" || kind === "turbine") {
+      const wind = kind === "wind";
+      const y = wind ? -4 : -2;
+      plate2(-18, 16, 36, 4, darkSteel);
+      if (wind) {
+        line([[0, 16], [0, y]], steel, 4);
+        line([[-27, -9], [-21, -9], [-17, -11]], "#5ab1c7", 1.6);
+        line([[-29, 2], [-23, 2], [-19, 0]], "#5ab1c7", 1.6);
+      } else {
+        plate2(-24, -14, 45, 29, darkSteel, 7);
+        plate2(-19, -11, 39, 23, steel, 6);
+        plate2(20, -7, 8, 11, "#bb8345");
+        for (let i = -14; i < 18; i += 5) line([[i, 9], [i, 12]], "#cad7d8", 1);
+        disk2(1, y, 13, "#1e3443");
+      }
+      ctx.save();
+      ctx.translate(wind ? 0 : 1, y);
+      ctx.rotate(phase * (wind ? 1.3 : 2.2));
+      for (let blade = 0; blade < 3; blade++) {
+        ctx.rotate(Math.PI * 2 / 3);
+        line([[0, 0], [wind ? -4 : -3, wind ? -10 : -7], [1, wind ? -20 : -11]], wind ? accent : "#ecaa59", wind ? 3.5 : 2.8);
+      }
+      disk2(0, 0, 3.7, wind ? darkSteel : "#e6bf80");
+      ctx.restore();
+    } else if (kind === "solar") {
+      disk2(0, 0, 11, "#e9ab44");
+      ctx.save();
+      for (let i = 0; i < 8; i++) {
+        ctx.rotate(Math.PI / 4);
+        line([[0, -15], [0, -22]], "#d39025", 2.5);
+      }
+      ctx.restore();
+    } else if (kind === "panel") {
+      line([[-15, 9], [-18, 17], [16, 17], [12, 10]], steel, 3);
+      ctx.save();
+      ctx.transform(1, 0, -0.26, 1, 0, 0);
+      plate2(-25, -13, 50, 27, darkSteel);
+      plate2(-23, -11, 46, 23, "#1f5e8a");
+      for (const x of [-12, 0, 12]) line([[x, -10], [x, 11]], "#83bddc", 1);
+      line([[-22, 0], [22, 0]], "#83bddc", 1);
+      ctx.restore();
+    } else if (kind === "heater") {
+      plate2(-23, -12, 46, 27, darkSteel, 5);
+      plate2(-19, -8, 38, 19, "#172b38", 4);
+      line([[-16, 2], [-11, -5], [-7, 6], [-2, -5], [3, 6], [8, -5], [13, 6], [17, 0]], "#ffab67", 2.8);
+      plate2(-19, 15, 8, 4, steel);
+      plate2(11, 15, 8, 4, steel);
+    } else {
+      disk2(0, -4, 17, kind === "led" ? "#66c6a029" : "#f5b14e38");
+      disk2(0, -4, 11.5, kind === "led" ? "#72d3af" : "#f5c66c");
+      disk2(-4, -8, 3, "#eff8e2");
+      line([[-4, 2], [-3, -4], [3, -4], [4, 2]], "#67784a", 1.4);
+      plate2(-7, 5, 14, 11, darkSteel);
+      for (let y = 7; y < 15; y += 3) line([[-6, y], [6, y]], "#92a8b4", 1);
+      plate2(-4, 15, 8, 3, steel);
+    }
+    ctx.restore();
+  }
+  function drawInstrumentCase(lab, x, y, width, height, radius = 8) {
+    const { ctx } = lab;
+    const paint2 = ctx.createLinearGradient(0, y, 0, y + height);
+    paint2.addColorStop(0, lab.isDark ? "#203743" : "#f9fcfb");
+    paint2.addColorStop(1, lab.isDark ? "#152630" : "#e5eff0");
+    ctx.fillStyle = paint2;
+    ctx.strokeStyle = lab.isDark ? "#506f80" : "#9db6bd";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, radius);
+    ctx.fill();
+    ctx.stroke();
+  }
   var GRADE10_EXTRA_TYMM = [
     /* =========================================================================
      * 1. FİZ.10.1.3 — Sabit İvmeli Hareket Grafikleri (x-t, v-t, a-t Eşzamanlı)
@@ -37084,13 +38704,7 @@
           const pw = pBR.x - pTL.x;
           const ph = pBR.y - pTL.y;
           ctx.save();
-          ctx.fillStyle = c.cardBg || "rgba(15, 23, 42, 0.55)";
-          ctx.strokeStyle = c.gridMajor || "rgba(148, 163, 184, 0.28)";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.roundRect(px, py, pw, ph, 8);
-          ctx.fill();
-          ctx.stroke();
+          drawInstrumentCase(lab, px, py, pw, ph);
           const padL = Math.min(31, pw * 0.2), padR = 8;
           const padT = Math.min(24, ph * 0.24), padB = Math.min(20, ph * 0.24);
           const gx = px + padL;
@@ -37108,7 +38722,7 @@
           ctx.moveTo(gx, gy);
           ctx.lineTo(gx, gy + gh);
           ctx.stroke();
-          ctx.fillStyle = color;
+          ctx.fillStyle = lab.isDark ? color : c.text;
           drawRichText(ctx, title, px + pw * 0.5, py + Math.min(11, padT * 0.56), pw < 112 ? 8.5 : 11, "700", "center");
           ctx.fillStyle = c.textMuted;
           drawRichText(ctx, yLabel, px + padL * 0.55, gy + 6, 9, "600", "center");
@@ -37326,7 +38940,9 @@
         if (state.simT >= tFall) state.finished = true;
       },
       render2D(lab, state) {
-        lab.setView(0, 0, 22);
+        const { left, right } = lab.insets;
+        const stacked = lab.width - left - right < 520;
+        lab.setView(0, 0, stacked ? 13 : 22, "", stacked ? 24 : 12.6);
         const ctx = lab.ctx;
         const c = lab.colors;
         const g = Number(state.g);
@@ -37335,11 +38951,11 @@
         const tEff = Math.min(state.simT, tFall);
         const hDrop = 0.5 * g * tEff * tEff;
         const vNow = g * tEff;
-        const towerX = -5.6;
-        const yBot = -5.2;
-        const yTop = yBot + H / 80 * 10.4;
+        const towerX = stacked ? -2.15 : -5.6;
+        const yBot = stacked ? 0.3 : -5.2;
+        const yTop = yBot + H / 80 * (stacked ? 10.05 : 10.4);
         const mapDropY = (hd) => yTop - hd / H * (yTop - yBot);
-        lab.drawLabBench(yBot, -9.8, 0.4, { thickness: 0.38, ticks: true });
+        lab.drawLabBench(yBot, stacked ? -5.6 : -9.8, stacked ? 5.6 : 0.4, { thickness: 0.38, ticks: false, material: "steel" });
         const pTop = lab.toScreen(towerX - 1.85, yTop);
         const pBot = lab.toScreen(towerX - 1.15, yBot);
         ctx.save();
@@ -37417,7 +39033,7 @@
           ctx.beginPath();
           ctx.arc(pR.x + 4, pR.y, 2.5, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = gate.passed ? PALETTE.emerald : c.textMuted;
+          ctx.fillStyle = gate.passed ? lab.isDark ? "#6ee7b7" : "#176044" : c.textMuted;
           const txt = gate.passed ? `F_${gate.idx}: ${fmt(gate.hd, 1)} m | t=${fmt(gate.tg, 2)} s` : `F_${gate.idx}: ${fmt(gate.hd, 1)} m`;
           drawRichText(ctx, txt, pR.x + 16, pR.y, 10, "600", "left");
         }
@@ -37428,20 +39044,16 @@
           lab.drawVector(towerX - 0.5, ballY, 0, -clamp(vNow * 0.08, 0.5, 2.2), { color: PALETTE.emerald, label: "v" });
         }
         lab.drawVector(towerX + 0.5, ballY, 0, -clamp(g * 0.14, 0.4, 1.8), { color: PALETTE.orange, label: "g" });
-        const pTL = lab.toScreen(1.4, 5.2);
-        const pBR = lab.toScreen(9.8, -5.2);
-        const gx = pTL.x + 38, gy = pTL.y + 34, gw = pBR.x - pTL.x - 54, gh = pBR.y - pTL.y - 68;
+        const pTL = lab.toScreen(stacked ? -5.6 : 1.6, stacked ? -1.3 : 5.2);
+        const pBR = lab.toScreen(stacked ? 5.6 : 9.8, stacked ? -10.5 : -5.2);
+        const gw = pBR.x - pTL.x - 51;
+        const padTop = Math.min(33, (pBR.y - pTL.y) * 0.24);
+        const gx = pTL.x + 32, gy = pTL.y + padTop, gh = Math.max(12, pBR.y - gy - 38);
         const t2Max = 2 * H / g;
         ctx.save();
-        ctx.fillStyle = c.cardBg || "rgba(15, 23, 42, 0.55)";
-        ctx.strokeStyle = c.gridMajor || "rgba(148, 163, 184, 0.28)";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.roundRect(pTL.x, pTL.y, pBR.x - pTL.x, pBR.y - pTL.y, 10);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = PALETTE.cyan;
-        drawRichText(ctx, "h - t^2 Grafi\u011Fi", (pTL.x + pBR.x) * 0.5, pTL.y + 16, 12, "700", "center");
+        drawInstrumentCase(lab, pTL.x, pTL.y, pBR.x - pTL.x, pBR.y - pTL.y);
+        ctx.fillStyle = c.text;
+        drawRichText(ctx, "D\xFC\u015Fme Mesafesi \u2013 Zaman\xB2", (pTL.x + pBR.x) * 0.5, pTL.y + 13, 12, "700", "center");
         ctx.strokeStyle = c.axis;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -37450,9 +39062,9 @@
         ctx.lineTo(gx + gw, gy + gh);
         ctx.stroke();
         ctx.fillStyle = c.textMuted;
-        drawRichText(ctx, "h (m)", gx - 4, gy - 10, 10, "600", "center");
-        drawRichText(ctx, "t^2 (s^2)", gx + gw - 16, gy + gh + 18, 10, "600", "right");
-        ctx.strokeStyle = PALETTE.cyan;
+        drawRichText(ctx, "h (m)", gx - 5, gy + 7, 10, "600", "center");
+        drawRichText(ctx, "t\xB2 (s\xB2)", gx + gw, gy + gh + 11, 10, "600", "right");
+        ctx.strokeStyle = lab.isDark ? "#67e8f9" : "#147b9a";
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(gx, gy + gh);
@@ -37651,8 +39263,7 @@
         ctx.lineTo(pT2.x, pT2.y);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = PALETTE.emerald;
-        drawRichText(ctx, `Hedef h = ${state.h} m`, pT2.x + 6, pT2.y, 10, "700", "left");
+        lab.queueLabel(`Hedef ${state.h} m`, 2, yTargetW + 0.64, { color: c.text });
         ctx.restore();
         const loadY = mapH(yNow);
         lab.drawPulley(loadX, jibY - 0.15, 0.32, yNow * 2.4);
@@ -37661,27 +39272,39 @@
         const fLen = clamp(G / 8e3, 0.9, 2.4);
         lab.drawVector(loadX, loadY + 0.65, 0, fLen, { color: PALETTE.emerald, label: "T" });
         lab.drawVector(loadX, loadY - 0.65, 0, -fLen, { color: PALETTE.orange, label: "G" });
-        const gx1 = 6.2, gy1 = -4.2, gw = 2.6, gh = 8.4;
-        const pGTop = lab.toScreen(gx1, gy1 + gh);
-        const pGBot = lab.toScreen(gx1 + gw, gy1);
-        const frac = clamp(Wnow / Math.max(1, Wtot), 0, 1);
+        const gaugeLeft = 5.4;
+        const gaugeRight = 9.55;
+        const top = lab.toScreen(gaugeLeft, 3.45);
+        const bottom = lab.toScreen(gaugeRight, -3.4);
+        const gaugeW = bottom.x - top.x;
+        const gaugeH = bottom.y - top.y;
+        const pad = clamp(gaugeW * 0.12, 4, 14);
+        const barW = clamp(gaugeW * 0.21, 6, 24);
+        const barTop = top.y + gaugeH * 0.22;
+        const barH = gaugeH * 0.49;
+        const progress = clamp(Wnow / Math.max(1, Wtot), 0, 1);
+        const centerX = top.x + gaugeW / 2;
         ctx.save();
-        ctx.fillStyle = c.cardBg || "rgba(15, 23, 42, 0.55)";
-        ctx.strokeStyle = c.gridMajor || "rgba(148, 163, 184, 0.3)";
-        ctx.lineWidth = 1.4;
+        ctx.fillStyle = "#102f38";
+        ctx.strokeStyle = "#577985";
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(pGTop.x, pGTop.y, pGBot.x - pGTop.x, pGBot.y - pGTop.y, 8);
+        ctx.roundRect(top.x, top.y, gaugeW, gaugeH, 6);
         ctx.fill();
         ctx.stroke();
-        const barH = (pGBot.y - pGTop.y - 54) * frac;
-        ctx.fillStyle = PALETTE.amber;
-        ctx.globalAlpha = 0.85;
-        ctx.fillRect(pGTop.x + 18, pGBot.y - 26 - barH, pGBot.x - pGTop.x - 36, barH);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = PALETTE.amber;
-        drawRichText(ctx, "Yap\u0131lan \u0130\u015F", (pGTop.x + pGBot.x) * 0.5, pGTop.y + 15, 11, "700", "center");
-        ctx.fillStyle = c.text;
-        drawRichText(ctx, `${fmt(Wnow / 1e3, 1)} / ${fmt(Wtot / 1e3, 1)} kJ`, (pGTop.x + pGBot.x) * 0.5, pGBot.y - 12, 10, "700", "center");
+        ctx.fillStyle = "#395967";
+        ctx.fillRect(centerX - barW / 2, barTop, barW, barH);
+        ctx.fillStyle = "#ffc66d";
+        ctx.fillRect(centerX - barW / 2, barTop + barH * (1 - progress), barW, barH * progress);
+        ctx.fillStyle = "#e3f0f1";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "650 11px system-ui, sans-serif";
+        ctx.fillText("Yap\u0131lan i\u015F", centerX, top.y + gaugeH * 0.12, gaugeW - pad * 2);
+        ctx.fillText(`${fmt(Wnow / 1e3, 1)} kJ`, centerX, top.y + gaugeH * 0.8, gaugeW - pad * 2);
+        ctx.fillStyle = "#b3cbd1";
+        ctx.font = "600 9px system-ui, sans-serif";
+        ctx.fillText(`/ ${fmt(Wtot / 1e3, 1)} kJ`, centerX, top.y + gaugeH * 0.92, gaugeW - pad * 2);
         ctx.restore();
       },
       measure(state) {
@@ -37790,247 +39413,108 @@
         state.phase += dt * (1.2 + state.P_in / 400);
       },
       render2D(lab, state) {
-        lab.setView(0, 0.1, 22.5);
-        const ctx = lab.ctx;
-        const c = lab.colors;
-        const srcEta = state.source === "hydro" ? 0.78 : state.source === "wind" ? 0.42 : 0.22;
-        const loadEta = state.loadType === "led" ? 0.8 : state.loadType === "incandescent" ? 0.1 : 0.95;
-        const P_in = state.P_in;
-        const P_el = P_in * srcEta;
-        const P_useful = P_el * loadEta;
-        const P_loss1 = P_in - P_el;
-        const P_loss2 = P_el - P_useful;
-        const P_lossTot = P_loss1 + P_loss2;
-        const etaTot = srcEta * loadEta * 100;
-        const drawNode = (wx, wy, wW, hW, title, sub, color) => {
-          const p1 = lab.toScreen(wx - wW / 2, wy + hW / 2);
-          const p2 = lab.toScreen(wx + wW / 2, wy - hW / 2);
-          ctx.save();
-          ctx.shadowColor = "rgba(0, 0, 0, 0.30)";
-          ctx.shadowBlur = 12;
-          ctx.shadowOffsetY = 4;
-          const nGrad = ctx.createLinearGradient(p1.x, p1.y, p1.x, p2.y);
-          nGrad.addColorStop(0, lab.isDark ? "#1e293b" : "#f8fafc");
-          nGrad.addColorStop(1, lab.isDark ? "#0f172a" : "#e2e8f0");
-          ctx.fillStyle = nGrad;
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.roundRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y, 10);
-          ctx.fill();
-          ctx.shadowColor = "transparent";
-          ctx.stroke();
-          ctx.fillStyle = color;
-          ctx.globalAlpha = 0.2;
-          ctx.fillRect(p1.x + 2, p1.y + 2, p2.x - p1.x - 4, 24);
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = color;
-          drawRichText(ctx, title, (p1.x + p2.x) * 0.5, p1.y + 14, 11.2, "700", "center");
+        const { ctx, colors: c, insets } = lab;
+        const stacked = lab.width - insets.left - insets.right < 560;
+        lab.setView(0, 0, stacked ? 13.1 : 22, "", stacked ? 19.6 : 11.4);
+        const sourceEta = { hydro: 0.78, wind: 0.42, solar: 0.22 }[state.source];
+        const loadEta = { led: 0.8, incandescent: 0.1, heater: 0.95 }[state.loadType];
+        const input = state.P_in;
+        const electrical = input * sourceEta;
+        const useful = electrical * loadEta;
+        const sourceLoss = input - electrical;
+        const loadLoss = electrical - useful;
+        const teal = lab.isDark ? "#67e8f9" : "#036582";
+        const gold = lab.isDark ? "#fcd34d" : "#895016";
+        const green = lab.isDark ? "#6ee7b7" : "#166747";
+        const heat = lab.isDark ? "#fdba74" : "#9a4330";
+        const nodes = [
+          {
+            title: { hydro: "Su Deposu", wind: "R\xFCzg\xE2r", solar: "G\xFCne\u015F I\u015F\u0131\u011F\u0131" }[state.source],
+            readout: `${fmt(input, 0)} W giri\u015F`,
+            color: teal,
+            kind: state.source
+          },
+          {
+            title: state.source === "solar" ? "Fotovoltaik Panel" : "T\xFCrbin ve Jenerat\xF6r",
+            readout: `${fmt(electrical, 0)} W elektrik`,
+            loss: `${fmt(sourceLoss, 0)} W \u0131s\u0131 kayb\u0131`,
+            color: gold,
+            kind: state.source === "solar" ? "panel" : "turbine"
+          },
+          {
+            title: { led: "I\u015F\u0131k Diyodu", incandescent: "Akkor Lamba", heater: "Is\u0131t\u0131c\u0131" }[state.loadType],
+            readout: `${fmt(useful, 0)} W yararl\u0131 g\xFC\xE7`,
+            loss: `${fmt(loadLoss, 0)} W \u0131s\u0131 kayb\u0131`,
+            color: green,
+            kind: state.loadType
+          }
+        ];
+        const stage = stacked ? [7.1, 3.3, -0.5].map((y) => [0, y]) : [-6.8, 0, 6.8].map((x) => [x, 2.15]);
+        const cardW = stacked ? 11.6 : 5.5;
+        const cardH = stacked ? 2.85 : 4.8;
+        const pipeColor = lab.isDark ? "#496677" : "#9ab6be";
+        for (let i = 0; i < stage.length - 1; i++) {
+          const [x1, y1] = stage[i];
+          const [x2, y2] = stage[i + 1];
+          const route = stacked ? [[x1, y1 - cardH / 2], [x2, y2 + cardH / 2]] : [[x1 + cardW / 2, y1], [x2 - cardW / 2, y2]];
+          const ratio = i === 0 ? 1 : sourceEta;
+          drawWire2(lab, route, pipeColor, clamp(lab.scale * 0.29, 4, 13));
+          drawWire2(lab, route, nodes[i].color, clamp(lab.scale * 0.18 * ratio, 2, 9));
+          if (input > 0) drawCarrierDots(lab, route, state.phase, 0.55, "#fbfdff", 2);
+        }
+        for (const [i, node] of nodes.entries()) {
+          const [x, y] = stage[i];
+          lab.drawCircuitPanel(x - cardW / 2, y + cardH / 2, x + cardW / 2, y - cardH / 2);
+          drawEnergyApparatus(
+            lab,
+            stacked ? x - 3.55 : x,
+            stacked ? y : y + 0.16,
+            clamp(lab.scale * (stacked ? 0.06 : 0.047), 0.65, 1.42),
+            node.kind,
+            state.phase,
+            node.color
+          );
+          const tx = lab.toScreen(stacked ? x - 1.7 : x, y).x;
+          const p = (value) => lab.toScreen(x, y + value).y;
+          const align = stacked ? "left" : "center";
+          ctx.fillStyle = node.color;
+          drawRichText(ctx, node.title, tx, p(stacked ? 0.83 : 1.69), 13, "700", align);
           ctx.fillStyle = c.text;
-          drawRichText(ctx, sub, (p1.x + p2.x) * 0.5, p2.y - 13, 10.5, "700", "center");
-          ctx.restore();
-        };
-        const drawSankeyRibbon = (x1, y1, x2, y2, thickPx, colA, colB) => {
-          const p1 = lab.toScreen(x1, y1);
-          const p2 = lab.toScreen(x2, y2);
-          const g = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
-          g.addColorStop(0, colA);
-          g.addColorStop(1, colB);
-          ctx.save();
-          ctx.strokeStyle = g;
-          ctx.globalAlpha = 0.32;
-          ctx.lineWidth = clamp(thickPx, 5, 30);
-          ctx.lineCap = "butt";
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.bezierCurveTo((p1.x + p2.x) * 0.5, p1.y, (p1.x + p2.x) * 0.5, p2.y, p2.x, p2.y);
-          ctx.stroke();
-          ctx.restore();
-        };
-        const ribScale = 26 / Math.max(100, P_in);
-        drawSankeyRibbon(-4.7, 3.1, -2.3, 3.1, P_in * ribScale, PALETTE.cyan, PALETTE.amber);
-        drawSankeyRibbon(2.3, 3.1, 4.7, 3.1, P_el * ribScale, PALETTE.amber, PALETTE.emerald);
-        drawSankeyRibbon(0, 1.5, -1.6, 0.35, P_loss1 * ribScale * 0.75, PALETTE.orange, PALETTE.red);
-        drawSankeyRibbon(6.8, 1.5, 5.2, 0.35, P_loss2 * ribScale * 0.75, PALETTE.orange, PALETTE.red);
-        drawWire2(lab, [[-4.7, 3.1], [-2.3, 3.1]], PALETTE.cyan, 3.2);
-        drawCarrierDots(lab, [[-4.7, 3.1], [-2.3, 3.1]], state.phase, 0.75, PALETTE.cyan, 4);
-        drawWire2(lab, [[2.3, 3.1], [4.7, 3.1]], PALETTE.amber, 3.2);
-        drawCarrierDots(lab, [[2.3, 3.1], [4.7, 3.1]], state.phase * 1.1, 0.75, PALETTE.amber, 4);
-        const srcName = state.source === "hydro" ? "Baraj / Su (E_p)" : state.source === "wind" ? "R\xFCzgar (E_k)" : "G\xFCne\u015F (I\u015F\u0131k)";
-        const midName = state.source === "solar" ? "Fotovoltaik Panel" : "T\xFCrbin + Jenerat\xF6r";
-        const loadName = state.loadType === "led" ? "I\u015F\u0131k Diyodu" : state.loadType === "incandescent" ? "Akkor Lamba" : "Is\u0131t\u0131c\u0131";
-        drawNode(-7, 3.1, 4.6, 3.2, srcName, `${fmt(P_in, 0)} W Giri\u015F`, PALETTE.cyan);
-        drawNode(0, 3.1, 4.6, 3.2, midName, `${fmt(P_el, 0)} W (\u03B7=%${Math.round(srcEta * 100)})`, PALETTE.amber);
-        drawNode(7, 3.1, 4.6, 3.2, loadName, `${fmt(P_useful, 0)} W Faydal\u0131`, PALETTE.emerald);
-        ctx.save();
-        const pSrc = lab.toScreen(-7, 3.05);
-        if (state.source === "hydro") {
-          ctx.fillStyle = "rgba(6, 182, 212, 0.45)";
-          ctx.fillRect(pSrc.x - 26, pSrc.y - 10, 22, 22);
-          ctx.fillStyle = "#64748b";
-          ctx.beginPath();
-          ctx.moveTo(pSrc.x - 4, pSrc.y - 12);
-          ctx.lineTo(pSrc.x + 8, pSrc.y + 12);
-          ctx.lineTo(pSrc.x - 4, pSrc.y + 12);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#38bdf8";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(pSrc.x + 2, pSrc.y - 2);
-          ctx.quadraticCurveTo(pSrc.x + 18, pSrc.y - 2, pSrc.x + 22, pSrc.y + 12);
-          ctx.stroke();
-        } else if (state.source === "wind") {
-          ctx.strokeStyle = "#94a3b8";
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.moveTo(pSrc.x, pSrc.y + 16);
-          ctx.lineTo(pSrc.x, pSrc.y - 2);
-          ctx.stroke();
-          ctx.save();
-          ctx.translate(pSrc.x, pSrc.y - 2);
-          ctx.rotate(state.phase * 2.1);
-          ctx.strokeStyle = PALETTE.cyan;
-          ctx.lineWidth = 2.4;
-          for (let b = 0; b < 3; b++) {
-            ctx.rotate(Math.PI * 2 / 3);
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(0, -15);
-            ctx.stroke();
+          drawRichText(ctx, node.readout, tx, p(stacked ? 0 : -1.22), 12, "700", align);
+          if (node.loss) {
+            ctx.fillStyle = heat;
+            drawRichText(ctx, node.loss, tx, p(stacked ? -0.72 : -1.83), 10, "600", align);
           }
-          ctx.restore();
-        } else {
-          const sunG = ctx.createRadialGradient(pSrc.x, pSrc.y, 2, pSrc.x, pSrc.y, 18);
-          sunG.addColorStop(0, "#fef08a");
-          sunG.addColorStop(0.55, "#f59e0b");
-          sunG.addColorStop(1, "rgba(245,158,11,0)");
-          ctx.fillStyle = sunG;
-          ctx.beginPath();
-          ctx.arc(pSrc.x, pSrc.y, 18, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#fde047";
-          ctx.beginPath();
-          ctx.arc(pSrc.x, pSrc.y, 9, 0, Math.PI * 2);
-          ctx.fill();
         }
-        const pc = lab.toScreen(0, 3.05);
-        if (state.source !== "solar") {
-          ctx.strokeStyle = "#d97706";
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.arc(pc.x, pc.y, 16, 0, Math.PI * 2);
-          ctx.stroke();
+        const barX = stacked ? 5.7 : 9.5;
+        const barY = stacked ? [-3.08, -5.24, -7.41] : [-1.8, -3.1, -4.4];
+        const rows = [
+          ["Giri\u015F g\xFCc\xFC", input, teal],
+          ["Elektrik ve \u0131s\u0131 kayb\u0131", electrical, gold, sourceLoss],
+          [`Son denge \xB7 %${fmt(sourceEta * loadEta * 100, 1)} verim`, useful, green, sourceLoss + loadLoss]
+        ];
+        for (const [i, [label2, val, color, loss]] of rows.entries()) {
+          const left = lab.toScreen(-barX, barY[i]);
+          const right = lab.toScreen(barX, barY[i]);
+          const w = right.x - left.x;
+          const h = clamp(lab.scale * 0.33, 7, 14);
+          const filled = w * val / Math.max(1, input);
           ctx.save();
-          ctx.translate(pc.x, pc.y);
-          ctx.rotate(state.phase * 2.4);
-          ctx.strokeStyle = PALETTE.amber;
-          ctx.lineWidth = 2.6;
-          for (let i = 0; i < 4; i++) {
-            ctx.rotate(Math.PI / 2);
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(13, 0);
-            ctx.stroke();
-          }
-          ctx.fillStyle = "#f8fafc";
+          ctx.fillStyle = c.text;
+          drawRichText(ctx, label2, left.x, left.y - h * 0.5 - 8, 11, "700", "left");
           ctx.beginPath();
-          ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.roundRect(left.x, left.y - h * 0.5, w, h, 3);
+          ctx.clip();
+          ctx.fillStyle = lab.isDark ? "#284653" : "#d7e7e9";
+          ctx.fillRect(left.x, left.y - h * 0.5, w, h);
+          ctx.fillStyle = color;
+          ctx.fillRect(left.x, left.y - h * 0.5, filled, h);
+          if (loss > 0) {
+            ctx.fillStyle = lab.isDark ? "#c56f50" : "#c38866";
+            ctx.fillRect(left.x + filled, left.y - h * 0.5, w - filled, h);
+          }
           ctx.restore();
-        } else {
-          ctx.fillStyle = "#1e3a8a";
-          ctx.strokeStyle = "#60a5fa";
-          ctx.lineWidth = 1.4;
-          ctx.fillRect(pc.x - 20, pc.y - 11, 40, 22);
-          ctx.strokeRect(pc.x - 20, pc.y - 11, 40, 22);
-          ctx.strokeStyle = "rgba(147, 197, 253, 0.55)";
-          ctx.lineWidth = 1;
-          for (let gx = -10; gx <= 10; gx += 10) {
-            ctx.beginPath();
-            ctx.moveTo(pc.x + gx, pc.y - 11);
-            ctx.lineTo(pc.x + gx, pc.y + 11);
-            ctx.stroke();
-          }
-          ctx.beginPath();
-          ctx.moveTo(pc.x - 20, pc.y);
-          ctx.lineTo(pc.x + 20, pc.y);
-          ctx.stroke();
         }
-        const pLoad = lab.toScreen(7, 3.05);
-        const glowR = 22 + P_useful / 1e3 * 28;
-        const glowCol = state.loadType === "heater" ? PALETTE.red : state.loadType === "led" ? PALETTE.emerald : PALETTE.amber;
-        const gr = ctx.createRadialGradient(pLoad.x, pLoad.y, 4, pLoad.x, pLoad.y, glowR);
-        gr.addColorStop(0, glowCol);
-        gr.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.globalAlpha = 0.28 + 0.45 * (P_useful / Math.max(1, P_in));
-        ctx.fillStyle = gr;
-        ctx.beginPath();
-        ctx.arc(pLoad.x, pLoad.y, glowR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        if (state.loadType === "heater") {
-          ctx.strokeStyle = "#fb923c";
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          for (let k = 0; k <= 6; k++) {
-            const hx = pLoad.x - 18 + k * 6;
-            const hy = pLoad.y + (k % 2 === 0 ? -7 : 7);
-            if (k === 0) ctx.moveTo(hx, hy);
-            else ctx.lineTo(hx, hy);
-          }
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = state.loadType === "led" ? "#6ee7b7" : "#fef08a";
-          ctx.strokeStyle = glowCol;
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.arc(pLoad.x, pLoad.y - 2, 11, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#94a3b8";
-          ctx.fillRect(pLoad.x - 5, pLoad.y + 8, 10, 6);
-        }
-        ctx.fillStyle = PALETTE.red;
-        drawRichText(ctx, `\u2212${fmt(P_loss1, 0)} W Is\u0131`, lab.toScreen(-1.8, 0.35).x, lab.toScreen(-1.8, 0.35).y, 10, "700", "center");
-        drawRichText(ctx, `\u2212${fmt(P_loss2, 0)} W Is\u0131`, lab.toScreen(5, 0.35).x, lab.toScreen(5, 0.35).y, 10, "700", "center");
-        const drawBarRow = (wy, label2, segments) => {
-          const pL = lab.toScreen(-9.2, wy);
-          const pR = lab.toScreen(9.2, wy);
-          const totalW = pR.x - pL.x;
-          const barH = 26;
-          ctx.fillStyle = c.textMuted;
-          drawRichText(ctx, label2, pL.x, pL.y - 20, 11, "700", "left");
-          let curX = pL.x;
-          for (const seg of segments) {
-            const segW = Math.max(0, seg.val / Math.max(1, P_in) * totalW);
-            if (segW > 1) {
-              const bg = ctx.createLinearGradient(0, pL.y - barH / 2, 0, pL.y + barH / 2);
-              bg.addColorStop(0, seg.color);
-              bg.addColorStop(1, lab._shadeColor ? lab._shadeColor(seg.color, -22) : seg.color);
-              ctx.fillStyle = bg;
-              ctx.fillRect(curX, pL.y - barH / 2, segW, barH);
-              if (segW > 64) {
-                ctx.fillStyle = "#0f172a";
-                drawRichText(ctx, `${seg.name} ${fmt(seg.val, 0)} W`, curX + segW * 0.5, pL.y, 10, "700", "center");
-              }
-              curX += segW;
-            }
-          }
-          ctx.strokeStyle = c.axis;
-          ctx.lineWidth = 1.4;
-          ctx.strokeRect(pL.x, pL.y - barH / 2, totalW, barH);
-        };
-        drawBarRow(-1, "1. Giri\u015F Enerjisi (%100)", [{ name: "Giri\u015F", val: P_in, color: PALETTE.cyan }]);
-        drawBarRow(-3, "2. D\xF6n\xFC\u015Ft\xFCr\xFCc\xFC \xC7\u0131k\u0131\u015F\u0131", [
-          { name: "Elektrik", val: P_el, color: PALETTE.amber },
-          { name: "Is\u0131 Kayb\u0131", val: P_loss1, color: PALETTE.red }
-        ]);
-        drawBarRow(-5, `3. Nihai Enerji Dengesi (Toplam Verim: %${fmt(etaTot, 1)})`, [
-          { name: "Faydal\u0131", val: P_useful, color: PALETTE.emerald },
-          { name: "Toplam Kay\u0131p", val: P_lossTot, color: PALETTE.red }
-        ]);
-        ctx.restore();
       },
       measure(state) {
         const srcEta = state.source === "hydro" ? 0.78 : state.source === "wind" ? 0.42 : 0.22;
@@ -38134,7 +39618,9 @@
         state.angle += dt * (0.6 + state.resource * 0.25);
       },
       render2D(lab, state) {
-        lab.setView(0, 0, 22);
+        const { left, right } = lab.insets;
+        const stacked = lab.width - left - right < 600;
+        lab.setView(0, 0, stacked ? 13 : 22, "", stacked ? 22.5 : 12.32);
         const ctx = lab.ctx;
         const c = lab.colors;
         const calcPlant = (type, r, n) => {
@@ -38151,17 +39637,17 @@
           }
           if (type === "hydro") {
             const Q = r * 0.9;
-            const h = 45;
-            const P2 = n * 1e3 * CONST.g * Q * h * 0.88 / 1e3;
+            const h2 = 45;
+            const P2 = n * 1e3 * CONST.g * Q * h2 * 0.88 / 1e3;
             return { P: P2, eta: 88, co2: 0, renewable: "Evet", color: PALETTE.blue, name: "Hidro" };
           }
           const P = n * r * 260 * 0.36;
           return { P, eta: 36, co2: 900, renewable: "Hay\u0131r", color: PALETTE.red, name: "Termik" };
         };
-        const active = calcPlant(state.plant, state.resource, state.units);
         const all = ["wind", "solar", "hydro", "thermal"].map((k) => ({ key: k, ...calcPlant(k, state.resource, state.units) }));
-        const stTL = lab.toScreen(-10.2, 5.2);
-        const stBR = lab.toScreen(-0.4, -4.4);
+        const stagePoint = (x, y) => lab.toScreen(x + (stacked ? 5.35 : 0), y + (stacked ? 5 : 0));
+        const stTL = stagePoint(-10.2, 5.2);
+        const stBR = stagePoint(-0.4, -4.4);
         ctx.save();
         const skyG = ctx.createLinearGradient(0, stTL.y, 0, stBR.y);
         if (state.plant === "thermal") {
@@ -38179,15 +39665,16 @@
         ctx.fill();
         ctx.stroke();
         ctx.clip();
+        ctx.clip();
         if (state.plant === "wind") {
-          const hub = lab.toScreen(-5.3, 1.3);
-          const base = lab.toScreen(-5.3, -4.4);
+          const hub = stagePoint(-5.3, 1.3);
+          const base = stagePoint(-5.3, -4.4);
           ctx.strokeStyle = "rgba(56, 189, 248, 0.42)";
           ctx.lineWidth = 1.8;
           for (let wy = -2.4; wy <= 3.6; wy += 1.5) {
             const sx = -10 + (state.angle * 1.9 + wy * 1.3) % 4.5;
-            const pW1 = lab.toScreen(sx, wy);
-            const pW2 = lab.toScreen(sx + 1.6, wy);
+            const pW1 = stagePoint(sx, wy);
+            const pW2 = stagePoint(sx + 1.6, wy);
             ctx.beginPath();
             ctx.moveTo(pW1.x, pW1.y);
             ctx.lineTo(pW2.x, pW2.y);
@@ -38212,7 +39699,9 @@
           ctx.roundRect(hub.x - 10, hub.y - 8, 22, 16, 6);
           ctx.fill();
           ctx.stroke();
+          const bladeScale = Math.min(1, lab.scale / 29);
           ctx.translate(hub.x, hub.y);
+          ctx.scale(bladeScale, bladeScale);
           ctx.rotate(state.angle);
           for (let i = 0; i < 3; i++) {
             ctx.rotate(2 * Math.PI / 3);
@@ -38238,7 +39727,7 @@
           ctx.arc(0, 0, 10, 0, Math.PI * 2);
           ctx.fill();
         } else if (state.plant === "solar") {
-          const sun = lab.toScreen(-8.2, 3.4);
+          const sun = stagePoint(-8.2, 3.4);
           const halo = ctx.createRadialGradient(sun.x, sun.y, 10, sun.x, sun.y, 58);
           halo.addColorStop(0, "#fef08a");
           halo.addColorStop(0.45, "rgba(250, 204, 21, 0.45)");
@@ -38251,8 +39740,8 @@
           ctx.beginPath();
           ctx.arc(sun.x, sun.y, 20, 0, Math.PI * 2);
           ctx.fill();
-          const pMnt = lab.toScreen(-5.2, -4.4);
-          const pCtr = lab.toScreen(-5.2, -1.6);
+          const pMnt = stagePoint(-5.2, -4.4);
+          const pCtr = stagePoint(-5.2, -1.6);
           ctx.strokeStyle = "#64748b";
           ctx.lineWidth = 7;
           ctx.beginPath();
@@ -38308,15 +39797,15 @@
           ctx.stroke();
           ctx.restore();
         } else if (state.plant === "hydro") {
-          const damL = lab.toScreen(-10.2, 2.2);
-          const damR = lab.toScreen(-5.4, -4.4);
+          const damL = stagePoint(-10.2, 2.2);
+          const damR = stagePoint(-5.4, -4.4);
           const resG = ctx.createLinearGradient(0, damL.y, 0, damR.y);
           resG.addColorStop(0, "rgba(56, 189, 248, 0.65)");
           resG.addColorStop(1, "rgba(2, 132, 199, 0.90)");
           ctx.fillStyle = resG;
           ctx.fillRect(damL.x, damL.y, damR.x - damL.x, damR.y - damL.y);
-          const tailL = lab.toScreen(-4.2, -3.5);
-          const tailR = lab.toScreen(-0.4, -4.4);
+          const tailL = stagePoint(-4.2, -3.5);
+          const tailR = stagePoint(-0.4, -4.4);
           ctx.fillStyle = "rgba(14, 165, 233, 0.55)";
           ctx.fillRect(tailL.x, tailL.y, tailR.x - tailL.x, tailR.y - tailL.y);
           const damG = ctx.createLinearGradient(damR.x - 20, 0, damR.x + 36, 0);
@@ -38331,8 +39820,8 @@
           ctx.lineTo(damR.x - 16, damR.y);
           ctx.closePath();
           ctx.fill();
-          const pIn = lab.toScreen(-6, 0.4);
-          const tC = lab.toScreen(-3, -3.3);
+          const pIn = stagePoint(-6, 0.4);
+          const tC = stagePoint(-3, -3.3);
           ctx.strokeStyle = "#0284c7";
           ctx.lineWidth = 11;
           ctx.lineCap = "round";
@@ -38371,8 +39860,8 @@
           ctx.fill();
           ctx.restore();
         } else {
-          const b1 = lab.toScreen(-9.2, -0.6);
-          const b2 = lab.toScreen(-4.8, -4.4);
+          const b1 = stagePoint(-9.2, -0.6);
+          const b2 = stagePoint(-4.8, -4.4);
           const bldG = ctx.createLinearGradient(b1.x, 0, b2.x, 0);
           bldG.addColorStop(0, "#334155");
           bldG.addColorStop(1, "#1e293b");
@@ -38395,8 +39884,8 @@
           ctx.fillStyle = "#ef4444";
           ctx.fillRect(b1.x + 16, b1.y - 70, 18, 8);
           ctx.fillRect(b1.x + 16, b1.y - 54, 18, 8);
-          const ctB = lab.toScreen(-2.8, -4.4);
-          const ctT = lab.toScreen(-2.8, 0.2);
+          const ctB = stagePoint(-2.8, -4.4);
+          const ctT = stagePoint(-2.8, 0.2);
           const ctG = ctx.createLinearGradient(ctB.x - 32, 0, ctB.x + 32, 0);
           ctG.addColorStop(0, "#475569");
           ctG.addColorStop(0.45, "#94a3b8");
@@ -38419,46 +39908,41 @@
           }
         }
         ctx.restore();
-        lab.drawLabBench(-4.4, -10.2, -0.4, { thickness: 0.36, ticks: false });
-        const pTL = lab.toScreen(0.4, 5.2);
-        const pBR = lab.toScreen(10, -5.2);
+        lab.drawLabBench(
+          stacked ? 0.6 : -4.4,
+          stacked ? -4.85 : -10.2,
+          stacked ? 4.95 : -0.4,
+          { thickness: 0.28, ticks: false, material: "steel" }
+        );
+        const pTL = lab.toScreen(stacked ? -5.7 : 0.4, stacked ? -0.05 : 5.2);
+        const pBR = lab.toScreen(stacked ? 5.7 : 10, stacked ? -10.4 : -5.2);
+        const w = pBR.x - pTL.x;
+        const h = pBR.y - pTL.y;
+        const maxP = Math.max(500, ...all.map((item) => item.P));
+        const spectral = lab.isDark ? ["#67d9ec", "#f5bb55", "#84b6fa", "#f29982"] : ["#1e7790", "#9a6420", "#406ca0", "#a54d38"];
         ctx.save();
-        ctx.fillStyle = c.cardBg || "rgba(15, 23, 42, 0.58)";
-        ctx.strokeStyle = c.gridMajor || "rgba(148, 163, 184, 0.28)";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.roundRect(pTL.x, pTL.y, pBR.x - pTL.x, pBR.y - pTL.y, 10);
-        ctx.fill();
-        ctx.stroke();
+        drawInstrumentCase(lab, pTL.x, pTL.y, w, h, 9);
         ctx.fillStyle = c.text;
-        drawRichText(ctx, "Santral Kar\u015F\u0131la\u015Ft\u0131rmas\u0131", (pTL.x + pBR.x) * 0.5, pTL.y + 18, 12, "700", "center");
-        const maxP = Math.max(500, ...all.map((a) => a.P));
-        const rowH = (pBR.y - pTL.y - 54) / 4;
-        all.forEach((item, idx) => {
-          const ry = pTL.y + 44 + idx * rowH;
-          const isSel = item.key === state.plant;
-          if (isSel) {
-            ctx.fillStyle = "rgba(255,255,255,0.06)";
-            ctx.fillRect(pTL.x + 8, ry - 12, pBR.x - pTL.x - 16, rowH - 8);
+        drawRichText(ctx, "Santrallerin \xC7\u0131k\u0131\u015F G\xFCc\xFC", pTL.x + w / 2, pTL.y + 15, 12, "700", "center");
+        const rowH = (h - 30) / 4;
+        for (const [i, item] of all.entries()) {
+          const y = pTL.y + 23 + (i + 0.5) * rowH;
+          const selected = item.key === state.plant;
+          if (selected) {
+            ctx.fillStyle = lab.isDark ? "#314e5d" : "#d5e8e7";
+            ctx.beginPath();
+            ctx.roundRect(pTL.x + 5, y - rowH / 2 + 1, w - 10, rowH - 2, 4);
+            ctx.fill();
           }
-          ctx.fillStyle = item.color;
-          drawRichText(ctx, item.name, pTL.x + 16, ry + 4, 11, isSel ? "800" : "600", "left");
-          const barX = pTL.x + 86;
-          const barMaxW = pBR.x - barX - 20;
-          const bw = item.P / maxP * barMaxW;
-          ctx.fillStyle = item.color;
-          ctx.fillRect(barX, ry - 4, Math.max(4, bw), 14);
-          ctx.fillStyle = c.textMuted;
-          drawRichText(
-            ctx,
-            `${fmt(item.P / 1e3, 2)} MW | \u03B7=%${item.eta} | CO_2: ${item.co2} g/kWh`,
-            barX,
-            ry + 22,
-            9.5,
-            "600",
-            "left"
-          );
-        });
+          ctx.fillStyle = c.text;
+          drawRichText(ctx, item.name, pTL.x + 13, y - 8, 11, selected ? "800" : "600", "left");
+          drawRichText(ctx, `${fmt(item.P / 1e3, 2)} MW \xB7 %${item.eta}`, pBR.x - 13, y - 8, 10, "700", "right");
+          const valueWidth = (w - 26) * item.P / maxP;
+          ctx.fillStyle = lab.isDark ? "#4b6773" : "#c6d9dc";
+          ctx.fillRect(pTL.x + 13, y + 4, w - 26, 5);
+          ctx.fillStyle = spectral[i];
+          ctx.fillRect(pTL.x + 13, y + 4, valueWidth, 5);
+        }
         ctx.restore();
       },
       measure(state) {
@@ -38957,12 +40441,12 @@
         }
         ctx.stroke();
         ctx.fillStyle = tripped ? PALETTE.red : PALETTE.emerald;
-        drawRichText(ctx, tripped ? `S\u0130GORTA ATTI (${state.I_fuse} A)` : `Sigorta: ${state.I_fuse} A (Kapal\u0131 / Devrede)`, (pF1.x + pF2.x) * 0.5, pF1.y - 28, 10.5, "700", "center");
+        lab.queueLabel(tripped ? `Sigorta att\u0131 \xB7 ${state.I_fuse} A` : `Sigorta devrede \xB7 ${state.I_fuse} A`, -3.7, 4.3, { color: c.text });
         ctx.restore();
         const appliances = [
           { x: -1, name: "F\u0131r\u0131n", P: state.oven, I: I1, color: PALETTE.orange },
           { x: 2.8, name: "\xDCt\xFC", P: state.iron, I: I2, color: PALETTE.violet },
-          { x: 6.6, name: "Su Is\u0131t\u0131c\u0131", P: state.kettle, I: I3, color: PALETTE.cyan }
+          { x: 6.6, name: "Su \u0131s\u0131t\u0131c\u0131", P: state.kettle, I: I3, color: PALETTE.cyan }
         ];
         for (const app of appliances) {
           const active = app.P > 0 && !tripped;
@@ -38971,36 +40455,29 @@
             drawCarrierDots(lab, [[app.x, 3.2], [app.x, -2.8]], 0.85 * Math.sin(state.phase), 1.1, app.color, 3.4);
           }
           const pBox = lab.toScreen(app.x, 0.2);
-          const boxHalf = clamp(lab.scale * 1.7, 20, 48);
+          const boxHalf = clamp(lab.scale * 1.49, 14, 48);
+          const boxHeight = clamp(lab.scale * 1.75, 20, 37);
+          const innerW = boxHalf * 1.66;
           ctx.save();
-          ctx.shadowColor = "rgba(0, 0, 0, 0.28)";
-          ctx.shadowBlur = 9;
-          ctx.shadowOffsetY = 3;
-          const appGrad = ctx.createLinearGradient(pBox.x - boxHalf, pBox.y - 36, pBox.x - boxHalf, pBox.y + 36);
-          appGrad.addColorStop(0, lab.isDark ? "#1e293b" : "#ffffff");
-          appGrad.addColorStop(1, lab.isDark ? "#0f172a" : "#e2e8f0");
-          ctx.fillStyle = appGrad;
-          ctx.strokeStyle = active ? app.color : c.gridMajor;
-          ctx.lineWidth = 2.2;
+          ctx.fillStyle = lab.isDark ? "#1b3440" : "#f5fafb";
+          ctx.strokeStyle = active ? app.color : c.metal;
+          ctx.lineWidth = 1.35;
           ctx.beginPath();
-          ctx.roundRect(pBox.x - boxHalf, pBox.y - 36, 2 * boxHalf, 72, 9);
+          ctx.roundRect(pBox.x - boxHalf, pBox.y - boxHeight, 2 * boxHalf, boxHeight * 2, 6);
           ctx.fill();
-          ctx.shadowColor = "transparent";
           ctx.stroke();
-          ctx.fillStyle = active ? app.color : "#64748b";
-          ctx.beginPath();
-          ctx.arc(pBox.x + 34, pBox.y - 22, 3.4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = active ? app.color : c.textMuted;
-          drawRichText(ctx, app.name, pBox.x - 4, pBox.y - 20, 11, "700", "center");
-          ctx.fillStyle = "#09090b";
-          ctx.beginPath();
-          ctx.roundRect(pBox.x - 36, pBox.y - 7, 72, 20, 4);
-          ctx.fill();
-          ctx.fillStyle = active ? "#f8fafc" : "#64748b";
-          drawRichText(ctx, `${app.P} W`, pBox.x, pBox.y + 3, 10.5, "700", "center");
+          ctx.fillStyle = "#12313e";
+          ctx.fillRect(pBox.x - innerW / 2, pBox.y - boxHeight * 0.27, innerW, boxHeight * 0.59);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = c.text;
+          ctx.font = "650 10px system-ui, sans-serif";
+          ctx.fillText(app.name, pBox.x, pBox.y - boxHeight * 0.61, innerW);
+          ctx.fillStyle = "#ecf7fa";
+          ctx.fillText(`${app.P} W`, pBox.x, pBox.y + boxHeight * 0.04, innerW - 2);
           ctx.fillStyle = c.textMuted;
-          drawRichText(ctx, `${fmt(active ? app.I : 0, 2)} A`, pBox.x, pBox.y + 23, 10, "600", "center");
+          ctx.font = "600 9.5px system-ui, sans-serif";
+          ctx.fillText(`${fmt(active ? app.I : 0, 2)} A`, pBox.x, pBox.y + boxHeight * 0.68, innerW);
           ctx.restore();
         }
         if (isShort) {
@@ -39029,7 +40506,9 @@
         ctx.strokeStyle = c.axis;
         ctx.strokeRect(pGL.x, pGL.y - 8, gW, 16);
         ctx.fillStyle = c.text;
-        drawRichText(ctx, `Talep: ${fmt(I_dem, 1)} A / S\u0131n\u0131r: ${state.I_fuse} A  (${tripped ? "DEVRE KES\u0130LD\u0130" : "G\xDCVENL\u0130"})`, (pGL.x + pGR.x) * 0.5, pGL.y + 18, 11, "700", "center");
+        ctx.font = "650 10px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${fmt(I_dem, 1)} A / ${state.I_fuse} A`, (pGL.x + pGR.x) * 0.5, pGL.y + 20, gW);
         ctx.restore();
       },
       measure(state) {
@@ -39651,7 +41130,7 @@
         if (state.simT >= tCycle) state.finished = true;
       },
       render2D(lab, state) {
-        lab.setView(0, 0, 22);
+        lab.setView(0, -0.22, 21.8, "", 10.8);
         const ctx = lab.ctx;
         const c = lab.colors;
         const { scenario } = state;
@@ -39674,40 +41153,31 @@
         ctx.lineTo(pR.x, pR.y);
         ctx.stroke();
         ctx.setLineDash([]);
-        const w1Thick = scenario === "thick2thin" ? 5.2 : 2.6;
-        ctx.strokeStyle = PALETTE.cyan;
-        ctx.globalAlpha = 0.24;
-        ctx.lineWidth = w1Thick + 6;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        const steps1 = 120;
-        for (let i = 0; i <= steps1; i++) {
-          const x = -9.4 + (xBnd - -9.4) * i / steps1;
-          const sp = lab.toScreen(x, evalY(x));
-          if (i === 0) ctx.moveTo(sp.x, sp.y);
-          else ctx.lineTo(sp.x, sp.y);
-        }
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-        ctx.lineWidth = w1Thick;
-        ctx.stroke();
-        if (isJunction) {
-          const w2Thick = scenario === "thin2thick" ? 5.2 : 2.6;
-          ctx.strokeStyle = PALETTE.orange;
-          ctx.globalAlpha = 0.24;
-          ctx.lineWidth = w2Thick + 6;
+        const drawSpringRun = (from, to, color, thick) => {
+          const turns = Math.max(8, Math.round((to - from) * 1.62));
+          const wire = clamp(lab.scale * 0.047, 0.8, 2.7);
+          const radius = clamp(lab.scale * (thick ? 0.14 : 0.073), thick ? 2 : 1.25, thick ? 8 : 5);
           ctx.beginPath();
-          const steps2 = 120;
-          for (let i = 0; i <= steps2; i++) {
-            const x = xBnd + (9.4 - xBnd) * i / steps2;
+          for (let i = 0; i <= turns * 12; i++) {
+            const f = i / (turns * 12);
+            const x = from + f * (to - from);
             const sp = lab.toScreen(x, evalY(x));
-            if (i === 0) ctx.moveTo(sp.x, sp.y);
-            else ctx.lineTo(sp.x, sp.y);
+            const phase = f * Math.PI * 2 * turns;
+            const sx = sp.x + radius * 0.56 * Math.cos(phase) * Math.sin(Math.PI * f);
+            const sy = sp.y + radius * Math.sin(phase);
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
           }
+          ctx.strokeStyle = c.metal;
+          ctx.lineWidth = wire + 1.4;
           ctx.stroke();
-          ctx.globalAlpha = 1;
-          ctx.lineWidth = w2Thick;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = wire;
           ctx.stroke();
+        };
+        drawSpringRun(-9.4, xBnd, lab.isDark ? "#73e2ec" : "#087f8c", scenario === "thick2thin");
+        if (isJunction) {
+          drawSpringRun(xBnd, 9.4, lab.isDark ? "#ffb473" : "#b65120", scenario === "thin2thick");
           const pRTop = lab.toScreen(9.4, 3.2);
           const pRBot = lab.toScreen(9.4, -3.95);
           ctx.fillStyle = "#334155";
@@ -39723,7 +41193,7 @@
           ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = 1.4;
           ctx.stroke();
-          drawRichText(ctx, "Eklem O", pO.x, lab.toScreen(xBnd, -3.2).y, 10.5, "700", "center");
+          lab.queueLabel("Eklem O", xBnd, -2.15, { color: c.text });
         } else {
           const pTop = lab.toScreen(xBnd, 3.6);
           const pBot = lab.toScreen(xBnd, -3.95);
@@ -39749,11 +41219,12 @@
           ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = 1.5;
           ctx.stroke();
-          drawRichText(ctx, scenario === "fixed" ? "Sabit U\xE7" : "Serbest Halka", pEnd.x, pTop.y - 14, 11, "700", "center");
+          lab.queueLabel(scenario === "fixed" ? "Sabit u\xE7" : "Serbest halka", xBnd - 1.2, 4.15, { color: c.text });
         }
-        ctx.fillStyle = c.text;
-        const cap = isJunction ? `v_1 = ${fmt(v1, 1)} m/s   |   v_2 = ${fmt(v2, 1)} m/s   |   r = ${fmt(rCoef, 2)}, \u03C4 = ${fmt(tCoef, 2)}` : `Yay S\xFCrati: v = ${fmt(v1, 1)} m/s   |   Yans\u0131ma: ${rCoef < 0 ? "Ba\u015F A\u015Fa\u011F\u0131 (r = -1)" : "Ba\u015F Yukar\u0131 (r = +1)"}`;
-        drawRichText(ctx, cap, lab.toScreen(0, -4.75).x, lab.toScreen(0, -4.75).y, 11.5, "700", "center");
+        const speed = isJunction ? `v_1 = ${fmt(v1, 1)} m/s  \xB7  v_2 = ${fmt(v2, 1)} m/s` : `Yay s\xFCrati ${fmt(v1, 1)} m/s`;
+        const reflection = isJunction ? `Yans\u0131ma ${fmt(rCoef, 2)}  \xB7  \u0130letim ${fmt(tCoef, 2)}` : `Yans\u0131yan atma ${rCoef < 0 ? "ba\u015F a\u015Fa\u011F\u0131" : "ba\u015F yukar\u0131"}`;
+        lab.queueLabel(speed, 0, 4.2, { color: c.text, bold: true });
+        lab.queueLabel(reflection, 0, -4.75, { color: c.text });
         ctx.restore();
       },
       measure(state) {
@@ -40101,7 +41572,7 @@
         if (state.simT >= tEnd) state.finished = true;
       },
       render2D(lab, state) {
-        lab.setView(0, 0, 22);
+        lab.setView(0, -0.3, 21.9, "", 11.8);
         const ctx = lab.ctx;
         const c = lab.colors;
         const { tP, tS, dtPS } = seismicTravel(state);
@@ -40115,20 +41586,28 @@
         const pCrustTL = lab.toScreen(-9.6, surfY);
         const pCrustBR = lab.toScreen(9.6, -0.6);
         ctx.save();
+        const crustW = pCrustBR.x - pCrustTL.x;
+        const crustH = pCrustBR.y - pCrustTL.y;
         const crustGrad = ctx.createLinearGradient(0, pCrustTL.y, 0, pCrustBR.y);
-        crustGrad.addColorStop(0, "rgba(180, 83, 9, 0.24)");
-        crustGrad.addColorStop(0.45, "rgba(120, 53, 15, 0.34)");
-        crustGrad.addColorStop(1, "rgba(69, 26, 3, 0.48)");
+        crustGrad.addColorStop(0, "#c9b48e");
+        crustGrad.addColorStop(0.2, "#bba17e");
+        crustGrad.addColorStop(1, "#715950");
         ctx.fillStyle = crustGrad;
-        ctx.fillRect(pCrustTL.x, pCrustTL.y, pCrustBR.x - pCrustTL.x, pCrustBR.y - pCrustTL.y);
-        ctx.strokeStyle = "rgba(217, 119, 6, 0.16)";
-        ctx.lineWidth = 1;
-        for (const fracY of [0.32, 0.66]) {
-          const syLayer = pCrustTL.y + (pCrustBR.y - pCrustTL.y) * fracY;
+        ctx.fillRect(pCrustTL.x, pCrustTL.y, crustW, crustH);
+        for (const [index, frac] of [0.28, 0.52, 0.76].entries()) {
+          const baseY = pCrustTL.y + frac * crustH;
           ctx.beginPath();
-          ctx.moveTo(pCrustTL.x, syLayer);
-          ctx.lineTo(pCrustBR.x, syLayer);
-          ctx.stroke();
+          ctx.moveTo(pCrustTL.x, pCrustBR.y);
+          ctx.lineTo(pCrustTL.x, baseY);
+          for (let i = 1; i <= 35; i++) {
+            const u = i / 35;
+            const ridge = Math.sin(u * 20 + index) * Math.sin(u * Math.PI) * crustH * 0.049;
+            ctx.lineTo(pCrustTL.x + crustW * u, baseY + ridge);
+          }
+          ctx.lineTo(pCrustBR.x, pCrustBR.y);
+          ctx.closePath();
+          ctx.fillStyle = ["rgba(133,87,69,.25)", "rgba(89,67,65,.27)", "rgba(57,53,59,.25)"][index];
+          ctx.fill();
         }
         ctx.save();
         ctx.beginPath();
@@ -40176,29 +41655,59 @@
         ctx.beginPath();
         ctx.arc(pHypo.x, pHypo.y, 6, 0, Math.PI * 2);
         ctx.fill();
-        drawRichText(ctx, "Odak", pHypo.x - 10, pHypo.y + 14, 10, "700", "center");
-        drawRichText(ctx, "Merkez \xDCss\xFC", pEpi.x, pEpi.y - 14, 10, "700", "center");
+        ctx.strokeStyle = "#805124";
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pEpi.x, pEpi.y);
+        ctx.lineTo(pHypo.x, pHypo.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        lab.queueLabel("Odak", hypoX + 1.7, hypoY - 0.34, { color: lab.isDark ? "#ffd38b" : "#784522" });
+        lab.queueLabel("Merkez \xFCss\xFC", epiX + 0.65, surfY + 0.89, { color: c.text });
         const pSta = lab.toScreen(staX, surfY);
-        ctx.fillStyle = PALETTE.indigo;
-        ctx.fillRect(pSta.x - 12 + 3.5 * seismicSignalAt(t, tP, tS), pSta.y - 22, 24, 22);
-        ctx.fillStyle = c.text;
-        drawRichText(ctx, `\u0130stasyon (${state.dist} km)`, pSta.x, pSta.y - 32, 10, "700", "center");
+        const stationW = clamp(lab.scale * 1.45, 18, 40);
+        const stationH = stationW * 0.65;
+        const stationX = pSta.x + 3.5 * seismicSignalAt(t, tP, tS);
+        ctx.fillStyle = "#32445a";
+        ctx.fillRect(stationX - stationW / 2, pSta.y - stationH, stationW, stationH);
+        ctx.fillStyle = "#5a7b8c";
+        ctx.beginPath();
+        ctx.moveTo(stationX - stationW * 0.57, pSta.y - stationH);
+        ctx.lineTo(stationX, pSta.y - stationH * 1.58);
+        ctx.lineTo(stationX + stationW * 0.57, pSta.y - stationH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = t >= tP ? "#5eead4" : "#d2e3ea";
+        ctx.fillRect(stationX - stationW * 0.3, pSta.y - stationH * 0.68, stationW * 0.29, stationH * 0.33);
+        lab.queueLabel(`\u0130stasyon \xB7 ${state.dist} km`, staX, surfY + 1.55, { color: c.text });
         const sTL = lab.toScreen(-9.4, -1.2);
         const sBR = lab.toScreen(9.4, -5.3);
-        const sx = sTL.x + 30, sy = sTL.y + 22, sw = sBR.x - sTL.x - 44, sh = sBR.y - sTL.y - 36;
+        const panelW = sBR.x - sTL.x;
+        const panelH = sBR.y - sTL.y;
+        const inset = clamp(panelW * 0.042, 9, 27);
+        const sy = sTL.y + clamp(panelH * 0.25, 15, 30);
+        const sx = sTL.x + inset;
+        const sw = panelW - 2 * inset;
+        const sh = sBR.y - sy - clamp(panelH * 0.13, 8, 18);
         const tWin = Math.max(tS + 14, 30);
-        ctx.fillStyle = c.cardBg || "rgba(15, 23, 42, 0.72)";
-        ctx.strokeStyle = c.gridMajor;
+        ctx.fillStyle = "#102f38";
+        ctx.strokeStyle = "#537983";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.roundRect(sTL.x, sTL.y, sBR.x - sTL.x, sBR.y - sTL.y, 8);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = c.text;
-        drawRichText(ctx, `Sismograf Kayd\u0131  |  t_P = ${fmt(tP, 1)} s,  t_S = ${fmt(tS, 1)} s,  \u0394t = ${fmt(dtPS, 1)} s`, (sTL.x + sBR.x) * 0.5, sTL.y + 12, 11, "700", "center");
+        ctx.fillStyle = "#e3f1f2";
+        ctx.font = "600 11px system-ui, sans-serif";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "left";
+        ctx.fillText("Sismograf kayd\u0131", sx, (sTL.y + sy) / 2, sw * 0.53);
+        ctx.textAlign = "right";
+        ctx.fillText(`\u0394t ${fmt(dtPS, 1)} s`, sx + sw, (sTL.y + sy) / 2, sw * 0.43);
+        ctx.textAlign = "left";
         const midY = sy + sh * 0.5;
         const mapTX = (tt) => sx + tt / tWin * sw;
-        ctx.strokeStyle = c.axis;
+        ctx.strokeStyle = "#73949d";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(sx, midY);
@@ -40231,12 +41740,10 @@
         ctx.lineTo(xS, sy + sh);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = PALETTE.cyan;
-        drawRichText(ctx, "P", xP, sy + 6, 10, "800", "center");
-        ctx.fillStyle = PALETTE.red;
-        drawRichText(ctx, "S", xS, sy + 6, 10, "800", "center");
-        ctx.fillStyle = PALETTE.amber;
-        drawRichText(ctx, `\u0394t = ${fmt(dtPS, 1)} s`, (xP + xS) * 0.5, sy + sh - 6, 10, "700", "center");
+        ctx.fillStyle = "#82e8f2";
+        drawRichText(ctx, "P", xP, sy + 5, 10, "800", "center");
+        ctx.fillStyle = "#ff9e97";
+        drawRichText(ctx, "S", xS, sy + 5, 10, "800", "center");
         ctx.restore();
       },
       measure(state) {
@@ -40805,6 +42312,8 @@
           st.s = 4.2;
           st.v = 0;
           st.a = 0;
+          st.fric = 0;
+          st.isSliding = false;
           st.finished = true;
         }
       },
@@ -40910,6 +42419,11 @@
         const blockH = 0.72;
         const cx = topX - distFromTop * uX + nX * (blockH * 0.5);
         const cy = topY - distFromTop * uY + nY * (blockH * 0.5);
+        const stopFromBase = rampLen - 1.5 - 4.2 - blockW * 0.5 - 0.12;
+        lab.drawBlock(baseX + stopFromBase * uX + nX * 0.26, baseY + stopFromBase * uY + nY * 0.26, 0.24, 0.52, {
+          angleRad: rad,
+          color: "#64748b"
+        });
         lab.drawBlock(cx, cy, blockW, blockH, {
           angleRad: rad,
           color: "#2563eb",
@@ -40944,12 +42458,14 @@
             label: st.isSliding ? "f_k" : "f_s"
           });
         }
+        if (st.finished) {
+          lab.drawVector(cx, cy, Gpar * scale * uX, Gpar * scale * uY, { color: PALETTE.emerald, label: "F_durdurucu" });
+        }
         lab.drawAnalogGauge(-4.7, 3.2, 0.85, st.a, 10, "a", "m/s\xB2", PALETTE.orange, false);
         lab.registerHandle("ramp_angle", topX, topY, (wx, wy) => {
           const ang = rad2deg(Math.atan2(wy - baseY, Math.max(1, wx - baseX)));
           st.alpha = Math.round(clamp(ang, 10, 60));
-          st.s = 0;
-          st.v = 0;
+          this.onControlChange(st);
           if (st.syncUI) st.syncUI();
         }, { radius: 16, color: PALETTE.amber, hint: "E\u011Fim A\xE7\u0131s\u0131 (\u03B1)" });
       },
@@ -40972,7 +42488,9 @@
             { label: "Normal Kuvvet", value: fmt(N, 2), unit: "N" },
             { label: "S\xFCrt\xFCnme", value: fmt(st.fric, 2), unit: "N" },
             { label: "\u0130vme", value: fmt(st.a, 2), unit: "m/s\xB2" },
-            { label: "Kayma A\xE7\u0131s\u0131", value: fmt(critDeg, 1), unit: "\xB0" }
+            { label: "Kayma A\xE7\u0131s\u0131", value: fmt(critDeg, 1), unit: "\xB0" },
+            { label: "Durum", value: st.finished ? "Durdurucuya ula\u015Ft\u0131" : st.isSliding ? "Kay\u0131yor" : "Statik denge", unit: "" },
+            { label: "Durdurucu Kuvveti", value: fmt(st.finished ? Gpar : 0, 2), unit: "N" }
           ],
           headers: ["\u03B1 (\xB0)", "m (kg)", "G_\u2225 (N)", "N (N)", "f (N)", "a (m/s\xB2)"],
           row: [fmt(st.alpha, 0), fmt(st.m, 1), fmt(Gpar, 2), fmt(N, 2), fmt(st.fric, 2), fmt(st.a, 2)],
@@ -40986,7 +42504,7 @@
             yMax: 9,
             color: PALETTE.orange,
             curveFn: calcA,
-            point: { x: st.alpha, y: st.a }
+            point: st.finished ? null : { x: st.alpha, y: st.a }
           }
         };
       },
@@ -41016,12 +42534,18 @@
           vp.track(new THREE.MeshStandardMaterial({ color: 2450411, roughness: 0.28, metalness: 0.25 }))
         );
         box.castShadow = true;
-        rampGroup.add(box);
+        const stop = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.22, 0.44, 1.25)), darkMat);
+        stop.position.set(5.2 - 4.2 * 0.6 - 0.85 / 2 - 0.22 / 2, 0.3, 0);
+        const stopFace = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.025, 0.37, 0.85)), brassMat);
+        stopFace.position.set(0.105, 0, 0);
+        stop.add(stopFace);
+        rampGroup.add(box, stop);
         const gArrow = vp.makeArrow3D(16347926, 0.032);
         const nArrow = vp.makeArrow3D(3900150, 0.032);
         const fArrow = vp.makeArrow3D(15680580, 0.03);
+        const stopArrow = vp.makeArrow3D(1096065, 0.03);
         vp.simRoot.add(rampGroup);
-        return { rampGroup, jackPillar, box, gArrow, nArrow, fArrow };
+        return { rampGroup, jackPillar, box, gArrow, nArrow, fArrow, stopArrow };
       },
       update3D(vp, ctx, st) {
         if (!ctx || !ctx.rampGroup) return;
@@ -41048,6 +42572,8 @@
         } else {
           ctx.fArrow.set([bx, by, 0], [0, 0, 0]);
         }
+        const stopForce = st.finished ? G * Math.sin(rad) * fScale : 0;
+        if (ctx.stopArrow) ctx.stopArrow.set([bx, by, 0], [stopForce * Math.cos(rad), stopForce * Math.sin(rad), 0]);
       },
       render3D(vp, st) {
         if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
@@ -41167,35 +42693,51 @@
         }
       },
       render2D(lab, st) {
-        lab.setView(0, 0, 12.5);
+        const portrait = lab.width - lab.insets.left - lab.insets.right < 560;
+        if (portrait) lab.setView(0, -0.35, 9.7, "m", 11.1);
+        else lab.setView(0.65, 0, 12.5, "m", 9.15);
         const ctx = lab.ctx;
-        const c = lab.colors;
         const p0 = lab.toScreen(0, 0);
         const rPx = st.r * lab.scale;
+        lab.drawCircuitPanel(-4.32, 4.32, 4.32, -4.32);
         const diskR = 4 * lab.scale;
         ctx.save();
+        ctx.fillStyle = lab.isDark ? "#070f19" : "#344754";
+        ctx.beginPath();
+        ctx.arc(p0.x, p0.y, diskR + clamp(diskR * 0.035, 2, 10), 0, Math.PI * 2);
+        ctx.fill();
         const platterGrad = ctx.createRadialGradient(p0.x - diskR * 0.25, p0.y - diskR * 0.25, diskR * 0.08, p0.x, p0.y, diskR);
         if (lab.isDark) {
-          platterGrad.addColorStop(0, "rgba(71, 85, 105, 0.58)");
-          platterGrad.addColorStop(0.65, "rgba(30, 41, 59, 0.68)");
-          platterGrad.addColorStop(1, "rgba(15, 23, 42, 0.82)");
+          platterGrad.addColorStop(0, "#3f5664");
+          platterGrad.addColorStop(0.65, "#253b4a");
+          platterGrad.addColorStop(1, "#162838");
         } else {
-          platterGrad.addColorStop(0, "rgba(248, 250, 252, 0.90)");
-          platterGrad.addColorStop(0.7, "rgba(226, 232, 240, 0.85)");
-          platterGrad.addColorStop(1, "rgba(148, 163, 184, 0.72)");
+          platterGrad.addColorStop(0, "#f0fafb");
+          platterGrad.addColorStop(0.7, "#d1dfe5");
+          platterGrad.addColorStop(1, "#9eafb9");
         }
         ctx.fillStyle = platterGrad;
         ctx.beginPath();
         ctx.arc(p0.x, p0.y, diskR, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = lab.isDark ? "rgba(148, 163, 184, 0.55)" : "rgba(71, 85, 105, 0.5)";
-        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = lab.isDark ? "#718e9d" : "#627e89";
+        ctx.lineWidth = clamp(diskR * 0.012, 1.5, 3.2);
         ctx.stroke();
-        ctx.strokeStyle = lab.isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(15, 23, 42, 0.07)";
+        ctx.strokeStyle = lab.isDark ? "#637b88" : "#8ba6b2";
         ctx.lineWidth = 1;
         for (const ringW of [1, 2, 3]) {
           ctx.beginPath();
           ctx.arc(p0.x, p0.y, ringW * lab.scale, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        for (let i = 0; i < 48; i++) {
+          const a = i * Math.PI / 24;
+          const inner = diskR * (i % 4 === 0 ? 0.917 : 0.95);
+          const outer = diskR * 0.984;
+          ctx.lineWidth = i % 4 === 0 ? 1.5 : 0.8;
+          ctx.beginPath();
+          ctx.moveTo(p0.x + Math.cos(a) * inner, p0.y + Math.sin(a) * inner);
+          ctx.lineTo(p0.x + Math.cos(a) * outer, p0.y + Math.sin(a) * outer);
           ctx.stroke();
         }
         ctx.strokeStyle = PALETTE.cyan;
@@ -41224,7 +42766,7 @@
           drawBraidedString(lab, 0, 0, st.x, st.y);
         } else {
           lab.drawCord(0, 0, Math.cos(st.angle) * 0.45, Math.sin(st.angle) * 0.45, PALETTE.red);
-          lab.queueLabel("\u0130p Koptu: Te\u011Fet Hareket", 0, -4.3, { color: PALETTE.red });
+          lab.queueLabel("\u0130p koptu \xB7 Te\u011Fet hareket", 0, portrait ? 4.67 : 4.37, { color: PALETTE.red });
         }
         ctx.save();
         const spGrad = ctx.createRadialGradient(p0.x - 3, p0.y - 3, 1, p0.x, p0.y, 11);
@@ -41263,7 +42805,11 @@
           });
         }
         const fmNow = isCut ? 0 : st.m * st.omega * st.omega * st.r;
-        lab.drawAnalogGauge(4.9, 2.35, 0.82, fmNow, 150, "F_m", "N", PALETTE.red, false);
+        if (portrait) {
+          lab.queueLabel(`Merkezcil kuvvet ${fmt(fmNow, 1)} N`, 0, -4.82, { color: PALETTE.red });
+        } else {
+          lab.drawAnalogGauge(5.2, 2.35, 0.74, fmNow, 150, "F_m", "N", PALETTE.red, false);
+        }
         if (!isCut) {
           lab.registerHandle("orbit_r", st.x, st.y, (wx, wy) => {
             st.r = Number(clamp(Math.hypot(wx, wy), 1, 3.6).toFixed(1));
@@ -41312,12 +42858,44 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([0, 6.2, 6.4], [0, 0, 0]);
-        const table = new THREE.Mesh(
-          vp.track(new THREE.CylinderGeometry(4.2, 4.2, 0.14, 48)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 1976635, roughness: 0.7 }))
+        vp.setCamera([0, 11.8, 7.7], [0, 0.05, 0], 1.08);
+        const deck = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(7.8, 7.8, 0.24, 96)), pbrMat(vp, "darkSteel", 2639702));
+        deck.position.y = -0.125;
+        deck.receiveShadow = true;
+        const turntable = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(4.14, 4.14, 0.024, 72)), pbrMat(vp, "steel", 4089204));
+        turntable.position.y = -0.012;
+        turntable.receiveShadow = true;
+        const graduationMat = vp.track(new THREE.LineBasicMaterial({ color: 9349301, transparent: true, opacity: 0.74 }));
+        const tickPoints = [];
+        for (let i = 0; i < 72; i++) {
+          const angle = i * Math.PI / 36;
+          const inner = i % 6 === 0 ? 3.79 : 3.93;
+          tickPoints.push(
+            new THREE.Vector3(inner * Math.cos(angle), 0.012, inner * Math.sin(angle)),
+            new THREE.Vector3(4.1 * Math.cos(angle), 0.012, 4.1 * Math.sin(angle))
+          );
+        }
+        const ticks = new THREE.LineSegments(vp.track(new THREE.BufferGeometry().setFromPoints(tickPoints)), graduationMat);
+        const ref = new THREE.Mesh(
+          vp.track(new THREE.RingGeometry(4.11, 4.16, 72)),
+          vp.track(new THREE.MeshBasicMaterial({ color: 8630975, side: THREE.DoubleSide }))
         );
-        table.position.y = -0.07;
+        ref.rotation.x = -Math.PI / 2;
+        ref.position.y = 0.014;
+        const orbit = new THREE.Mesh(
+          vp.track(new THREE.RingGeometry(0.987, 1.013, 72)),
+          vp.track(new THREE.MeshBasicMaterial({ color: 8183530, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }))
+        );
+        orbit.rotation.x = -Math.PI / 2;
+        orbit.position.y = 0.018;
+        const trailPositions = new Float32Array(90 * 3);
+        const trailGeo = vp.track(new THREE.BufferGeometry());
+        trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPositions, 3));
+        const trail = new THREE.Line(trailGeo, vp.track(new THREE.LineBasicMaterial({ color: 16760678 })));
+        trail.frustumCulled = false;
+        trailGeo.setDrawRange(0, 0);
+        const readout = addInstrumentDisplay(vp, vp.simRoot, [0, 0.32, -4.92], 3.7, 1.05);
+        vp.simRoot.add(deck, turntable, ticks, ref, orbit, trail);
         const spindle = new THREE.Mesh(
           vp.track(new THREE.CylinderGeometry(0.14, 0.18, 0.5, 20)),
           vp.track(new THREE.MeshStandardMaterial({ color: 14251782, metalness: 0.6, roughness: 0.3 }))
@@ -41335,8 +42913,13 @@
         const cord = new THREE.Line(cordGeo, cordMat);
         const vArrow = vp.makeArrow3D(1096065, 0.032);
         const fArrow = vp.makeArrow3D(15680580, 0.032);
-        vp.simRoot.add(table, spindle, puck, cord);
-        return { puck, cord, cordGeo, vArrow, fArrow };
+        puck.castShadow = true;
+        const puckRing = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.22, 0.025, 10, 32)), pbrMat(vp, "brass"));
+        puckRing.position.y = 0.111;
+        puckRing.rotation.x = Math.PI / 2;
+        puck.add(puckRing);
+        vp.simRoot.add(spindle, puck, cord);
+        return { puck, cord, cordGeo, vArrow, fArrow, orbit, trailGeo, readout };
       },
       update3D(vp, ctx, st) {
         if (!ctx || !ctx.puck) return;
@@ -41345,6 +42928,25 @@
         const pz = -st.y;
         ctx.puck.position.set(px, 0.12, pz);
         ctx.cord.visible = !isCut;
+        ctx.orbit.scale.set(st.r, st.r, 1);
+        ctx.orbit.visible = !isCut;
+        const trace = st.trail || [];
+        const positions = ctx.trailGeo.attributes.position;
+        trace.forEach((point, i) => positions.setXYZ(i, point.x, 0.03, -point.y));
+        positions.needsUpdate = true;
+        ctx.trailGeo.setDrawRange(0, isCut ? trace.length : 0);
+        const speed = fmt(Math.hypot(st.vx, st.vy), 2);
+        const force = fmt(isCut ? 0 : st.m * st.r * st.omega ** 2, 2);
+        ctx.readout.paint(isCut + "|" + speed + "|" + force, (g) => {
+          g.font = "700 35px system-ui";
+          g.fillStyle = "#e3f9fb";
+          g.fillText(isCut ? "Te\u011Fet hareket" : "D\xFCzg\xFCn \xE7embersel hareket", 21, 49);
+          g.font = "650 33px system-ui";
+          g.fillStyle = "#a5e7f4";
+          g.fillText("S\xFCrat  " + speed + " m/s", 21, 102);
+          g.textAlign = "right";
+          g.fillText("Kuvvet  " + force + " N", 490, 102);
+        });
         if (!isCut) {
           const pos = ctx.cordGeo.attributes.position;
           pos.setXYZ(0, 0, 0.18, 0);
@@ -41365,8 +42967,1044 @@
     }
   ];
 
+  // src/core/rigs3d_g11.js
+  function addFieldBench3D(vp, xPole, fieldY, floorY = -1.34) {
+    const { THREE, simRoot } = vp;
+    const frame = pbrMat(vp, "darkSteel");
+    const steel = pbrMat(vp, "steel");
+    const brass = pbrMat(vp, "brass");
+    const poleHeight = 2.08;
+    const poleBottom = fieldY - poleHeight / 2;
+    addBench(vp, xPole * 2 + 1.96, 3.45, floorY);
+    const box = (dimensions, position, material) => {
+      const mesh = new THREE.Mesh(vp.track(new THREE.BoxGeometry(...dimensions)), material);
+      mesh.position.fromArray(position);
+      mesh.castShadow = mesh.receiveShadow = true;
+      simRoot.add(mesh);
+      return mesh;
+    };
+    box([xPole * 2 + 1.04, 0.18, 1.82], [0, floorY + 0.09, 0], frame);
+    box([xPole * 2 + 0.94, 0.025, 0.08], [0, floorY + 0.193, 0.78], steel);
+    box([xPole * 2, 0.31, 0.25], [0, poleBottom + 0.22, -1.15], frame);
+    for (const side of [-1, 1]) {
+      const x = side * xPole;
+      const material = customMat(vp, {
+        color: side < 0 ? 11743032 : 2383012,
+        roughness: 0.46,
+        metalness: 0.23
+      });
+      const standHeight = poleBottom - floorY - 0.18;
+      box([0.64, standHeight, 1.3], [x, floorY + 0.18 + standHeight / 2, 0], frame);
+      box([0.84, poleHeight, 1.6], [x, fieldY, 0], material);
+      box([0.12, poleHeight - 0.18, 1.48], [x - side * 0.43, fieldY, 0], steel);
+      box([0.9, 0.08, 1.64], [x, poleBottom + 0.04, 0], frame);
+      for (const z of [-0.66, 0.66]) {
+        const bolt = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.042, 0.047, 0.035, 6)), brass);
+        bolt.position.set(x, floorY + 0.2, z);
+        simRoot.add(bolt);
+      }
+      const pole = addInstrumentDisplay(vp, simRoot, [x, fieldY + 0.87, 0.83], 0.47, 0.4);
+      pole.paint(side, (ctx) => {
+        ctx.textAlign = "center";
+        ctx.font = "700 252px system-ui";
+        ctx.fillStyle = side < 0 ? "#ffafb5" : "#b1d7ff";
+        ctx.fillText(side < 0 ? "N" : "S", 256, 297);
+      });
+    }
+  }
+  function createGrade11Rig3D(sim) {
+    const code = sim?.code || "";
+    if (code === "F\u0130Z.11.1.1") {
+      return {
+        setup3D(vp) {
+          const THREE = vp.THREE;
+          if (!THREE) return {};
+          vp.setCamera([3.2, 3.6, 5.8], [0, 1.1, 0]);
+          addBench(vp, 6.4, 2.8, 0);
+          const root = new THREE.Group();
+          vp.simRoot.add(root);
+          const deck = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3.8, 0.14, 1.4)), pbrMat(vp, "walnut"));
+          deck.position.set(-0.9, 1.6, 0);
+          deck.castShadow = true;
+          deck.receiveShadow = true;
+          const trackRuler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3.6, 0.015, 0.14)), pbrMat(vp, "ruler"));
+          trackRuler.position.set(-0.9, 1.675, 0.56);
+          const legPositions = [[-2.55, -0.45], [-2.55, 0.45], [0.75, -0.45], [0.75, 0.45]];
+          legPositions.forEach(([lx, lz]) => {
+            const foot = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.14, 0.17, 0.08, 18)), pbrMat(vp, "castIron"));
+            foot.position.set(lx, 0.04, lz);
+            foot.castShadow = true;
+            const post = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.065, 0.075, 1.5, 16)), pbrMat(vp, "castIron"));
+            post.position.set(lx, 0.8, lz);
+            post.castShadow = true;
+            const collar = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 16)), pbrMat(vp, "brass"));
+            collar.position.set(lx, 1.5, lz);
+            root.add(foot, post, collar);
+            addContactAO(vp, root, lx, 4e-3, lz, 0.42, 0.42);
+          });
+          const clevisL = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.28, 0.1, 0.04)), pbrMat(vp, "castIron"));
+          clevisL.position.set(1.06, 1.69, -0.09);
+          const clevisR = clevisL.clone();
+          clevisR.position.z = 0.09;
+          const axle = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.032, 0.032, 0.24, 14)), pbrMat(vp, "steel"));
+          axle.rotation.x = Math.PI / 2;
+          axle.position.set(1.15, 1.72, 0);
+          const pulley = new THREE.Group();
+          pulley.rotation.x = Math.PI / 2;
+          pulley.position.set(1.15, 1.72, 0);
+          const flangeMat = pbrMat(vp, "brass");
+          const fl1 = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.24, 0.24, 0.025, 28)), flangeMat);
+          fl1.position.y = -0.045;
+          const fl2 = fl1.clone();
+          fl2.position.y = 0.045;
+          const groove = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.18, 0.18, 0.075, 24)), pbrMat(vp, "darkSteel"));
+          const spoke = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.4, 0.1, 0.035)), pbrMat(vp, "brass"));
+          const spoke2 = spoke.clone();
+          spoke2.rotation.y = Math.PI / 2;
+          pulley.add(fl1, fl2, groove, spoke, spoke2);
+          const m1 = new THREE.Group();
+          const sled = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.76, 0.12, 0.68)), pbrMat(vp, "castIron"));
+          sled.position.y = -0.19;
+          sled.castShadow = true;
+          const sledTrim = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.78, 0.04, 0.7)), customMat(vp, { color: 3900150, roughness: 0.32, metalness: 0.35 }));
+          sledTrim.position.y = -0.12;
+          m1.add(sled, sledTrim);
+          addCalibratedMass(vp, m1, 0, -0.1, 0, 0.54, 0.36, 0.54, 14251782);
+          const m2 = new THREE.Group();
+          addCalibratedMass(vp, m2, 0, -0.26, 0, 0.54, 0.4, 0.54, 14251782);
+          const hookRing = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.055, 0.015, 8, 18)), pbrMat(vp, "brass"));
+          hookRing.position.y = 0.22;
+          m2.add(hookRing);
+          const hCord = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.015, 0.015, 1, 8)), pbrMat(vp, "steel"));
+          const vCord = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.015, 0.015, 1, 8)), pbrMat(vp, "steel"));
+          root.add(deck, trackRuler, clevisL, clevisR, axle, pulley, m1, m2, hCord, vCord);
+          return { root, m1, m2, pulley, hCord, vCord };
+        },
+        update3D(vp, ctx, st) {
+          if (!ctx?.m1) return;
+          const s = clamp5((st.s || 0) * 0.45, 0, 1.45);
+          const x1 = -1.6 + s;
+          const y2 = 1.3 - s * 0.72;
+          ctx.m1.position.set(x1, 1.92, 0);
+          ctx.m1.scale.setScalar(clamp5(0.7 + (st.m1 || 4) * 0.06, 0.7, 1.3));
+          ctx.m2.position.set(1.37, y2, 0);
+          ctx.m2.scale.setScalar(clamp5(0.7 + (st.m2 || 2) * 0.07, 0.7, 1.35));
+          ctx.pulley.rotation.y = -s * 4;
+          orientCylinderSegment(vp.THREE, ctx.hCord, x1 + 0.3, 1.85, 0, 1.15, 1.85, 0, 1);
+          orientCylinderSegment(vp.THREE, ctx.vCord, 1.37, 1.72, 0, 1.37, y2 + 0.2, 0, 1);
+        },
+        render3D(vp, ctx, st) {
+          return this.update3D(vp, ctx, st);
+        }
+      };
+    }
+    if (code === "F\u0130Z.11.1.3" || code === "F\u0130Z.11.1.4") {
+      return {
+        setup3D(vp) {
+          const THREE = vp.THREE;
+          if (!THREE) return {};
+          vp.setCamera([0, 3, 6], [0, 0.65, 0]);
+          addBench(vp, 7.2, 2.4, 0);
+          const root = new THREE.Group();
+          vp.simRoot.add(root);
+          const ruler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(6.4, 0.015, 0.14)), pbrMat(vp, "ruler"));
+          ruler.position.set(0, 8e-3, 0.56);
+          const guideBack = new THREE.Mesh(vp.track(new THREE.BoxGeometry(6.4, 0.04, 0.05)), pbrMat(vp, "castIron"));
+          guideBack.position.set(0, 0.02, -0.44);
+          const block = new THREE.Group();
+          const core = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.11, 0.55, 0.44)), pbrMat(vp, "walnut"));
+          core.castShadow = true;
+          core.receiveShadow = true;
+          const brassTop = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.15, 0.05, 0.48)), pbrMat(vp, "brass"));
+          brassTop.position.y = 0.3;
+          brassTop.castShadow = true;
+          const brassBot = brassTop.clone();
+          brassBot.position.y = -0.3;
+          const eyeRing = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.055, 0.014, 8, 16)), pbrMat(vp, "steel"));
+          eyeRing.position.set(0.59, 0, 0);
+          block.add(core, brassTop, brassBot, eyeRing);
+          const blockAO = addContactAO(vp, root, 0, 3e-3, 0, 1.45, 0.85);
+          const spring = makeHelixSpring(vp, 6, 0.1, 0.018, 9741240);
+          spring.rotation.z = Math.PI / 2;
+          const dynoGroup = new THREE.Group();
+          const dynoBody = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.42, 0.2, 0.14)), pbrMat(vp, "castIron"));
+          dynoBody.castShadow = true;
+          const gauge = addDialGauge(vp, dynoGroup, 0.04, 0, 0.08, 0.24, 0);
+          const gripStem = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.024, 0.024, 0.24, 12)), pbrMat(vp, "steel"));
+          gripStem.rotation.z = Math.PI / 2;
+          gripStem.position.x = 0.3;
+          const gripBar = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.028, 0.028, 0.26, 12)), pbrMat(vp, "brass"));
+          gripBar.rotation.x = Math.PI / 2;
+          gripBar.position.x = 0.42;
+          dynoGroup.add(dynoBody, gripStem, gripBar);
+          root.add(ruler, guideBack, block, spring, dynoGroup);
+          const arrF = vp.makeArrow3D(15680580, 0.032);
+          const arrFric = vp.makeArrow3D(16096779, 0.032);
+          return { root, block, blockAO, spring, dynoGroup, dynoNeedle: gauge.needle, arrF, arrFric };
+        },
+        update3D(vp, ctx, st) {
+          if (!ctx?.block) return;
+          const bx = clamp5((st.x ?? -1.5) * 0.55, -2.5, 2);
+          const orient = st.orient || "wide";
+          let w = 1.15, h = 0.65, d = 0.48;
+          if (orient === "medium") {
+            w = 1.15;
+            h = 0.48;
+            d = 0.65;
+          } else if (orient === "narrow") {
+            w = 0.48;
+            h = 1.15;
+            d = 0.65;
+          }
+          const mSc = clamp5(0.84 + Number(st.m || 5) * 0.036, 0.84, 1.24);
+          ctx.block.scale.set(w / 1.15 * mSc, h / 0.65 * mSc, d / 0.48 * mSc);
+          ctx.block.position.set(bx, h * mSc * 0.5, 0);
+          if (ctx.blockAO) {
+            ctx.blockAO.position.x = bx;
+            ctx.blockAO.scale.set(w / 1.15, d / 0.48, 1);
+          }
+          const normal = st.m * CONST.g;
+          const friction = code === "F\u0130Z.11.1.3" ? solveDryFriction(st.fApp, normal, st.muS, Math.min(st.muK, st.muS), st.v).friction : -st.muK * normal;
+          const pull = st.fApp ?? -friction;
+          const pullLen = clamp5(0.45 + pull / 80 * 0.75, 0.4, 1.3);
+          ctx.spring.scale.set(1, pullLen, 1);
+          ctx.spring.position.set(bx + w * 0.5 + pullLen * 0.5, h * 0.5, 0);
+          if (ctx.dynoGroup) {
+            ctx.dynoGroup.position.set(bx + w * 0.5 + pullLen + 0.18, h * 0.5, 0);
+          }
+          if (ctx.dynoNeedle) {
+            ctx.dynoNeedle.rotation.z = clamp5(1.1 - pull / 80 * 2.2, -1.3, 1.3);
+          }
+          ctx.arrF.set([bx + w * 0.5 + pullLen + 0.62, h * 0.5, 0], [pull * 0.015, 0, 0]);
+          ctx.arrFric.set([bx - w * 0.5, 0.15, 0], [friction * 0.015, 0, 0]);
+        },
+        render3D(vp, ctx, st) {
+          return this.update3D(vp, ctx, st);
+        }
+      };
+    }
+    if (code === "F\u0130Z.11.1.7") {
+      return {
+        setup3D(vp) {
+          const THREE = vp.THREE;
+          if (!THREE) return {};
+          vp.setCamera([3.3, 4.1, 5.6], [0, 0.9, 0]);
+          addBench(vp, 6.4, 3, 0);
+          const root = new THREE.Group();
+          vp.simRoot.add(root);
+          const cradleBase = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.4, 0.08, 3.6)), pbrMat(vp, "castIron"));
+          cradleBase.position.y = 0.04;
+          addContactAO(vp, root, 0, 4e-3, 0, 1.8, 4);
+          root.add(cradleBase);
+          const bankGroup = new THREE.Group();
+          bankGroup.position.set(0, 0.4, 0);
+          const road = new THREE.Mesh(
+            vp.track(new THREE.BoxGeometry(3.2, 0.14, 4.2)),
+            customMat(vp, { color: 1975344, roughness: 0.86, metalness: 0.08 })
+          );
+          road.receiveShadow = true;
+          road.castShadow = true;
+          const underFrame = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3, 0.06, 4)), pbrMat(vp, "castIron"));
+          underFrame.position.y = -0.1;
+          const edgeMat = customMat(vp, { color: 16317180, roughness: 0.5 });
+          const edgeL = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.06, 0.01, 4.1)), edgeMat);
+          edgeL.position.set(-1.18, 0.075, 0);
+          const edgeR = edgeL.clone();
+          edgeR.position.x = 1.18;
+          const dashMat = customMat(vp, { color: 16498468, roughness: 0.45 });
+          for (let i = -3; i <= 3; i++) {
+            const dash = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.07, 0.01, 0.34)), dashMat);
+            dash.position.set(0, 0.075, i * 0.58);
+            bankGroup.add(dash);
+          }
+          const concreteMat = customMat(vp, { color: 13358561, roughness: 0.78, metalness: 0.05 });
+          [-1.46, 1.46].forEach((bx) => {
+            const baseBlock = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.24, 0.08, 4.18)), concreteMat);
+            baseBlock.position.set(bx, 0.1, 0);
+            baseBlock.castShadow = true;
+            const topWall = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.13, 0.06, 4.18)), concreteMat);
+            topWall.position.set(bx + (bx > 0 ? 0.04 : -0.04), 0.16, 0);
+            topWall.castShadow = true;
+            bankGroup.add(baseBlock, topWall);
+          });
+          const car = new THREE.Group();
+          car.position.set(0, 0.22, 0);
+          const chassis2 = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.78, 0.18, 1.24)), customMat(vp, { color: 2450411, roughness: 0.26, metalness: 0.45 }));
+          chassis2.position.y = 0.08;
+          chassis2.castShadow = true;
+          const cabin = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.66, 0.2, 0.62)), pbrMat(vp, "glass"));
+          cabin.position.set(0, 0.26, -0.05);
+          const roof = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.62, 0.04, 0.54)), customMat(vp, { color: 1920728, roughness: 0.28, metalness: 0.45 }));
+          roof.position.set(0, 0.37, -0.05);
+          const headLight = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.6, 0.04, 0.03)), pbrMat(vp, "glow", 16707722));
+          headLight.position.set(0, 0.09, 0.62);
+          [[-0.38, 0.38], [0.38, 0.38], [-0.38, -0.38], [0.38, -0.38]].forEach(([wx, wz]) => {
+            const w = makeWheel3D(vp, 0.15, 0.09, 14251782);
+            w.rotation.y = Math.PI / 2;
+            w.position.set(wx, 0, wz);
+            car.add(w);
+          });
+          car.add(chassis2, cabin, roof, headLight);
+          bankGroup.add(road, underFrame, edgeL, edgeR, car);
+          root.add(bankGroup);
+          const arrG = vp.makeArrow3D(16347926, 0.036);
+          const arrN = vp.makeArrow3D(1096065, 0.036);
+          const arrFc = vp.makeArrow3D(15680580, 0.036);
+          const arrFriction = vp.makeArrow3D(16096779, 0.03);
+          const readout = addInstrumentDisplay(vp, root, [2.15, 1.58, -0.6], 1.55);
+          return { root, bankGroup, car, arrG, arrN, arrFc, arrFriction, readout };
+        },
+        update3D(vp, ctx, st) {
+          if (!ctx?.bankGroup) return;
+          const balance = bankedTurnBalance(st);
+          const { angle, sine, cosine, centripetal, normal, friction, slips } = balance;
+          ctx.bankGroup.rotation.z = angle;
+          ctx.bankGroup.position.y = 0.25 + sine * 1.6;
+          const center = [-0.35 * sine, ctx.bankGroup.position.y + 0.35 * cosine, 0];
+          const scale = Math.min(0.095, 1.75 / Math.max(CONST.g, normal, centripetal, Math.abs(friction)));
+          ctx.arrG.set(center, [0, -CONST.g * scale, 0]);
+          ctx.arrN.set(center, [-normal * sine * scale, normal * cosine * scale, 0]);
+          ctx.arrFc.set(center, [-centripetal * scale, 0, 0]);
+          ctx.arrFriction.set(center, [-friction * cosine * scale, -friction * sine * scale, 0]);
+          const status = slips ? st.v > balance.idealSpeed ? "D\u0131\u015Fa kayma s\u0131n\u0131r\u0131 a\u015F\u0131ld\u0131" : "\u0130\xE7e kayma s\u0131n\u0131r\u0131 a\u015F\u0131ld\u0131" : "Statik s\xFCrt\xFCnme yeterli";
+          const detail = `Gerekli a\u2098 ${fmt(centripetal, 2)} m/s\xB2`;
+          ctx.readout?.paint(`${status}:${detail}`, (canvas) => {
+            canvas.fillStyle = slips ? "#fda4af" : "#86efac";
+            canvas.font = "600 32px system-ui";
+            canvas.fillText(status, 22, 76);
+            canvas.fillStyle = "#f8fafc";
+            canvas.font = "600 36px system-ui";
+            canvas.fillText(detail, 22, 152);
+          });
+        },
+        render3D(vp, ctx, st) {
+          return this.update3D(vp, ctx, st);
+        }
+      };
+    }
+    if (code === "F\u0130Z.11.2.1" || code === "F\u0130Z.11.2.2") {
+      const isField = code === "F\u0130Z.11.2.2";
+      return {
+        setup3D(vp) {
+          const THREE = vp.THREE;
+          if (!THREE) return {};
+          vp.setCamera([0, 4.2, 6], [0, 0.8, 0]);
+          addBench(vp, 7.4, 3.8, 0);
+          const root = new THREE.Group();
+          vp.simRoot.add(root);
+          const track = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.6, 0.09, 0.55)), pbrMat(vp, "darkSteel"));
+          track.position.y = 0.045;
+          track.visible = !isField;
+          const trackRuler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.4, 0.015, 0.14)), pbrMat(vp, "ruler"));
+          trackRuler.position.set(0, 0.095, 0.18);
+          trackRuler.visible = !isField;
+          const q1Ped = addInsulatedPedestal(vp, root, -1.6, 0, 0, 0.88);
+          const q2Ped = addInsulatedPedestal(vp, root, 1.6, 0, 0, 0.88);
+          const probePed = addInsulatedPedestal(vp, root, 0, 0, 0.8, 0.88);
+          probePed.visible = isField;
+          const q1Collar = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 18)), pbrMat(vp, "brass"));
+          q1Collar.position.y = 0.83;
+          q1Ped.add(q1Collar);
+          const q2Collar = q1Collar.clone();
+          q2Ped.add(q2Collar);
+          addLabPowerSupply(vp, root, -2.95, 0, -1.22, 0.34);
+          if (isField) {
+            addJumperCable(vp, root, [-3.12, 0.11, -0.82], [-1.6, 0.83, -0.06], 0.24, 15680580);
+            addJumperCable(vp, root, [-2.96, 0.11, -0.88], [1.6, 0.83, -0.1], 0.32, 2450411);
+          } else {
+            const feedBox = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.46, 0.11, 0.34)), pbrMat(vp, "castIron"));
+            feedBox.position.set(-2.65, 0.055, -0.45);
+            root.add(feedBox);
+            addBindingPostPair(vp, root, -2.76, -2.54, 0.11, -0.45);
+            addJumperCable(vp, root, [-3.12, 0.11, -0.82], [-2.76, 0.22, -0.45], 0.12, 15680580);
+            addJumperCable(vp, root, [-2.96, 0.11, -0.88], [-2.54, 0.22, -0.45], 0.14, 2450411);
+            addJumperCable(vp, q1Ped, [0, 0.83, -0.08], [0, 0.1, -0.22], 0.18, 15680580);
+            addJumperCable(vp, q2Ped, [0, 0.83, -0.08], [0, 0.1, -0.22], 0.18, 2450411);
+          }
+          const q1 = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.29, 26, 22)), customMat(vp, { color: 15680580, emissive: 15680580, emissiveIntensity: 0.32, roughness: 0.16, metalness: 0.52 }));
+          q1.castShadow = true;
+          const q2 = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.29, 26, 22)), customMat(vp, { color: 3900150, emissive: 3900150, emissiveIntensity: 0.32, roughness: 0.16, metalness: 0.52 }));
+          q2.castShadow = true;
+          const probe2 = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.16, 18, 14)), pbrMat(vp, "glow", 16498468));
+          probe2.visible = isField;
+          root.add(track, trackRuler, q1, q2, probe2);
+          const arr1 = vp.makeArrow3D(15680580, 0.036);
+          const arr2 = vp.makeArrow3D(3900150, 0.036);
+          const arrNet = vp.makeArrow3D(1096065, 0.044);
+          if (!isField) arrNet.group.visible = false;
+          if (!isField) {
+            vp.registerDragHandle3D?.(q2, {
+              id: "coulombD_sphere",
+              controlId: "d",
+              label: "Y\xFCkler Aras\u0131 Mesafe (d)",
+              unit: "m",
+              axis: "x",
+              min: 1,
+              max: 6,
+              step: 0.2,
+              onDrag: (pt) => clamp5(Math.round(Math.abs(pt.x) / 0.65 * 5) / 5, 1, 6)
+            });
+            vp.registerDragHandle3D?.(q1, {
+              id: "coulombQ1_sphere",
+              controlId: "q1",
+              label: "Y\xFCk q\u2081",
+              unit: "\u03BCC",
+              axis: "y",
+              min: -10,
+              max: 10,
+              step: 1
+            });
+          } else {
+            vp.registerDragHandle3D?.(probe2, {
+              id: "fieldProbe",
+              controlId: "px",
+              label: "Test Y\xFCk\xFC Konumu (x)",
+              unit: "m",
+              axis: "x",
+              min: -5,
+              max: 5,
+              step: 0.25,
+              onDrag: (pt) => clamp5(Math.round(pt.x / 0.45 * 4) / 4, -5, 5)
+            });
+          }
+          return { root, q1, q2, q1Ped, q2Ped, probe: probe2, probePed, arr1, arr2, arrNet };
+        },
+        update3D(vp, ctx, st) {
+          if (!ctx?.q1) return;
+          const q1Col = st.q1 === 0 ? 9741240 : st.q1 > 0 ? 15680580 : 3900150;
+          const q2Col = st.q2 === 0 ? 9741240 : st.q2 > 0 ? 15680580 : 3900150;
+          ctx.q1.material.color.setHex(q1Col);
+          ctx.q1.material.emissive.setHex(q1Col);
+          ctx.q2.material.color.setHex(q2Col);
+          ctx.q2.material.emissive.setHex(q2Col);
+          if (isField) {
+            ctx.q1.position.set(-1.6, 1.04, 0);
+            ctx.q2.position.set(1.6, 1.04, 0);
+            if (ctx.q1Ped) ctx.q1Ped.position.x = -1.6;
+            if (ctx.q2Ped) ctx.q2Ped.position.x = 1.6;
+            const spatialScale = 1.6 / 2.2;
+            const px = st.px * spatialScale;
+            const pz = -st.py * spatialScale;
+            ctx.probe.position.set(px, 0.98, pz);
+            if (ctx.probePed) ctx.probePed.position.set(px, 0, pz);
+            const fieldAtProbe = (charge, dx) => {
+              const dz = -st.py;
+              const d = Math.max(0.5, Math.hypot(dx, dz));
+              return [charge * dx / d ** 3, charge * dz / d ** 3];
+            };
+            const [e1x, e1z] = fieldAtProbe(st.q1, st.px + 2.2);
+            const [e2x, e2z] = fieldAtProbe(st.q2, st.px - 2.2);
+            const netX = e1x + e2x, netZ = e1z + e2z;
+            const scale = 1.5 / Math.max(1.5, Math.hypot(e1x, e1z), Math.hypot(e2x, e2z), Math.hypot(netX, netZ));
+            ctx.arr1.set([px, 0.98, pz], [scale * e1x, 0, scale * e1z]);
+            ctx.arr2.set([px, 0.98, pz], [scale * e2x, 0, scale * e2z]);
+            ctx.arrNet.set([px, 1.02, pz], [scale * netX, 0, scale * netZ]);
+          } else {
+            const halfD = clamp5((st.d || 2) * 0.65, 0.65, 2.4);
+            ctx.q1.position.set(-halfD, 1.04, 0);
+            ctx.q2.position.set(halfD, 1.04, 0);
+            if (ctx.q1Ped) ctx.q1Ped.position.x = -halfD;
+            if (ctx.q2Ped) ctx.q2Ped.position.x = halfD;
+            const attract = (st.q1 ?? 4) * (st.q2 ?? -4) < 0;
+            const fLen = Math.min(1.5, 0.14 * Math.abs(st.q1 * st.q2) / st.d ** 2);
+            ctx.arr1.set([-halfD, 1.04, 0], [attract ? fLen : -fLen, 0, 0]);
+            ctx.arr2.set([halfD, 1.04, 0], [attract ? -fLen : fLen, 0, 0]);
+          }
+        },
+        render3D(vp, ctx, st) {
+          return this.update3D(vp, ctx, st);
+        }
+      };
+    }
+    if (code === "F\u0130Z.11.2.3") {
+      return {
+        setup3D(vp) {
+          const THREE = vp.THREE;
+          if (!THREE) return {};
+          vp.setCamera([3.8, 2.9, 5.8], [0, 1.2, 0]);
+          addBench(vp, 7.2, 3.2, 0);
+          const root = new THREE.Group();
+          vp.simRoot.add(root);
+          addInsulatedPedestal(vp, root, -2.4, 0, 0, 0.45);
+          addInsulatedPedestal(vp, root, 2.4, 0, 0, 0.45);
+          addInsulatedPedestal(vp, root, 0, 0, 0, 0.42);
+          const mkPlate = (x, col) => {
+            const grp = new THREE.Group();
+            const frame = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.18, 2.15, 2.15)), pbrMat(vp, "castIron"));
+            frame.castShadow = true;
+            const face = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.2, 1.98, 1.98)), customMat(vp, { color: col, roughness: 0.25, metalness: 0.55 }));
+            const lug = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.045, 0.045, 0.16, 14)), pbrMat(vp, "brass"));
+            lug.rotation.x = Math.PI / 2;
+            lug.position.set(0, -0.82, -1.06);
+            grp.add(frame, face, lug);
+            grp.position.set(x, 1.48, 0);
+            root.add(grp);
+          };
+          mkPlate(-2.4, 15680580);
+          mkPlate(2.4, 3900150);
+          addLabPowerSupply(vp, root, -2.55, 0, -1.22, 0.22);
+          addJumperCable(vp, root, [-2.78, 0.11, -0.84], [-2.4, 0.66, -1.08], 0.15, 15680580);
+          addJumperCable(vp, root, [-2.62, 0.11, -0.88], [2.4, 0.66, -1.08], 0.34, 2450411);
+          const cage = new THREE.Mesh(
+            vp.track(new THREE.SphereGeometry(1, 20, 14)),
+            customMat(vp, { color: 13135428, wireframe: true, metalness: 0.82, roughness: 0.22 })
+          );
+          cage.position.set(0, 1.42, 0);
+          const innerProbe = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.16, 16, 12)), pbrMat(vp, "glow", 1096065));
+          innerProbe.position.set(0, 1.42, 0);
+          const probeStem = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.025, 0.035, 1, 12)), pbrMat(vp, "glass"));
+          probeStem.position.set(0, 0.92, 0);
+          root.add(cage, innerProbe, probeStem);
+          const extArr = vp.makeArrow3D(15680580, 0.032);
+          const intArr = vp.makeArrow3D(16096779, 0.028);
+          return { root, cage, extArr, intArr };
+        },
+        update3D(vp, ctx, st) {
+          if (!ctx?.cage) return;
+          const intact = Number(st.cageIntact) === 1;
+          ctx.cage.scale.setScalar(clamp5((st.rCage || 1.2) * 0.85, 0.7, 1.4));
+          ctx.cage.material.opacity = intact ? 1 : 0.35;
+          ctx.cage.material.transparent = !intact;
+          const eLen = st.E0 * 0.022;
+          ctx.extArr.set([-2, 2.25, 0], [eLen, 0, 0]);
+          ctx.intArr.set([-0.4, 1.42, 0], intact ? [0, 0, 0] : [eLen, 0, 0]);
+        },
+        render3D(vp, ctx, st) {
+          return this.update3D(vp, ctx, st);
+        }
+      };
+    }
+    if (code === "F\u0130Z.11.2.4" || code === "F\u0130Z.11.2.11") {
+      const isFaraday = code === "F\u0130Z.11.2.11";
+      return {
+        setup3D(vp) {
+          const THREE = vp.THREE;
+          if (!THREE) return {};
+          vp.setCamera([3.8, 3, 5.8], [0, 0.9, 0]);
+          addBench(vp, 6.6, 2.8, 0);
+          const root = new THREE.Group();
+          vp.simRoot.add(root);
+          const rail = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.6, 0.08, 0.48)), pbrMat(vp, "darkSteel"));
+          rail.position.y = 0.04;
+          const ruler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.4, 0.015, 0.12)), pbrMat(vp, "ruler"));
+          ruler.position.set(0, 0.085, 0.16);
+          root.add(rail, ruler);
+          const m1 = makeBarMagnet(vp, 1.35, 0.4, 0.46);
+          const m1Carriage = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.95, 0.12, 0.56)), pbrMat(vp, "castIron"));
+          m1Carriage.position.y = -0.68;
+          const m1Stem = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.055, 0.075, 0.54, 16)), pbrMat(vp, "brass"));
+          m1Stem.position.y = -0.4;
+          m1.add(m1Carriage, m1Stem);
+          m1.position.set(-1.3, 0.85, 0);
+          root.add(m1);
+          if (isFaraday) {
+            const coilGroup = new THREE.Group();
+            const bobbin = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.49, 0.49, 1.32, 24, 1, true)), pbrMat(vp, "glass"));
+            bobbin.rotation.z = Math.PI / 2;
+            bobbin.position.set(1.01, 0.85, 0);
+            const flL = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 24)), pbrMat(vp, "castIron"));
+            flL.rotation.z = Math.PI / 2;
+            flL.position.set(0.36, 0.85, 0);
+            const flR = flL.clone();
+            flR.position.x = 1.66;
+            const coilStand = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.45, 0.16, 0.82)), pbrMat(vp, "castIron"));
+            coilStand.position.set(1.01, 0.16, 0);
+            coilGroup.add(bobbin, flL, flR, coilStand);
+            const rGeo = vp.track(new THREE.TorusGeometry(0.55, 0.04, 10, 26));
+            const rMat = pbrMat(vp, "copper");
+            for (let i = 0; i < 8; i++) {
+              const ring = new THREE.Mesh(rGeo, rMat);
+              ring.rotation.y = Math.PI / 2;
+              ring.position.set(0.45 + i * 0.16, 0.85, 0);
+              coilGroup.add(ring);
+            }
+            const socketBase = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.24, 0.28, 0.1, 20)), pbrMat(vp, "castIron"));
+            socketBase.position.set(1, 1.54, 0);
+            const screwShell = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.14, 0.14, 0.14, 18)), pbrMat(vp, "brass"));
+            screwShell.position.set(1, 1.64, 0);
+            const bulb = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.22, 18, 16)), pbrMat(vp, "glow", 16707722));
+            bulb.position.set(1, 1.84, 0);
+            const galvoStand = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.75, 0.14, 0.5)), pbrMat(vp, "castIron"));
+            galvoStand.position.set(2.35, 0.07, -0.55);
+            const galvo = addDialGauge(vp, root, 2.35, 0.5, -0.55, 0.36, -0.35);
+            addBindingPostPair(vp, root, 0.72, 1.28, 0.24, 0.36);
+            addJumperCable(vp, root, [0.72, 0.34, 0.36], [2.15, 0.18, -0.45], 0.14, 15680580);
+            addJumperCable(vp, root, [1.28, 0.34, 0.36], [2.52, 0.18, -0.45], 0.16, 1976635);
+            root.add(coilGroup, socketBase, screwShell, bulb, galvoStand);
+            const arrInd = vp.makeArrow3D(1096065, 0.036);
+            return { root, m1, bulb, galvoNeedle: galvo.needle, arrInd };
+          }
+          const m2 = makeBarMagnet(vp, 1.35, 0.4, 0.46);
+          const m2Carriage = m1Carriage.clone();
+          const m2Stem = m1Stem.clone();
+          m2.add(m2Carriage, m2Stem);
+          m2.position.set(1.3, 0.85, 0);
+          const arc = new THREE.Mesh(vp.track(new THREE.TorusGeometry(1, 0.02, 8, 32, Math.PI)), pbrMat(vp, "glow", 3718648));
+          arc.position.set(0, 0.85, 0);
+          root.add(m2, arc);
+          return { root, m1, m2, arc };
+        },
+        update3D(vp, ctx, st) {
+          if (!ctx?.m1) return;
+          if (isFaraday) {
+            const x = st.xMag;
+            ctx.m1.position.x = x * 0.52;
+            const w = 1.25;
+            const fluxSlope = -3 * x * st.B0 * 0.01 / (w ** 2 * (1 + (x / w) ** 2) ** 2.5);
+            const emf = -st.N * fluxSlope * st.vMag;
+            ctx.bulb.material.emissiveIntensity = Math.min(1.8, Math.abs(emf) * 0.45);
+            if (ctx.galvoNeedle) ctx.galvoNeedle.rotation.z = clamp5(-0.25 * emf, -1.25, 1.25);
+            ctx.arrInd.set([1, 0.85, 0.65], [clamp5(0.25 * emf, -1.2, 1.2), 0, 0]);
+          } else {
+            const halfD = clamp5((st.dist || 2) * 0.55, 0.85, 2.3);
+            const mStr = clamp5(Number(st.mStrength || 1), 0.4, 3);
+            ctx.m1.position.x = -halfD;
+            ctx.m2.position.x = halfD;
+            ctx.m2.rotation.y = st.config === "repel" ? Math.PI : 0;
+            ctx.arc.scale.set(halfD / 1.15, halfD / 1.15 * (0.75 + mStr * 0.22), 1);
+            if (ctx.arc.material) ctx.arc.material.emissiveIntensity = 0.25 + mStr * 0.55;
+          }
+        },
+        render3D(vp, ctx, st) {
+          return this.update3D(vp, ctx, st);
+        }
+      };
+    }
+    if (code === "F\u0130Z.11.3.1") {
+      return {
+        setup3D(vp) {
+          const THREE = vp.THREE;
+          if (!THREE) return {};
+          vp.setCamera([3.6, 3, 5.2], [0, 1, 0]);
+          addBench(vp, 6.4, 2.6, 0);
+          const root = new THREE.Group();
+          vp.simRoot.add(root);
+          const rail = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.6, 0.09, 0.42)), pbrMat(vp, "darkSteel"));
+          rail.position.y = 0.045;
+          const railRuler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.4, 0.015, 0.12)), pbrMat(vp, "ruler"));
+          railRuler.position.set(0, 0.098, 0.13);
+          addOpticalPost(vp, root, -1.7, 0.09, 0, 0.98);
+          addOpticalLantern(vp, root, -1.7, 1.1, 0, 16707722);
+          const coneMat = customMat(vp, { color: 16707722, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false });
+          const cone = new THREE.Mesh(vp.track(new THREE.ConeGeometry(0.85, 1, 24, 1, true)), coneMat);
+          cone.rotation.z = Math.PI / 2;
+          const screenPost = addOpticalPost(vp, root, 1.2, 0.09, 0, 0.45);
+          const screen = new THREE.Group();
+          const screenFrame = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.12, 1.66, 1.66)), pbrMat(vp, "castIron"));
+          screenFrame.castShadow = true;
+          const screenMat = customMat(vp, { color: 16317180, emissive: 16707722, emissiveIntensity: 0.45, roughness: 0.35 });
+          const screenFace = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.14, 1.52, 1.52)), screenMat);
+          screen.add(screenFrame, screenFace);
+          screen.position.set(1.2, 1.1, 0);
+          root.add(rail, railRuler, cone, screen);
+          return { root, cone, coneMat, screen, screenPost, screenMat };
+        },
+        update3D(vp, ctx, st) {
+          if (!ctx?.screen) return;
+          const d = clamp5((st.d || 2) * 0.75, 0.8, 3.1);
+          const rad = deg2rad2(st.alpha || 0);
+          ctx.screen.position.x = -1.6 + d;
+          ctx.screen.rotation.y = rad;
+          if (ctx.screenPost) ctx.screenPost.position.x = -1.6 + d;
+          ctx.cone.scale.set(1, d, 1);
+          ctx.cone.position.set(-1.6 + d * 0.5, 1.1, 0);
+          const illum = (st.I || 100) * Math.cos(rad) / Math.max(0.5, (st.d || 2) ** 2);
+          ctx.screenMat.emissiveIntensity = clamp5(illum * 0.015, 0.05, 1.3);
+        },
+        render3D(vp, ctx, st) {
+          return this.update3D(vp, ctx, st);
+        }
+      };
+    }
+    if (code === "F\u0130Z.11.3.2" || code === "F\u0130Z.11.3.3") {
+      const isPlane = code === "F\u0130Z.11.3.2";
+      return {
+        setup3D(vp) {
+          const THREE = vp.THREE;
+          if (!THREE) return {};
+          vp.setCamera([0, 3.6, 6.2], [0, 0.85, 0]);
+          addBench(vp, 6.8, 2.8, 0);
+          const root = new THREE.Group();
+          vp.simRoot.add(root);
+          const rail = new THREE.Mesh(vp.track(new THREE.BoxGeometry(6.2, 0.09, 0.42)), pbrMat(vp, "darkSteel"));
+          rail.position.y = 0.045;
+          const railRuler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(6, 0.015, 0.12)), pbrMat(vp, "ruler"));
+          railRuler.position.set(0, 0.098, 0.13);
+          addOpticalPost(vp, root, 0, 0.09, 0, 0.35);
+          const mirrorGeo = isPlane ? vp.track(new THREE.BoxGeometry(0.08, 1.65, 1.85)) : new THREE.BufferGeometry();
+          const mirror = new THREE.Mesh(mirrorGeo, customMat(vp, { color: 12248829, metalness: 0.92, roughness: 0.08, side: THREE.DoubleSide }));
+          mirror.position.set(0, 0.95, 0);
+          if (isPlane) {
+            mirror.position.x = 0.04;
+            const backing = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.05, 1.74, 1.94)), pbrMat(vp, "castIron"));
+            backing.position.x = 0.065;
+            mirror.add(backing);
+          }
+          const objPost = addOpticalPost(vp, root, -1.6, 0.09, 0, 0.35);
+          const imgPost = addOpticalPost(vp, root, 1.6, 0.09, 0, 0.35);
+          if (!isPlane) imgPost.visible = false;
+          const obj = new THREE.Group();
+          const shaftGeo = vp.track(new THREE.CylinderGeometry(0.04, 0.04, 0.76, 14));
+          const headGeo = vp.track(new THREE.ConeGeometry(0.12, 0.24, 16));
+          const objectMat = pbrMat(vp, "glow", 16096779);
+          const imageMat = customMat(vp, {
+            color: 10980346,
+            transparent: true,
+            opacity: 0.7,
+            emissive: 8141549,
+            emissiveIntensity: 0.3
+          });
+          const img = new THREE.Group();
+          for (const [target, material] of [[obj, objectMat], [img, imageMat]]) {
+            const shaft = new THREE.Mesh(shaftGeo, material);
+            const head = new THREE.Mesh(headGeo, material);
+            shaft.position.y = 0.38;
+            head.position.y = 0.88;
+            target.add(shaft, head);
+          }
+          root.add(rail, railRuler, mirror, obj, img);
+          const rayIn = vp.makeArrow3D(isPlane ? 15680580 : 16096779, 0.025);
+          const rayOut = vp.makeArrow3D(15680580, 0.025);
+          const imageRays = isPlane ? [2282478, 16096779].map((color) => {
+            const extensionGeo = vp.track(new THREE.BufferGeometry().setFromPoints([
+              new THREE.Vector3(),
+              new THREE.Vector3(1, 1, 0)
+            ]));
+            const extensionMat = vp.track(new THREE.LineDashedMaterial({
+              color: 10980346,
+              dashSize: 0.1,
+              gapSize: 0.065
+            }));
+            const extension = new THREE.Line(extensionGeo, extensionMat);
+            extension.frustumCulled = false;
+            extension.computeLineDistances();
+            root.add(extension);
+            return { incoming: vp.makeArrow3D(color, 0.021), outgoing: vp.makeArrow3D(color, 0.021), extension };
+          }) : [];
+          const specialRays = isPlane ? [] : [
+            ["parallel", 15680580],
+            ["focus", 1096065],
+            ["center", 16096779],
+            ["vertex", 3718648]
+          ].map(([id, color]) => ({ id, incoming: vp.makeArrow3D(color, 0.025), outgoing: vp.makeArrow3D(color, 0.025) }));
+          return { root, mirror, obj, objPost, img, imgPost, rayIn, rayOut, imageRays, specialRays };
+        },
+        update3D(vp, ctx, st) {
+          if (!ctx?.mirror) return;
+          if (isPlane) {
+            const d = st.dObj * 0.48;
+            const h = st.hObj * 0.48;
+            const axisY = 0.95;
+            const screen = st.activeScreen || "reflection";
+            const showReflection = screen !== "image";
+            const showImage = screen !== "reflection";
+            for (const part of [ctx.obj, ctx.img, ctx.objPost, ctx.imgPost]) part.visible = showImage;
+            ctx.obj.scale.y = ctx.img.scale.y = h;
+            ctx.obj.position.set(-d, axisY, 0);
+            ctx.img.position.set(d, axisY, 0);
+            ctx.objPost.position.x = -d;
+            ctx.imgPost.position.x = d;
+            if (showReflection) {
+              const theta = deg2rad2(st.thetaI);
+              const length = Math.min(1.85, 0.8 / Math.sin(theta));
+              const dx = length * Math.cos(theta);
+              const dy = length * Math.sin(theta);
+              ctx.rayIn.set([-dx, axisY + dy, 0], [dx, -dy, 0]);
+              ctx.rayOut.set([0, axisY, 0], [-dx, -dy, 0]);
+            } else {
+              ctx.rayIn.group.visible = ctx.rayOut.group.visible = false;
+            }
+            for (const [index, ray] of ctx.imageRays.entries()) {
+              ray.extension.visible = showImage;
+              if (!showImage) {
+                ray.incoming.group.visible = ray.outgoing.group.visible = false;
+                continue;
+              }
+              const hitY = axisY + index * h * 0.5;
+              const tipY = axisY + h;
+              const dy = hitY - tipY;
+              const run = Math.min(0.95, (hitY - 0.09) / -dy);
+              ray.incoming.set([-d, tipY, 0], [d, dy, 0]);
+              ray.outgoing.set([0, hitY, 0], [-d * run, dy * run, 0]);
+              const points = ray.extension.geometry.attributes.position;
+              points.setXYZ(0, 0.08, hitY - dy * 0.08 / d, 0);
+              points.setXYZ(1, d, tipY, 0);
+              points.needsUpdate = true;
+              const distance = ray.extension.geometry.attributes.lineDistance;
+              distance.setX(1, Math.hypot(d - 0.08, dy * (1 - 0.08 / d)));
+              distance.needsUpdate = true;
+            }
+          } else {
+            const concave = st.mirrorType !== "convex";
+            const f = st.fMag * 0.65 * (concave ? -1 : 1);
+            const radius = 2 * Math.abs(f);
+            const sign = Math.sign(f);
+            const surfaceX = (y) => sign * (radius - Math.sqrt(radius ** 2 - y ** 2));
+            if (ctx.focus !== f) {
+              ctx.focus = f;
+              const THREE = vp.THREE;
+              const profile = Array.from({ length: 17 }, (_, i) => {
+                const height = 0.825 * i / 16;
+                return new THREE.Vector2(height, surfaceX(height));
+              });
+              ctx.mirror.geometry.dispose();
+              ctx.mirror.geometry = new THREE.LatheGeometry(profile, 48);
+              ctx.mirror.rotation.set(0, 0, -Math.PI / 2);
+            }
+            for (const part of [ctx.obj, ctx.img, ctx.objPost, ctx.imgPost, ctx.rayIn.group, ctx.rayOut.group]) part.visible = false;
+            const axisY = 0.95;
+            for (const [index, ray] of ctx.specialRays.entries()) {
+              const show = st.rayMode === "all" || st.rayMode === ray.id;
+              ray.incoming.group.visible = show;
+              ray.outgoing.group.visible = show;
+              if (!show) continue;
+              const y = [0.5, -0.44, 0.32, 0][index];
+              const hitX = surfaceX(y);
+              const length = 1.75;
+              const inSlope = [0, y / (hitX - f), y / (hitX - 2 * f), -0.39][index];
+              const outSlope = [y / (hitX - f), 0, inSlope, -inSlope][index];
+              ray.incoming.set([hitX - length, axisY + y - length * inSlope, 0], [length, length * inSlope, 0]);
+              ray.outgoing.set([hitX, axisY + y, 0], [-length, -length * outSlope, 0]);
+            }
+          }
+        },
+        render3D(vp, ctx, st) {
+          return this.update3D(vp, ctx, st);
+        }
+      };
+    }
+    if (code === "F\u0130Z.11.3.6") {
+      return {
+        setup3D(vp) {
+          const THREE = vp.THREE;
+          if (!THREE) return {};
+          vp.setCamera([3.8, 3, 5.2], [0, 0.9, 0]);
+          addBench(vp, 5.6, 2.6, 0);
+          const root = new THREE.Group();
+          vp.simRoot.add(root);
+          const b = addBeakerWithFluid(vp, root, 0, 0.04, 0, 1.15, 1.9, 440020);
+          const depthGauge = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.08, 1.85, 0.03)), pbrMat(vp, "ruler"));
+          depthGauge.position.set(-1.32, 0.96, 0);
+          const gaugeStand = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.28, 0.08, 0.28)), pbrMat(vp, "castIron"));
+          gaugeStand.position.set(-1.32, 0.04, 0);
+          const realCoin = new THREE.Group();
+          const coinDisk = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.26, 0.26, 0.07, 24)), pbrMat(vp, "brass"));
+          const coinRim = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.25, 0.02, 8, 24)), pbrMat(vp, "brass"));
+          coinRim.rotation.x = Math.PI / 2;
+          coinRim.position.y = 0.035;
+          realCoin.add(coinDisk, coinRim);
+          const appCoin = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 20)), customMat(vp, { color: 1096065, transparent: true, opacity: 0.65 }));
+          root.add(depthGauge, gaugeStand, realCoin, appCoin);
+          return { root, b, realCoin, appCoin };
+        },
+        update3D(vp, ctx, st) {
+          if (!ctx?.realCoin) return;
+          const nMap = { water: 1.33, glass: 1.5, diamond: 2.42 };
+          const nMed = nMap[st.medium] || 1.33;
+          const hReal = clamp5((st.hReal || 3) * 0.42, 0.5, 1.55);
+          const hApp = hReal * ((st.nObs || 1) / nMed);
+          ctx.realCoin.position.set(0, 1.65 - hReal, 0);
+          ctx.appCoin.position.set(0, 1.65 - hApp, 0);
+        },
+        render3D(vp, ctx, st) {
+          return this.update3D(vp, ctx, st);
+        }
+      };
+    }
+    return {
+      setup3D(vp) {
+        const THREE = vp.THREE;
+        if (!THREE) return {};
+        vp.setCamera([0, 3.2, 6.8], [0, 0.95, 0]);
+        addBench(vp, 7.8, 2.5, 0);
+        const root = new THREE.Group();
+        vp.simRoot.add(root);
+        const rail = new THREE.Mesh(vp.track(new THREE.BoxGeometry(7.3, 0.1, 0.42)), pbrMat(vp, "darkSteel"));
+        rail.position.y = 0.05;
+        const railRuler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(7.1, 0.015, 0.12)), pbrMat(vp, "ruler"));
+        railRuler.position.set(0, 0.108, 0.13);
+        addOpticalPost(vp, root, 0, 0.1, 0, 0.35);
+        const convexLens = addOpticsLens(vp, root, true, 0.86, 1.15);
+        const concaveLens = addOpticsLens(vp, root, false, 0.86, 1.15);
+        concaveLens.visible = false;
+        const lanternPost = addOpticalPost(vp, root, -2.6, 0.1, 0, 1.02);
+        const lantern = addOpticalLantern(vp, root, -2.6, 1.15, 0, 16498468);
+        const objPost = addOpticalPost(vp, root, -2, 0.1, 0, 0.62);
+        const reticleRing = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.46, 0.025, 10, 28)), pbrMat(vp, "brass"));
+        reticleRing.rotation.y = Math.PI / 2;
+        reticleRing.position.y = 1.05;
+        const crossH = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.015, 0.015, 0.88)), pbrMat(vp, "darkSteel"));
+        crossH.position.y = 1.05;
+        objPost.add(reticleRing, crossH);
+        const imgPost = addOpticalPost(vp, root, 2, 0.1, 0, 0.45);
+        const imgScreen = new THREE.Group();
+        imgScreen.position.y = 1.05;
+        const screenFrame = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.06, 1.48, 1.28)), pbrMat(vp, "castIron"));
+        screenFrame.castShadow = true;
+        const frostedMat = customMat(vp, {
+          color: 16317180,
+          roughness: 0.28,
+          metalness: 0.04,
+          transparent: true,
+          opacity: 0.72
+        });
+        const frostedPlate = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.025, 1.36, 1.16)), frostedMat);
+        imgScreen.add(screenFrame, frostedPlate);
+        imgPost.add(imgScreen);
+        const axis = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.012, 0.012, 7, 8)), pbrMat(vp, "steel"));
+        axis.rotation.z = Math.PI / 2;
+        axis.position.y = 1.15;
+        const obj = new THREE.Group();
+        const objMat = pbrMat(vp, "glow", 16096779);
+        const objShaft = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.014, 0.014, 0.64, 14)), objMat);
+        objShaft.position.y = -0.1;
+        const objTip = new THREE.Mesh(vp.track(new THREE.ConeGeometry(0.044, 0.14, 16)), objMat);
+        objTip.position.y = 0.28;
+        obj.add(objShaft, objTip);
+        const imgMat = customMat(vp, { color: 1096065, emissive: 1096065, emissiveIntensity: 0.45, transparent: true, opacity: 0.9 });
+        const img = new THREE.Group();
+        img.material = imgMat;
+        const imgShaft = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.014, 0.014, 0.64, 14)), imgMat);
+        imgShaft.position.y = -0.1;
+        const imgTip = new THREE.Mesh(vp.track(new THREE.ConeGeometry(0.044, 0.14, 16)), imgMat);
+        imgTip.position.y = 0.28;
+        img.add(imgShaft, imgTip);
+        vp.registerDragHandle3D?.(objPost, {
+          id: "lensObjDist",
+          controlId: "dObj",
+          label: "Cisim Uzakl\u0131\u011F\u0131 (d\u2080)",
+          unit: "m",
+          axis: "x",
+          min: 0.6,
+          max: 5.2,
+          step: 0.1,
+          onDrag: (pt) => clamp5(Math.round(-pt.x / 0.52 * 10) / 10, 0.6, 5.2)
+        });
+        root.add(rail, railRuler, axis, obj, img);
+        const r1 = vp.makeArrow3D(16096779, 0.022);
+        const r2 = vp.makeArrow3D(16096779, 0.022);
+        const centerRay = vp.makeArrow3D(3462041, 0.021);
+        const farFocusIn = vp.makeArrow3D(3718648, 0.021);
+        const farFocusOut = vp.makeArrow3D(3718648, 0.021);
+        const extensions = Array.from({ length: 3 }, () => {
+          const geometry = vp.track(new THREE.BufferGeometry().setAttribute(
+            "position",
+            new THREE.Float32BufferAttribute(new Float32Array(6), 3)
+          ));
+          const material = vp.track(new THREE.LineDashedMaterial({ color: 10980346, dashSize: 0.1, gapSize: 0.07 }));
+          const line = new THREE.Line(geometry, material);
+          line.frustumCulled = false;
+          root.add(line);
+          return line;
+        });
+        const readout = addInstrumentDisplay(vp, root, [0, 2.48, 0], 2.12, 0.63);
+        return {
+          root,
+          obj,
+          objPost,
+          img,
+          imgPost,
+          imgScreen,
+          imgMat,
+          lantern,
+          lanternPost,
+          convexLens,
+          concaveLens,
+          r1,
+          r2,
+          centerRay,
+          farFocusIn,
+          farFocusOut,
+          extensions,
+          readout
+        };
+      },
+      update3D(vp, ctx, st) {
+        if (!ctx?.obj) return;
+        const axisY = 1.15;
+        const isConv = st.lensType !== "concave";
+        if (ctx.convexLens) ctx.convexLens.visible = isConv;
+        if (ctx.concaveLens) ctx.concaveLens.visible = !isConv;
+        const f = isConv ? st.fMag || 2 : -(st.fMag || 2);
+        const dObj = st.dObj ?? 3.5;
+        const hObj = st.hObj ?? 1.2;
+        const { atFocus, dImg, hImg, isReal } = solveOptics(f, dObj, hObj);
+        const xO = -dObj * 0.52;
+        const heightScale = 0.48;
+        const yO = axisY + hObj * heightScale;
+        ctx.obj.scale.y = (yO - axisY) / 0.77;
+        ctx.obj.position.set(xO, axisY + 0.42 * ctx.obj.scale.y, 0);
+        if (ctx.objPost) ctx.objPost.position.x = xO;
+        const lx = clamp5(xO - 0.52, -3.55, -0.85);
+        if (ctx.lanternPost) ctx.lanternPost.position.x = lx;
+        if (ctx.lantern?.group) ctx.lantern.group.position.x = lx;
+        const xI = dImg * 0.52;
+        const imageHeight = hImg * heightScale;
+        const tipY = axisY + imageHeight;
+        const inView = !atFocus && Math.abs(xI) <= 3.2 && tipY >= 0.16 && tipY <= 2.28;
+        ctx.img.visible = inView;
+        if (ctx.imgPost) ctx.imgPost.visible = inView && isReal;
+        if (ctx.imgScreen) ctx.imgScreen.visible = inView && isReal;
+        if (inView) {
+          ctx.img.scale.y = Math.abs(imageHeight) / 0.77;
+          ctx.img.rotation.z = imageHeight < 0 ? Math.PI : 0;
+          ctx.img.position.set(xI, axisY + 0.42 * imageHeight / 0.77, 0);
+          if (ctx.imgPost) ctx.imgPost.position.x = xI;
+          if (ctx.imgScreen?.position) ctx.imgScreen.position.y = axisY + imageHeight / 2;
+          const imgHex = isReal ? 1096065 : 9133302;
+          ctx.img.material.color.setHex(imgHex);
+          ctx.imgMat?.emissive.setHex(imgHex);
+        }
+        const title = atFocus ? "G\xF6r\xFCnt\xFC sonsuzda" : inView ? isReal ? "Ger\xE7ek g\xF6r\xFCnt\xFC" : "Sanal g\xF6r\xFCnt\xFC" : "G\xF6r\xFCnt\xFC tezg\xE2h d\u0131\u015F\u0131nda";
+        const detail = atFocus ? "\xC7\u0131kan \u0131\u015F\u0131nlar paralel" : `d\u1D62 = ${fmt(dImg, 2)} m`;
+        ctx.readout?.paint(`${title}:${detail}`, (g) => {
+          g.font = "600 36px system-ui";
+          g.fillStyle = "#e2e8f0";
+          g.fillText(title, 23, 62);
+          g.font = "500 34px system-ui";
+          g.fillStyle = "#67e8f9";
+          g.fillText(detail, 23, 123);
+        });
+        const clippedX = (y, slope, limitX) => {
+          const endY = y + limitX * slope;
+          if (endY < 0.16) return (0.16 - y) / slope;
+          if (endY > 2.32) return (2.32 - y) / slope;
+          return limitX;
+        };
+        const parallelSlope = -(yO - axisY) / (f * 0.52);
+        const centerSlope = (yO - axisY) / xO;
+        const end1 = clippedX(yO, parallelSlope, 3.35);
+        const end2 = clippedX(axisY, centerSlope, 3.35);
+        ctx.r1.set([xO, yO, 0], [-xO, 0, 0]);
+        ctx.r2.set([0, yO, 0], [end1, end1 * parallelSlope, 0]);
+        ctx.centerRay?.set([xO, yO, 0], [end2 - xO, axisY + end2 * centerSlope - yO, 0]);
+        const throughAperture = !atFocus && Math.abs(imageHeight) < 0.8;
+        ctx.farFocusIn?.set([xO, yO, 0], throughAperture ? [-xO, tipY - yO, 0] : [0, 0, 0]);
+        ctx.farFocusOut?.set([0, throughAperture ? tipY : axisY, 0], [throughAperture ? 3.35 : 0, 0, 0]);
+        ctx.extensions?.forEach((line, i) => {
+          line.visible = !atFocus && !isReal && (i !== 2 || throughAperture);
+          if (!line.visible) return;
+          const y = [yO, axisY, tipY][i];
+          const slope = [parallelSlope, centerSlope, 0][i];
+          const end = clippedX(y, slope, Math.max(-3.35, xI));
+          line.geometry.attributes.position.setXYZ(0, 0, y, 0);
+          line.geometry.attributes.position.setXYZ(1, end, y + end * slope, 0);
+          line.geometry.attributes.position.needsUpdate = true;
+          line.computeLineDistances();
+        });
+      },
+      render3D(vp, ctx, st) {
+        return this.update3D(vp, ctx, st);
+      }
+    };
+  }
+
   // src/sims/grade11/electromagnetism.js
-  function drawMagnetPoleShoe(lab, wx, wy, wWorld, hWorld, pole = "N") {
+  function drawMagnetPoleShoe(lab, wx, wy, wWorld, hWorld, pole, benchY) {
+    const bottom = wy - hWorld / 2;
+    const footY = benchY + 0.12;
+    lab.drawBlock(wx, (bottom + footY) / 2, wWorld * 0.57, bottom - footY, { color: "#526a7a" });
+    lab.drawBlock(wx, footY, wWorld * 1.12, 0.24, { color: "#334b5d" });
     const ctx = lab.ctx;
     const p = lab.toScreen(wx, wy);
     const pw = wWorld * lab.scale;
@@ -41826,8 +44464,17 @@
       update() {
       },
       render2D(lab, st) {
-        lab.setView(0, 0, 11.5);
+        lab.setView(0, -0.15, 11.5, "", 7.85);
         const ctx = lab.ctx;
+        const compact = lab.scale < 42;
+        const fieldInk = lab.isDark ? "#72d8ed" : "#237991";
+        lab.drawCircuitPanel(-5.38, 3.63, 5.38, -3.38);
+        const plotTL = lab.toScreen(-5.13, 3.15);
+        const plotBR = lab.toScreen(5.13, -2.76);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(plotTL.x, plotTL.y, plotBR.x - plotTL.x, plotBR.y - plotTL.y);
+        ctx.clip();
         const x1 = -2.2, y1 = 0;
         const x2 = 2.2, y2 = 0;
         const charges = [{ x: x1, y: y1, q: st.q1 }, { x: x2, y: y2, q: st.q2 }];
@@ -41836,11 +44483,13 @@
           lab,
           charges,
           st.t || 0,
-          { alpha: 0.32, linesPerCharge: 10, boundsX: 5.7, boundsY: 3.1 }
+          { alpha: compact ? 0.29 : 0.34, linesPerCharge: compact ? 7 : 10, boundsX: 5.7, boundsY: 3.1 }
         );
         ctx.save();
-        for (let gx = -4.8; gx <= 4.81; gx += 0.8) {
-          for (let gy = -2.4; gy <= 2.41; gy += 0.8) {
+        const stride = compact ? 1.2 : 0.8;
+        const head = clamp(lab.scale * 0.12, 3, 6);
+        for (let gx = -4.8; gx <= 4.81; gx += stride) {
+          for (let gy = -2.4; gy <= 2.41; gy += stride) {
             if (Math.hypot(gx - x1, gy - y1) < 0.65 || Math.hypot(gx - x2, gy - y2) < 0.65) continue;
             const f = calcEAt(gx, gy);
             const mag = Math.hypot(f.ex, f.ey);
@@ -41851,7 +44500,7 @@
             const pA = lab.toScreen(gx - ux * 0.22, gy - uy * 0.22);
             const pB = lab.toScreen(gx + ux * 0.22, gy + uy * 0.22);
             const ang = Math.atan2(pB.y - pA.y, pB.x - pA.x);
-            ctx.strokeStyle = PALETTE.cyan;
+            ctx.strokeStyle = fieldInk;
             ctx.globalAlpha = alpha;
             ctx.lineWidth = 1.6;
             ctx.beginPath();
@@ -41860,12 +44509,13 @@
             ctx.stroke();
             ctx.beginPath();
             ctx.moveTo(pB.x, pB.y);
-            ctx.lineTo(pB.x - 6 * Math.cos(ang - 0.5), pB.y - 6 * Math.sin(ang - 0.5));
+            ctx.lineTo(pB.x - head * Math.cos(ang - 0.5), pB.y - head * Math.sin(ang - 0.5));
             ctx.moveTo(pB.x, pB.y);
-            ctx.lineTo(pB.x - 6 * Math.cos(ang + 0.5), pB.y - 6 * Math.sin(ang + 0.5));
+            ctx.lineTo(pB.x - head * Math.cos(ang + 0.5), pB.y - head * Math.sin(ang + 0.5));
             ctx.stroke();
           }
         }
+        ctx.restore();
         ctx.restore();
         drawChargeSphere(lab, x1, y1, st.q1, "q\u2081");
         drawChargeSphere(lab, x2, y2, st.q2, "q\u2082");
@@ -41912,7 +44562,9 @@
         ctx.lineWidth = 2;
         ctx.stroke();
         ctx.restore();
-        lab.queueLabel(fP ? "P" : "Elektroda \xE7ok yak\u0131n", st.px, st.py - 0.55, { color: PALETTE.amber });
+        lab.queueLabel("P", st.px, st.py - 0.57, { color: PALETTE.amber });
+        const fieldReadout = fP ? `P noktas\u0131nda E = ${fmt(Math.hypot(fP.ex, fP.ey) / 1e3, 2)} kN/C` : "P elektroda \xE7ok yak\u0131n";
+        lab.queueLabel(fieldReadout, 0, -3.02, { color: fieldInk });
         lab.registerHandle("probe", st.px, st.py, (wx, wy) => {
           st.px = Number(clamp(wx, -4.2, 4.2).toFixed(2));
           st.py = Number(clamp(wy, -2.4, 2.4).toFixed(2));
@@ -42003,10 +44655,25 @@
       update() {
       },
       render2D(lab, st) {
-        lab.setView(0, 0, 10.5);
+        const portrait = lab.width - lab.insets.left - lab.insets.right < 560;
+        lab.setView(portrait ? 0 : -0.36, portrait ? -0.35 : 0, portrait ? 9.6 : 10.95, "m", portrait ? 10.3 : 8.5);
         const ctx = lab.ctx;
         const p0 = lab.toScreen(0, 0);
         const sign = Math.sign(st.I);
+        lab.drawCircuitPanel(-3.76, 3.7, 3.76, -3.7);
+        ctx.save();
+        ctx.strokeStyle = lab.isDark ? "#738c9a" : "#849fa8";
+        const outer = lab.scale * 3.37;
+        for (let i = 0; i < 24; i++) {
+          const a = i * Math.PI / 12;
+          const inner = outer - lab.scale * (i % 6 === 0 ? 0.18 : 0.085);
+          ctx.lineWidth = i % 6 === 0 ? 1.5 : 0.8;
+          ctx.beginPath();
+          ctx.moveTo(p0.x + Math.cos(a) * inner, p0.y + Math.sin(a) * inner);
+          ctx.lineTo(p0.x + Math.cos(a) * outer, p0.y + Math.sin(a) * outer);
+          ctx.stroke();
+        }
+        ctx.restore();
         if (Math.abs(st.I) > 0.1) {
           const radii = [0.8, 1.5, 2.3, 3.2];
           ctx.save();
@@ -42049,7 +44716,7 @@
           ctx.restore();
         }
         ctx.save();
-        const wireR = 17;
+        const wireR = clamp(lab.scale * 0.32, 9, 17);
         ctx.fillStyle = lab.isDark ? "#334155" : "#cbd5e1";
         ctx.beginPath();
         ctx.arc(p0.x, p0.y, wireR + 5, 0, Math.PI * 2);
@@ -42115,7 +44782,7 @@
         }
         ctx.save();
         ctx.translate(pc.x, pc.y);
-        const compR = 23;
+        const compR = clamp(lab.scale * 0.43, 12, 23);
         ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
         ctx.beginPath();
         ctx.arc(2, 3, compR + 2, 0, Math.PI * 2);
@@ -42145,16 +44812,16 @@
         ctx.rotate(-tangRad);
         ctx.fillStyle = PALETTE.red;
         ctx.beginPath();
-        ctx.moveTo(17, 0);
-        ctx.lineTo(0, -4.8);
-        ctx.lineTo(0, 4.8);
+        ctx.moveTo(compR * 0.74, 0);
+        ctx.lineTo(0, -compR * 0.21);
+        ctx.lineTo(0, compR * 0.21);
         ctx.closePath();
         ctx.fill();
         ctx.fillStyle = lab.isDark ? "#cbd5e1" : "#475569";
         ctx.beginPath();
-        ctx.moveTo(-17, 0);
-        ctx.lineTo(0, -4.8);
-        ctx.lineTo(0, 4.8);
+        ctx.moveTo(-compR * 0.74, 0);
+        ctx.lineTo(0, -compR * 0.21);
+        ctx.lineTo(0, compR * 0.21);
         ctx.closePath();
         ctx.fill();
         ctx.fillStyle = "#fde047";
@@ -42179,7 +44846,8 @@
           st.angleDeg = Math.round(na);
           if (st.syncUI) st.syncUI();
         }, { radius: 22, color: PALETTE.blue });
-        lab.drawAnalogGauge(-3.95, 1.85, 0.78, BuT, 8, "B", "\u03BCT", PALETTE.blue, false);
+        if (portrait) lab.queueLabel(`Manyetik alan ${fmt(BuT, 2)} \u03BCT`, 0, -4.35, { color: PALETTE.blue });
+        else lab.drawAnalogGauge(-4.71, 1.75, 0.67, BuT, Math.max(8, BuT), "B", "\u03BCT", PALETTE.blue, false);
       },
       measure(st) {
         const BuT = CONST.mu0 * Math.abs(st.I) / (2 * Math.PI * st.r) * 1e6;
@@ -42210,53 +44878,93 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([4.8, 3.8, 5.2], [0, 0.4, 0]);
-        const wire = new THREE.Mesh(
-          vp.track(new THREE.CylinderGeometry(0.1, 0.1, 5, 20)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 16096779, metalness: 0.5, roughness: 0.3 }))
-        );
-        wire.position.y = 0.5;
-        const iArrow = vp.makeArrow3D(16096779, 0.04);
-        const rings = [];
-        for (const rad of [0.9, 1.7, 2.5]) {
+        vp.setCamera([4.7, 5.1, 6.65], [0, 0.32, 0], 1.06);
+        const root = vp.simRoot;
+        const tableY = -0.48;
+        const chassis2 = pbrMat(vp, "darkSteel");
+        const brass = pbrMat(vp, "brass");
+        addBench(vp, 8.65, 8.35, tableY);
+        const deck = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(3.67, 3.73, 0.18, 72)), pbrMat(vp, "castIron"));
+        deck.position.y = 0.063;
+        deck.castShadow = deck.receiveShadow = true;
+        const sleeve = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.33, 0.39, 0.16, 24)), chassis2);
+        sleeve.position.y = 0.21;
+        const wire = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.065, 0.065, 2.22, 20)), brass);
+        wire.position.y = 1.29;
+        const terminal = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.13, 18, 14)), brass);
+        terminal.position.y = 2.4;
+        root.add(deck, sleeve, wire, terminal);
+        const ticks = [];
+        for (let i = 0; i < 72; i++) {
+          const angle = i * Math.PI / 36;
+          const inside = i % 6 === 0 ? 3.43 : 3.56;
+          ticks.push(
+            new THREE.Vector3(inside * Math.cos(angle), 0.16, inside * Math.sin(angle)),
+            new THREE.Vector3(3.65 * Math.cos(angle), 0.16, 3.65 * Math.sin(angle))
+          );
+        }
+        root.add(new THREE.LineSegments(
+          vp.track(new THREE.BufferGeometry().setFromPoints(ticks)),
+          vp.track(new THREE.LineBasicMaterial({ color: 9223114 }))
+        ));
+        const iArrow = vp.makeArrow3D(16757839, 0.042);
+        const rings = [0.87, 1.67, 2.47, 3.27].map((radius) => {
           const ring = new THREE.Mesh(
-            vp.track(new THREE.TorusGeometry(rad, 0.02, 12, 48)),
-            vp.track(new THREE.MeshBasicMaterial({ color: 3900150 }))
+            vp.track(new THREE.TorusGeometry(radius, 0.016, 9, 72)),
+            vp.track(new THREE.MeshBasicMaterial({ color: 4823533, transparent: true, opacity: 0.64 }))
           );
           ring.rotation.x = Math.PI / 2;
-          ring.position.y = 0.2;
-          vp.simRoot.add(ring);
-          rings.push(ring);
+          ring.position.y = 0.18;
+          root.add(ring);
+          return ring;
+        });
+        const casing = new THREE.Group();
+        const dial = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.255, 0.27, 0.085, 32)), brass);
+        const face = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.221, 0.221, 0.013, 32)), pbrMat(vp, "ceramic"));
+        face.position.y = 0.049;
+        casing.add(dial, face);
+        const needle = new THREE.Group();
+        const tipGeo = vp.track(new THREE.ConeGeometry(0.046, 0.165, 12));
+        for (const sign of [-1, 1]) {
+          const tip = new THREE.Mesh(tipGeo, pbrMat(vp, "steel", sign > 0 ? 13712208 : 2316446));
+          tip.rotation.z = -sign * Math.PI / 2;
+          tip.position.set(sign * 0.077, 0.066, 0);
+          needle.add(tip);
         }
-        const bArrow = vp.makeArrow3D(3900150, 0.036);
-        const compass = new THREE.Mesh(
-          vp.track(new THREE.ConeGeometry(0.14, 0.42, 16)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 15680580, roughness: 0.3 }))
-        );
-        compass.rotation.z = -Math.PI / 2;
-        vp.simRoot.add(wire, compass);
-        return { iArrow, bArrow, compass };
+        casing.add(needle);
+        root.add(casing);
+        const bArrow = vp.makeArrow3D(6863356, 0.036);
+        const readout = addInstrumentDisplay(vp, root, [0.1, 0.44, -3.34], 2.23, 0.69);
+        return { iArrow, bArrow, casing, needle, rings, readout };
       },
       update3D(vp, ctx, st) {
-        if (!ctx || !ctx.iArrow) return;
-        const dir = st.I >= 0 ? 1 : -1;
-        if (Math.abs(st.I) > 0.1) {
-          ctx.iArrow.set([0, -1.2 * dir, 0], [0, 2.4 * dir, 0]);
-        } else {
-          ctx.iArrow.set([0, 0, 0], [0, 0, 0]);
-        }
-        const rad = (st.angleDeg || 40) * Math.PI / 180;
+        if (!ctx?.casing) return;
+        const dir = Math.sign(st.I);
+        ctx.rings.forEach((ring) => {
+          ring.visible = Boolean(dir);
+          ring.material.opacity = 0.28 + Math.abs(st.I) * 0.028;
+        });
+        ctx.iArrow.set([0, dir > 0 ? 0.48 : 2.26, 0.17], [0, 1.78 * dir, 0]);
+        const rad = deg2rad(st.angleDeg ?? 40);
         const px = st.r * Math.cos(rad);
         const pz = -st.r * Math.sin(rad);
         const tx = -Math.sin(rad) * dir;
         const tz = -Math.cos(rad) * dir;
-        ctx.compass.position.set(px, 0.2, pz);
-        ctx.compass.rotation.set(0, Math.atan2(-tz, tx), -Math.PI / 2);
-        if (Math.abs(st.I) > 0.1) {
-          ctx.bArrow.set([px, 0.2, pz], [tx * 1.1, 0, tz * 1.1]);
-        } else {
-          ctx.bArrow.set([px, 0.2, pz], [0, 0, 0]);
-        }
+        ctx.casing.position.set(px, 0.2, pz);
+        ctx.needle.rotation.y = Math.atan2(-tz, tx);
+        ctx.needle.visible = dir !== 0;
+        ctx.bArrow.set([px, 0.31, pz], [tx * 0.86, 0, tz * 0.86]);
+        const field = fmt(CONST.mu0 * Math.abs(st.I) / (2 * Math.PI * st.r) * 1e6, 2);
+        ctx.readout.paint(field + "|" + st.I, (g) => {
+          g.font = "700 40px system-ui";
+          g.fillStyle = "#eaf6ff";
+          g.fillText("Manyetik alan", 24, 59);
+          g.font = "650 48px system-ui";
+          g.fillStyle = "#89d5ff";
+          g.fillText(field + " \u03BCT", 24, 124);
+          g.textAlign = "right";
+          g.fillText(st.I + " A", 488, 124);
+        });
       },
       render3D(vp, st) {
         if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
@@ -42359,9 +45067,10 @@
         const tau = hasComm ? tauMax * Math.abs(cosT) : tauMax * cosT;
         const cy = 0.35;
         const animT = st.t || 0;
-        lab.drawLabBench(-3.35, -6, 6, { thickness: 0.36, ticks: false });
-        drawMagnetPoleShoe(lab, -4.3, cy, 1.35, 3.6, "N");
-        drawMagnetPoleShoe(lab, 4.3, cy, 1.35, 3.6, "S");
+        const benchY = -3.35;
+        lab.drawLabBench(benchY, -6, 6, { thickness: 0.36, material: "steel" });
+        drawMagnetPoleShoe(lab, -4.3, cy, 1.35, 3.6, "N", benchY);
+        drawMagnetPoleShoe(lab, 4.3, cy, 1.35, 3.6, "S", benchY);
         ctx.save();
         for (let y = cy - 1.4; y <= cy + 1.41; y += 0.7) {
           const sp1 = lab.toScreen(-3.55, y);
@@ -42710,9 +45419,10 @@
       render2D(lab, st) {
         lab.setView(0.4, 0, 12.5);
         const ctx = lab.ctx;
-        lab.drawLabBench(-2.65, -5.8, 6.2, { thickness: 0.38, ticks: false });
-        drawMagnetPoleShoe(lab, -4.6, 0, 1.15, 3.6, "N");
-        drawMagnetPoleShoe(lab, 2.4, 0, 1.15, 3.6, "S");
+        const benchY = -2.65;
+        lab.drawLabBench(benchY, -5.8, 6.2, { thickness: 0.38, material: "steel" });
+        drawMagnetPoleShoe(lab, -4.6, 0, 1.15, 3.6, "N", benchY);
+        drawMagnetPoleShoe(lab, 2.4, 0, 1.15, 3.6, "S", benchY);
         const animT = st.t || 0;
         ctx.save();
         for (let y = -1.4; y <= 1.41; y += 0.7) {
@@ -42881,21 +45591,13 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([5.2, 3.6, 5.8], [0, 0.4, 0]);
-        const nPole = new THREE.Mesh(
-          vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 15680580, roughness: 0.4 }))
-        );
-        nPole.position.set(-2.6, 0.5, 0);
-        const sPole = new THREE.Mesh(
-          vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 3900150, roughness: 0.4 }))
-        );
-        sPole.position.set(2.6, 0.5, 0);
-        for (const yOff of [-0.4, 0.5, 1.4]) {
-          const bArr = vp.makeArrow3D(3900150, 0.024);
-          bArr.set([-1.9, yOff, 0], [3.8, 0, 0]);
-        }
+        vp.setCamera([3.45, 3.1, 7], [0, 0.3, 0], 1.08);
+        addFieldBench3D(vp, 2.6, 0.5);
+        const fields = [-0.22, 0.5, 1.22].map((y) => {
+          const arrow = vp.makeArrow3D(1281979, 0.024);
+          return { arrow, y };
+        });
+        const readout = addInstrumentDisplay(vp, vp.simRoot, [0, 1.99, 0.17], 2, 0.54);
         const coilGroup = new THREE.Group();
         coilGroup.position.set(0, 0.5, 0);
         const frame = new THREE.Mesh(
@@ -42905,8 +45607,8 @@
         frame.rotation.z = Math.PI / 4;
         coilGroup.add(frame);
         const nArrow = vp.makeArrow3D(1096065, 0.032);
-        vp.simRoot.add(nPole, sPole, coilGroup);
-        return { coilGroup, nArrow };
+        vp.simRoot.add(coilGroup);
+        return { coilGroup, nArrow, fields, readout };
       },
       update3D(vp, ctx, st) {
         if (!ctx || !ctx.coilGroup) return;
@@ -42914,10 +45616,23 @@
         const aSc = clamp(Math.sqrt(Number(st.A || 0.1) / 0.1), 0.65, 1.45);
         const nSc = clamp(0.8 + Number(st.N || 40) / 180, 0.8, 1.35);
         ctx.coilGroup.scale.set(aSc, aSc, nSc);
-        const bScale = clamp(0.65 + Number(st.B || 0.5) * 0.95, 0.65, 2);
         const nx = Math.cos(st.theta || 0);
         const nz = -Math.sin(st.theta || 0);
-        ctx.nArrow.set([0, 0.5, 0], [nx * 1.1 * bScale, 0, nz * 1.1 * bScale]);
+        ctx.nArrow.set([0, 0.5, 0], [nx * 1.1, 0, nz * 1.1]);
+        ctx.fields.forEach(({ arrow, y }) => {
+          const span = 3.24 + Math.min(0.8, st.B * 0.51);
+          arrow.set([-span / 2, y, -0.32], [span, 0, 0]);
+        });
+        const emf = this.measure(st).metrics.find((metric) => metric.label.includes("Anl\u0131k"));
+        const val = emf?.value || "0,0";
+        ctx.readout.paint(val, (g) => {
+          g.font = "700 37px system-ui";
+          g.fillStyle = "#e4f9ff";
+          g.fillText("\u0130nd\xFCksiyon gerilimi", 19, 54);
+          g.font = "650 46px system-ui";
+          g.fillStyle = "#ffd18f";
+          g.fillText(val + " V", 19, 110);
+        });
       },
       render3D(vp, st) {
         if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
@@ -44583,7 +47298,11 @@
   function drawMagnetBar(lab, cx, cy, lenW, hW, flipNS = false) {
     lab.drawBarMagnet(cx, cy, lenW, hW, flipNS ? 0 : Math.PI);
   }
-  function drawPoleShoeA(lab, wx, wy, wWorld, hWorld, pole = "N") {
+  function drawPoleShoeA(lab, wx, wy, wWorld, hWorld, pole, benchY) {
+    const bottom = wy - hWorld / 2;
+    const footY = benchY + 0.13;
+    lab.drawBlock(wx, (bottom + footY) / 2, wWorld * 0.49, bottom - footY, { color: "#526a7a" });
+    lab.drawBlock(wx, footY, wWorld * 0.94, 0.26, { color: "#334b5d" });
     const ctx = lab.ctx;
     const p = lab.toScreen(wx, wy);
     const pw = wWorld * lab.scale;
@@ -44752,14 +47471,91 @@
       render2D(lab, st) {
         const isCrane = st.device === "crane";
         const active = Number(st.powered) === 1;
-        lab.setView(0, 0, 11);
-        lab.drawBlock(-2.35, 0.95, 1.7, 1.5, { color: PALETTE.slate });
-        lab.queueLabel("Bobin ve demir \xE7ekirdek", -1.5, 1.8, { color: lab.colors.text });
-        const movingY = -1.65 + (active ? 1.7 : 0);
-        lab.drawBlock(-2.15, movingY, 1.3, 0.34, { color: PALETTE.indigo });
-        lab.queueLabel(isCrane ? "Demir y\xFCk" : "Hareketli kontak", -0.95, movingY - 0.12, { color: lab.colors.text });
-        if (active) lab.drawVector(-2.1, 0.1, 0, 0.6, { color: PALETTE.amber });
-        if (!isCrane) lab.drawIncandescentBulb(2.55, 0.2, 0.58, active ? 0.95 : 0, { label: "Y\xFCk devresi" });
+        const { colors, ctx } = lab;
+        const steel = lab.isDark ? "#687d91" : "#5d7186";
+        const brass = "#ac7537";
+        const stateColor = lab.isDark ? "#fcd34d" : "#854d0e";
+        lab.setView(0, 0, 11.3, "", 7.7);
+        lab.drawCircuitPanel(-5.05, 3.43, 5.05, -3.48);
+        lab.queueLabel(isCrane ? "Hurda vinci" : "Elektromekanik r\xF6le", 0, 2.96, {
+          color: colors.text,
+          bold: true,
+          size: 15
+        });
+        if (isCrane) {
+          const craneX = 0.1;
+          const magnetY = active ? 0.68 : -0.9;
+          const magnetBottom = magnetY - 0.72;
+          lab.drawBlock(-3.58, -0.18, 0.34, 4.45, { color: steel });
+          lab.drawBlock(-1.12, 1.97, 5.56, 0.34, { color: steel });
+          lab.drawBlock(-3.57, -2.42, 1.45, 0.25, { color: steel });
+          lab.drawBlock(craneX, 1.69, 1.24, 0.34, { color: "#394758" });
+          lab.drawPulley(craneX, 1.51, 0.2);
+          lab.drawCord(craneX - 0.09, 1.43, craneX - 0.09, magnetY + 0.22, colors.metal);
+          lab.drawCord(craneX + 0.09, 1.43, craneX + 0.09, magnetY + 0.22, colors.metal);
+          lab.drawBlock(craneX, magnetY - 0.18, 0.72, 0.84, { color: steel });
+          lab.drawCopperCoil(craneX, magnetY - 0.16, 0.72, 0.5, 9);
+          lab.drawBlock(craneX, magnetBottom + 0.1, 1.58, 0.2, { color: "#364655" });
+          lab.drawBlock(craneX, active ? magnetBottom - 0.18 : -2.21, 1.28, 0.36, { color: "#4b6376", angleRad: active ? 0 : -0.08 });
+          for (const [x, y, width, angle] of [[-1.58, -2.33, 0.75, 0.16], [1.46, -2.34, 0.68, -0.17], [2.1, -2.34, 0.31, 0.21]]) {
+            lab.drawBlock(x, y, width, 0.21, { color: steel, angleRad: angle });
+          }
+          lab.drawBlock(0.13, -2.57, 4.94, 0.19, { color: "#3f4c5b" });
+          lab.queueLabel("Bobin", 2.14, magnetY - 0.24, { color: colors.text });
+          lab.queueLabel(active ? "Demir y\xFCk tutuluyor" : "Demir y\xFCk tablaya b\u0131rak\u0131ld\u0131", 0, -2.99, { color: colors.text, bold: true });
+        } else {
+          const path = (points, color) => {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.lineJoin = "round";
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            points.forEach(([x, y], i) => {
+              const point = lab.toScreen(x, y);
+              if (i === 0) ctx.moveTo(point.x, point.y);
+              else ctx.lineTo(point.x, point.y);
+            });
+            ctx.stroke();
+            ctx.restore();
+          };
+          const controlColor = lab.isDark ? "#91bbd7" : "#33586e";
+          const loadColor = lab.isDark ? "#edbd6b" : "#98622a";
+          const ironX = -1.21;
+          const contactX = 0.52;
+          const contactY = 0.47;
+          const endY = active ? contactY : 1.03;
+          const pivot = [-2.2, 1.19];
+          const tip = [contactX - 0.09, endY];
+          const pivotAngle = Math.atan2(tip[1] - pivot[1], tip[0] - pivot[0]);
+          const pivotLength = Math.hypot(tip[0] - pivot[0], tip[1] - pivot[1]);
+          path([[-1.61, -0.17], [-3.48, -0.17], [-3.48, -1.61], [-2.5, -1.61]], controlColor);
+          path([[-2.5, -2.15], [-0.72, -2.15], [-0.72, -1.32], [-0.83, -1.32]], controlColor);
+          lab.drawCircuitTerminal(-2.5, -1.61, controlColor);
+          lab.drawCircuitTerminal(-2.5, -2.15, controlColor);
+          lab.drawBlock(-2.5, -1.88, 0.68, 0.28, { color: "#334458" });
+          lab.drawBlock(ironX, -0.71, 0.71, 1.72, { color: steel });
+          lab.drawCopperCoil(ironX, -0.55, 0.72, 0.98, 13);
+          lab.drawBlock(ironX, -1.5, 1.47, 0.27, { color: "#435468" });
+          path([[contactX, contactY], [1.52, contactY], [1.52, -0.49], [2.38, -0.49]], loadColor);
+          path([[3.36, -0.49], [3.83, -0.49], [3.83, -1.86], [2.4, -1.86]], loadColor);
+          path([[1.75, -1.86], [0.08, -1.86], [0.08, -2.32], [-4.27, -2.32], [-4.27, 1.19], pivot], loadColor);
+          lab.drawBlock(2.08, -1.86, 0.65, 0.33, { color: "#5a4939" });
+          lab.drawCircuitTerminal(1.75, -1.86, loadColor);
+          lab.drawCircuitTerminal(2.4, -1.86, loadColor);
+          lab.drawSpring(-1.61, 1.1, -1.61, 2.12, 6, 0.19, colors.metal);
+          lab.drawBlock((pivot[0] + tip[0]) / 2, (pivot[1] + tip[1]) / 2, pivotLength, 0.17, { color: steel, angleRad: pivotAngle });
+          lab.drawCircuitTerminal(...pivot, brass);
+          lab.drawCircuitTerminal(contactX, contactY, loadColor);
+          lab.drawIncandescentBulb(2.87, 0.1, 0.41, active ? 0.86 : 0);
+          lab.queueLabel("Geri d\xF6n\xFC\u015F yay\u0131", -1.16, 2.4, { color: colors.text });
+          lab.queueLabel("Bobin", -1.4, -2.65, { color: controlColor });
+          lab.queueLabel(active ? "Kontak kapal\u0131" : "Kontak a\xE7\u0131k", 1.81, 1.17, { color: loadColor, bold: true });
+          lab.queueLabel("Y\xFCk devresi", 2.17, -2.6, { color: loadColor });
+        }
+        lab.queueLabel(active ? "Bobin ak\u0131m\u0131 var" : "Bobin ak\u0131m\u0131 kesik", 0, isCrane ? 2.45 : -3.01, {
+          color: active ? stateColor : colors.textMuted
+        });
       },
       measure(st) {
         const coil = Number(st.powered) === 1;
@@ -44856,16 +47652,21 @@
         }
       },
       render2D(lab, st) {
-        lab.setView(0, 1.35, 12.5);
+        const bw = 1.8;
+        const bh = 1.05;
+        const bx = st.x ?? -2;
+        const by = bh * 0.5;
+        const stretch = 1.15 + st.fApp / 80 * 1.45;
+        const hookX = bx + bw * 0.5;
+        const pullX = hookX + stretch;
+        const fScale = 0.042;
+        const right = Math.max(6.75, pullX + st.fApp * fScale + 0.48);
+        lab.setView((right - 6.75) / 2, 1.15, right + 6.75, "", 6.35);
         const ctx = lab.ctx;
         const N = st.m * CONST.g;
         const effMuK = Math.min(st.muK, st.muS);
         const res = solveDryFriction(st.fApp, N, st.muS, effMuK, st.v);
-        lab.drawLabBench(0, -6.5, 6.5, { thickness: 0.36, ticks: true });
-        const bw = 1.8;
-        const bh = 1.05;
-        const bx = st.x || -2;
-        const by = bh * 0.5;
+        lab.drawLabBench(0, -6.5, 6.5, { thickness: 0.36, ticks: true, material: "steel" });
         const pTrackL = lab.toScreen(-6.2, 0.03);
         const pTrackR = lab.toScreen(6.2, 0.03);
         ctx.save();
@@ -44903,11 +47704,7 @@
           color: res.isSliding ? "#2563eb" : "#4f46e5",
           label: `${fmt(st.m, 1)} kg`
         });
-        const stretch = 1.15 + st.fApp / 80 * 1.45;
-        const hookX = bx + bw * 0.5;
-        const pullX = hookX + stretch;
         drawTubularDynamometer(lab, hookX, pullX, by, st.fApp, 80);
-        const fScale = 0.042;
         if (st.fApp > 0.2) {
           lab.drawVector(pullX, by, st.fApp * fScale, 0, { color: PALETTE.red, label: "F" });
         }
@@ -45033,7 +47830,6 @@
         if (st.x >= 3.2) st.finished = true;
       },
       render2D(lab, st) {
-        lab.setView(0, 1.45, 11.8);
         const areaMap = {
           wide: { A: 0.24, w: 2.6, h: 0.75 },
           medium: { A: 0.12, w: 1.5, h: 1.3 },
@@ -45043,9 +47839,14 @@
         const N = st.m * CONST.g;
         const fk = st.muK * N;
         const P = N / cfg.A;
-        lab.drawLabBench(0, -6.5, 6.5, { thickness: 0.36, ticks: true });
-        const bx = st.x || -1.5;
+        const bx = st.x ?? -2.2;
         const by = cfg.h * 0.5;
+        const springLen = 1.25 + clamp(fk * 0.018, 0.15, 0.95);
+        const hookX = bx + cfg.w * 0.5;
+        const fLen = clamp(fk * 0.065, 0.5, 2.4);
+        const right = Math.max(6.75, hookX + springLen + fLen + 0.48);
+        lab.setView((right - 6.75) / 2, 1.15, right + 6.75, "", 6.35);
+        lab.drawLabBench(0, -6.5, 6.5, { thickness: 0.36, ticks: true, material: "steel" });
         lab.drawBlock(bx, by, cfg.w, cfg.h, {
           color: "#2563eb",
           label: `${fmt(st.m, 1)} kg`
@@ -45077,8 +47878,6 @@
         }
         ctx.restore();
         lab.queueLabel(`A = ${fmt(cfg.A, 2)} m^2`, bx, -pBarH - 0.42, { color: PALETTE.cyan });
-        const springLen = 1.25 + clamp(fk * 0.018, 0.15, 0.95);
-        const hookX = bx + cfg.w * 0.5;
         if (!st.finished) {
           ctx.save();
           ctx.strokeStyle = "rgba(56, 189, 248, 0.42)";
@@ -45095,8 +47894,6 @@
           ctx.restore();
         }
         drawTubularDynamometer(lab, hookX, hookX + springLen, by, fk, 80);
-        const fScale = 0.065;
-        const fLen = clamp(fk * fScale, 0.5, 2.4);
         lab.drawVector(hookX + springLen, by, fLen, 0, { color: PALETTE.red, label: "F" });
         lab.drawVector(bx - cfg.w * 0.5, 0.16, -fLen, 0, { color: PALETTE.orange, label: "f_k" });
         lab.drawVector(bx, cfg.h, 0, 1.15, { color: PALETTE.emerald, label: "N" });
@@ -45153,11 +47950,11 @@
         "E\u011Fim a\xE7\u0131s\u0131n\u0131 (\u03B8) art\u0131rarak g\xFCvenli ideal viraj h\u0131z\u0131n\u0131n nas\u0131l y\xFCkseldi\u011Fini grafikten do\u011Frula."
       ],
       misconception: 'Virajda araca d\u0131\u015Fa do\u011Fru ger\xE7ek bir "merkezka\xE7 kuvveti" etki etti\u011Fi san\u0131l\u0131r. Oysa eylemsiz g\xF6zlem \xE7er\xE7evesinde d\u0131\u015Fa do\u011Fru kuvvet yoktur; merkeze do\u011Fru net merkezcil kuvvet arac\u0131 dairesel y\xF6r\xFCngede tutar.',
-      boundary: "Ara\xE7 noktasal k\xFCtle olarak modellenir; devrilme yerine kayma e\u015Fi\u011Fi analiz edilir.",
+      boundary: "Kesitte, se\xE7ilen h\u0131zda dairesel hareket i\xE7in gereken kuvvetler g\xF6sterilir. Kayma ba\u015Flad\u0131ktan sonraki ara\xE7 y\xF6r\xFCngesi \xE7\xF6z\xFCmlenmez.",
       legend: [
         { color: PALETTE.emerald, label: "Normal Kuvvet" },
         { color: PALETTE.orange, label: "A\u011F\u0131rl\u0131k" },
-        { color: PALETTE.red, label: "Merkezcil Kuvvet" },
+        { color: PALETTE.red, label: "Gerekli Merkezcil Kuvvet" },
         { color: PALETTE.amber, label: "Statik S\xFCrt\xFCnme" }
       ],
       controls: [
@@ -45189,17 +47986,17 @@
         st.dashPhase = ((st.dashPhase || 0) + dt * Math.max(0.5, Number(st.v) || 10) * 0.45) % 1e3;
       },
       render2D(lab, st) {
-        lab.setView(0, 1.4, 11.8);
         const ctx = lab.ctx;
         const c = lab.colors;
-        const rad = deg2rad(st.theta);
+        const { angle: rad, idealSpeed: vIdeal, centripetal: ac, normal: nAcc, friction: fs, slips } = bankedTurnBalance(st);
         const g = CONST.g;
-        const vIdeal = Math.sqrt(g * st.r * Math.tan(rad));
-        lab.drawLabBench(-0.35, -5.6, 5.6, { thickness: 0.32, ticks: false });
         const x0 = -3.8;
         const x1 = 3.8;
         const y0 = 0;
         const y1 = (x1 - x0) * Math.tan(rad);
+        const sceneTop = Math.max(4.5, y1 + 0.9);
+        lab.setView(0, (sceneTop - 0.8) / 2, 11.8, "", sceneTop + 0.8);
+        lab.drawLabBench(y0, -5.6, 5.6, { thickness: 0.3, ticks: false, material: "steel" });
         const p0 = lab.toScreen(x0, y0);
         const p1 = lab.toScreen(x1, y1);
         const pBase = lab.toScreen(x1, y0);
@@ -45249,6 +48046,8 @@
         ctx.save();
         ctx.translate(pCar.x, pCar.y);
         ctx.rotate(-rad);
+        const carScale = lab.scale * 0.48 / 23;
+        ctx.scale(carScale, carScale);
         ctx.fillStyle = "#0f172a";
         ctx.strokeStyle = "#64748b";
         ctx.lineWidth = 1.2;
@@ -45278,50 +48077,36 @@
         ctx.roundRect(20, -3, 12, 5, 2);
         ctx.fill();
         ctx.restore();
-        const ac = st.v * st.v / st.r;
-        const nAcc = g * Math.cos(rad) + ac * Math.sin(rad);
-        const fsReq = ac * Math.cos(rad) - g * Math.sin(rad);
-        const fsMax = st.muS * nAcc;
-        const slips = Math.abs(fsReq) > fsMax && Math.abs(st.v - vIdeal) > 5e-3;
-        const s = 0.14;
+        const s = Math.min(0.14, 3 / Math.max(g, Math.abs(fs), ac, nAcc));
         lab.drawVector(cx, cy, 0, -g * s, { color: PALETTE.orange, label: "G" });
         const nx = -nAcc * Math.sin(rad) * s;
         const ny = nAcc * Math.cos(rad) * s;
         lab.drawVector(cx, cy, nx, ny, { color: PALETTE.emerald, label: "N" });
-        const fmLen = clamp(ac * s, 0.4, 3);
-        lab.drawVector(cx, cy, -fmLen, 0, { color: PALETTE.red, label: "F_m" });
-        if (Math.abs(fsReq) > 0.35 && st.muS > 0) {
-          const fsActual = clamp(fsReq, -fsMax, fsMax);
-          const fx = -fsActual * Math.cos(rad) * s;
-          const fy = -fsActual * Math.sin(rad) * s;
+        const fmLen = ac * s;
+        lab.drawVector(cx, cy, -fmLen, 0, { color: PALETTE.red, label: "F_gerekli" });
+        if (Math.abs(fs) > 0.02) {
+          const fx = -fs * Math.cos(rad) * s;
+          const fy = -fs * Math.sin(rad) * s;
           lab.drawVector(cx, cy, fx, fy, { color: PALETTE.amber, label: "f_s" });
         }
-        lab.drawAnalogGauge(-4.2, 2.75, 0.78, st.v, 40, "H\u0131z (v)", "m/s", slips ? PALETTE.red : PALETTE.emerald, false);
+        lab.drawAnalogGauge(-4.2, 2.75, 0.9, st.v, 40, "H\u0131z", "m/s", slips ? PALETTE.red : PALETTE.emerald, false);
         lab.registerHandle("bank_angle", x1, y1, (wx, wy) => {
           const ang = rad2deg(Math.atan2(wy - y0, Math.max(1.5, wx - x0)));
           st.theta = Math.round(clamp(ang, 5, 45));
           if (st.syncUI) st.syncUI();
         }, { radius: 15, color: PALETTE.amber, hint: "E\u011Fim A\xE7\u0131s\u0131 (\u03B8)" });
         const status = slips ? st.v > vIdeal ? "D\u0131\u015Fa Savrulma Riski!" : "\u0130\xE7e Kayma Riski!" : "G\xFCvenli Viraj Dengesi";
-        lab.queueLabel(status, -0.5, 3.55, { color: slips ? PALETTE.red : PALETTE.emerald });
+        lab.queueLabel(status, -0.8, sceneTop - 0.35, { color: slips ? PALETTE.red : PALETTE.emerald });
       },
       measure(st) {
-        const rad = deg2rad(st.theta);
+        const { idealSpeed: vIdeal, minSpeed: vMin, maxSpeed: vMax, centripetal: ac, slips } = bankedTurnBalance(st);
         const g = CONST.g;
-        const vIdeal = Math.sqrt(g * st.r * Math.tan(rad));
-        const numMax = Math.sin(rad) + st.muS * Math.cos(rad);
-        const denMax = Math.cos(rad) - st.muS * Math.sin(rad);
-        const vMax = denMax > 0.05 ? Math.sqrt(g * st.r * numMax / denMax) : 99.9;
-        const numMin = Math.sin(rad) - st.muS * Math.cos(rad);
-        const denMin = Math.cos(rad) + st.muS * Math.sin(rad);
-        const vMin = numMin > 0 ? Math.sqrt(g * st.r * numMin / denMin) : 0;
-        const ac = st.v * st.v / st.r;
         return {
           metrics: [
             { label: "\u0130deal H\u0131z", value: fmt(vIdeal, 2), unit: "m/s" },
             { label: "G\xFCvenli Aral\u0131k", value: `${fmt(vMin, 2)}\u2013${fmt(vMax, 2)}`, unit: "m/s" },
-            { label: "Merkezcil \u0130vme", value: fmt(ac, 2), unit: "m/s\xB2" },
-            { label: "Durum", value: st.v >= vMin - 5e-3 && st.v <= vMax + 5e-3 ? "G\xFCvenli" : "Kayar", unit: "" }
+            { label: "Gerekli Merkezcil \u0130vme", value: fmt(ac, 2), unit: "m/s\xB2" },
+            { label: "Durum", value: slips ? "Kayar" : "G\xFCvenli", unit: "" }
           ],
           headers: ["\u03B8 (\xB0)", "r (m)", "v (m/s)", "v_ideal (m/s)", "a_m (m/s\xB2)"],
           row: [fmt(st.theta, 0), fmt(st.r, 0), fmt(st.v, 1), fmt(vIdeal, 2), fmt(ac, 2)],
@@ -45887,9 +48672,10 @@
         const rad = deg2rad(st.theta);
         const sine = Math.abs(Math.sin(rad)) < 1e-9 ? 0 : Math.sin(rad);
         const signedForce = -st.B * st.I * st.L * sine;
-        lab.drawLabBench(-2.95, -5.8, 5.8, { thickness: 0.34, ticks: false });
-        drawPoleShoeA(lab, -4.45, 0.25, 2, 2.9, "N");
-        drawPoleShoeA(lab, 4.45, 0.25, 2, 2.9, "S");
+        const benchY = -2.95;
+        lab.drawLabBench(benchY, -5.8, 5.8, { thickness: 0.34, material: "steel" });
+        drawPoleShoeA(lab, -4.45, 0.25, 2, 2.9, "N", benchY);
+        drawPoleShoeA(lab, 4.45, 0.25, 2, 2.9, "S", benchY);
         ctx.save();
         ctx.strokeStyle = PALETTE.cyan;
         ctx.lineWidth = 1.6;
@@ -45997,8 +48783,10 @@
           st.L = newL;
           if (st.syncUI) st.syncUI();
         }, { radius: 18, color: PALETTE.amber, hint: "A\xE7\u0131 ve Uzunluk" });
-        const railBoxTL = lab.toScreen(-5.4, -1.55);
-        const railBoxBR = lab.toScreen(-1.6, -2.75);
+        const railBoxTL = lab.toScreen(-3.88, -1.55);
+        const railBoxBR = lab.toScreen(-0.72, -2.73);
+        const railW = railBoxBR.x - railBoxTL.x;
+        const railH = railBoxBR.y - railBoxTL.y;
         ctx.save();
         ctx.fillStyle = lab.isDark ? "rgba(9, 14, 28, 0.85)" : "rgba(15, 23, 42, 0.9)";
         ctx.strokeStyle = "#475569";
@@ -46007,30 +48795,33 @@
         ctx.roundRect(railBoxTL.x, railBoxTL.y, railBoxBR.x - railBoxTL.x, railBoxBR.y - railBoxTL.y, 7);
         ctx.fill();
         ctx.stroke();
-        const rMidY = (railBoxTL.y + railBoxBR.y) * 0.5 + 4;
+        const rMidY = railBoxTL.y + railH * 0.64;
         const rMidX = (railBoxTL.x + railBoxBR.x) * 0.5;
+        const railGap = Math.min(12, railH * 0.18);
+        const railPad = railW * 0.12;
         ctx.fillStyle = "#cbd5e1";
-        ctx.font = '700 9.5px "Outfit", sans-serif';
+        ctx.font = '700 10px "Outfit", sans-serif';
         ctx.textAlign = "center";
-        ctx.fillText("Manyetik Ray Sapmas\u0131 (\xDCst G\xF6r\xFCn\xFCm)", rMidX, railBoxTL.y + 12);
+        ctx.textBaseline = "middle";
+        ctx.fillText("Ray sapmas\u0131", rMidX, railBoxTL.y + railH * 0.24, railW * 0.86);
         ctx.strokeStyle = "#94a3b8";
         ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.moveTo(railBoxTL.x + 18, rMidY - 12);
-        ctx.lineTo(railBoxBR.x - 18, rMidY - 12);
-        ctx.moveTo(railBoxTL.x + 18, rMidY + 12);
-        ctx.lineTo(railBoxBR.x - 18, rMidY + 12);
+        ctx.moveTo(railBoxTL.x + railPad, rMidY - railGap);
+        ctx.lineTo(railBoxBR.x - railPad, rMidY - railGap);
+        ctx.moveTo(railBoxTL.x + railPad, rMidY + railGap);
+        ctx.lineTo(railBoxBR.x - railPad, rMidY + railGap);
         ctx.stroke();
-        const rodShift = clamp(signedForce / 14, -1, 1) * 58;
+        const rodShift = clamp(signedForce / 14, -1, 1) * railW * 0.29;
         ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 6;
+        ctx.lineWidth = Math.min(6, railH * 0.11);
         ctx.beginPath();
-        ctx.moveTo(rMidX + rodShift, rMidY - 16);
-        ctx.lineTo(rMidX + rodShift, rMidY + 16);
+        ctx.moveTo(rMidX + rodShift, rMidY - railGap - 1);
+        ctx.lineTo(rMidX + rodShift, rMidY + railGap + 1);
         ctx.stroke();
         ctx.restore();
         lab.drawAnalogGauge(1.9, -2.05, 0.72, st.I, 8, "Ak\u0131m", "A", PALETTE.amber, true);
-        lab.drawAnalogGauge(4.2, -2.05, 0.78, signedForce, 19.2, "Kuvvet", "N", PALETTE.red, true);
+        lab.drawAnalogGauge(3.35, -2.05, 0.64, signedForce, 19.2, "Kuvvet", "N", PALETTE.red, true);
         lab.queueLabel("Manyetik Alan", 0, 2.05, { color: PALETTE.cyan });
         lab.queueLabel(
           Math.abs(signedForce) < 0.05 ? "Kuvvet S\u0131f\u0131r" : signedForce > 0 ? "Kuvvet D\u0131\u015Fa (\u2299)" : "Kuvvet \u0130\xE7e (\u2297)",
@@ -46042,28 +48833,17 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([4.2, 3.2, 6.2], [0, 0.6, 0]);
-        const bench = new THREE.Mesh(
-          vp.track(new THREE.BoxGeometry(7.2, 0.2, 3.2)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 3359061, roughness: 0.55 }))
-        );
-        bench.position.set(0, -0.5, 0);
-        vp.simRoot.add(bench);
-        const nPole = new THREE.Mesh(
-          vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 15680580, roughness: 0.35 }))
-        );
-        nPole.position.set(-2.7, 0.7, 0);
-        const sPole = new THREE.Mesh(
-          vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 3900150, roughness: 0.35 }))
-        );
-        sPole.position.set(2.7, 0.7, 0);
-        vp.simRoot.add(nPole, sPole);
-        for (const yOff of [-0.1, 0.7, 1.5]) {
-          const bArr = vp.makeArrow3D(440020, 0.022);
-          bArr.set([-2, yOff, 0], [4, 0, 0]);
-        }
+        vp.setCamera([3.4, 3.35, 7.1], [0, 0.4, 0], 1.09);
+        addFieldBench3D(vp, 2.63, 0.7);
+        const { simRoot: root } = vp;
+        const pivot = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.16, 0.16, 0.72, 20)), pbrMat(vp, "darkSteel"));
+        pivot.rotation.x = Math.PI / 2;
+        pivot.position.set(0, 0.7, -0.42);
+        const support = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.23, 1.86, 0.22)), pbrMat(vp, "steel"));
+        support.position.set(0, -0.23, -0.76);
+        root.add(pivot, support);
+        const fields = [-0.06, 0.7, 1.46].map(() => vp.makeArrow3D(1281979, 0.023));
+        const readout = addInstrumentDisplay(vp, root, [0, 2.18, 0], 1.76, 0.55);
         const wire = new THREE.Mesh(
           vp.track(new THREE.CylinderGeometry(0.06, 0.06, 1, 16)),
           vp.track(new THREE.MeshStandardMaterial({ color: 16096779, metalness: 0.65, roughness: 0.25 }))
@@ -46072,7 +48852,21 @@
         vp.simRoot.add(wire);
         const arrowI = vp.makeArrow3D(16096779, 0.032);
         const arrowF = vp.makeArrow3D(15680580, 0.04);
-        return { wire, arrowI, arrowF };
+        const capGeo = vp.track(new THREE.CylinderGeometry(0.088, 0.088, 0.2, 16));
+        const capMat = pbrMat(vp, "ceramic");
+        const endCaps = [-1, 1].map(() => {
+          const cap = new THREE.Mesh(capGeo, capMat);
+          root.add(cap);
+          return cap;
+        });
+        const particleGeo = vp.track(new THREE.SphereGeometry(0.045, 10, 8));
+        const particleMat = vp.track(new THREE.MeshBasicMaterial({ color: 16764785 }));
+        const markers = Array.from({ length: 6 }, () => {
+          const marker = new THREE.Mesh(particleGeo, particleMat);
+          root.add(marker);
+          return marker;
+        });
+        return { wire, arrowI, arrowF, endCaps, fields, readout, markers };
       },
       update3D(vp, ctx, st) {
         if (!ctx || !ctx.wire) return;
@@ -46083,6 +48877,21 @@
         ctx.wire.scale.y = len;
         ctx.wire.rotation.z = rad - Math.PI / 2;
         const signI = Math.sign(st.I);
+        ctx.endCaps.forEach((cap, i) => {
+          const t = (i === 0 ? -1 : 1) * len / 2;
+          cap.position.set(t * dx, 0.7 + t * dy, 0);
+          cap.rotation.z = ctx.wire.rotation.z;
+        });
+        ctx.fields.forEach((arrow, i) => {
+          const span = 3.1 + (st.B - 0.2) * 0.54;
+          arrow.set([-span / 2, [-0.06, 0.7, 1.46][i], -0.17], [span, 0, 0]);
+        });
+        ctx.markers.forEach((marker, i) => {
+          const cycle = (i / ctx.markers.length + (st.phase || 0) * 0.32) % 1;
+          const t = (cycle < 0 ? cycle + 0.5 : cycle - 0.5) * len;
+          marker.position.set(t * dx, 0.7 + t * dy, 0.076);
+          marker.visible = signI !== 0;
+        });
         if (signI !== 0) {
           ctx.arrowI.set([-dx * len * 0.4 * signI, 0.7 - dy * len * 0.4 * signI, 0.14], [dx * len * 0.8 * signI, dy * len * 0.8 * signI, 0]);
         } else {
@@ -46091,6 +48900,15 @@
         const sine = Math.abs(Math.sin(rad)) < 1e-9 ? 0 : Math.sin(rad);
         const force = -st.B * st.I * st.L * sine;
         ctx.arrowF.set([0, 0.7, 0], [0, 0, 2 * Math.tanh(force / 4)]);
+        const text = fmt(Math.abs(force), 2);
+        ctx.readout.paint(text, (g) => {
+          g.font = "700 37px system-ui";
+          g.fillStyle = "#e4f9ff";
+          g.fillText("Manyetik kuvvet", 21, 56);
+          g.font = "650 48px system-ui";
+          g.fillStyle = "#ffb3b9";
+          g.fillText(text + " N", 21, 117);
+        });
       },
       render3D(vp, st) {
         if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
@@ -46387,48 +49205,103 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([3.8, 2.8, 5.2], [0, 0.5, 0]);
+        vp.setCamera([3.8, 3, 6], [0, 0.68, 0], 1.15);
+        addBench(vp, 6.95, 2.7, -0.36);
+        const root = vp.simRoot;
         const core = new THREE.Mesh(
-          vp.track(new THREE.CylinderGeometry(0.65, 0.65, 3.6, 24, 1, true)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 3359061, transparent: true, opacity: 0.28, side: THREE.DoubleSide }))
+          vp.track(new THREE.CylinderGeometry(0.65, 0.65, 1, 36, 1, true)),
+          vp.track(new THREE.MeshStandardMaterial({
+            color: 3054261,
+            transparent: true,
+            opacity: 0.24,
+            roughness: 0.25,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          }))
         );
         core.rotation.z = Math.PI / 2;
-        core.position.y = 0.6;
+        core.position.y = 0.68;
         const coils = new THREE.Group();
-        const ringGeo = vp.track(new THREE.TorusGeometry(0.7, 0.035, 10, 28));
-        const ringMat = vp.track(new THREE.MeshStandardMaterial({ color: 16096779, metalness: 0.55, roughness: 0.3 }));
-        const maxTurns = 18;
-        const rings = [];
-        for (let i = 0; i < maxTurns; i++) {
-          const ring = new THREE.Mesh(ringGeo, ringMat);
-          ring.rotation.y = Math.PI / 2;
-          coils.add(ring);
-          rings.push(ring);
-        }
+        coils.position.y = 0.68;
+        const winding = new THREE.Mesh(vp.track(new THREE.BufferGeometry()), pbrMat(vp, "brass", 12875840));
+        coils.add(winding);
+        const cradle = (x) => {
+          const foot = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.46, 0.13, 1.47)), pbrMat(vp, "darkSteel"));
+          foot.position.set(x, -0.29, 0);
+          const stem = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.18, 0.43, 0.78)), pbrMat(vp, "steel"));
+          stem.position.set(x, -0.04, 0);
+          const collar = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.69, 0.064, 12, 32)), pbrMat(vp, "darkSteel"));
+          collar.rotation.y = Math.PI / 2;
+          collar.position.set(x, 0.68, 0);
+          const end = new THREE.Group();
+          end.add(foot, stem, collar);
+          root.add(end);
+          return end;
+        };
+        const cradles = [cradle(0), cradle(0)];
+        addLabPowerSupply(vp, root, -2.47, -0.36, 0.28);
+        const readout = addInstrumentDisplay(vp, root, [0, 1.7, 0], 2.15, 0.62);
+        const leadGeo = vp.track(new THREE.CylinderGeometry(0.025, 0.025, 1, 10));
+        const leads = [2383012, 13779781].map((color) => {
+          const material = vp.track(new THREE.MeshStandardMaterial({ color, roughness: 0.42 }));
+          return Array.from({ length: 4 }, () => {
+            const segment = new THREE.Mesh(leadGeo, material);
+            root.add(segment);
+            return segment;
+          });
+        });
         const bArrows = [];
         for (let i = 0; i < 3; i++) {
           bArrows.push(vp.makeArrow3D(3900150, 0.028));
         }
         vp.simRoot.add(core, coils);
-        return { coils, rings, bArrows, lastN: -1, lastL: -1 };
+        return { core, winding, cradles, leads, bArrows, readout, lastN: -1, lastL: -1 };
       },
       update3D(vp, ctx, st) {
-        if (!ctx || !ctx.rings) return;
+        if (!ctx?.winding) return;
         if (ctx.lastN !== st.N || ctx.lastL !== st.L) {
-          const turns = clamp(Math.round(st.N / 40), 5, ctx.rings.length);
-          const len = clamp(st.L * 3, 1.5, 3.6);
-          for (let i = 0; i < ctx.rings.length; i++) {
-            const r = ctx.rings[i];
-            if (i < turns) {
-              r.visible = true;
-              r.position.set(-len * 0.5 + len * i / Math.max(1, turns - 1), 0.6, 0);
-            } else {
-              r.visible = false;
-            }
-          }
+          const turns = Math.round(clamp(st.N / 35, 4, 28));
+          const len = 1.3 + (st.L - 0.1) * 4.4;
+          const points = Array.from({ length: turns * 16 + 1 }, (_, i) => {
+            const t = i / (turns * 16);
+            const theta = t * turns * 2 * Math.PI;
+            return new vp.THREE.Vector3((t - 0.5) * len, 0.7 * Math.cos(theta), 0.7 * Math.sin(theta));
+          });
+          const winding = new vp.THREE.TubeGeometry(new vp.THREE.CatmullRomCurve3(points), points.length - 1, 0.028, 7, false);
+          ctx.winding.geometry.dispose();
+          ctx.winding.geometry = winding;
+          ctx.core.scale.y = len + 0.23;
+          ctx.cradles.forEach((end, index) => {
+            end.position.x = (index === 0 ? -1 : 1) * (len / 2 + 0.1);
+          });
+          ctx.leads.forEach((lead, i) => {
+            const x = (i === 0 ? -1 : 1) * len / 2;
+            const startX = -2.22 - 0.16 * i;
+            const z = i === 0 ? 0.76 : -0.76;
+            const points2 = [
+              [startX, -0.14, 0.65],
+              [startX, -0.24, z],
+              [x, -0.23, z],
+              [x, 1.36, z],
+              [x, 1.38, 0]
+            ];
+            lead.forEach((segment, j) => orientCylinderSegment(vp.THREE, segment, ...points2[j], ...points2[j + 1]));
+          });
           ctx.lastN = st.N;
           ctx.lastL = st.L;
         }
+        const field = fmt(CONST.mu0 * st.N * st.I / st.L * 1e3, 2);
+        ctx.readout.paint(field + "|" + st.N, (g) => {
+          g.font = "700 37px system-ui";
+          g.fillStyle = "#dbf6ff";
+          g.fillText("Eksen alan\u0131", 24, 51);
+          g.font = "650 45px system-ui";
+          g.fillStyle = "#9ae5ff";
+          g.fillText(field + " mT", 24, 115);
+          g.textAlign = "right";
+          g.font = "650 29px system-ui";
+          g.fillText(st.N + " sar\u0131m", 488, 112);
+        });
         const dir = st.I > 0.1 ? 1 : st.I < -0.1 ? -1 : 0;
         const yOffsets = [0.3, 0.6, 0.9];
         ctx.bArrows.forEach((arr, idx) => {
@@ -46505,9 +49378,10 @@
         const rad = deg2rad(st.thetaDeg);
         const { offsets, crossing, loopHalf, projectedHalf, fluxWb, totalLines, piercingCount } = fluxSection(st.B, st.A, st.thetaDeg);
         const phiMWb = fluxWb * 1e3;
-        lab.drawLabBench(-2.95, -5.8, 5.8, { thickness: 0.34, ticks: false });
-        drawPoleShoeA(lab, -4.35, 0.25, 1.35, 3.4, "N");
-        drawPoleShoeA(lab, 2.55, 0.25, 1.35, 3.4, "S");
+        const benchY = -2.95;
+        lab.drawLabBench(benchY, -5.8, 5.8, { thickness: 0.34, material: "steel" });
+        drawPoleShoeA(lab, -4.35, 0.25, 1.35, 3.4, "N", benchY);
+        drawPoleShoeA(lab, 2.55, 0.25, 1.35, 3.4, "S", benchY);
         const cx = -0.9;
         const cy = 0.25;
         ctx.save();
@@ -46627,30 +49501,10 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([4.4, 3.2, 5.8], [0, 0.6, 0]);
-        const bench = new THREE.Mesh(
-          vp.track(new THREE.BoxGeometry(6.8, 0.2, 3.2)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 3359061, roughness: 0.55 }))
-        );
-        bench.position.set(0, -0.5, 0);
-        vp.simRoot.add(bench);
-        const nPole = new THREE.Mesh(
-          vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 15680580, roughness: 0.35 }))
-        );
-        nPole.position.set(-2.6, 0.7, 0);
-        const sPole = new THREE.Mesh(
-          vp.track(new THREE.BoxGeometry(0.9, 2.2, 2.2)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 3900150, roughness: 0.35 }))
-        );
-        sPole.position.set(2.6, 0.7, 0);
-        vp.simRoot.add(nPole, sPole);
-        for (const yOff of [-0.1, 0.7, 1.5]) {
-          for (const zOff of [-0.5, 0.5]) {
-            const bArr = vp.makeArrow3D(440020, 0.022);
-            bArr.set([-2, yOff, zOff], [4, 0, 0]);
-          }
-        }
+        vp.setCamera([3.55, 3.05, 6.95], [0, 0.31, 0], 1.08);
+        addFieldBench3D(vp, 2.58, 0.7);
+        const fields = [-0.06, 0.7, 1.4].map(() => vp.makeArrow3D(1281979, 0.021));
+        const readout = addInstrumentDisplay(vp, vp.simRoot, [0, 2.08, 0.15], 2.1, 0.56);
         const coilGroup = new THREE.Group();
         coilGroup.position.set(0, 0.7, 0);
         const frame = new THREE.Mesh(
@@ -46661,16 +49515,28 @@
         coilGroup.add(frame);
         const nArrow = vp.makeArrow3D(1096065, 0.032);
         vp.simRoot.add(coilGroup);
-        return { coilGroup, nArrow };
+        return { coilGroup, nArrow, fields, readout };
       },
       update3D(vp, ctx, st) {
         if (!ctx || !ctx.coilGroup) return;
         const rad = deg2rad(st.thetaDeg);
         const sc = Math.sqrt(st.A / 0.1);
-        const bScale = clamp(0.65 + Number(st.B || 0.5) * 0.95, 0.65, 2.1);
         ctx.coilGroup.scale.set(sc, sc, 1);
         ctx.coilGroup.rotation.y = rad + Math.PI / 2;
-        ctx.nArrow.set([0, 0.7, 0], [Math.cos(rad) * 1.15 * bScale, 0, -Math.sin(rad) * 1.15 * bScale]);
+        ctx.nArrow.set([0, 0.7, 0], [Math.cos(rad) * 1.15, 0, -Math.sin(rad) * 1.15]);
+        ctx.fields.forEach((arrow, i) => {
+          const span = 3.2 + Math.min(0.92, st.B * 0.56);
+          arrow.set([-span / 2, [-0.06, 0.7, 1.4][i], -0.3], [span, 0, 0]);
+        });
+        const flux = fmt(st.B * st.A * Math.cos(rad) * 1e3, 1);
+        ctx.readout.paint(flux, (g) => {
+          g.font = "700 38px system-ui";
+          g.fillStyle = "#e4f9ff";
+          g.fillText("Manyetik ak\u0131", 21, 54);
+          g.font = "650 47px system-ui";
+          g.fillStyle = "#83ecda";
+          g.fillText(flux + " mWb", 21, 112);
+        });
       },
       render3D(vp, st) {
         if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
@@ -46974,13 +49840,16 @@
         const omega = 2 * Math.PI * st.freq;
         const eMax = st.N * st.B * A * omega;
         const emf = eMax * Math.sin(st.phase);
-        if (compact) lab.drawLabBench(-0.65, -3.75, 3.75, { thickness: 0.26 });
-        else lab.drawLabBench(-3.2, -6.4, 6.4, { thickness: 0.36 });
+        const benchY = compact ? -0.65 : -3.2;
+        lab.drawLabBench(benchY, compact ? -3.75 : -6.4, compact ? 3.75 : 6.4, {
+          thickness: compact ? 0.26 : 0.36,
+          material: "steel"
+        });
         const cx = compact ? 0 : -3.35;
         const cy = compact ? 2.55 : 0.65;
         const instrumentY = cy - 2.55;
-        drawPoleShoeA(lab, cx - 2.1, cy, 1.1, 2.75, "N");
-        drawPoleShoeA(lab, cx + 2.1, cy, 1.1, 2.75, "S");
+        drawPoleShoeA(lab, cx - 2.1, cy, 1.1, 2.75, "N", benchY);
+        drawPoleShoeA(lab, cx + 2.1, cy, 1.1, 2.75, "S", benchY);
         ctx.save();
         for (let dy = -0.9; dy <= 0.91; dy += 0.45) {
           const b1 = lab.toScreen(cx - 1.5, cy + dy);
@@ -47203,19 +50072,10 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([4.8, 3.2, 5.2], [0, 0.5, 0]);
-        const nPole = new THREE.Mesh(
-          vp.track(new THREE.BoxGeometry(0.8, 1.8, 1.8)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 15680580, roughness: 0.4 }))
-        );
-        nPole.position.set(-2.3, 0.6, 0);
-        const sPole = new THREE.Mesh(
-          vp.track(new THREE.BoxGeometry(0.8, 1.8, 1.8)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 3900150, roughness: 0.4 }))
-        );
-        sPole.position.set(2.3, 0.6, 0);
-        const bArr = vp.makeArrow3D(3900150, 0.024);
-        bArr.set([-1.7, 0.6, 0], [3.4, 0, 0]);
+        vp.setCamera([3.55, 3.05, 6.95], [0, 0.31, 0], 1.08);
+        addFieldBench3D(vp, 2.58, 0.6);
+        const fields = [-0.06, 0.6, 1.4].map(() => vp.makeArrow3D(1281979, 0.021));
+        const readout = addInstrumentDisplay(vp, vp.simRoot, [0, 2.08, 0.15], 2.1, 0.56);
         const rotor = new THREE.Mesh(
           vp.track(new THREE.TorusGeometry(0.95, 0.06, 12, 4)),
           vp.track(new THREE.MeshStandardMaterial({ color: 440020, metalness: 0.6, roughness: 0.25 }))
@@ -47224,8 +50084,8 @@
         const rotorGroup = new THREE.Group();
         rotorGroup.position.set(0, 0.6, 0);
         rotorGroup.add(rotor);
-        vp.simRoot.add(nPole, sPole, rotorGroup);
-        return { rotorGroup };
+        vp.simRoot.add(rotorGroup);
+        return { rotorGroup, fields, readout };
       },
       update3D(vp, ctx, st) {
         if (!ctx || !ctx.rotorGroup) return;
@@ -47233,6 +50093,21 @@
         const nSc = clamp(0.78 + Number(st.N || 50) / 180, 0.78, 1.32);
         const bSc = clamp(0.85 + Number(st.B || 0.5) * 0.45, 0.85, 1.35);
         ctx.rotorGroup.scale.set(nSc, nSc, bSc);
+        ctx.fields.forEach((arrow, i) => {
+          const span = 3.2 + Math.min(0.92, st.B * 0.56);
+          arrow.set([-span / 2, [-0.06, 0.6, 1.4][i], -0.3], [span, 0, 0]);
+        });
+        const output = fmt(st.N * st.B * 0.025 * (2 * Math.PI * st.freq) * Math.sin(st.phase), 1);
+        ctx.readout.paint(output + "|" + st.freq, (g) => {
+          g.font = "700 37px system-ui";
+          g.fillStyle = "#e4f9ff";
+          g.fillText("Alternat\xF6r \xE7\u0131k\u0131\u015F\u0131", 21, 53);
+          g.font = "650 45px system-ui";
+          g.fillStyle = "#ffd18f";
+          g.fillText(output + " V", 21, 112);
+          g.textAlign = "right";
+          g.fillText(st.freq + " Hz", 490, 112);
+        });
       },
       render3D(vp, st) {
         if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
@@ -47436,6 +50311,7 @@
     let reflections = 0;
     const entered = /* @__PURE__ */ new Set();
     const segments = [];
+    const interfaces = [];
     for (let i = 0; i < 12; i++) {
       let nearest = null;
       prisms.forEach((vertices, index) => {
@@ -47460,12 +50336,13 @@
         break;
       }
       const hit = [origin[0] + nearest.distance * direction[0], origin[1] + nearest.distance * direction[1]];
-      segments.push([origin, hit]);
       const leaving = medium !== -1;
+      segments.push([origin, hit]);
       const normal = nearest.normal.map((component) => component * (leaving ? -1 : 1));
       const cosI = -(normal[0] * direction[0] + normal[1] * direction[1]);
       const ratio = leaving ? st.n : 1 / st.n;
       const cosT2 = 1 - ratio ** 2 * (1 - cosI ** 2);
+      interfaces.push({ point: hit, normal, reflected: cosT2 < 0 });
       if (cosT2 < 0) {
         direction = direction.map((component, axis) => component + 2 * cosI * normal[axis]);
         reflections += 1;
@@ -47480,6 +50357,7 @@
     return {
       prisms,
       segments,
+      interfaces,
       reflections,
       visited: entered.size,
       exitAngle: medium === -1 && entered.size > 0 ? rad2deg(Math.atan2(direction[1], direction[0])) : null
@@ -47522,28 +50400,89 @@
     update() {
     },
     render2D(lab, st) {
-      lab.setView(0, 0, 15);
+      const { ctx, colors } = lab;
+      const light = lab.isDark ? "#a7f3d0" : "#047857";
+      const reflected = lab.isDark ? "#fcd34d" : "#92400e";
+      const benchY = -2.66;
+      lab.setView(-0.2, 0, 15.8, "", 7.2);
       const result = tracePrisms(st);
+      lab.drawCircuitPanel(-7.57, 3.18, 7.1, -3.27);
+      lab.drawLabBench(benchY, -7.01, 6.61, { thickness: 0.26, ticks: false, material: "steel" });
+      const referenceStart = lab.toScreen(-6, -0.25);
+      const referenceEnd = lab.toScreen(6.65, -0.25);
+      ctx.save();
+      ctx.setLineDash([4, 5]);
+      ctx.strokeStyle = lab.isDark ? "#789cae" : "#6e8091";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(referenceStart.x, referenceStart.y);
+      ctx.lineTo(referenceEnd.x, referenceEnd.y);
+      ctx.stroke();
+      ctx.restore();
       for (const [index, prism] of result.prisms.entries()) {
-        const ctx = lab.ctx;
+        const vertices = prism.map(([x2, y2]) => lab.toScreen(x2, y2));
+        const x = prism[2][0];
+        const y = Math.min(...prism.map((point) => point[1]));
+        drawOpticalBenchMountB(lab, x, y + 0.03, benchY);
+        lab.drawBlock(x, y - 0.08, 1.54, 0.16, { color: "#52667a" });
         ctx.save();
+        const glass = ctx.createLinearGradient(vertices[0].x, vertices[2].y, vertices[1].x, vertices[0].y);
+        glass.addColorStop(0, "rgba(186,230,253,0.66)");
+        glass.addColorStop(0.24, "rgba(125,211,252,0.42)");
+        glass.addColorStop(0.54, "rgba(14,116,144,0.20)");
+        glass.addColorStop(1, "rgba(56,189,248,0.42)");
         ctx.beginPath();
-        for (const [i, [x, y]] of prism.entries()) {
-          const p = lab.toScreen(x, y);
-          if (i === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        }
+        ctx.moveTo(vertices[0].x, vertices[0].y);
+        for (const p of vertices.slice(1)) ctx.lineTo(p.x, p.y);
         ctx.closePath();
-        ctx.fillStyle = "rgba(56,189,248,0.20)";
-        ctx.strokeStyle = PALETTE.cyan;
-        ctx.lineWidth = 2;
+        ctx.fillStyle = glass;
         ctx.fill();
+        ctx.strokeStyle = lab.isDark ? "#67cbe8" : "#1b7893";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.58)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(vertices[0].x + 2, vertices[0].y);
+        ctx.lineTo(vertices[2].x, vertices[2].y + (prism[2][1] > 0 ? 3 : -3));
         ctx.stroke();
         ctx.restore();
-        lab.queueLabel(`Prizma ${index + 1}`, prism[2][0], -2, { color: lab.colors.text });
+        lab.queueLabel(`Prizma ${index + 1}`, x, 1.93, { color: colors.text, plain: true, bold: true });
       }
+      drawOpticalBenchMountB(lab, -6.58, -0.43, benchY);
       for (const [[a, b], [x, y]] of result.segments) {
-        lab.drawLightRay(a, b, x, y, { color: PALETTE.emerald, chevron: true });
+        const endpoint = clipRaySeg(a, b, x, y, -6.68, 6.68, -2.51, 2.6);
+        lab.drawLightRay(a, b, endpoint.x, endpoint.y, {
+          color: light,
+          chevron: Math.hypot(endpoint.x - a, endpoint.y - b) > 0.72
+        });
+      }
+      for (const { point: [x, y], normal: [nx, ny], reflected: tir } of result.interfaces) {
+        const p = lab.toScreen(x, y);
+        const normalStart = lab.toScreen(x - nx * 0.36, y - ny * 0.36);
+        const normalEnd = lab.toScreen(x + nx * 0.36, y + ny * 0.36);
+        ctx.save();
+        ctx.strokeStyle = tir ? reflected : colors.textMuted;
+        ctx.lineWidth = 1.35;
+        ctx.setLineDash([2.5, 3]);
+        ctx.beginPath();
+        ctx.moveTo(normalStart.x, normalStart.y);
+        ctx.lineTo(normalEnd.x, normalEnd.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.8, 0, 2 * Math.PI);
+        ctx.fillStyle = tir ? reflected : light;
+        ctx.fill();
+        ctx.restore();
+      }
+      lab.drawLaserHousing(-6, -0.25, deg2rad(st.angle), light, clamp(lab.scale * 0.039, 0.48, 1.25));
+      lab.queueLabel(`Giri\u015F ${fmt(st.angle, 0)}\xB0`, -5.38, 2.65, { color: colors.text });
+      lab.queueLabel(`Cam n = ${fmt(st.n, 2)}`, -0.19, 2.65, { color: colors.text });
+      const status = result.exitAngle == null ? "\xC7\u0131k\u0131\u015F \u0131\u015F\u0131n\u0131 yok" : `\xC7\u0131k\u0131\u015F ${fmt(result.exitAngle, 1)}\xB0`;
+      lab.queueLabel(status, 5.13, 2.65, { color: colors.text, bold: true });
+      if (result.reflections) {
+        lab.queueLabel(`Tam yans\u0131ma ${result.reflections}`, 0.3, -2.85, { color: reflected, bold: true });
       }
     },
     measure(st) {
@@ -47802,6 +50741,7 @@
         const isConcave = st.mirrorType === "concave";
         const f = st.fMag;
         const R = 2 * f;
+        const housingScale = clamp(lab.scale * 0.023, 0.44, 1);
         lab.drawLabBench(-2.6, -6, 6, { thickness: 0.34, ticks: true });
         drawOpticalBenchMountB(lab, 0, -2.35, -2.6, { stemW: 7, riderW: 30 });
         const pAL = lab.toScreen(-6, 0);
@@ -47852,7 +50792,7 @@
         if (show("parallel")) {
           const yP = 1.45;
           lab.drawLightRay(-5.4, yP, 0, yP, { color: PALETTE.red });
-          lab.drawLaserHousing(-5.4, yP, 0, PALETTE.red);
+          lab.drawLaserHousing(-5.4, yP, 0, PALETTE.red, housingScale);
           if (isConcave) {
             const slope = (0 - yP) / (-f - 0);
             lab.drawLightRay(0, yP, -5.2, yP + slope * -5.2, { color: PALETTE.red });
@@ -47879,13 +50819,13 @@
             const slope = (yHit - 0) / (0 - -f);
             const sy = slope * (-4.8 + f);
             lab.drawLightRay(-4.8, sy, 0, yHit, { color: PALETTE.emerald });
-            lab.drawLaserHousing(-4.8, sy, Math.atan2(yHit - sy, 4.8), PALETTE.emerald);
+            lab.drawLaserHousing(-4.8, sy, Math.atan2(yHit - sy, 4.8), PALETTE.emerald, housingScale);
             lab.drawLightRay(0, yHit, -5.2, yHit, { color: PALETTE.emerald });
           } else {
             const slope = (0 - yHit) / (f - 0);
             const sy = yHit + slope * -4.8;
             lab.drawLightRay(-4.8, sy, 0, yHit, { color: PALETTE.emerald });
-            lab.drawLaserHousing(-4.8, sy, Math.atan2(yHit - sy, 4.8), PALETTE.emerald);
+            lab.drawLaserHousing(-4.8, sy, Math.atan2(yHit - sy, 4.8), PALETTE.emerald, housingScale);
             lab.drawLightRay(0, yHit, f, 0, { color: PALETTE.emerald, dashed: true });
             lab.drawLightRay(0, yHit, -5.2, yHit, { color: PALETTE.emerald });
           }
@@ -47897,21 +50837,21 @@
             const sy = slope * (-5.2 + R);
             lab.drawLightRay(-5.2, sy, 0, yHit, { color: PALETTE.amber });
             lab.drawLightRay(0, yHit, -5.2, sy, { color: PALETTE.amber });
-            lab.drawLaserHousing(-5.2, sy, Math.atan2(yHit - sy, 5.2), PALETTE.amber);
+            lab.drawLaserHousing(-5.2, sy, Math.atan2(yHit - sy, 5.2), PALETTE.amber, housingScale);
           } else {
             const slope = (0 - yHit) / (R - 0);
             const sy = yHit + slope * -5;
             lab.drawLightRay(-5, sy, 0, yHit, { color: PALETTE.amber });
             lab.drawLightRay(0, yHit, -5, sy, { color: PALETTE.amber });
             lab.drawLightRay(0, yHit, R, 0, { color: PALETTE.amber, dashed: true });
-            lab.drawLaserHousing(-5, sy, Math.atan2(yHit - sy, 5), PALETTE.amber);
+            lab.drawLaserHousing(-5, sy, Math.atan2(yHit - sy, 5), PALETTE.amber, housingScale);
           }
         }
         if (show("vertex")) {
           const vAng = Math.atan2(1.35, 4.4);
           lab.drawLightRay(-4.4, 1.35, 0, 0, { color: PALETTE.violet });
           lab.drawLightRay(0, 0, -4.4, -1.35, { color: PALETTE.violet });
-          lab.drawLaserHousing(-4.4, 1.35, -vAng, PALETTE.violet);
+          lab.drawLaserHousing(-4.4, 1.35, -vAng, PALETTE.violet, housingScale);
           if (st.rayMode === "vertex") {
             lab.drawAngleArc(0, 0, 1.2, Math.PI - vAng, Math.PI, "\u03B8", PALETTE.violet);
             lab.drawAngleArc(0, 0, 1.2, Math.PI, Math.PI + vAng, "\u03B8", PALETTE.violet);
@@ -48391,63 +51331,134 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([0, 2.8, 6.2], [0, 0.4, 0]);
+        vp.setCamera([3.55, 3.2, 7.1], [0, 1.12, 0], 1.14);
+        const root = vp.simRoot;
+        const axis = 1.32;
+        addBench(vp, 9.06, 2.64, 0);
         const radius = FIBER_CORE_RADIUS * (6.4 / FIBER_LENGTH);
-        const core = new THREE.Mesh(
-          vp.track(new THREE.CylinderGeometry(radius, radius, 6.4, 24)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 440020, transparent: true, opacity: 0.25, roughness: 0.1 }))
-        );
-        core.rotation.z = Math.PI / 2;
-        core.position.y = 0.6;
-        const clad = new THREE.Mesh(
-          vp.track(new THREE.CylinderGeometry(0.8, 0.8, 6.4, 24, 1, true)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 4674921, transparent: true, opacity: 0.16, side: THREE.DoubleSide }))
-        );
-        clad.rotation.z = Math.PI / 2;
-        clad.position.y = 0.6;
-        const rayGeo = vp.track(new THREE.BufferGeometry());
-        const rayPos = new Float32Array(24 * 3);
-        rayGeo.setAttribute("position", new THREE.BufferAttribute(rayPos, 3));
-        const rayLine = new THREE.Line(rayGeo, vp.track(new THREE.LineBasicMaterial({ color: 1096065 })));
-        vp.simRoot.add(core, clad, rayLine);
-        return { rayGeo, rayPos, rayLine };
+        const steel = pbrMat(vp, "darkSteel");
+        const copper = pbrMat(vp, "brass");
+        const tube = (rho, material2) => {
+          const mesh = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(rho, rho, 6.4, 48, 1, true)), material2);
+          mesh.rotation.z = Math.PI / 2;
+          mesh.position.y = axis;
+          root.add(mesh);
+        };
+        tube(radius, vp.track(new THREE.MeshStandardMaterial({
+          color: 3782868,
+          transparent: true,
+          opacity: 0.15,
+          roughness: 0.18,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        })));
+        tube(0.78, vp.track(new THREE.MeshStandardMaterial({
+          color: 7441854,
+          transparent: true,
+          opacity: 0.13,
+          roughness: 0.2,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        })));
+        for (const x of [-2.72, 2.72]) {
+          const rider = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.34, 0.13, 1.53)), steel);
+          rider.position.set(x, 0.067, 0);
+          const foot = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.21, 0.46, 0.76)), steel);
+          foot.position.set(x, 0.34, 0);
+          const clampRing = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.785, 0.044, 12, 40)), copper);
+          clampRing.position.set(x, axis, 0);
+          clampRing.rotation.y = Math.PI / 2;
+          root.add(rider, foot, clampRing);
+        }
+        const rail = new THREE.Mesh(vp.track(new THREE.BoxGeometry(8.6, 0.055, 0.48)), steel);
+        rail.position.set(0, 0.0275, 0);
+        const receiverMaterial = vp.track(new THREE.MeshStandardMaterial({
+          color: 1006423,
+          roughness: 0.35,
+          emissive: 3399086,
+          emissiveIntensity: 0
+        }));
+        const receiver = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.67, 0.67, 0.12, 40)), receiverMaterial);
+        receiver.rotation.z = Math.PI / 2;
+        receiver.position.set(3.26, axis, 0);
+        addOpticalPost(vp, root, 3.39, 0.055, 0, axis - 0.65);
+        const source = addOpticalLantern(vp, root, -4, axis - 0.21, 0, 13629951).group;
+        const sourceStand = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.1, 1, 0.12)), steel);
+        const sourcePlate = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.48, 0.09, 0.62)), steel);
+        root.add(rail, receiver, sourceStand, sourcePlate);
+        const beamGeo = vp.track(new THREE.CylinderGeometry(0.015, 0.015, 1, 9));
+        const incoming = new THREE.Mesh(beamGeo, vp.track(new THREE.MeshBasicMaterial({ color: 12055292 })));
+        const material = vp.track(new THREE.MeshBasicMaterial({ color: 2153387 }));
+        const beams = Array.from({ length: 10 }, () => new THREE.Mesh(beamGeo, material));
+        const pulseGeo = vp.track(new THREE.SphereGeometry(0.044, 12, 10));
+        const pulses = Array.from({ length: 4 }, () => new THREE.Mesh(pulseGeo, vp.track(new THREE.MeshBasicMaterial({ color: 15400703 }))));
+        root.add(incoming, ...beams, ...pulses);
+        const readout = addInstrumentDisplay(vp, root, [0.68, 2.47, 0.1], 2.54, 0.69);
+        return { axis, radius, receiverMaterial, source, sourceStand, sourcePlate, material, incoming, beams, pulses, readout };
       },
       update3D(vp, ctx, st) {
-        if (!ctx || !ctx.rayGeo) return;
-        const { slope, wall, reachesEnd } = fiberOptics(st);
-        const radius = FIBER_CORE_RADIUS * (6.4 / FIBER_LENGTH);
-        ctx.rayLine.material.color.setHex(reachesEnd ? 1096065 : 15680580);
+        if (!ctx?.beams) return;
+        const { slope, wall, reachesEnd, entry, status } = fiberOptics(st);
+        const { axis, radius } = ctx;
+        ctx.material.color.setHex(reachesEnd ? 1035420 : 16734539);
+        ctx.receiverMaterial.emissiveIntensity = reachesEnd ? 0.5 : 0;
+        const inputX = -3.2 - 0.79 * Math.cos(entry);
+        const inputY = axis - 0.79 * Math.sin(entry);
+        ctx.source.rotation.z = entry;
+        ctx.source.position.set(inputX - 0.25 * Math.cos(entry), inputY - 0.25 * Math.sin(entry), 0);
+        ctx.sourceStand.scale.y = Math.max(0.05, ctx.source.position.y - 0.09);
+        ctx.sourceStand.position.set(ctx.source.position.x, (ctx.source.position.y + 0.09) / 2, 0);
+        ctx.sourcePlate.position.set(ctx.source.position.x, 0.084, 0);
+        orientCylinderSegment(vp.THREE, ctx.incoming, inputX, inputY, 0, -3.2, axis, 0);
         let x = -3.2;
-        let y = 0.6;
-        let dir = 1;
-        let idx = 0;
-        const push = (px, py) => {
-          if (idx < 24) {
-            ctx.rayPos[idx * 3] = px;
-            ctx.rayPos[idx * 3 + 1] = py;
-            ctx.rayPos[idx * 3 + 2] = 0;
-            idx++;
-          }
-        };
-        push(x, y);
-        for (let b = 0; b < 8 && x < 3.2; b++) {
-          const targetY = 0.6 + dir * radius;
-          const dx = Math.abs(slope) > 0.01 ? Math.abs(targetY - y) / Math.abs(slope) : 6.4;
-          if (x + dx >= 3.2) {
-            push(3.2, y + dir * (3.2 - x) * Math.abs(slope));
+        let y = axis;
+        let sign = 1;
+        const points = [[x, y]];
+        for (let i = 0; i < 8; i++) {
+          const wallY = axis + sign * radius;
+          const advance = Math.abs(wallY - y) / Math.max(1e-8, slope);
+          if (x + advance >= 3.2) {
+            points.push([3.2, y + sign * (3.2 - x) * slope]);
             break;
           }
-          x += dx;
-          y = targetY;
-          push(x, y);
+          x += advance;
+          y = wallY;
+          points.push([x, y]);
           if (!wall.isTIR) {
-            push(x + Math.sin(wall.radR), y + dir * Math.cos(wall.radR));
+            points.push([Math.min(3.2, x + Math.sin(wall.radR)), y + sign * Math.cos(wall.radR)]);
             break;
           }
-          dir *= -1;
+          sign *= -1;
         }
-        ctx.rayGeo.attributes.position.needsUpdate = true;
-        ctx.rayGeo.setDrawRange(0, idx);
+        let pathLength = 0;
+        const spans = [];
+        ctx.beams.forEach((beam, i) => {
+          const b = points[i + 1];
+          beam.visible = Boolean(b);
+          if (!b) return;
+          const a = points[i];
+          orientCylinderSegment(vp.THREE, beam, ...a, 0, ...b, 0);
+          const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          spans.push({ a, b, start: pathLength, length });
+          pathLength += length;
+        });
+        ctx.pulses.forEach((pulse, i) => {
+          const progress = ((st.pulseT || 0) + i / ctx.pulses.length) % 1 * pathLength;
+          const segment = spans.find((span) => progress < span.start + span.length);
+          pulse.visible = Boolean(segment);
+          if (!segment) return;
+          const { a, b, start, length } = segment;
+          const f = (progress - start) / length;
+          pulse.position.set(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 0.023);
+        });
+        ctx.readout.paint(status + "|" + st.alphaIn, (g) => {
+          g.font = "700 39px system-ui";
+          g.fillStyle = reachesEnd ? "#a9f3d9" : "#ffb4a7";
+          g.fillText(status, 20, 58);
+          g.font = "640 32px system-ui";
+          g.fillStyle = "#d3ebf5";
+          g.fillText("Giri\u015F: " + st.alphaIn + "\xB0   \xB7   " + (reachesEnd ? "Al\u0131c\u0131 etkin" : "Al\u0131c\u0131da sinyal yok"), 20, 115);
+        });
       },
       render3D(vp, st) {
         if (!vp._ctx) vp._ctx = this.setup3D(vp, st);
@@ -48518,7 +51529,7 @@
         st.pulseT = ((st.pulseT || 0) + dt * 0.65) % 1e3;
       },
       render2D(lab, st) {
-        lab.setView(0.4, -0.1, 11.5);
+        lab.setView(-0.2, -0.8, 12.7, "", 8);
         const ctx = lab.ctx;
         const c = lab.colors;
         const glass = PRISM_GLASS[st.glassType] || PRISM_GLASS.flint;
@@ -48532,7 +51543,13 @@
         const pTop = lab.toScreen(apexX, apexY);
         const pBL = lab.toScreen(apexX - halfBase, baseY);
         const pBR = lab.toScreen(apexX + halfBase, baseY);
-        lab.drawLabBench(baseY - 0.18, -5.2, 5.6, { thickness: 0.34, ticks: true });
+        const railY = -4.05;
+        const scrX = 3.6;
+        const screenTop = 1.2;
+        const screenBottom = -3.47;
+        lab.drawLabBench(railY, -5.95, 5.45, { thickness: 0.32, ticks: true, material: "steel" });
+        drawOpticalBenchMountB(lab, apexX, baseY - 0.18, railY);
+        drawOpticalBenchMountB(lab, scrX + 0.13, screenBottom, railY, { stemW: 8, riderW: 28 });
         const pedTL = lab.toScreen(apexX - halfBase * 1.06, baseY);
         const pedBR = lab.toScreen(apexX + halfBase * 1.06, baseY - 0.18);
         ctx.save();
@@ -48570,8 +51587,9 @@
         const inDirAng = norm1Ang + rad1;
         const srcX = hit1X + Math.cos(inDirAng) * 3.4;
         const srcY = hit1Y + Math.sin(inDirAng) * 3.4;
+        drawOpticalBenchMountB(lab, srcX - 0.36, srcY - 0.1, railY, { stemW: 5, riderW: 22 });
         lab.drawLightRay(srcX, srcY, hit1X, hit1Y, { color: lab.isDark ? "#f8fafc" : "#334155" });
-        lab.drawLaserHousing(srcX, srcY, Math.atan2(hit1Y - srcY, hit1X - srcX), "#f8fafc");
+        lab.drawLaserHousing(srcX, srcY, Math.atan2(hit1Y - srcY, hit1X - srcX), "#f8fafc", clamp(lab.scale * 0.04, 0.58, 1));
         const n1A = lab.toScreen(hit1X + Math.cos(norm1Ang) * 1.35, hit1Y + Math.sin(norm1Ang) * 1.35);
         const n1B = lab.toScreen(hit1X - Math.cos(norm1Ang) * 0.95, hit1Y - Math.sin(norm1Ang) * 0.95);
         ctx.save();
@@ -48592,16 +51610,22 @@
           st.theta1 = Math.round(clamp(diff, 25, 75));
           if (st.syncUI) st.syncUI();
         }, { radius: 18, color: PALETTE.amber, hint: "Gelme A\xE7\u0131s\u0131 (\u03B8\u2081)" });
-        const scrX = 4.9;
-        const pScrT = lab.toScreen(scrX, 1.9);
-        const pScrB = lab.toScreen(scrX, baseY);
+        const pScrT = lab.toScreen(scrX, screenTop);
+        const pScrB = lab.toScreen(scrX, screenBottom);
+        const screenWidth = clamp(lab.scale * 0.26, 6, 14);
         ctx.save();
-        ctx.fillStyle = "#0f172a";
-        ctx.strokeStyle = "#64748b";
+        ctx.fillStyle = "#223345";
+        ctx.strokeStyle = "#748b9b";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(pScrT.x, pScrT.y, 12, pScrB.y - pScrT.y, 3);
+        ctx.roundRect(pScrT.x, pScrT.y, screenWidth, pScrB.y - pScrT.y, 3);
         ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = "#d6e2e7";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pScrT.x, pScrT.y + 3);
+        ctx.lineTo(pScrT.x, pScrB.y - 3);
         ctx.stroke();
         ctx.restore();
         const rfDx = Math.sin(halfA);
@@ -48629,10 +51653,21 @@
             const outAng = norm2Ang - theta2;
             const cosO = Math.cos(outAng);
             const sinO = Math.sin(outAng);
-            const distToScr = cosO > 0.08 ? Math.min(4.6, (scrX - hit2X) / cosO) : 4.2;
-            const ex = hit2X + cosO * distToScr;
-            const ey = hit2Y + sinO * distToScr;
-            exitPts.push({ h2x: hit2X, h2y: hit2Y, ex, ey, col });
+            const distToScr = cosO > 1e-5 ? (scrX - hit2X) / cosO : -1;
+            const hitY = hit2Y + sinO * distToScr;
+            const hitsScreen = distToScr > 0 && hitY >= screenBottom && hitY <= screenTop;
+            const endpoint = hitsScreen ? { x: scrX, y: hitY } : clipRaySeg(
+              hit2X,
+              hit2Y,
+              hit2X + cosO * 10,
+              hit2Y + sinO * 10,
+              -5.9,
+              5.5,
+              railY + 0.05,
+              2.85
+            );
+            const { x: ex, y: ey } = endpoint;
+            exitPts.push({ h2x: hit2X, h2y: hit2Y, ex, ey, col, hitsScreen });
             lab.drawLightRay(hit2X, hit2Y, ex, ey, {
               color: col,
               chevron: nm === 680 || nm === 405
@@ -48670,21 +51705,17 @@
             ctx.fill();
           }
           ctx.restore();
-          ctx.save();
-          for (const pt of exitPts) {
-            if (Math.abs(pt.ex - scrX) < 0.25 && pt.ey <= 1.9 && pt.ey >= baseY) {
-              const ps = lab.toScreen(scrX, pt.ey);
-              ctx.fillStyle = pt.col;
-              ctx.beginPath();
-              ctx.arc(ps.x + 2, ps.y, 4.5, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-          ctx.restore();
         }
+        ctx.save();
+        for (const pt of exitPts.filter((point) => point.hitsScreen)) {
+          const ps = lab.toScreen(scrX, pt.ey);
+          ctx.fillStyle = pt.col;
+          ctx.fillRect(ps.x, ps.y - 1.5, screenWidth - 1, 3);
+        }
+        ctx.restore();
         lab.queueLabel(`Prizma (${glass.name})`, apexX, baseY - 0.5, { color: PALETTE.cyan });
-        lab.queueLabel("Tayf Ekran\u0131", scrX, 2.25, { color: PALETTE.violet, size: 11 });
-        lab.queueLabel("Beyaz I\u015F\u0131k", srcX, srcY - 0.35, { color: c.text });
+        lab.queueLabel("Tayf ekran\u0131", scrX, screenTop + 0.46, { color: PALETTE.violet, size: 11 });
+        lab.queueLabel("Beyaz \u0131\u015F\u0131k", srcX - 0.2, srcY + 0.57, { color: c.text });
       },
       measure(st) {
         const glass = PRISM_GLASS[st.glassType] || PRISM_GLASS.flint;
@@ -48733,32 +51764,161 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([0, 3.2, 6.2], [0, 0.6, 0]);
-        const prism = new THREE.Mesh(
-          vp.track(new THREE.CylinderGeometry(1.4, 1.4, 1.8, 3)),
-          vp.track(new THREE.MeshStandardMaterial({ color: 3718648, transparent: true, opacity: 0.35, roughness: 0.1 }))
+        vp.setCamera([2.6, 4.1, 7.5], [0, 1.46, 0], 1.14);
+        const root = vp.simRoot;
+        addBench(vp, 7.1, 2.7, 0);
+        const toRig = (x, y) => [x * 0.6, (y + 4.05) * 0.6 + 0.14, 0];
+        const makeBox = (width, height, depth, material, position) => {
+          const mesh = new THREE.Mesh(vp.track(new THREE.BoxGeometry(width, height, depth)), material);
+          mesh.position.fromArray(position);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          root.add(mesh);
+          return mesh;
+        };
+        makeBox(6.9, 0.13, 0.52, pbrMat(vp, "darkSteel"), [0, 0.065, 0]);
+        for (const z of [-0.2, 0.2]) {
+          makeBox(6.8, 0.025, 0.042, pbrMat(vp, "steel"), [0, 0.14, z]);
+        }
+        const apex = [-0.3, 2];
+        const baseY = -1.7;
+        const centerX = toRig(apex[0], baseY)[0];
+        const baseHeight = toRig(apex[0], baseY)[1];
+        addOpticalPost(vp, root, centerX, 0.14, 0, baseHeight - 0.19);
+        const saddle = makeBox(2.8, 0.13, 0.75, pbrMat(vp, "darkSteel"), [centerX, baseHeight - 0.065, 0]);
+        const shape2 = new THREE.Shape();
+        shape2.moveTo(-1, 0);
+        shape2.lineTo(1, 0);
+        shape2.lineTo(0, (apex[1] - baseY) * 0.6);
+        shape2.closePath();
+        const prismGeo = vp.track(new THREE.ExtrudeGeometry(shape2, { depth: 0.56, bevelEnabled: false }));
+        prismGeo.translate(0, 0, -0.28);
+        const glass = new THREE.Mesh(prismGeo, vp.track(new THREE.MeshStandardMaterial({
+          color: 6868195,
+          transparent: true,
+          opacity: 0.28,
+          roughness: 0.18,
+          depthWrite: false
+        })));
+        const edges = new THREE.LineSegments(
+          vp.track(new THREE.EdgesGeometry(prismGeo)),
+          vp.track(new THREE.LineBasicMaterial({ color: 1671068 }))
         );
-        prism.rotation.y = Math.PI / 6;
-        prism.position.y = 0.8;
-        const inRay = vp.makeArrow3D(16777215, 0.022);
-        inRay.set([-3.2, 0.8, 0], [2.2, 0, 0]);
-        const spectrumColors = [15680580, 16347926, 16436245, 2278750, 3900150, 9133302];
-        const outRays = spectrumColors.map((col, idx) => {
-          const arr = vp.makeArrow3D(col, 0.022);
-          arr.set([0.8, 0.7 - idx * 0.04, 0], [2.4, -0.35 - idx * 0.14, 0]);
-          return arr;
+        const prism = new THREE.Group();
+        prism.position.set(centerX, baseHeight, 0);
+        prism.add(glass, edges);
+        root.add(prism);
+        const screenX = 3.6;
+        const screenBottom = -3.47;
+        const screenTop = 1.2;
+        const [sx, sy] = toRig(screenX, (screenBottom + screenTop) / 2);
+        const screenHeight = (screenTop - screenBottom) * 0.6;
+        makeBox(0.12, screenHeight + 0.12, 0.95, pbrMat(vp, "darkSteel"), [sx + 0.075, sy, 0]);
+        makeBox(0.014, screenHeight, 0.81, pbrMat(vp, "ceramic"), [sx + 7e-3, sy, 0]);
+        addOpticalPost(vp, root, sx, 0.14, 0, toRig(screenX, screenBottom)[1] - 0.14);
+        const source = addOpticalLantern(vp, root, -2.3, 1.2, 0, 16777215).group;
+        const sourceStem = makeBox(0.09, 1, 0.1, pbrMat(vp, "steel"), [-2.3, 0.6, 0]);
+        const sourceFoot = makeBox(0.42, 0.08, 0.4, pbrMat(vp, "castIron"), [-2.3, 0.18, 0]);
+        const beamGeo = vp.track(new THREE.CylinderGeometry(0.012, 0.012, 1, 10));
+        const spotGeo = vp.track(new THREE.SphereGeometry(0.04, 12, 8));
+        const makeRay = (material) => {
+          const ray = new THREE.Mesh(beamGeo, material);
+          root.add(ray);
+          return ray;
+        };
+        const incident = makeRay(vp.track(new THREE.MeshBasicMaterial({ color: 16709082 })));
+        const spectrum = SPECTRUM_NM.map((nm) => {
+          const color = wavelengthToHex(nm);
+          const material = vp.track(new THREE.MeshBasicMaterial({ color }));
+          const spot = new THREE.Mesh(spotGeo, material);
+          spot.scale.set(0.6, 1, 3);
+          root.add(spot);
+          return { nm, internal: makeRay(material), outgoing: makeRay(material), spot };
         });
-        vp.simRoot.add(prism);
-        return { prism, outRays };
+        const readout = addInstrumentDisplay(vp, root, [2.18, 3.56, 0.22], 1.8, 0.52);
+        return {
+          toRig,
+          apex,
+          baseY,
+          prism,
+          saddle,
+          screenX,
+          screenBottom,
+          screenTop,
+          source,
+          sourceStem,
+          sourceFoot,
+          incident,
+          spectrum,
+          readout
+        };
       },
       update3D(vp, ctx, st) {
-        if (!ctx || !ctx.outRays) return;
-        const glassBoost = st.glassType === "flint" ? 1.45 : st.glassType === "quartz" ? 0.75 : 1;
-        const apexScale = clamp(Number(st.apexDeg || 60) / 60, 0.65, 1.35);
-        if (ctx.prism) ctx.prism.scale.set(apexScale, 1, apexScale);
-        const spread = clamp(((st.theta1 || 45) - 18) * 8e-3 * glassBoost * apexScale, 0.05, 0.48);
-        ctx.outRays.forEach((arr, idx) => {
-          arr.set([0.8, 0.7 - idx * 0.03, 0], [2.4, -0.22 * apexScale - idx * spread, 0]);
+        if (!ctx?.spectrum) return;
+        const { apex, baseY, toRig, screenX, screenBottom, screenTop } = ctx;
+        const A = deg2rad(st.apexDeg);
+        const halfA = A * 0.5;
+        const incidence = deg2rad(st.theta1);
+        const material = PRISM_GLASS[st.glassType] || PRISM_GLASS.flint;
+        const halfBase = (apex[1] - baseY) * Math.tan(halfA);
+        ctx.prism.scale.x = halfBase * 0.6;
+        ctx.saddle.scale.x = (2 * halfBase * 0.6 + 0.14) / 2.8;
+        const entry = [apex[0] - halfBase * 0.48, apex[1] - (apex[1] - baseY) * 0.48];
+        const sourceAngle = Math.PI - halfA + incidence;
+        const source = [entry[0] + Math.cos(sourceAngle) * 3.4, entry[1] + Math.sin(sourceAngle) * 3.4];
+        const [sourceX, sourceY] = toRig(...source);
+        ctx.source.rotation.z = sourceAngle - Math.PI;
+        ctx.source.position.set(sourceX + Math.cos(sourceAngle) * 0.25, sourceY + Math.sin(sourceAngle) * 0.25, 0);
+        ctx.sourceStem.position.set(ctx.source.position.x, (ctx.source.position.y + 0.22) / 2, 0);
+        ctx.sourceStem.scale.y = Math.max(0.05, ctx.source.position.y - 0.22);
+        ctx.sourceFoot.position.x = ctx.source.position.x;
+        const setRay = (ray, a, b) => orientCylinderSegment(vp.THREE, ray, ...toRig(...a), ...toRig(...b));
+        setRay(ctx.incident, source, entry);
+        const face = [Math.sin(halfA), -Math.cos(halfA)];
+        let hits = 0;
+        let reflections = 0;
+        for (const ray of ctx.spectrum) {
+          const n = material.A + material.B / (ray.nm * 1e-3) ** 2;
+          const r = Math.asin(clamp(Math.sin(incidence) / n, -0.99, 0.99));
+          const d = [Math.cos(r - halfA), Math.sin(r - halfA)];
+          const cross = d[0] * face[1] - d[1] * face[0];
+          const travel = ((apex[0] - entry[0]) * face[1] - (apex[1] - entry[1]) * face[0]) / cross;
+          const exit = [entry[0] + d[0] * travel, entry[1] + d[1] * travel];
+          setRay(ray.internal, entry, exit);
+          const sinExit = n * Math.sin(A - r);
+          let end;
+          let hitsScreen = false;
+          if (Math.abs(sinExit) <= 1 + 1e-12) {
+            const angle = halfA - Math.asin(clamp(sinExit, -1, 1));
+            const dx = Math.cos(angle);
+            const dy = Math.sin(angle);
+            const reach = dx > 1e-6 ? (screenX - exit[0]) / dx : -1;
+            const screenY = exit[1] + dy * reach;
+            hitsScreen = reach > 0 && screenY >= screenBottom && screenY <= screenTop;
+            end = hitsScreen ? { x: screenX, y: screenY } : clipRaySeg(...exit, exit[0] + dx * 10, exit[1] + dy * 10, -5.85, 5.55, -3.95, 2.8);
+          } else {
+            reflections++;
+            const angle = halfA + Math.PI + (A - r);
+            const dx = Math.cos(angle);
+            const dy = Math.sin(angle);
+            const toBase = dy < -0.05 ? clamp((baseY - exit[1]) / dy, 0.2, 2.5) : 1.4;
+            end = { x: exit[0] + dx * toBase, y: exit[1] + dy * toBase };
+          }
+          setRay(ray.outgoing, exit, [end.x, end.y]);
+          ray.spot.visible = hitsScreen;
+          if (hitsScreen) {
+            hits++;
+            ray.spot.position.fromArray(toRig(end.x, end.y));
+            ray.spot.position.x -= 0.02;
+          }
+        }
+        ctx.readout.paint(st.glassType + "|" + hits + "|" + reflections, (g) => {
+          g.font = "700 37px system-ui";
+          g.fillStyle = "#e1f4f7";
+          g.fillText(material.name, 20, 54);
+          g.font = "600 26px system-ui";
+          g.fillStyle = "#b3dce3";
+          g.fillText(`Ekrana ula\u015Fan: ${hits}/7   Tam yans\u0131ma: ${reflections}`, 20, 106);
         });
       },
       render3D(vp, st) {
@@ -48834,7 +51994,7 @@
         const isConvex = st.lensType === "convex";
         const f = isConvex ? st.fMag : -st.fMag;
         const sol = solveOptics(f, st.dObj, st.hObj);
-        lab.drawLabBench(-2.95, -6.4, 6.4, { thickness: 0.36, ticks: true });
+        lab.drawLabBench(-2.95, -6.4, 6.4, { thickness: 0.28, ticks: true, material: "steel" });
         drawOpticalBenchMountB(lab, 0, -2.7, -2.95, { stemW: 7, riderW: 30 });
         const pAL = lab.toScreen(-6.4, 0);
         const pAR = lab.toScreen(6.4, 0);
@@ -48892,7 +52052,7 @@
           lab.queueLabel("G\xF6r\xFCnt\xFC Sonsuzda", 2.6, 2.2, { color: PALETTE.amber, bold: true });
         }
         const isMagnifier = isConvex && !sol.atFocus && !sol.isReal;
-        const modeText = sol.atFocus ? "Cisim Odakta: G\xF6r\xFCnt\xFC Sonsuzda" : isMagnifier ? `B\xFCy\xFCte\xE7 Modu: Sanal, D\xFCz, ${fmt(Math.abs(sol.magnification), 2)}\xD7 B\xFCy\xFCt\xFClm\xFC\u015F` : `${sol.isReal ? "Ger\xE7ek" : "Sanal"}, ${sol.isInverted ? "Ters" : "D\xFCz"}, B\xFCy\xFCtme: ${fmt(Math.abs(sol.magnification), 2)}\xD7`;
+        const modeText = sol.atFocus ? "Cisim odakta \xB7 G\xF6r\xFCnt\xFC sonsuzda" : isMagnifier ? `B\xFCy\xFCte\xE7 \xB7 Sanal, d\xFCz \xB7 ${fmt(Math.abs(sol.magnification), 2)}\xD7` : `${sol.isReal ? "Ger\xE7ek" : "Sanal"}, ${sol.isInverted ? "ters" : "d\xFCz"} \xB7 ${fmt(Math.abs(sol.magnification), 2)}\xD7`;
         lab.queueLabel(modeText, 0, 3.1, {
           color: isMagnifier ? PALETTE.violet : sol.isReal ? PALETTE.emerald : PALETTE.cyan,
           size: 13,
@@ -49943,6 +53103,20 @@
         const base = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.55, 0.72, 0.35, 32)), baseMat);
         base.position.y = 0.175;
         vp.simRoot.add(base);
+        const stationary = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(2.25, 2.38, 0.16, 64)), pbrMat(vp, "castIron"));
+        stationary.position.y = 0.12;
+        stationary.receiveShadow = true;
+        vp.simRoot.add(stationary);
+        const brass = pbrMat(vp, "brass");
+        const tickGeometry = vp.track(new THREE.BoxGeometry(0.085, 0.015, 0.025));
+        for (let i = 0; i < 36; i++) {
+          const angle = i * Math.PI / 18;
+          const tick = new THREE.Mesh(tickGeometry, brass);
+          tick.position.set(2.19 * Math.cos(angle), 0.207, 2.19 * Math.sin(angle));
+          tick.rotation.y = -angle;
+          tick.scale.x = i % 3 === 0 ? 1.65 : 0.7;
+          vp.simRoot.add(tick);
+        }
         const rotor = new THREE.Group();
         rotor.position.y = 0.45;
         vp.simRoot.add(rotor);
@@ -49961,6 +53135,12 @@
         rod.rotation.z = Math.PI / 2;
         rod.position.y = 0.32;
         rotor.add(rod);
+        const stanchionGeometry = vp.track(new THREE.BoxGeometry(0.12, 0.27, 0.26));
+        for (const x of [-2.02, 2.02]) {
+          const post = new THREE.Mesh(stanchionGeometry, pbrMat(vp, "darkSteel"));
+          post.position.set(x, 0.196, 0);
+          rotor.add(post);
+        }
         const massMat = vp.track(new THREE.MeshStandardMaterial({
           color: 440020,
           roughness: 0.22,
@@ -49983,7 +53163,8 @@
         const arrowOmega = vp.makeArrow3D(16347926, 0.036);
         const arrowV1 = vp.makeArrow3D(1096065, 0.032);
         const arrowV2 = vp.makeArrow3D(1096065, 0.032);
-        return { rotor, mass1, mass2, ring, arrowL, arrowOmega, arrowV1, arrowV2 };
+        const readout = addInstrumentDisplay(vp, vp.simRoot, [1.79, 1.18, -1.91], 1.68, 0.67);
+        return { rotor, mass1, mass2, ring, arrowL, arrowOmega, arrowV1, arrowV2, readout };
       },
       update3D(vp, ctx3D, state) {
         if (!ctx3D || !ctx3D.rotor) return;
@@ -50008,6 +53189,15 @@
         const vx1 = -sinT * vMag, vz1 = -cosT * vMag;
         ctx3D.arrowV1.set([x1, 0.77, z1], [vx1, 0, vz1]);
         ctx3D.arrowV2.set([-x1, 0.77, -z1], [-vx1, 0, -vz1]);
+        const momentum = fmt(state.L, 2);
+        const speed = fmt(omega, 2);
+        ctx3D.readout.paint(`${momentum}/${speed}`, (g) => {
+          g.font = "600 40px system-ui";
+          g.fillStyle = "#dbeafe";
+          g.fillText(`L  ${momentum} kg\xB7m\xB2/s`, 25, 67);
+          g.fillStyle = "#fdba74";
+          g.fillText(`\u03C9  ${speed} rad/s`, 25, 132);
+        });
       },
       measure(state) {
         const I0 = 0.8;
@@ -50350,26 +53540,43 @@
         );
         bench.position.set(0, 0.05, 0);
         vp.simRoot.add(bench);
-        const pts = [];
         const a = this._trackA;
-        for (let i = -36; i <= 36; i++) {
-          const x = i * 0.1;
-          pts.push(new THREE.Vector3(x, 0.25 + a * x * x, 0));
+        const railMaterial = pbrMat(vp, "steel");
+        const supportMaterial = pbrMat(vp, "darkSteel");
+        const trackY = (x) => 0.25 + a * x * x;
+        for (const z of [-0.16, 0.16]) {
+          const pts = Array.from({ length: 73 }, (_, i) => {
+            const x = (i - 36) * 0.1;
+            return new THREE.Vector3(x, trackY(x), z);
+          });
+          const curve = new THREE.CatmullRomCurve3(pts);
+          const rail = new THREE.Mesh(vp.track(new THREE.TubeGeometry(curve, 72, 0.055, 12, false)), railMaterial);
+          rail.castShadow = true;
+          vp.simRoot.add(rail);
         }
-        const curve = new THREE.CatmullRomCurve3(pts);
-        const railGeo = vp.track(new THREE.TubeGeometry(curve, 64, 0.08, 12, false));
-        const railMesh = new THREE.Mesh(
-          railGeo,
-          vp.track(new THREE.MeshStandardMaterial({ color: 9741240, metalness: 0.75, roughness: 0.25 }))
-        );
-        vp.simRoot.add(railMesh);
+        const pedestalGeometry = vp.track(new THREE.BoxGeometry(0.35, 0.1, 0.86));
+        const postGeometry = vp.track(new THREE.CylinderGeometry(0.058, 0.083, 1, 14));
+        const saddleGeometry = vp.track(new THREE.BoxGeometry(0.16, 0.07, 0.49));
+        for (const x of [-3.36, -2.45, -1.44, 0, 1.44, 2.45, 3.36]) {
+          const y = trackY(x);
+          const post = new THREE.Mesh(postGeometry, supportMaterial);
+          post.scale.y = Math.max(0.025, y - 0.21);
+          post.position.set(x, (y + 0.17) / 2, 0);
+          post.castShadow = true;
+          const saddle = new THREE.Mesh(saddleGeometry, supportMaterial);
+          saddle.position.set(x, y - 0.064, 0);
+          const pedestal = new THREE.Mesh(pedestalGeometry, supportMaterial);
+          pedestal.position.set(x, 0.17, 0);
+          vp.simRoot.add(post, saddle, pedestal);
+        }
         const ball = new THREE.Mesh(
           vp.track(new THREE.SphereGeometry(0.22, 24, 18)),
           vp.track(new THREE.MeshStandardMaterial({ color: 16096779, metalness: 0.6, roughness: 0.22 }))
         );
         vp.simRoot.add(ball);
         const arrowV = vp.makeArrow3D(1096065, 0.032);
-        const ctx3D = { ball, arrowV };
+        const meter = addInstrumentDisplay(vp, vp.simRoot, [0.25, 2.52, -0.68], 2.25, 0.72);
+        const ctx3D = { ball, arrowV, meter };
         this._ctx3D = ctx3D;
         return ctx3D;
       },
@@ -50377,10 +53584,19 @@
         if (!ctx3D || !ctx3D.ball) return;
         const a = this._trackA;
         const [px, pvx] = Array.isArray(state.y) ? state.y : [0, 0];
-        const py = 0.25 + a * px * px + 0.22;
+        const py = 0.25 + a * px * px + 0.224;
         ctx3D.ball.position.set(px, py, 0);
         const yp = 2 * a * px;
         ctx3D.arrowV.set([px, py + 0.25, 0], [pvx * 0.28, pvx * yp * 0.28, 0]);
+        const values = this.measure(state).metrics;
+        const energy = values.slice(0, 3).map((item) => item.value);
+        ctx3D.meter.paint(energy.join("/"), (g) => {
+          for (const [i, label2] of ["Potansiyel", "Kinetik", "Is\u0131l kay\u0131p"].entries()) {
+            g.font = "600 36px system-ui";
+            g.fillStyle = ["#93c5fd", "#86efac", "#fdba74"][i];
+            g.fillText(`${label2}  ${energy[i]} J`, 24, 52 + i * 47);
+          }
+        });
       },
       render3D(vp, state) {
         const ctx3D = this._ctx3D || vp._ctx3D;
@@ -51459,7 +54675,7 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([1.2, 3.8, 6.2], [0.2, 0.75, 0]);
+        vp.setCamera([-2.9, 4.1, 6.6], [0.15, 0.75, 0]);
         vp.makeStudioBench(8.8, 3.8, 0);
         const rail = new THREE.Mesh(
           vp.track(new THREE.BoxGeometry(7.8, 0.14, 3.2)),
@@ -51476,10 +54692,19 @@
         const laserEmit = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.11, 14, 12)), laserEmitMat);
         laserEmit.position.set(-2.45, 0.72, 0);
         vp.simRoot.add(laserBody, laserPost, laserEmit);
+        const inputBeamMat = vp.track(new THREE.MeshBasicMaterial({ color: 2278750 }));
+        const inputBeam = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.83, 0.024, 0.12)), inputBeamMat);
+        inputBeam.position.set(-2.05, 0.72, 0);
+        vp.simRoot.add(inputBeam);
         const barMat = vp.pbr ? vp.pbr("brass") : vp.track(new THREE.MeshStandardMaterial({ color: 4674921, roughness: 0.4, metalness: 0.5 }));
         const barrierTop = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.1, 1.35, 1.5)), barMat);
         const barrierBot = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.1, 1.35, 1.5)), barMat);
         vp.simRoot.add(barrierTop, barrierBot);
+        for (const z of [-0.78, 0.78]) {
+          const foot = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.45, 0.09, 0.48)), pbrMat(vp, "darkSteel"));
+          foot.position.set(-1.6, 0.18, z);
+          vp.simRoot.add(foot);
+        }
         const nx = 44, nz = 36;
         const surfGeo = vp.track(new THREE.PlaneGeometry(4.2, 3, nx, nz));
         surfGeo.rotateX(-Math.PI / 2);
@@ -51492,14 +54717,23 @@
         const surf = new THREE.Mesh(surfGeo, surfMat);
         surf.position.set(0.6, 0.65, 0);
         vp.simRoot.add(surf);
-        const screen = new THREE.Mesh(
+        const screen = new THREE.Group();
+        const back = new THREE.Mesh(
           vp.track(new THREE.BoxGeometry(0.14, 1.65, 3.2)),
-          vp.pbr ? vp.pbr("ceramic") : vp.track(new THREE.MeshStandardMaterial({ color: 14870768, roughness: 0.5 }))
+          pbrMat(vp, "darkSteel")
         );
-        screen.position.set(2.85, 0.95, 0);
-        screen.castShadow = true;
+        back.castShadow = true;
+        screen.add(back);
+        for (const z of [-1.09, 1.09]) {
+          const foot = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.49, 0.11, 0.49)), pbrMat(vp, "darkSteel"));
+          foot.position.set(0, -0.79, z);
+          screen.add(foot);
+        }
+        const fringes = addOpticalFringePlate(vp, screen, 2.99, 1.45);
+        fringes.front.position.x = -0.073;
         vp.simRoot.add(screen);
-        const ctx3D = { surfGeo, surfMat, barrierTop, barrierBot, laserEmitMat };
+        const readout = addInstrumentDisplay(vp, vp.simRoot, [2, 2.05, 0.1], 2, 0.47);
+        const ctx3D = { surf, surfGeo, surfMat, barrierTop, barrierBot, laserEmitMat, inputBeamMat, screen, fringes, readout };
         this._ctx3D = ctx3D;
         return ctx3D;
       },
@@ -51507,6 +54741,7 @@
         if (!ctx3D || !ctx3D.surfGeo) return;
         const waveCol = wavelengthToColor(state.lambda);
         ctx3D.surfMat.color.set(waveCol);
+        ctx3D.inputBeamMat?.color.set(waveCol);
         if (ctx3D.laserEmitMat) {
           ctx3D.laserEmitMat.color.set(waveCol);
           ctx3D.laserEmitMat.emissive.set(waveCol);
@@ -51514,6 +54749,24 @@
         const halfSlit = 0.08 + state.w * 0.9;
         ctx3D.barrierTop.position.set(-1.6, 0.85, -(halfSlit + 0.75));
         ctx3D.barrierBot.position.set(-1.6, 0.85, halfSlit + 0.75);
+        const screenX = 1.12 + 0.68 * state.L;
+        ctx3D.screen.position.set(screenX, 0.95, 0);
+        const length = screenX + 1.52;
+        ctx3D.surf.position.x = -1.56 + length / 2;
+        ctx3D.surf.scale.x = length / 4.2;
+        const profile = singleSlitProfile(state);
+        ctx3D.fringes.paint([state.lambda, state.w, state.L].join("/"), {
+          ...profile,
+          markerMm: profile.minimumMm,
+          color: waveCol
+        });
+        ctx3D.readout.sprite.position.x = screenX;
+        const value = fmt(2 * profile.minimumMm, 2);
+        ctx3D.readout.paint(value, (g) => {
+          g.fillStyle = "#d6f9ef";
+          g.font = "650 42px system-ui";
+          g.fillText(`Merkez\xEE sa\xE7ak  ${value} mm`, 25, 78);
+        });
         const k = 9 / (0.6 + (state.lambda - 380) / 340 * 0.7);
         const lScale = clamp(0.75 + Number(state.L || 1.6) * 0.22, 0.85, 1.35);
         const pos = ctx3D.surfGeo.attributes.position;
@@ -51521,7 +54774,7 @@
         for (let i = 0; i < pos.count; i++) {
           const lx = pos.getX(i);
           const lz = pos.getZ(i) / lScale;
-          const dx = lx + 2.15;
+          const dx = (lx + 2.1) * length / 4.2;
           let sum = 0;
           for (const sz of slitPts) {
             const r = Math.hypot(dx, lz - sz);
@@ -51640,11 +54893,32 @@
         const N = 25;
         const xMin = -4.2;
         const xMax = 4.2;
+        addBench(vp, 9.38, 3.72, 0);
+        const frameMat = pbrMat(vp, "darkSteel");
+        const paneMat = vp.track(new THREE.MeshStandardMaterial({ color: 1390403, roughness: 0.83 }));
+        const part = (sizes, x, y, z, mat) => {
+          const mesh = new THREE.Mesh(vp.track(new THREE.BoxGeometry(...sizes)), mat);
+          mesh.position.set(x, y, z);
+          vp.simRoot.add(mesh);
+        };
+        part([8.98, 3.13, 0.085], 0, 1.6, -1.63, paneMat);
+        for (const x of [-4.48, 4.48]) {
+          part([0.105, 3.26, 0.16], x, 1.65, -1.63, frameMat);
+          part([0.51, 0.14, 1.24], x, 0.07, -1.22, frameMat);
+        }
+        for (const y of [0.08, 3.21]) part([9.08, 0.095, 0.18], 0, y, -1.63, frameMat);
+        const gridVertices = [];
+        for (let x = -4; x <= 4; x++) gridVertices.push(x, 0.18, -1.575, x, 3.07, -1.575);
+        for (let y = 0.31; y < 3.07; y += 0.32) gridVertices.push(-4.38, y, -1.575, 4.38, y, -1.575);
+        const gridGeometry = vp.track(new THREE.BufferGeometry());
+        gridGeometry.setAttribute("position", new THREE.Float32BufferAttribute(gridVertices, 3));
+        vp.simRoot.add(new THREE.LineSegments(gridGeometry, vp.track(new THREE.LineBasicMaterial({ color: 4614261, toneMapped: false }))));
+        const display2 = addInstrumentDisplay(vp, vp.simRoot, [0, 3.38, -1.2], 2.22, 0.48);
         const axisGeo = vp.track(new THREE.BufferGeometry().setFromPoints([
           new THREE.Vector3(xMin - 0.3, yCenter, 0),
           new THREE.Vector3(xMax + 0.5, yCenter, 0)
         ]));
-        const axisMat = vp.track(new THREE.LineBasicMaterial({ color: 9741240 }));
+        const axisMat = vp.track(new THREE.LineBasicMaterial({ color: 12638180, toneMapped: false }));
         vp.simRoot.add(new THREE.Line(axisGeo, axisMat));
         const arrowC = vp.makeArrow3D(1096065, 0.048);
         arrowC.set([xMax + 0.12, yCenter, 0], [0.66, 0, 0]);
@@ -51674,11 +54948,26 @@
         eLine.frustumCulled = false;
         bLine.frustumCulled = false;
         vp.simRoot.add(eLine, bLine);
-        return { yCenter, xMin, xMax, xs, arrowsE, arrowsB, eGeo, bGeo, curvePts };
+        const sheets = [16609138, 6397951].map((color) => {
+          const surface = vp.track(new THREE.BufferGeometry());
+          surface.setAttribute("position", new THREE.BufferAttribute(new Float32Array(curvePts * 6), 3));
+          const triangles = [];
+          for (let i = 0; i < curvePts - 1; i++) {
+            const k = 2 * i;
+            triangles.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+          }
+          surface.setIndex(triangles);
+          const m = vp.track(new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+          const mesh = new THREE.Mesh(surface, m);
+          mesh.frustumCulled = false;
+          vp.simRoot.add(mesh);
+          return surface;
+        });
+        return { yCenter, xMin, xMax, xs, arrowsE, arrowsB, eGeo, bGeo, curvePts, sheets, display: display2 };
       },
       update3D(vp, ctx3D, state) {
         if (!ctx3D || !ctx3D.arrowsE) return;
-        const { yCenter, xMin, xMax, xs, arrowsE, arrowsB, eGeo, bGeo, curvePts } = ctx3D;
+        const { yCenter, xMin, xMax, xs, arrowsE, arrowsB, eGeo, bGeo, curvePts, sheets, display: display2 } = ctx3D;
         const band = SPECTRUM_BANDS[state.spektrumBand] || SPECTRUM_BANDS.gorunur;
         const k = 2 * Math.PI / band.visLambda;
         const amp = 1.38 * state.E0 / 120;
@@ -51700,9 +54989,22 @@
           bArr[i * 3] = x;
           bArr[i * 3 + 1] = yCenter;
           bArr[i * 3 + 2] = val;
+          sheets?.[0].attributes.position.setXYZ(i * 2, x, yCenter, 0);
+          sheets?.[0].attributes.position.setXYZ(i * 2 + 1, x, yCenter + val, 0);
+          sheets?.[1].attributes.position.setXYZ(i * 2, x, yCenter, 0);
+          sheets?.[1].attributes.position.setXYZ(i * 2 + 1, x, yCenter, val);
         }
         eGeo.attributes.position.needsUpdate = true;
         bGeo.attributes.position.needsUpdate = true;
+        sheets?.forEach((sheet) => sheet.attributes.position.needsUpdate = true);
+        display2?.paint(band.name, (g) => {
+          g.font = "650 39px system-ui";
+          g.fillStyle = "#effbfa";
+          g.fillText(band.name, 26, 66);
+          g.font = "500 35px system-ui";
+          g.fillStyle = "#9de2e9";
+          g.fillText(`\u03BB ${band.lambdaStr}  \xB7  ${band.freqStr}`, 26, 127);
+        });
       },
       render2D(lab, state) {
         lab.setView(0, -0.1, 12.6);
@@ -51968,493 +55270,6 @@
       }
     }
   ];
-
-  // src/core/rigs3d_helpers.js
-  function clamp5(v, lo, hi) {
-    return Math.max(lo, Math.min(hi, v));
-  }
-  function lerp3(a, b, t) {
-    return a + (b - a) * t;
-  }
-  function deg2rad2(d) {
-    return d * Math.PI / 180;
-  }
-  function pbrMat(vp, kind, colorOverride) {
-    if (typeof vp.pbr === "function") return vp.pbr(kind, colorOverride);
-    const THREE = vp.THREE;
-    return vp.track(new THREE.MeshStandardMaterial({ color: colorOverride || 9741240, roughness: 0.4, metalness: 0.4 }));
-  }
-  function customMat(vp, opts) {
-    const THREE = vp.THREE;
-    return vp.track(new THREE.MeshStandardMaterial(opts));
-  }
-  function addBench(vp, w = 6.2, d = 2.8, yTop = 0) {
-    if (typeof vp.makeStudioBench === "function") return vp.makeStudioBench(w, d, yTop);
-    return null;
-  }
-  var _tmpV = { v: null, up: null };
-  function orientCylinderSegment(THREE, mesh, x1, y1, z1, x2, y2, z2, baseLen = 1) {
-    if (!THREE || !mesh) return;
-    if (!_tmpV.v) {
-      _tmpV.v = new THREE.Vector3();
-      _tmpV.up = new THREE.Vector3(0, 1, 0);
-    }
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const dz = z2 - z1;
-    const len = Math.max(0.02, Math.hypot(dx, dy, dz));
-    mesh.position.set((x1 + x2) * 0.5, (y1 + y2) * 0.5, (z1 + z2) * 0.5);
-    mesh.scale.set(1, len / baseLen, 1);
-    _tmpV.v.set(dx / len, dy / len, dz / len);
-    mesh.quaternion.setFromUnitVectors(_tmpV.up, _tmpV.v);
-  }
-  function makeHelixSpring(vp, coils = 8, radius = 0.22, tubeR = 0.024, colorHex = 9741240) {
-    const THREE = vp.THREE;
-    const pts = [];
-    const steps = coils * 16;
-    for (let i = 0; i <= steps; i++) {
-      const u = i / steps;
-      const ang = u * coils * Math.PI * 2;
-      pts.push(new THREE.Vector3(Math.cos(ang) * radius, u - 0.5, Math.sin(ang) * radius));
-    }
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const geo = vp.track(new THREE.TubeGeometry(curve, steps, tubeR, 8, false));
-    const mat = pbrMat(vp, "steel", colorHex);
-    return new THREE.Mesh(geo, mat);
-  }
-  function makeWheel3D(vp, radius = 0.52, thickness = 0.14, rimColor = 14251782) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const tire = new THREE.Mesh(vp.track(new THREE.TorusGeometry(radius, thickness * 0.42, 12, 32)), pbrMat(vp, "darkSteel", 1976635));
-    const hub = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(radius * 0.22, radius * 0.22, thickness, 16)), pbrMat(vp, "brass", rimColor));
-    hub.rotation.x = Math.PI / 2;
-    grp.add(tire, hub);
-    const spokeGeo = vp.track(new THREE.BoxGeometry(radius * 1.9, 0.045, thickness * 0.45));
-    const spokeMat = pbrMat(vp, "steel", 13358561);
-    for (let i = 0; i < 3; i++) {
-      const sp = new THREE.Mesh(spokeGeo, spokeMat);
-      sp.rotation.z = i * Math.PI / 3;
-      grp.add(sp);
-    }
-    return grp;
-  }
-  function makeBarMagnet(vp, len = 1.4, h = 0.38, d = 0.46) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const nMesh = new THREE.Mesh(
-      vp.track(new THREE.BoxGeometry(len * 0.44, h, d)),
-      customMat(vp, { color: 14427686, roughness: 0.28, metalness: 0.28 })
-    );
-    nMesh.position.x = -len * 0.28;
-    nMesh.castShadow = true;
-    const midMesh = new THREE.Mesh(
-      vp.track(new THREE.BoxGeometry(len * 0.12, h * 1.01, d * 1.01)),
-      pbrMat(vp, "steel")
-    );
-    const sMesh = new THREE.Mesh(
-      vp.track(new THREE.BoxGeometry(len * 0.44, h, d)),
-      customMat(vp, { color: 2450411, roughness: 0.28, metalness: 0.28 })
-    );
-    sMesh.position.x = len * 0.28;
-    sMesh.castShadow = true;
-    grp.add(nMesh, midMesh, sMesh);
-    return grp;
-  }
-  function addBeakerWithFluid(vp, root, x, yBot, z, r = 0.72, h = 1.65, fluidHex = 959977) {
-    const THREE = vp.THREE;
-    const glassMat = pbrMat(vp, "glass");
-    const wallProfile = [
-      new THREE.Vector2(0, 0),
-      new THREE.Vector2(r * 0.96, 0),
-      new THREE.Vector2(r * 1.03, 0.045),
-      new THREE.Vector2(r, 0.1),
-      new THREE.Vector2(r, h - 0.06),
-      new THREE.Vector2(r * 1.08, h),
-      new THREE.Vector2(r * 1.05, h + 0.015),
-      new THREE.Vector2(r * 0.96, h - 0.05),
-      new THREE.Vector2(r * 0.96, 0.06),
-      new THREE.Vector2(0, 0.06)
-    ];
-    const wallGeo = THREE.LatheGeometry ? vp.track(new THREE.LatheGeometry(wallProfile, 36)) : vp.track(new THREE.CylinderGeometry(r, r, h, 32, 1, true));
-    const wall = new THREE.Mesh(wallGeo, glassMat);
-    wall.position.set(x, yBot, z);
-    const ticks = new THREE.Mesh(
-      vp.track(new THREE.CylinderGeometry(r * 1.008, r * 1.008, h * 0.86, 32, 1, true)),
-      pbrMat(vp, "beakerTicks")
-    );
-    ticks.position.set(x, yBot + h * 0.46, z);
-    const fluidMat = customMat(vp, { color: fluidHex, transparent: true, opacity: 0.66, roughness: 0.07, metalness: 0.08 });
-    const fluid = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(r * 0.94, r * 0.94, 1, 28)), fluidMat);
-    fluid.position.set(x, yBot + h * 0.38, z);
-    const ao = addContactAO(vp, root, x, yBot + 4e-3, z, r * 2.5, r * 2.5);
-    root.add(wall, ticks, fluid);
-    return { base: wall, wall, fluid, fluidMat, ao };
-  }
-  function addContactAO(vp, root, x = 0, y = 4e-3, z = 0, w = 0.8, d = 0.8) {
-    const THREE = vp.THREE;
-    if (!THREE || !root) return null;
-    const ao = new THREE.Mesh(vp.track(new THREE.PlaneGeometry(w, d)), pbrMat(vp, "contactAO"));
-    ao.rotation.x = -Math.PI / 2;
-    ao.position.set(x, y, z);
-    root.add(ao);
-    return ao;
-  }
-  function addRetortStand(vp, root, x = -2, yBot = 0, z = 0, height = 2.6, armDir = 1) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const baseMat = pbrMat(vp, "castIron");
-    const steelMat = pbrMat(vp, "steel");
-    const brassMat = pbrMat(vp, "brass");
-    const foot = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.95, 0.075, 0.64)), baseMat);
-    foot.position.set(0, 0.0375, 0);
-    foot.castShadow = true;
-    foot.receiveShadow = true;
-    const boss = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.11, 0.145, 0.095, 20)), brassMat);
-    boss.position.set(-armDir * 0.24, 0.1, 0);
-    const rod = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.036, 0.036, height, 18)), steelMat);
-    rod.position.set(-armDir * 0.24, height * 0.5 + 0.05, 0);
-    rod.castShadow = true;
-    const clampY = height * 0.9;
-    const clampCollar = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.16, 0.14, 0.14)), brassMat);
-    clampCollar.position.set(-armDir * 0.24, clampY, 0);
-    const thumb = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.02, 0.02, 0.14, 10)), brassMat);
-    thumb.rotation.x = Math.PI / 2;
-    thumb.position.set(-armDir * 0.24, clampY, 0.08);
-    const armLen = 0.78;
-    const arm = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.025, 0.025, armLen, 14)), steelMat);
-    arm.rotation.z = Math.PI / 2;
-    arm.position.set(-armDir * 0.24 + armDir * (armLen * 0.5), clampY, 0);
-    grp.add(foot, boss, rod, clampCollar, thumb, arm);
-    addContactAO(vp, grp, 0, 4e-3, 0, 1.15, 0.84);
-    grp.position.set(x, yBot, z);
-    root.add(grp);
-    return grp;
-  }
-  function addOpticalPost(vp, root, x, yBot, z, height = 1) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const base = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.42, 0.08, 0.44)), pbrMat(vp, "castIron"));
-    base.position.y = 0.04;
-    base.castShadow = true;
-    const sleeve = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.1, 0.12, 0.18, 20)), pbrMat(vp, "darkSteel"));
-    sleeve.position.y = 0.16;
-    const collar = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.088, 0.088, 0.07, 18)), pbrMat(vp, "brass"));
-    collar.position.y = 0.28;
-    const knob = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.028, 0.028, 0.08, 12)), pbrMat(vp, "brass"));
-    knob.rotation.x = Math.PI / 2;
-    knob.position.set(0, 0.28, 0.1);
-    const shaft = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.042, 0.042, Math.max(0.15, height - 0.14), 16)), pbrMat(vp, "steel"));
-    shaft.position.y = 0.14 + (height - 0.14) * 0.5;
-    shaft.castShadow = true;
-    grp.add(base, sleeve, collar, knob, shaft);
-    grp.position.set(x, yBot, z);
-    root.add(grp);
-    return grp;
-  }
-  function addInsulatedPedestal(vp, root, x, yBot, z, topY) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const h = Math.max(0.28, topY - yBot);
-    const foot = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.24, 0.29, 0.08, 24)), pbrMat(vp, "castIron"));
-    foot.position.y = 0.04;
-    foot.castShadow = true;
-    const core = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.055, 0.068, h - 0.12, 20)), pbrMat(vp, "ceramic"));
-    core.position.y = 0.08 + (h - 0.12) * 0.5;
-    core.castShadow = true;
-    const sheds = 4;
-    for (let i = 0; i < sheds; i++) {
-      const sy = 0.18 + (h - 0.28) * i / Math.max(1, sheds - 1);
-      const shed = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.09, 0.135, 0.055, 22)), pbrMat(vp, "glass"));
-      shed.position.y = sy;
-      grp.add(shed);
-    }
-    const cap = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.1, 0.075, 0.07, 20)), pbrMat(vp, "brass"));
-    cap.position.y = h - 0.025;
-    grp.add(foot, core, cap);
-    addContactAO(vp, grp, 0, 4e-3, 0, 0.72, 0.72);
-    grp.position.set(x, yBot, z);
-    root.add(grp);
-    return grp;
-  }
-  function addResonanceBuilding(vp, root, x, yBot, z, height = 2, w = 0.72, d = 0.72, accentHex = 3718648) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const rubber = new THREE.Mesh(vp.track(new THREE.BoxGeometry(w * 1.12, 0.06, d * 1.12)), pbrMat(vp, "darkSteel", 1976635));
-    rubber.position.y = 0.03;
-    const facadeMat = pbrMat(vp, "facade");
-    facadeMat.map = vp._getBuildingFacadeTexture ? vp._getBuildingFacadeTexture() : facadeMat.map;
-    const tower = new THREE.Mesh(vp.track(new THREE.BoxGeometry(w, height, d)), facadeMat);
-    tower.position.y = 0.06 + height * 0.5;
-    tower.castShadow = true;
-    tower.receiveShadow = true;
-    const parapet = new THREE.Mesh(vp.track(new THREE.BoxGeometry(w * 1.06, 0.07, d * 1.06)), customMat(vp, { color: accentHex, roughness: 0.35, metalness: 0.45 }));
-    parapet.position.y = 0.06 + height + 0.035;
-    const damper = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(w * 0.22, w * 0.25, 0.14, 18)), pbrMat(vp, "brass"));
-    damper.position.y = 0.06 + height + 0.12;
-    grp.add(rubber, tower, parapet, damper);
-    grp.position.set(x, yBot, z);
-    root.add(grp);
-    return grp;
-  }
-  function addNucleonCluster(vp, root, count = 18, clusterR = 0.36, x = 0, y = 0, z = 0, protonCount) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const pMat = customMat(vp, { color: 15680580, emissive: 8330525, emissiveIntensity: 0.35, roughness: 0.24, metalness: 0.28 });
-    const nMat = customMat(vp, { color: 6583435, roughness: 0.3, metalness: 0.44 });
-    const sphereR = Math.max(0.065, clusterR * 0.34);
-    const sGeo = vp.track(new THREE.SphereGeometry(sphereR, 16, 14));
-    const golden = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < count; i++) {
-      const t = count <= 1 ? 0 : i / (count - 1);
-      const yy = 1 - 2 * t;
-      const radAtY = Math.sqrt(Math.max(0, 1 - yy * yy));
-      const theta = golden * i;
-      const shell = (i % 3 === 0 ? 0.38 : 0.78) * clusterR;
-      const isProton = protonCount === void 0 ? i % 2 === 0 : Math.floor((i + 1) * protonCount / count) > Math.floor(i * protonCount / count);
-      const m = new THREE.Mesh(sGeo, isProton ? pMat : nMat);
-      m.position.set(Math.cos(theta) * radAtY * shell, yy * shell, Math.sin(theta) * radAtY * shell);
-      m.castShadow = true;
-      grp.add(m);
-    }
-    grp.position.set(x, y, z);
-    root.add(grp);
-    return grp;
-  }
-  function addDialGauge(vp, root, x, y, z, radius = 0.38, rotY = 0) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const bezel = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(radius * 1.1, radius * 1.12, 0.11, 32)), pbrMat(vp, "brass"));
-    bezel.rotation.x = Math.PI / 2;
-    bezel.castShadow = true;
-    const lip = new THREE.Mesh(vp.track(new THREE.TorusGeometry(radius * 1.02, 0.025, 10, 32)), pbrMat(vp, "brass"));
-    lip.position.z = 0.056;
-    const face = new THREE.Mesh(vp.track(new THREE.CircleGeometry(radius * 0.96, 32)), pbrMat(vp, "dialFace"));
-    face.position.z = 0.054;
-    const glassCover = new THREE.Mesh(vp.track(new THREE.CircleGeometry(radius * 0.98, 28)), pbrMat(vp, "glass"));
-    glassCover.position.z = 0.072;
-    const needle = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.025, radius * 0.72, 0.015)), customMat(vp, { color: 14427686, roughness: 0.25 }));
-    needle.geometry.translate(0, radius * 0.32, 0);
-    needle.position.z = 0.062;
-    const cap = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(radius * 0.1, radius * 0.1, 0.032, 16)), pbrMat(vp, "darkSteel"));
-    cap.rotation.x = Math.PI / 2;
-    cap.position.z = 0.064;
-    grp.add(bezel, lip, face, needle, cap, glassCover);
-    grp.position.set(x, y, z);
-    grp.rotation.y = rotY;
-    root.add(grp);
-    return { group: grp, needle };
-  }
-  function addCalibratedMass(vp, root, x, yBot, z, w = 0.6, h = 0.45, d = 0.5, colorHex = 14251782) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const baseMat = pbrMat(vp, "brass", colorHex);
-    let body;
-    if (THREE.LatheGeometry) {
-      const r = Math.min(w, d) * 0.52;
-      const pts = [
-        new THREE.Vector2(0, 0),
-        new THREE.Vector2(r * 1.02, 0),
-        new THREE.Vector2(r * 1.05, h * 0.08),
-        new THREE.Vector2(r * 0.96, h * 0.15),
-        new THREE.Vector2(r * 0.96, h * 0.85),
-        new THREE.Vector2(r * 1.03, h * 0.92),
-        new THREE.Vector2(r * 0.72, h),
-        new THREE.Vector2(r * 0.22, h),
-        new THREE.Vector2(r * 0.18, h + 0.06),
-        new THREE.Vector2(r * 0.28, h + 0.11),
-        new THREE.Vector2(r * 0.2, h + 0.15),
-        new THREE.Vector2(0, h + 0.15)
-      ];
-      body = new THREE.Mesh(vp.track(new THREE.LatheGeometry(pts, 28)), baseMat);
-    } else {
-      body = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(w * 0.45, w * 0.48, h, 24)), baseMat);
-      body.position.y = h * 0.5;
-    }
-    body.castShadow = true;
-    body.receiveShadow = true;
-    const stripe = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(Math.min(w, d) * 0.51, Math.min(w, d) * 0.51, h * 0.12, 24)), pbrMat(vp, "darkSteel"));
-    stripe.position.y = h * 0.52;
-    grp.add(body, stripe);
-    addContactAO(vp, grp, 0, 3e-3, 0, w * 1.35, d * 1.35);
-    grp.position.set(x, yBot, z);
-    root.add(grp);
-    return { group: grp, body };
-  }
-  function addLabPowerSupply(vp, root, x, yBot, z, rotY = 0) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const housing = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.12, 0.62, 0.72)), pbrMat(vp, "castIron"));
-    housing.position.y = 0.31;
-    housing.castShadow = true;
-    housing.receiveShadow = true;
-    const bezel = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.06, 0.56, 0.03)), pbrMat(vp, "darkSteel"));
-    bezel.position.set(0, 0.31, 0.36);
-    const screen = new THREE.Mesh(vp.track(new THREE.PlaneGeometry(0.68, 0.36)), pbrMat(vp, "labScreen"));
-    screen.position.set(-0.14, 0.35, 0.378);
-    const knob1 = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.06, 0.065, 0.06, 18)), pbrMat(vp, "brass"));
-    knob1.rotation.x = Math.PI / 2;
-    knob1.position.set(0.35, 0.39, 0.38);
-    const knob2 = knob1.clone();
-    knob2.position.set(0.35, 0.22, 0.38);
-    const jackR = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.032, 0.032, 0.05, 12)), customMat(vp, { color: 14427686, roughness: 0.3 }));
-    jackR.rotation.x = Math.PI / 2;
-    jackR.position.set(-0.34, 0.11, 0.38);
-    const jackB = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.032, 0.032, 0.05, 12)), pbrMat(vp, "darkSteel"));
-    jackB.rotation.x = Math.PI / 2;
-    jackB.position.set(-0.18, 0.11, 0.38);
-    grp.add(housing, bezel, screen, knob1, knob2, jackR, jackB);
-    addContactAO(vp, grp, 0, 4e-3, 0, 1.32, 0.92);
-    grp.position.set(x, yBot, z);
-    grp.rotation.y = rotY;
-    root.add(grp);
-    return grp;
-  }
-  function addJumperCable(vp, root, p1, p2, sag = 0.22, colorHex = 15680580) {
-    const THREE = vp.THREE;
-    const v1 = new THREE.Vector3(p1[0], p1[1], p1[2]);
-    const v2 = new THREE.Vector3(p2[0], p2[1], p2[2]);
-    const mid = v1.clone().add(v2).multiplyScalar(0.5);
-    mid.y = Math.max(0.03, mid.y - sag);
-    mid.z += sag * 0.45;
-    const curve = new THREE.CatmullRomCurve3([v1, mid, v2]);
-    const geo = vp.track(new THREE.TubeGeometry(curve, 24, 0.022, 10, false));
-    const mesh = new THREE.Mesh(geo, customMat(vp, { color: colorHex, roughness: 0.48, metalness: 0.08 }));
-    mesh.castShadow = true;
-    root.add(mesh);
-    return mesh;
-  }
-  function addOpticalLantern(vp, root, x, yAxis, z = 0, colorHex = 16498468) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const barrel = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.16, 0.18, 0.48, 22)), pbrMat(vp, "castIron"));
-    barrel.rotation.z = Math.PI / 2;
-    barrel.castShadow = true;
-    grp.add(barrel);
-    for (let i = -2; i <= 1; i++) {
-      const fin = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.21, 0.21, 0.025, 22)), pbrMat(vp, "darkSteel"));
-      fin.rotation.z = Math.PI / 2;
-      fin.position.x = i * 0.08;
-      grp.add(fin);
-    }
-    const brassRing = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.16, 0.022, 10, 24)), pbrMat(vp, "brass"));
-    brassRing.rotation.y = Math.PI / 2;
-    brassRing.position.x = 0.24;
-    const emitter = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.13, 18, 16)), pbrMat(vp, "glow", colorHex));
-    emitter.scale.set(0.35, 1, 1);
-    emitter.position.x = 0.25;
-    grp.add(brassRing, emitter);
-    grp.position.set(x, yAxis, z);
-    root.add(grp);
-    return { group: grp, emitter };
-  }
-  function addOpticsLens(vp, root, isConvex = true, r = 0.86, axY = 1.15) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const ring = new THREE.Mesh(vp.track(new THREE.TorusGeometry(r, 0.045, 12, 36)), pbrMat(vp, "brass"));
-    ring.rotation.y = Math.PI / 2;
-    let lens;
-    if (THREE.LatheGeometry) {
-      const pts = [];
-      const segs = 14;
-      for (let i = 0; i <= segs; i++) {
-        const rr = i / segs * r;
-        const u = rr / r;
-        const halfT = isConvex ? 0.03 + 0.14 * (1 - u * u) : 0.02 + 0.11 * (u * u);
-        pts.push(new THREE.Vector2(rr, halfT));
-      }
-      for (let i = segs; i >= 0; i--) {
-        const rr = i / segs * r;
-        const u = rr / r;
-        const halfT = isConvex ? -(0.03 + 0.14 * (1 - u * u)) : -(0.02 + 0.11 * (u * u));
-        pts.push(new THREE.Vector2(rr, halfT));
-      }
-      const geo = vp.track(new THREE.LatheGeometry(pts, 32));
-      geo.rotateZ(Math.PI / 2);
-      lens = new THREE.Mesh(geo, pbrMat(vp, "glass"));
-    } else {
-      lens = new THREE.Mesh(vp.track(new THREE.SphereGeometry(r, 24, 20)), pbrMat(vp, "glass"));
-      lens.scale.set(0.22, 1, 1);
-    }
-    const screwTop = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.035, 0.035, 0.11, 14)), pbrMat(vp, "brass"));
-    screwTop.position.y = r + 0.07;
-    grp.add(ring, lens, screwTop);
-    grp.position.set(0, axY, 0);
-    root.add(grp);
-    return grp;
-  }
-  function addBindingPostPair(vp, root, x1, x2, yBot, z) {
-    const THREE = vp.THREE;
-    const mk = (x, col) => {
-      const base = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.065, 0.075, 0.08, 16)), customMat(vp, { color: col, roughness: 0.35 }));
-      base.position.set(x, yBot + 0.04, z);
-      const pin = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.028, 0.028, 0.09, 14)), pbrMat(vp, "brass"));
-      pin.position.set(x, yBot + 0.1, z);
-      root.add(base, pin);
-    };
-    mk(x1, 14427686);
-    mk(x2, 1976635);
-  }
-  function makeDragKnob(vp, root, opts) {
-    const THREE = vp.THREE;
-    const grp = new THREE.Group();
-    const r = opts.radius || 0.085;
-    const knob = new THREE.Mesh(
-      vp.track(new THREE.CylinderGeometry(r, r * 1.08, r * 1.1, 18)),
-      pbrMat(vp, "brass")
-    );
-    const ring = new THREE.Mesh(
-      vp.track(new THREE.TorusGeometry(r * 1.25, 0.012, 8, 22)),
-      pbrMat(vp, "glow", 16096779)
-    );
-    ring.rotation.x = Math.PI / 2;
-    grp.add(knob, ring);
-    grp.position.set(opts.x || 0, opts.y || 0.5, opts.z || 0);
-    root.add(grp);
-    if (typeof vp.registerDragHandle3D === "function") {
-      vp.registerDragHandle3D(grp, opts);
-    }
-    return grp;
-  }
-  function wavelengthToHex(nm) {
-    if (nm < 420) return 9133302;
-    if (nm < 490) return 3900150;
-    if (nm < 540) return 1096065;
-    if (nm < 585) return 16436245;
-    if (nm < 625) return 16347926;
-    return 15680580;
-  }
-  function addInstrumentDisplay(vp, group, position, width, height = width / 2) {
-    const THREE = vp.THREE;
-    const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = Math.round(512 * height / width);
-    const g = canvas.getContext("2d");
-    const texture = vp.track(new THREE.CanvasTexture(canvas));
-    if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
-    const material = vp.track(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false }));
-    const sprite = new THREE.Sprite(material);
-    sprite.position.fromArray(position);
-    sprite.scale.set(width, height, 1);
-    group.add(sprite);
-    let previous;
-    return {
-      sprite,
-      paint(key, draw) {
-        if (previous === key) return;
-        previous = key;
-        g.clearRect(0, 0, canvas.width, canvas.height);
-        g.fillStyle = "#0b1626";
-        g.strokeStyle = "#637990";
-        g.lineWidth = 3;
-        g.beginPath();
-        g.roundRect(3, 3, canvas.width - 6, canvas.height - 6, 13);
-        g.fill();
-        g.stroke();
-        draw(g);
-        texture.needsUpdate = true;
-      }
-    };
-  }
 
   // src/sims/grade12/modern.js
   var METALS = {
@@ -53466,23 +56281,24 @@
         const ctx = lab.ctx;
         const c = lab.colors;
         const info = this._computeApp(state);
-        lab.drawLabBench(-2.65, -5.8, 5.8, { thickness: 0.34, ticks: false });
+        lab.drawLabBench(-2.65, -5.8, 5.8, { thickness: 0.34, ticks: false, material: "steel" });
         if (info.mode === "kapi") {
-          const doorCenterY = -0.3;
-          const frameL = lab.toScreen(-2.6, 2.35);
-          const frameR = lab.toScreen(2.6, -2.65);
+          const benchY = -2.65;
+          const beamY = -1.15;
+          lab.drawCircuitPanel(-4.21, 2.53, 4.21, benchY);
+          for (const x of [-3.04, 3.04]) {
+            lab.drawBlock(x, -0.2, 1.44, 4.49, { color: "#a2bdc3" });
+          }
+          for (const x of [-3.89, 3.89]) {
+            lab.drawBlock(x, -0.19, 0.18, 4.85, { color: "#294954" });
+          }
+          lab.drawBlock(0, 2.24, 7.91, 0.42, { color: "#263e4a" });
+          lab.drawBlock(0, benchY + 0.07, 7.91, 0.14, { color: "#456371" });
           ctx.save();
-          ctx.fillStyle = "#1e293b";
-          ctx.strokeStyle = "#64748b";
-          ctx.lineWidth = 2;
+          const ledP = lab.toScreen(0, 2.23);
+          ctx.fillStyle = info.doorShouldOpen ? "#58dbaa" : "#fa845d";
           ctx.beginPath();
-          ctx.roundRect(frameL.x, frameL.y, frameR.x - frameL.x, 22, 4);
-          ctx.fill();
-          ctx.stroke();
-          const ledP = lab.toScreen(0, 2.22);
-          ctx.fillStyle = info.doorShouldOpen ? PALETTE.emerald : PALETTE.red;
-          ctx.beginPath();
-          ctx.arc(ledP.x, ledP.y, 6, 0, Math.PI * 2);
+          ctx.arc(ledP.x, ledP.y, clamp(lab.scale * 0.068, 2.5, 6), 0, Math.PI * 2);
           ctx.fill();
           const openShift = clamp(state.doorOpen || 0, 0, 1) * 1.45;
           const drawLeaf = (x1, x2) => {
@@ -53497,8 +56313,9 @@
           drawLeaf(-2.35 - openShift, -0.02 - openShift);
           drawLeaf(0.02 + openShift, 2.35 + openShift);
           ctx.restore();
-          const beamY = -1.15;
-          lab.drawLaserHousing(-3.75, beamY, 0, info.rayColor);
+          lab.drawBlock(-3.41, (beamY + benchY) / 2, 0.13, beamY - benchY, { color: "#38535e" });
+          lab.drawBlock(3.55, (beamY + benchY) / 2, 0.13, beamY - benchY, { color: "#38535e" });
+          lab.drawLaserHousing(-3.5, beamY, 0, info.rayColor, clamp(lab.scale * 0.024, 0.45, 1));
           const recP = lab.toScreen(3.55, beamY);
           ctx.save();
           ctx.fillStyle = "#1e293b";
@@ -53526,8 +56343,9 @@
             ctx.restore();
           }
           const bx = state.engelKonum;
-          const by = beamY - 0.65 + (0.72 - Math.abs(bx)) * 0.42;
-          lab.drawBlock(bx, by, 0.76, 1.3, {
+          const barrierTop = beamY + (0.72 - Math.abs(bx)) * 0.42;
+          const by = (barrierTop + benchY) * 0.5;
+          lab.drawBlock(bx, by, 0.76, barrierTop - benchY, {
             color: info.blocked ? PALETTE.amber : PALETTE.slate,
             label: "Engel"
           });
@@ -53535,8 +56353,8 @@
             state.engelKonum = clamp(Math.round(wx * 10) / 10, -2.6, 2.6);
             if (state.syncUI) state.syncUI();
           }, { radius: 22, color: PALETTE.amber, hint: "S\xFCr\xFCkle (I\u015F\u0131n\u0131 Kes)" });
-          lab.drawAnalogGauge(4.6, 0.9, 0.76, info.currentMA, 20, "Fotosel", "mA", PALETTE.emerald, false);
-          lab.queueLabel(info.status, 0, 2.75, { color: info.doorShouldOpen ? PALETTE.emerald : PALETTE.cyan });
+          lab.drawAnalogGauge(4.83, 0.9, 0.72, info.currentMA, 20, "Fotosel", "mA", PALETTE.emerald, false);
+          lab.queueLabel(info.doorShouldOpen ? "A\xE7ma komutu" : "Kapama komutu", 0, 2.9, { color: info.doorShouldOpen ? PALETTE.emerald : PALETTE.cyan });
         } else if (info.mode === "gunes") {
           const sunX = -2.8;
           const sunY = 1.6 + state.isikSiddeti / 100 * 1.1;
@@ -54006,48 +56824,46 @@
       intensityAt: (yMm) => Math.cos(Math.PI * state.d * screenSinTheta(yMm, state.L) / lambdaMm) ** 2
     };
   }
-  function drawEnergyBar(ctx, x, y, w, h, frac, color, label2, valueText, textColor) {
+  function drawWorkPanel(lab, left, top, right, bottom, title, rows) {
+    const { ctx } = lab;
+    const a = lab.toScreen(left, top);
+    const b = lab.toScreen(right, bottom);
+    const w = b.x - a.x;
+    const h = b.y - a.y;
+    const pad = clamp(w * 0.075, 5, 13);
+    const fontSize = clamp(w * 0.075, 8, 12);
+    const headingH = fontSize * 1.75;
+    const rowH = (h - headingH - pad * 0.5) / rows.length;
     ctx.save();
-    const wellGrad = ctx.createLinearGradient(x, y, x + w, y);
-    wellGrad.addColorStop(0, "rgba(15, 23, 42, 0.72)");
-    wellGrad.addColorStop(0.5, "rgba(30, 41, 59, 0.55)");
-    wellGrad.addColorStop(1, "rgba(15, 23, 42, 0.72)");
-    ctx.fillStyle = wellGrad;
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 5);
-    ctx.fill();
-    const fillH = clamp(frac, 0, 1) * (h - 4);
-    if (fillH > 0.5) {
-      const barGrad = ctx.createLinearGradient(x, y + h - fillH, x + w, y + h);
-      barGrad.addColorStop(0, color);
-      barGrad.addColorStop(0.45, "#ffffff44");
-      barGrad.addColorStop(1, color);
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.roundRect(x + 2, y + h - 2 - fillH, w - 4, fillH, 3);
-      ctx.fill();
-      ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
-      ctx.fillRect(x + 4, y + h - 2 - fillH, Math.max(2, (w - 8) * 0.26), fillH);
-    }
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    ctx.fillStyle = "#102f38";
+    ctx.strokeStyle = "#42616a";
     ctx.lineWidth = 1;
-    for (let k = 1; k <= 3; k++) {
-      const ty = y + h * k / 4;
-      ctx.beginPath();
-      ctx.moveTo(x + 2, ty);
-      ctx.lineTo(x + 7, ty);
-      ctx.moveTo(x + w - 7, ty);
-      ctx.lineTo(x + w - 2, ty);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.65)";
-    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 5);
+    ctx.roundRect(a.x, a.y, w, h, Math.min(9, h / 8));
+    ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = textColor;
-    drawRichText(ctx, label2, x + w * 0.5, y + h + 13, 11, "700", "center");
-    drawRichText(ctx, valueText, x + w * 0.5, y - 10, 10.5, "700", "center");
+    ctx.fillStyle = "#dceeea";
+    ctx.textBaseline = "middle";
+    ctx.font = `650 ${fontSize}px system-ui, sans-serif`;
+    ctx.fillText(title, a.x + pad, a.y + headingH * 0.52, w - pad * 2);
+    rows.forEach(({ label: label2, value, fraction, color }, i) => {
+      const y = a.y + headingH + rowH * i;
+      const innerW = w - pad * 2;
+      const trackH = clamp(rowH * 0.21, 2, 7);
+      const textY = y + rowH * 0.31;
+      const trackY = y + rowH * 0.62;
+      ctx.font = `600 ${fontSize}px system-ui, sans-serif`;
+      ctx.fillStyle = "#b9d2d2";
+      ctx.textAlign = "left";
+      ctx.fillText(label2, a.x + pad, textY, innerW * 0.52);
+      ctx.fillStyle = "#f0f8f6";
+      ctx.textAlign = "right";
+      ctx.fillText(value, b.x - pad, textY, innerW * 0.43);
+      ctx.fillStyle = "#294954";
+      ctx.fillRect(a.x + pad, trackY, innerW, trackH);
+      ctx.fillStyle = color;
+      ctx.fillRect(a.x + pad, trackY, innerW * clamp(fraction, 0, 1), trackH);
+    });
     ctx.restore();
   }
   var ROLLING_BODIES = [
@@ -54816,8 +57632,7 @@
         }
       },
       render2D(lab, state) {
-        const ctx = lab.ctx;
-        const c = lab.colors;
+        const { ctx, colors: c } = lab;
         const rad = deg2rad(state.theta);
         const visL = 6.2;
         const dx = visL * Math.cos(rad);
@@ -54826,7 +57641,7 @@
         lab.setView(
           compact ? -0.8 : 0,
           (dy + 0.65 - 2.7) / 2,
-          compact ? 7.7 : 11.4,
+          compact ? 8.9 : 11.4,
           "",
           Math.max(6.4, dy + 4.5)
         );
@@ -54834,6 +57649,15 @@
         const yBase = -1.9;
         const laneGap = 0.85;
         const rVis = clamp(0.19 + 0.28 * state.radius, 0.2, 0.29);
+        const platformY = yBase - 0.47;
+        const xEnd = xStart + dx;
+        lab.drawLabBench(platformY, xStart - 0.52, xEnd + 0.54, { thickness: 0.27, material: "steel" });
+        for (const side of [0.12, 0.86]) {
+          const x = xStart + dx * side;
+          const height = (1 - side) * dy + 3 * laneGap + 0.35;
+          lab.drawBlock(x, platformY + height / 2, 0.15, height, { color: "#78949f" });
+          lab.drawBlock(x, platformY + 0.075, 0.49, 0.15, { color: "#334f5c" });
+        }
         ROLLING_BODIES.forEach((body, idx) => {
           const yOff = yBase + (3 - idx) * laneGap;
           const x0 = xStart;
@@ -54951,7 +57775,17 @@
           ctx.lineTo(0, rPx * 0.78);
           ctx.stroke();
           ctx.restore();
-          if (!compact) {
+          if (compact) {
+            const label2 = lab.toScreen(x1 - 0.32, y1 + 0.32);
+            if (lab.showLabels) {
+              ctx.save();
+              ctx.fillStyle = c.text;
+              ctx.font = "650 10px system-ui, sans-serif";
+              ctx.textAlign = "right";
+              ctx.fillText(body.name, label2.x, label2.y);
+              ctx.restore();
+            }
+          } else {
             lab.queueLabel(body.name, x1 + 1.35, y1 + 0.15, { color: body.color });
           }
         });
@@ -54965,7 +57799,31 @@
         const rampGeo = vp.track(new THREE.BoxGeometry(5.6, 0.14, 3.6));
         const rampMat = vp.track(new THREE.MeshStandardMaterial({ color: 3359061, roughness: 0.6 }));
         const ramp = new THREE.Mesh(rampGeo, rampMat);
+        ramp.castShadow = true;
+        ramp.receiveShadow = true;
         rampGroup.add(ramp);
+        const edges = new THREE.MeshStandardMaterial({ color: 10994375, roughness: 0.43, metalness: 0.48 });
+        const edgeMaterial = vp.track(edges);
+        const lineGeometry = vp.track(new THREE.BoxGeometry(5.6, 0.035, 0.034));
+        for (const z of [-1.61, -0.8, 0, 0.8, 1.61]) {
+          const guide = new THREE.Mesh(lineGeometry, edgeMaterial);
+          guide.position.set(0, 0.082, z);
+          rampGroup.add(guide);
+        }
+        const base = new THREE.Mesh(
+          vp.track(new THREE.BoxGeometry(5.95, 0.15, 3.78)),
+          vp.track(new THREE.MeshStandardMaterial({ color: 2311248, roughness: 0.68 }))
+        );
+        base.position.y = 0.08;
+        base.receiveShadow = true;
+        vp.simRoot.add(base);
+        const postGeometry = vp.track(new THREE.BoxGeometry(0.14, 1, 0.14));
+        const rampPosts = [-2, 2].flatMap((x) => [-1.63, 1.63].map((z) => {
+          const post = new THREE.Mesh(postGeometry, edgeMaterial);
+          post.castShadow = true;
+          vp.simRoot.add(post);
+          return { x, z, post };
+        }));
         const makeBody = (id, col) => {
           const mat = vp.track(new THREE.MeshStandardMaterial({ color: col, roughness: 0.3, metalness: 0.2 }));
           if (id === "solid_sphere") return new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.24, 24, 18)), mat);
@@ -54986,7 +57844,7 @@
           rampGroup.add(m);
           return m;
         });
-        const ctx3D = { rampGroup, meshes };
+        const ctx3D = { rampGroup, rampPosts, meshes };
         this._ctx3D = ctx3D;
         return ctx3D;
       },
@@ -54994,7 +57852,13 @@
         if (!ctx3D || !ctx3D.rampGroup) return;
         const rad = deg2rad(state.theta);
         ctx3D.rampGroup.rotation.z = -rad;
-        ctx3D.rampGroup.position.set(0, 1.4, 0);
+        const rise = 0.23 + 2.8 * Math.sin(rad);
+        ctx3D.rampGroup.position.set(0, rise, 0);
+        for (const { x, z, post } of ctx3D.rampPosts) {
+          const top = rise - x * Math.sin(rad) - 0.07 * Math.cos(rad);
+          post.scale.y = top - 0.15;
+          post.position.set(x * Math.cos(rad), (0.15 + top) / 2, z);
+        }
         const gSin = CONST.g * Math.sin(rad);
         ROLLING_BODIES.forEach((b, idx) => {
           const a = gSin / (1 + b.c);
@@ -55211,15 +58075,17 @@
         ctx.stroke();
         const midX = gTL.x + gw * 0.5;
         const midY = gTL.y + gh * 0.56;
-        const plotW = gw - 28;
-        const plotH = gh - 34;
+        const insetX = clamp(gw * 0.11, 6, 14);
+        const headingHeight = clamp(gh * 0.27, 11, 20);
+        const plotW = gw - insetX * 2;
+        const plotH = gh - headingHeight - 9;
         ctx.strokeStyle = "#64748b";
         ctx.lineWidth = 1.1;
         ctx.beginPath();
-        ctx.moveTo(gTL.x + 14, midY);
-        ctx.lineTo(gBR.x - 14, midY);
-        ctx.moveTo(midX, gTL.y + 20);
-        ctx.lineTo(midX, gBR.y - 10);
+        ctx.moveTo(gTL.x + insetX, midY);
+        ctx.lineTo(gBR.x - insetX, midY);
+        ctx.moveTo(midX, gTL.y + headingHeight);
+        ctx.lineTo(midX, gBR.y - 5);
         ctx.stroke();
         const maxFPlot = 120;
         const x1Plot = midX - plotW * 0.45;
@@ -55236,7 +58102,7 @@
         const dotY = midY - clamp(fSpring / maxFPlot, -1, 1) * (plotH * 0.44);
         ctx.fillStyle = PALETTE.amber;
         ctx.beginPath();
-        ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+        ctx.arc(dotX, dotY, clamp(gh * 0.065, 2, 4.5), 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 1.4;
@@ -55244,10 +58110,10 @@
         ctx.fillStyle = "#e2e8f0";
         ctx.font = '700 9.5px "Outfit", sans-serif';
         ctx.textAlign = "center";
-        ctx.fillText(`F_yay = \u2212k\xB7x  (k = ${fmt(state.k, 0)} N/m)`, gTL.x + gw * 0.5, gTL.y + 13);
+        ctx.fillText(`F\u2013x   k = ${fmt(state.k, 0)} N/m`, midX, gTL.y + headingHeight * 0.76, gw - 10);
         ctx.restore();
         const stateTxt = Math.abs(state.x) < 0.01 ? "Denge Konumu (F_yay = 0)" : state.x > 0 ? "Yay Uzat\u0131lm\u0131\u015F \u2022 F_yay Sola \xC7eker" : "Yay S\u0131k\u0131\u015Ft\u0131r\u0131lm\u0131\u015F \u2022 F_yay Sa\u011Fa \u0130ter";
-        lab.queueLabel(stateTxt, 0.55, 2.35, { color: PALETTE.amber });
+        lab.queueLabel(stateTxt, 0.85, 3.12, { color: PALETTE.amber });
         lab.drawAnalogGauge(3.65, 1.55, 0.72, fSpring, Math.max(20, state.k * 0.6), "F_yay", "N", PALETTE.red, true);
       },
       measure(state) {
@@ -55308,7 +58174,7 @@
       ],
       presets: [
         { label: "Standart F\u0131rlatma", values: { k: 120, x0: 0.4, m: 1.5 } },
-        { label: "\u0130ki Kat S\u0131k\u0131\u015Fma", values: { k: 120, x0: 0.6, m: 1.5 } },
+        { label: "Daha Fazla S\u0131k\u0131\u015Fma", values: { k: 120, x0: 0.6, m: 1.5 } },
         { label: "Sert Yay ve Hafif Blok", values: { k: 260, x0: 0.45, m: 0.8 } }
       ],
       probe: {
@@ -55325,42 +58191,32 @@
         state.tLaunch = 0;
         state.finished = false;
       },
-      update(state, dt) {
+      _springLaunch(state) {
         const omega = Math.sqrt(state.k / state.m);
         const tHold = 0.35;
         const tDetach = Math.PI / 2 / omega;
         const vMax = state.x0 * omega;
-        const tTotal = tHold + tDetach + 2.4 / Math.max(0.5, vMax) + 0.35;
+        const tTotal = tHold + tDetach + 2.4 / vMax;
+        const releaseTime = Math.max(0, state.tLaunch - tHold);
+        const detached = releaseTime >= tDetach;
+        const advance = Math.min(releaseTime, tDetach);
+        const springEnd = detached ? 0 : -state.x0 * Math.cos(omega * advance);
+        const xPhys = detached ? vMax * (releaseTime - tDetach) : springEnd;
+        const vPhys = detached ? vMax : vMax * Math.sin(omega * advance);
+        const ep = 0.5 * state.k * springEnd ** 2;
+        const ek = 0.5 * state.m * vPhys ** 2;
+        return { tTotal, vMax, detached, springEnd, xPhys, vPhys, ep, ek };
+      },
+      update(state, dt) {
+        const { tTotal } = this._springLaunch(state);
         state.tLaunch = Math.min(tTotal, state.tLaunch + dt);
-        if (state.tLaunch >= tTotal) state.finished = true;
+        state.finished = state.tLaunch >= tTotal;
       },
       render2D(lab, state) {
         lab.setView(0.4, 0.4, 10.8);
         const ctx = lab.ctx;
         const c = lab.colors;
-        const omega = Math.sqrt(state.k / state.m);
-        const tDetach = Math.PI / 2 / omega;
-        const vMax = state.x0 * omega;
-        const tHold = 0.35;
-        let xPhys = -state.x0;
-        let vPhys = 0;
-        let springEnd = -state.x0;
-        let detached = false;
-        if (state.tLaunch > tHold) {
-          const te = state.tLaunch - tHold;
-          if (te <= tDetach) {
-            xPhys = -state.x0 * Math.cos(omega * te);
-            vPhys = state.x0 * omega * Math.sin(omega * te);
-            springEnd = xPhys;
-          } else {
-            xPhys = vMax * (te - tDetach);
-            vPhys = vMax;
-            springEnd = 0;
-            detached = true;
-          }
-        }
-        const ep = 0.5 * state.k * springEnd * springEnd;
-        const ek = 0.5 * state.m * vPhys * vPhys;
+        const { xPhys, vPhys, springEnd, detached, ep, ek } = this._springLaunch(state);
         const eTot = Math.max(0.01, 0.5 * state.k * state.x0 * state.x0);
         const benchY = -1.35;
         lab.drawLabBench(benchY, -4.6, 5.4, { thickness: 0.34, ticks: true });
@@ -55439,10 +58295,12 @@
         ctx.roundRect(pTL.x, pTL.y, gw, gh, 9);
         ctx.fill();
         ctx.stroke();
-        const ox = pTL.x + 30;
-        const oy = pBR.y - 22;
-        const axW = gw - 44;
-        const axH = gh - 44;
+        const insetX = clamp(gw * 0.11, 6, 17);
+        const captionH = clamp(gh * 0.21, 13, 24);
+        const ox = pTL.x + insetX;
+        const oy = pBR.y - captionH;
+        const axW = gw - 2 * insetX;
+        const axH = gh - captionH - 15;
         ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
         ctx.lineWidth = 1;
         for (let i = 1; i <= 3; i++) {
@@ -55491,41 +58349,33 @@
         ctx.lineTo(triX, triY);
         ctx.stroke();
         ctx.fillStyle = "#e2e8f0";
-        drawRichText(ctx, `F\u2013x Alan\u0131 = E_p = ${fmt(eTot, 1)} J`, pTL.x + gw * 0.5, pTL.y + 13, 10, "700", "center");
+        ctx.font = "700 10px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`F\u2013x alan\u0131 \xB7 ${fmt(eTot, 1)} J`, pTL.x + gw * 0.5, pTL.y + 12, gw - 10);
         ctx.fillStyle = "#94a3b8";
         ctx.font = '600 8.5px "JetBrains Mono", monospace';
         ctx.textAlign = "center";
-        ctx.fillText(`x_0 = ${fmt(state.x0, 2)} m  \u2022  F_max = ${fmt(fPeak, 0)} N`, ox + axW * 0.5, pBR.y - 7);
+        ctx.fillText(`x_0 = ${fmt(state.x0, 2)} m  \u2022  F_max = ${fmt(fPeak, 0)} N`, ox + axW * 0.5, pBR.y - 5, gw - 10);
         ctx.restore();
-        const eTL = lab.toScreen(1.45, 2.85);
-        const eBR = lab.toScreen(5.25, 0.65);
-        ctx.save();
-        ctx.fillStyle = lab.isDark ? "rgba(9, 14, 28, 0.88)" : "rgba(15, 23, 42, 0.92)";
-        ctx.strokeStyle = "#475569";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect(eTL.x, eTL.y, eBR.x - eTL.x, eBR.y - eTL.y, 9);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-        const barBase = lab.toScreen(1.95, 2.48);
-        drawEnergyBar(ctx, barBase.x, barBase.y, 38, 86, ep / eTot, PALETTE.amber, "E_p", `${fmt(ep, 1)}J`, "#e2e8f0");
-        drawEnergyBar(ctx, barBase.x + 62, barBase.y, 38, 86, ek / eTot, PALETTE.emerald, "E_k", `${fmt(ek, 1)}J`, "#e2e8f0");
-        drawEnergyBar(ctx, barBase.x + 124, barBase.y, 38, 86, (ep + ek) / eTot, PALETTE.blue, "E_top", `${fmt(ep + ek, 1)}J`, "#e2e8f0");
+        drawWorkPanel(lab, 0.85, 2.93, 5.25, 0.33, "Enerji da\u011F\u0131l\u0131m\u0131", [
+          { label: "Yay", value: `${fmt(ep, 1)} J`, fraction: ep / eTot, color: PALETTE.amber },
+          { label: "Kinetik", value: `${fmt(ek, 1)} J`, fraction: ek / eTot, color: PALETTE.emerald },
+          { label: "Toplam", value: `${fmt(ep + ek, 1)} J`, fraction: (ep + ek) / eTot, color: "#60a5fa" }
+        ]);
       },
       measure(state) {
         const epMax = 0.5 * state.k * state.x0 * state.x0;
         const fMax = state.k * state.x0;
-        const vMax = state.x0 * Math.sqrt(state.k / state.m);
+        const { vMax, ep, ek } = this._springLaunch(state);
         return {
           metrics: [
             { label: "En B\xFCy\xFCk Kuvvet", value: fmt(fMax, 1), unit: "N" },
-            { label: "Esneklik Enerjisi", value: fmt(epMax, 2), unit: "J" },
+            { label: "Anl\u0131k Esneklik Enerjisi", value: fmt(ep, 2), unit: "J" },
             { label: "Ayr\u0131lma H\u0131z\u0131", value: fmt(vMax, 2), unit: "m/s" },
-            { label: "Kinetik Enerji", value: fmt(epMax, 2), unit: "J" }
+            { label: "Anl\u0131k Kinetik Enerji", value: fmt(ek, 2), unit: "J" }
           ],
-          headers: ["k (N/m)", "x_0 (m)", "F_max (N)", "E_p (J)", "v_max (m/s)"],
-          row: [fmt(state.k, 0), fmt(state.x0, 2), fmt(fMax, 1), fmt(epMax, 2), fmt(vMax, 2)],
+          headers: ["k (N/m)", "x_0 (m)", "F_max (N)", "E_p,ilk (J)", "v_max (m/s)", "E_p (J)", "E_k (J)"],
+          row: [fmt(state.k, 0), fmt(state.x0, 2), fmt(fMax, 1), fmt(epMax, 2), fmt(vMax, 2), fmt(ep, 2), fmt(ek, 2)],
           plot: {
             title: "Esneklik Enerjisi",
             xLabel: "x_0 (m)",
@@ -55589,9 +58439,19 @@
         state.tSlide = 0;
         state.finished = false;
       },
-      update(state, dt) {
+      _frictionSlide(state) {
         const a = state.muK * CONST.g;
-        const tStop = state.v0 / Math.max(0.05, a);
+        const fk = state.m * a;
+        const tStop = state.v0 / a;
+        const dStop = state.v0 ** 2 / (2 * a);
+        const tEff = Math.min(state.tSlide, tStop);
+        const xPhys = state.v0 * tEff - 0.5 * a * tEff ** 2;
+        const vCurr = Math.max(0, state.v0 - a * tEff);
+        const ek0 = 0.5 * state.m * state.v0 ** 2;
+        return { fk, tStop, dStop, xPhys, vCurr, ek0, ek: 0.5 * state.m * vCurr ** 2, eHeat: fk * xPhys };
+      },
+      update(state, dt) {
+        const { tStop } = this._frictionSlide(state);
         state.tSlide = Math.min(tStop, state.tSlide + dt);
         if (state.tSlide >= tStop) state.finished = true;
       },
@@ -55599,16 +58459,7 @@
         lab.setView(0, 0.3, 10.8);
         const ctx = lab.ctx;
         const c = lab.colors;
-        const fk = state.muK * state.m * CONST.g;
-        const a = state.muK * CONST.g;
-        const tStop = state.v0 / a;
-        const dStop = state.v0 * state.v0 / (2 * a);
-        const tEff = Math.min(state.tSlide, tStop);
-        const xPhys = state.v0 * tEff - 0.5 * a * tEff * tEff;
-        const vCurr = Math.max(0, state.v0 - a * tEff);
-        const ek0 = 0.5 * state.m * state.v0 * state.v0;
-        const ek = 0.5 * state.m * vCurr * vCurr;
-        const eHeat = fk * xPhys;
+        const { fk, dStop, xPhys, vCurr, ek0, ek, eHeat } = this._frictionSlide(state);
         const benchY = -1.25;
         lab.drawLabBench(benchY, -5, 5, { thickness: 0.36, ticks: false });
         const trL = lab.toScreen(-4.4, benchY + 0.09);
@@ -55720,39 +58571,26 @@
           lab.drawVector(bx - blockW / 2, benchY + 0.14, -clamp(fk * fSc, 0.35, 1.6), 0, { color: PALETTE.orange, label: "f_k" });
           lab.drawVector(bx + blockW / 2, blockY, clamp(vCurr * 0.16, 0.3, 1.8), 0, { color: PALETTE.blue, label: "v" });
         }
-        const eTL = lab.toScreen(-4.55, 2.75);
-        const eBR = lab.toScreen(-0.65, 0.55);
-        ctx.save();
-        ctx.fillStyle = lab.isDark ? "rgba(9, 14, 28, 0.88)" : "rgba(15, 23, 42, 0.92)";
-        ctx.strokeStyle = "#475569";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect(eTL.x, eTL.y, eBR.x - eTL.x, eBR.y - eTL.y, 9);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-        const barBase = lab.toScreen(-4.05, 2.38);
-        drawEnergyBar(ctx, barBase.x, barBase.y, 38, 86, ek / Math.max(1, ek0), PALETTE.blue, "E_k", `${fmt(ek, 0)}J`, "#e2e8f0");
-        drawEnergyBar(ctx, barBase.x + 62, barBase.y, 38, 86, eHeat / Math.max(1, ek0), PALETTE.red, "E_\u0131s\u0131", `${fmt(eHeat, 0)}J`, "#e2e8f0");
-        drawEnergyBar(ctx, barBase.x + 124, barBase.y, 38, 86, (ek + eHeat) / Math.max(1, ek0), PALETTE.emerald, "E_top", `${fmt(ek0, 0)}J`, "#e2e8f0");
-        const surfName = state.muK <= 0.18 ? "Buzlu Zemin" : state.muK <= 0.42 ? "Islak Zemin" : "Kuru Asfalt";
-        lab.queueLabel(vCurr > 0.05 ? `${surfName} \u2022 S\xFCrt\xFCnme Negatif \u0130\u015F Yap\u0131yor` : "Cisim Durdu \u2022 Kinetik Enerji Is\u0131ya D\xF6n\xFC\u015Ft\xFC", 1.55, 2.55, { color: PALETTE.orange });
+        const energyScale = Math.max(1, ek0);
+        drawWorkPanel(lab, -4.65, 3.16, -0.35, 0.89, "Enerji da\u011F\u0131l\u0131m\u0131", [
+          { label: "Kinetik", value: `${fmt(ek, 0)} J`, fraction: ek / energyScale, color: "#60a5fa" },
+          { label: "Is\u0131l", value: `${fmt(eHeat, 0)} J`, fraction: eHeat / energyScale, color: PALETTE.orange },
+          { label: "Toplam", value: `${fmt(ek0, 0)} J`, fraction: (ek + eHeat) / energyScale, color: PALETTE.emerald }
+        ]);
         lab.drawAnalogGauge(3.75, 1.35, 0.76, vCurr, 14, "v", "m/s", PALETTE.blue, false);
       },
       measure(state) {
-        const fk = state.muK * state.m * CONST.g;
-        const dStop = state.v0 * state.v0 / (2 * state.muK * CONST.g);
-        const ek0 = 0.5 * state.m * state.v0 * state.v0;
-        const ws = -fk * dStop;
+        const { fk, dStop, xPhys, vCurr, eHeat } = this._frictionSlide(state);
         return {
           metrics: [
             { label: "S\xFCrt\xFCnme f_k", value: fmt(fk, 1), unit: "N" },
             { label: "Durma Mesafesi d", value: fmt(dStop, 2), unit: "m" },
-            { label: "S\xFCrt\xFCnme \u0130\u015Fi W_s", value: fmt(ws, 1), unit: "J" },
-            { label: "Is\u0131l Kay\u0131p E_\u0131s\u0131", value: fmt(ek0, 1), unit: "J" }
+            { label: "Anl\u0131k H\u0131z", value: fmt(vCurr, 2), unit: "m/s" },
+            { label: "S\xFCrt\xFCnme \u0130\u015Fi W_s", value: fmt(-eHeat, 1), unit: "J" },
+            { label: "Is\u0131l Kay\u0131p E_\u0131s\u0131", value: fmt(eHeat, 1), unit: "J" }
           ],
-          headers: ["v_0 (m/s)", "\u03BC_k", "f_k (N)", "d (m)", "W_s (J)"],
-          row: [fmt(state.v0, 1), fmt(state.muK, 2), fmt(fk, 1), fmt(dStop, 2), fmt(ws, 1)],
+          headers: ["v_0 (m/s)", "\u03BC_k", "f_k (N)", "d_duru\u015F (m)", "Al\u0131nan Yol (m)", "W_s (J)"],
+          row: [fmt(state.v0, 1), fmt(state.muK, 2), fmt(fk, 1), fmt(dStop, 2), fmt(xPhys, 2), fmt(-eHeat, 1)],
           plot: {
             title: "Durma Mesafesi",
             xLabel: "v_0 (m/s)",
@@ -55967,26 +58805,13 @@
           lab.drawVector(effX, effY, 0.35, -0.82, { color: PALETTE.red, label: `F=${fmt(Fapp, 0)}N` });
           lab.queueLabel(`${n} Ta\u015F\u0131y\u0131c\u0131 \u0130p`, xPulley - 1.25, (topY + botY) * 0.5, { color: PALETTE.cyan });
         }
-        const pTL = lab.toScreen(1.75, 2.65);
-        const pBR = lab.toScreen(5.45, -1.65);
-        ctx.save();
-        ctx.fillStyle = lab.isDark ? "rgba(9, 14, 28, 0.88)" : "rgba(15, 23, 42, 0.92)";
-        ctx.strokeStyle = "#475569";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect(pTL.x, pTL.y, pBR.x - pTL.x, pBR.y - pTL.y, 10);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = '700 10.5px "Outfit", sans-serif';
-        ctx.textAlign = "center";
-        ctx.fillText("\u0130\u015F ve Verim Analizi", pTL.x + (pBR.x - pTL.x) * 0.5, pTL.y + 18);
-        ctx.restore();
         const wLoss = Math.max(0, wIn - wOut);
-        const barBase = lab.toScreen(2.15, 2.15);
-        drawEnergyBar(ctx, barBase.x, barBase.y, 38, 128, eta, PALETTE.emerald, "Verim \u03B7", `%${fmt(eta * 100, 1)}`, "#e2e8f0");
-        drawEnergyBar(ctx, barBase.x + 62, barBase.y, 38, 128, wOut / Math.max(1, wIn), PALETTE.cyan, "W_fayda", `${fmt(wOut, 0)}J`, "#e2e8f0");
-        drawEnergyBar(ctx, barBase.x + 124, barBase.y, 38, 128, wLoss / Math.max(1, wIn), PALETTE.orange, "W_kay\u0131p", `${fmt(wLoss, 0)}J`, "#e2e8f0");
+        const energyScale = Math.max(1, wIn);
+        drawWorkPanel(lab, 1.43, 2.65, 5.54, -0.53, "\u0130\u015F ve verim", [
+          { label: "Verim", value: `%${fmt(eta * 100, 1)}`, fraction: eta, color: PALETTE.emerald },
+          { label: "Yararl\u0131 i\u015F", value: `${fmt(wOut, 0)} J`, fraction: wOut / energyScale, color: PALETTE.cyan },
+          { label: "Kay\u0131p", value: `${fmt(wLoss, 0)} J`, fraction: wLoss / energyScale, color: PALETTE.orange }
+        ]);
       },
       measure(state) {
         const G = state.m * CONST.g;
@@ -56522,18 +59347,27 @@
       update() {
       },
       render2D(lab, state) {
-        lab.setView(0, 0, 11.2);
+        lab.setView(0, -0.26, 11.2, "", 7.25);
         const ctx = lab.ctx;
         const c = lab.colors;
         if (state.viewMode === "prism") {
           const pTop = lab.toScreen(-0.6, 1.85);
           const pBL = lab.toScreen(-2.2, -0.95);
           const pBR = lab.toScreen(1, -0.95);
+          const benchY = -2.61;
+          lab.drawCircuitPanel(-5.32, 2.87, 5.29, -3.86);
+          lab.drawLabBench(benchY, -4.96, 4.99, { thickness: 0.25, material: "steel" });
+          const holders = [[-4.87, -0.25], [-0.6, -0.95], [4.47, 1.06]];
+          holders.forEach(([x, y]) => {
+            lab.drawBlock(x, (y + benchY) * 0.5, 0.14, y - benchY, { color: "#526f7b" });
+            lab.drawBlock(x, benchY + 0.09, 0.57, 0.18, { color: "#263e4a" });
+          });
+          lab.drawBlock(-0.6, -1.06, 3.32, 0.21, { color: "#3d5966" });
+          lab.drawBlock(4.59, -0.57, 0.39, 3.25, { color: "#294954" });
+          lab.drawBlock(4.49, -0.57, 0.13, 3.06, { color: "#d2e8e9" });
+          const screenX = 4.4;
+          const exitOnFace = (y) => 1 - 1.6 * (y + 0.95) / 2.8;
           ctx.save();
-          ctx.fillStyle = "rgba(0,0,0,0.32)";
-          ctx.beginPath();
-          ctx.roundRect(pBL.x - 10, pBL.y, pBR.x - pBL.x + 20, 10, 4);
-          ctx.fill();
           const prGrad = ctx.createLinearGradient(pBL.x, pTop.y, pBR.x, pBR.y);
           prGrad.addColorStop(0, "rgba(224, 242, 254, 0.55)");
           prGrad.addColorStop(0.35, "rgba(56, 189, 248, 0.22)");
@@ -56549,8 +59383,8 @@
           ctx.strokeStyle = "rgba(255, 255, 255, 0.48)";
           ctx.lineWidth = 3.5;
           ctx.beginPath();
-          ctx.moveTo(pTop.x - 18, pTop.y + 42);
-          ctx.lineTo(pBL.x + 28, pBL.y - 16);
+          ctx.moveTo(lerp(pTop.x, pBL.x, 0.2) + lab.scale * 0.07, lerp(pTop.y, pBL.y, 0.2));
+          ctx.lineTo(lerp(pTop.x, pBL.x, 0.84) + lab.scale * 0.1, lerp(pTop.y, pBL.y, 0.84));
           ctx.stroke();
           ctx.strokeStyle = "#38bdf8";
           ctx.lineWidth = 2.4;
@@ -56561,8 +59395,8 @@
           ctx.closePath();
           ctx.stroke();
           ctx.restore();
-          lab.drawLightRay(-4.8, -0.25, -1.48, 0.32, { color: "#f8fafc" });
-          lab.drawLaserHousing(-4.85, -0.26, Math.atan2(0.57, 3.32), "#f8fafc");
+          lab.drawLightRay(-4.8, -0.25, -1.48, 0.32, { color: lab.isDark ? "#f8fafc" : "#6d8791" });
+          lab.drawLaserHousing(-4.85, -0.26, Math.atan2(0.57, 3.32), "#f8fafc", clamp(lab.scale * 0.024, 0.28, 0.85));
           lab.queueLabel("Beyaz I\u015F\u0131k", -3.4, 0.42, { color: c.text });
           const wls = [700, 620, 580, 530, 470, 430, 400];
           wls.forEach((wl) => {
@@ -56570,8 +59404,8 @@
             const n = state.nBase + 0.014 / (um * um);
             const dev = (n - 1) * 0.72;
             const exitY = 0.28 - (n - state.nBase) * 3.8;
-            const exitX = 0.24 + (0.35 - exitY) * 0.25;
-            const endX = 4.6;
+            const exitX = exitOnFace(exitY);
+            const endX = screenX;
             const endY = exitY - Math.tan(dev * 0.62) * (endX - exitX);
             const col = wavelengthToColor(wl);
             lab.drawLightRay(-1.48, 0.32, exitX, exitY, { color: col, chevron: false });
@@ -56582,11 +59416,11 @@
           const actN = state.nBase + 0.014 / (actUm * actUm);
           const actDev = (actN - 1) * 0.72;
           const actExitY = 0.28 - (actN - state.nBase) * 3.8;
-          const actExitX = 0.24 + (0.35 - actExitY) * 0.25;
-          const actEndY = actExitY - Math.tan(actDev * 0.62) * (4.6 - actExitX);
+          const actExitX = exitOnFace(actExitY);
+          const actEndY = actExitY - Math.tan(actDev * 0.62) * (screenX - actExitX);
           const pIn = lab.toScreen(-1.48, 0.32);
           const pEx = lab.toScreen(actExitX, actExitY);
-          const pEnd = lab.toScreen(4.6, actEndY);
+          const pEnd = lab.toScreen(screenX, actEndY);
           ctx.save();
           ctx.strokeStyle = actCol;
           ctx.lineWidth = 4.2;
@@ -56601,7 +59435,8 @@
           ctx.arc(pEnd.x, pEnd.y, 4.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-          lab.queueLabel(`Se\xE7ili: \u03BB = ${fmt(state.lambda, 0)} nm`, 2.6, 2.05, { color: actCol });
+          lab.queueLabel(`Se\xE7ili \u03BB = ${fmt(state.lambda, 0)} nm`, 2.52, 2.3, { color: actCol });
+          lab.queueLabel("Ekran", 4.38, 1.5, { color: c.text, plain: true });
         } else {
           const rVal = Math.round(state.rPct / 100 * 255);
           const gVal = Math.round(state.gPct / 100 * 255);
@@ -56650,10 +59485,11 @@
           ctx.restore();
           lab.queueLabel(`K:${rVal} Y:${gVal} M:${bVal}`, 3.9, -0.75, { color: c.text });
         }
-        const sL = lab.toScreen(-4.4, -2.55);
-        const sR = lab.toScreen(4.4, -2.55);
+        const barY = state.viewMode === "prism" ? -3.16 : -2.62;
+        const sL = lab.toScreen(-4.4, barY);
+        const sR = lab.toScreen(4.4, barY);
         const barW = sR.x - sL.x;
-        const barH = 18;
+        const barH = clamp(lab.scale * 0.24, 7, 18);
         ctx.save();
         for (let i = 0; i < 120; i++) {
           const wl = 380 + i / 119 * 370;
@@ -56761,38 +59597,49 @@
         state.tScan += dt * state.scanSpeed;
       },
       render2D(lab, state) {
-        lab.setView(0.25, 0.15, 12.2);
+        const width = lab.width - lab.insets.left - lab.insets.right;
+        const height = lab.height - lab.insets.top - lab.insets.bottom;
+        const compact = width / Math.max(1, height) < 1.16;
+        lab.setView(
+          compact ? 0 : 0.25,
+          compact ? -0.27 : 0.15,
+          compact ? 6.55 : 12.2,
+          "",
+          compact ? 9.8 : 7
+        );
         const ctx = lab.ctx;
         const c = lab.colors;
         const dev = IMAGING_DEVICES[state.device] || IMAGING_DEVICES.xray;
         const isIonizing = dev.ionizing.startsWith("Evet");
-        const gx = -2.15;
-        const gy = 0.65;
+        const gx = compact ? 0 : -2.65;
+        const gy = compact ? 1.95 : 0.65;
         const ctr = lab.toScreen(gx, gy);
         const rRing = 1.92 * lab.scale;
         ctx.save();
-        const pedTL = lab.toScreen(gx - 1.5, -1.15);
-        const pedBR = lab.toScreen(gx + 1.5, -1.52);
+        const bezel = clamp(rRing * 0.14, 5, 20);
+        lab.drawLabBench(gy - 2.41, gx - 2.48, gx + 2.48, { thickness: 0.24, material: "steel" });
+        const pedTL = lab.toScreen(gx - 1.53, gy - 1.81);
+        const pedBR = lab.toScreen(gx + 1.53, gy - 2.41);
         const pedGrad = ctx.createLinearGradient(pedTL.x, 0, pedBR.x, 0);
-        pedGrad.addColorStop(0, "#1e293b");
-        pedGrad.addColorStop(0.5, "#64748b");
-        pedGrad.addColorStop(1, "#0f172a");
+        pedGrad.addColorStop(0, "#263e4a");
+        pedGrad.addColorStop(0.5, "#78919e");
+        pedGrad.addColorStop(1, "#18333f");
         ctx.fillStyle = pedGrad;
         ctx.beginPath();
         ctx.roundRect(pedTL.x, pedTL.y, pedBR.x - pedTL.x, pedBR.y - pedTL.y, [4, 4, 2, 2]);
         ctx.fill();
-        const gGrad = ctx.createRadialGradient(ctr.x, ctr.y, rRing * 0.84, ctr.x, ctr.y, rRing + 18);
+        const gGrad = ctx.createRadialGradient(ctr.x, ctr.y, rRing * 0.84, ctr.x, ctr.y, rRing + bezel);
         gGrad.addColorStop(0, "#1e293b");
         gGrad.addColorStop(0.5, "#94a3b8");
         gGrad.addColorStop(1, "#0f172a");
         ctx.strokeStyle = gGrad;
-        ctx.lineWidth = 20;
+        ctx.lineWidth = bezel;
         ctx.beginPath();
-        ctx.arc(ctr.x, ctr.y, rRing + 5, 0, Math.PI * 2);
+        ctx.arc(ctr.x, ctr.y, rRing + bezel * 0.12, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = lab.isDark ? "rgba(9, 14, 28, 0.85)" : "rgba(15, 23, 42, 0.90)";
         ctx.beginPath();
-        ctx.arc(ctr.x, ctr.y, rRing - 5, 0, Math.PI * 2);
+        ctx.arc(ctr.x, ctr.y, rRing - bezel * 0.3, 0, Math.PI * 2);
         ctx.fill();
         for (let k = 0; k < 28; k++) {
           const a = k * Math.PI * 2 / 28;
@@ -56920,79 +59767,76 @@
           ctx.arc(ctr.x, ctr.y, rRing * 0.62 * pulse, 0, Math.PI * 2);
           ctx.fill();
         }
-        const mTL = lab.toScreen(1.25, 2.58);
-        const mBR = lab.toScreen(5.85, -1.25);
+        const mTL = lab.toScreen(compact ? -2.7 : 0.52, compact ? -0.8 : 2.64);
+        const mBR = lab.toScreen(compact ? 2.7 : 5.77, compact ? -3.74 : -1.56);
         const mw = mBR.x - mTL.x;
         const mh = mBR.y - mTL.y;
-        ctx.fillStyle = lab.isDark ? "rgba(9, 14, 28, 0.92)" : "rgba(15, 23, 42, 0.94)";
-        ctx.strokeStyle = "#475569";
-        ctx.lineWidth = 1.8;
+        const monitorPad = clamp(mw * 0.075, 8, 18);
+        ctx.fillStyle = "#102f38";
+        ctx.strokeStyle = "#42616a";
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(mTL.x, mTL.y, mw, mh, 10);
+        ctx.roundRect(mTL.x, mTL.y, mw, mh, 8);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = dev.color;
-        ctx.font = '700 10.5px "Outfit", sans-serif';
-        ctx.textAlign = "center";
-        ctx.fillText("Canl\u0131 G\xF6r\xFCnt\xFCleme Monit\xF6r\xFC", mTL.x + mw * 0.5, mTL.y + 17);
-        const wx0 = mTL.x + 16;
-        const wy0 = mTL.y + mh * 0.4;
-        const ww = mw - 32;
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        const wx0 = mTL.x + monitorPad;
+        const ww = mw - monitorPad * 2;
+        const wy0 = mTL.y + mh * 0.34;
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#e0efeb";
+        ctx.font = "650 12px system-ui, sans-serif";
+        ctx.fillText("Temsil\xEE tarama sinyali", wx0, mTL.y + mh * 0.13, ww);
+        ctx.strokeStyle = "#52717d";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(wx0, wy0);
         ctx.lineTo(wx0 + ww, wy0);
         ctx.stroke();
-        const visFreq = state.device === "pet" ? 9 : state.device === "xray" ? 7 : state.device === "thermal" ? 5 : state.device === "radar" ? 3.5 : 2.2;
+        const visFreq = { pet: 9, xray: 7, thermal: 5, radar: 3.5 }[state.device] || 2.2;
         ctx.strokeStyle = dev.color;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2;
         ctx.beginPath();
         for (let i = 0; i <= 90; i++) {
           const u = i / 90;
-          const env = Math.sin(u * Math.PI);
-          const yv = Math.sin(u * Math.PI * 2 * visFreq - state.tScan * 5) * 20 * env;
-          const px = wx0 + u * ww;
-          const py = wy0 + yv;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+          const signal = Math.sin(u * Math.PI * 2 * visFreq - state.tScan * 5);
+          const x = wx0 + u * ww;
+          const y = wy0 + signal * Math.sin(u * Math.PI) * mh * 0.12;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
         ctx.stroke();
-        const badgeY = mTL.y + mh * 0.62;
-        ctx.fillStyle = isIonizing ? "rgba(239, 68, 68, 0.16)" : "rgba(16, 185, 129, 0.16)";
-        ctx.strokeStyle = isIonizing ? PALETTE.red : PALETTE.emerald;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.roundRect(wx0, badgeY, ww, 26, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isIonizing ? "#fca5a5" : "#6ee7b7";
-        ctx.font = '700 9.5px "Outfit", sans-serif';
-        ctx.textAlign = "center";
-        ctx.fillText(isIonizing ? "\u26A0 \u0130yonla\u015Ft\u0131r\u0131c\u0131 Radyasyon" : "\u2713 \u0130yonla\u015Ft\u0131r\u0131c\u0131 De\u011Fil (G\xFCvenli)", wx0 + ww * 0.5, badgeY + 16);
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = '600 9px "JetBrains Mono", monospace';
-        ctx.textAlign = "left";
-        ctx.fillText(`Dalga: ${dev.waveType}`, wx0, badgeY + 42);
-        ctx.fillText(`f \u2248 ${sci(dev.freqHz, 1)} Hz  \u2022  \u03BB \u2248 ${sci(dev.lambdaM, 1)} m`, wx0, badgeY + 57);
-        const bands = ["Ses (USG)", "Radyo (MR)", "Mikrodalga", "K\u0131z\u0131l\xF6tesi", "G\xF6r\xFCn\xFCr", "X I\u015F\u0131n\u0131", "Gama (PET)"];
-        const bLeft = lab.toScreen(-5.4, -1.92).x;
-        const bTop = lab.toScreen(-5.4, -1.92).y;
-        const bw = (lab.toScreen(5.85, -1.92).x - bLeft) / bands.length;
-        bands.forEach((bName, i) => {
+        ctx.fillStyle = "#1c4852";
+        ctx.fillRect(wx0, mTL.y + mh * 0.52, ww, mh * 0.19);
+        ctx.font = "650 11px system-ui, sans-serif";
+        ctx.fillStyle = isIonizing ? "#fdb4a5" : "#adf3d6";
+        ctx.fillText(isIonizing ? "\u0130yonla\u015Ft\u0131r\u0131c\u0131" : "\u0130yonla\u015Ft\u0131r\u0131c\u0131 de\u011Fil", wx0 + 5, mTL.y + mh * 0.62, ww - 10);
+        ctx.fillStyle = "#cee2e1";
+        ctx.fillText(dev.waveType, wx0, mTL.y + mh * 0.8, ww);
+        ctx.font = "600 10px ui-monospace, monospace";
+        ctx.fillText(`f \u2248 ${sci(dev.freqHz, 1)} Hz   \u03BB \u2248 ${sci(dev.lambdaM, 1)} m`, wx0, mTL.y + mh * 0.93, ww);
+        const bands = compact ? ["USG", "MR", "Mikro", "K\xD6", "G\xF6r\xFCn\xFCr", "X", "PET"] : ["Ses (USG)", "Radyo (MR)", "Mikrodalga", "K\u0131z\u0131l\xF6tesi", "G\xF6r\xFCn\xFCr", "X \u0131\u015F\u0131n\u0131", "Gama (PET)"];
+        const bandY = compact ? -4.08 : -2.12;
+        const bandLeft = lab.toScreen(compact ? -2.95 : -5.4, bandY);
+        const bandRight = lab.toScreen(compact ? 2.95 : 5.85, bandY);
+        const bw = (bandRight.x - bandLeft.x) / bands.length;
+        const bh = clamp(lab.scale * 0.48, 17, 30);
+        bands.forEach((name, i) => {
           const active = i === dev.bandIdx;
-          ctx.fillStyle = active ? dev.color : lab.isDark ? "rgba(30, 41, 59, 0.85)" : "rgba(226, 232, 240, 0.92)";
+          const x = bandLeft.x + i * bw + 1;
+          ctx.fillStyle = active ? "#173c48" : c.pillBg;
+          ctx.strokeStyle = active ? dev.color : c.pillBorder;
+          ctx.lineWidth = active ? 1.7 : 1;
           ctx.beginPath();
-          ctx.roundRect(bLeft + i * bw + 2, bTop, bw - 4, 30, 5);
+          ctx.roundRect(x, bandLeft.y, bw - 2, bh, 4);
           ctx.fill();
-          ctx.strokeStyle = active ? "#ffffff" : "#64748b";
-          ctx.lineWidth = active ? 2 : 1;
           ctx.stroke();
-          ctx.fillStyle = active ? "#ffffff" : c.text;
-          drawRichText(ctx, bName, bLeft + (i + 0.5) * bw, bTop + 15, 9.5, active ? "700" : "600", "center");
+          ctx.fillStyle = active ? "#f3faf9" : c.text;
+          ctx.textAlign = "center";
+          ctx.font = "600 10px system-ui, sans-serif";
+          ctx.fillText(name, x + (bw - 2) / 2, bandLeft.y + bh / 2, bw - 6);
         });
         ctx.restore();
-        lab.queueLabel(`${dev.name} \u2022 ${dev.use}`, 0.1, 2.92, { color: dev.color });
+        lab.queueLabel(dev.name, gx, gy + 2.25, { color: dev.color, bold: true });
       },
       measure(state) {
         const dev = IMAGING_DEVICES[state.device] || IMAGING_DEVICES.xray;
@@ -57074,7 +59918,7 @@
         state.tFlow = (state.tFlow + dt * 2.2) % 1;
       },
       render2D(lab, state) {
-        lab.setView(0, -0.05, 11.4);
+        lab.setView(0, 0.43, 11.4, "", 7.85);
         const ctx = lab.ctx;
         const c = lab.colors;
         const lambdaNm = CONST.hc_eVnm / state.Eg;
@@ -57088,6 +59932,8 @@
         const nBR = lab.toScreen(3.1, -0.95);
         const wTot = nBR.x - pTL.x;
         const hTot = pBR.y - pTL.y;
+        const hardwareScale = clamp(lab.scale / 60, 0.43, 1);
+        const carrierRadius = 6.8 * hardwareScale;
         ctx.save();
         const wL = lab.toScreen(-3.22, 0);
         const wR = lab.toScreen(3.22, 0);
@@ -57111,35 +59957,35 @@
         ctx.strokeStyle = PALETTE.amber;
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.roundRect(psuP.x - 42, psuP.y - 16, 84, 32, 6);
+        ctx.roundRect(psuP.x - 42 * hardwareScale, psuP.y - 16 * hardwareScale, 84 * hardwareScale, 32 * hardwareScale, 5);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = PALETTE.amber;
         ctx.font = '700 10.5px "JetBrains Mono", monospace';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(`${state.voltage > 0.01 ? "+" : ""}${fmt(state.voltage, 1)} V`, psuP.x, psuP.y);
+        ctx.fillText(`${state.voltage > 0.01 ? "+" : ""}${fmt(state.voltage, 1)} V`, psuP.x, psuP.y, 75 * hardwareScale);
         const fwd = state.voltage >= 0;
         ctx.font = '700 11px "Outfit", sans-serif';
         ctx.fillStyle = fwd ? PALETTE.red : PALETTE.blue;
-        ctx.fillText(fwd ? "+" : "\u2212", psuP.x - 52, psuP.y - 8);
+        ctx.fillText(fwd ? "+" : "\u2212", psuP.x - 52 * hardwareScale, psuP.y - 8 * hardwareScale);
         ctx.fillStyle = fwd ? PALETTE.blue : PALETTE.red;
-        ctx.fillText(fwd ? "\u2212" : "+", psuP.x + 52, psuP.y - 8);
+        ctx.fillText(fwd ? "\u2212" : "+", psuP.x + 52 * hardwareScale, psuP.y - 8 * hardwareScale);
         const resP = lab.toScreen(1.55, -2.05);
         ctx.fillStyle = "#d6b483";
         ctx.strokeStyle = "#78350f";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(resP.x - 28, resP.y - 9, 56, 18, 5);
+        ctx.roundRect(resP.x - 28 * hardwareScale, resP.y - 9 * hardwareScale, 56 * hardwareScale, 18 * hardwareScale, 4);
         ctx.fill();
         ctx.stroke();
         ["#78350f", "#0f172a", "#78350f", "#eab308"].forEach((bc, bi) => {
           ctx.fillStyle = bc;
-          ctx.fillRect(resP.x - 18 + bi * 11, resP.y - 8, 4, 16);
+          ctx.fillRect(resP.x + (-18 + bi * 11) * hardwareScale, resP.y - 8 * hardwareScale, 4 * hardwareScale, 16 * hardwareScale);
         });
         ctx.fillStyle = c.textMuted;
         ctx.font = '600 9px "JetBrains Mono", monospace';
-        ctx.fillText("R = 100 \u03A9", resP.x, resP.y + 18);
+        ctx.fillText("R = 100 \u03A9", resP.x, resP.y + 9 * hardwareScale + 8);
         ctx.fillStyle = iMa > 0.3 ? `${ledColor}1c` : lab.isDark ? "rgba(148,163,184,0.07)" : "rgba(148,163,184,0.14)";
         ctx.strokeStyle = iMa > 0.3 ? `${ledColor}99` : "rgba(148,163,184,0.38)";
         ctx.lineWidth = 1.8;
@@ -57180,8 +60026,8 @@
         ctx.strokeStyle = c.metalLight;
         ctx.lineWidth = 2;
         ctx.strokeRect(pTL.x, pTL.y, wTot, hTot);
-        const bTL = lab.toScreen(-5.25, 2.75);
-        const bBR = lab.toScreen(-2.65, 1.35);
+        const bTL = lab.toScreen(-5.22, 3.52);
+        const bBR = lab.toScreen(-2.65, 1.63);
         const bw = bBR.x - bTL.x;
         const bh = bBR.y - bTL.y;
         ctx.fillStyle = lab.isDark ? "rgba(9, 14, 28, 0.88)" : "rgba(15, 23, 42, 0.92)";
@@ -57194,15 +60040,15 @@
         ctx.fillStyle = "#e2e8f0";
         ctx.font = '700 9px "Outfit", sans-serif';
         ctx.textAlign = "center";
-        ctx.fillText(`Enerji Band\u0131 (E_g = ${fmt(state.Eg, 2)} eV)`, bTL.x + bw * 0.5, bTL.y + 12);
-        const barrierPx = clamp((vBi - junctionVoltage) * 8.5, 4, 24);
-        const ycP = bTL.y + 24;
+        ctx.fillText(`Bant aral\u0131\u011F\u0131 \xB7 ${fmt(state.Eg, 2)} eV`, bTL.x + bw * 0.5, bTL.y + bh * 0.19, bw - 8);
+        const barrierPx = clamp((vBi - junctionVoltage) * 0.1, 0.05, 0.29) * bh;
+        const ycP = bTL.y + bh * 0.4;
         const ycN = ycP + barrierPx;
-        const gapPx = clamp(state.Eg * 9.5, 16, 30);
-        const bxL = bTL.x + 12;
+        const gapPx = clamp(state.Eg * 0.085, 0.14, 0.25) * bh;
+        const bxL = bTL.x + bw * 0.11;
         const bxM1 = bTL.x + bw * 0.4;
         const bxM2 = bTL.x + bw * 0.6;
-        const bxR = bBR.x - 12;
+        const bxR = bBR.x - bw * 0.11;
         ctx.strokeStyle = PALETTE.blue;
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -57229,10 +60075,10 @@
               ctx.strokeStyle = PALETTE.red;
               ctx.lineWidth = 2;
               ctx.beginPath();
-              ctx.arc(hp.x, hp.y, 6.8, 0, Math.PI * 2);
+              ctx.arc(hp.x, hp.y, carrierRadius, 0, Math.PI * 2);
               ctx.stroke();
               ctx.fillStyle = PALETTE.red;
-              drawRichText(ctx, "+", hp.x, hp.y, 10.5, "700", "center");
+              drawRichText(ctx, "+", hp.x, hp.y, 5 + 5.5 * hardwareScale, "700", "center");
               ctx.restore();
             }
             const ex = 2.75 - col * 0.68 - flowShift;
@@ -57241,10 +60087,10 @@
               ctx.save();
               ctx.fillStyle = PALETTE.blue;
               ctx.beginPath();
-              ctx.arc(ep.x, ep.y, 6.8, 0, Math.PI * 2);
+              ctx.arc(ep.x, ep.y, carrierRadius, 0, Math.PI * 2);
               ctx.fill();
               ctx.fillStyle = "#ffffff";
-              drawRichText(ctx, "\u2212", ep.x, ep.y, 10.5, "700", "center");
+              drawRichText(ctx, "\u2212", ep.x, ep.y, 5 + 5.5 * hardwareScale, "700", "center");
               ctx.restore();
             }
           }
@@ -57253,24 +60099,24 @@
           const glowAlpha = clamp(iMa / 15, 0.18, 0.92);
           const topCtr = lab.toScreen(0, 1.1);
           ctx.save();
-          const grad = ctx.createRadialGradient(topCtr.x, topCtr.y, 4, topCtr.x, topCtr.y, 105);
+          const grad = ctx.createRadialGradient(topCtr.x, topCtr.y, 4, topCtr.x, topCtr.y, 105 * hardwareScale);
           grad.addColorStop(0, "#ffffff");
           grad.addColorStop(0.28, ledColor);
           grad.addColorStop(1, "rgba(0,0,0,0)");
           ctx.globalAlpha = glowAlpha * 0.6;
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(topCtr.x, topCtr.y, 105, 0, Math.PI * 2);
+          ctx.arc(topCtr.x, topCtr.y, 105 * hardwareScale, 0, Math.PI * 2);
           ctx.fill();
           const jCtr = lab.toScreen(0, 0);
-          const jGrad = ctx.createRadialGradient(jCtr.x, jCtr.y, 2, jCtr.x, jCtr.y, 22);
+          const jGrad = ctx.createRadialGradient(jCtr.x, jCtr.y, 2, jCtr.x, jCtr.y, 22 * hardwareScale);
           jGrad.addColorStop(0, "#ffffff");
           jGrad.addColorStop(0.5, ledColor);
           jGrad.addColorStop(1, "rgba(0,0,0,0)");
           ctx.globalAlpha = 0.5 + 0.35 * Math.sin(state.tFlow * Math.PI * 2);
           ctx.fillStyle = jGrad;
           ctx.beginPath();
-          ctx.arc(jCtr.x, jCtr.y, 22, 0, Math.PI * 2);
+          ctx.arc(jCtr.x, jCtr.y, 22 * hardwareScale, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
           [-0.75, 0, 0.75].forEach((dx) => {
@@ -57280,8 +60126,8 @@
         lab.queueLabel("P-Tipi (Oyuk)", -2.15, -1.32, { color: PALETTE.red });
         lab.queueLabel("N-Tipi (Elektron)", 2.15, -1.32, { color: PALETTE.blue });
         lab.queueLabel("T\xFCkenme B\xF6lgesi", 0, -1.32, { color: c.textMuted });
-        const biasTxt = state.voltage < 0 ? "TERS KUTUPLAMA (Ak\u0131m \u2248 0)" : iMa > 0.3 ? `DO\u011ERU KUTUPLAMA \u2022 I\u015EIK YAYILIYOR (${fmt(lambdaNm, 0)} nm)` : "I\u015F\u0131k \xE7\u0131k\u0131\u015F\u0131 alg\u0131 s\u0131n\u0131r\u0131n\u0131n alt\u0131nda";
-        lab.queueLabel(biasTxt, 0.2, 2.75, { color: iMa > 0.3 ? ledColor : PALETTE.amber });
+        const biasTxt = state.voltage < 0 ? "Ters kutuplama \xB7 Ak\u0131m \u2248 0" : iMa > 0.3 ? `I\u015F\u0131k yay\u0131l\u0131yor \xB7 ${fmt(lambdaNm, 0)} nm` : "I\u015F\u0131k alg\u0131lama s\u0131n\u0131r\u0131n\u0131n alt\u0131nda";
+        lab.queueLabel(biasTxt, 0.35, 3.92, { color: iMa > 0.3 ? ledColor : PALETTE.amber });
         lab.drawAnalogGauge(4.25, 1.85, 0.72, iMa, 20, "I", "mA", iMa > 0.3 ? ledColor : PALETTE.slate, false);
       },
       measure(state) {
@@ -58744,9 +61590,9 @@
             ctx.solarMat.emissiveIntensity = clamp5((st.intensity || 75) / 100, 0.15, 1.2);
           } else if (sIdx === 1) {
             const distKm = clamp5(Number(st.distance || 3), 1, 6);
-            const obsX = lerp3(-0.5, 2.4, (distKm - 1) / 5);
+            const obsX = -2 + distKm * (4.4 / 6);
             ctx.obsGrp.position.x = obsX;
-            const tSound = distKm * 1e3 / 343;
+            const tSound = distKm * 1e3 / CONST.c_sound_air;
             const u = clamp5(t / Math.max(0.1, tSound), 0, 1);
             const span = obsX - -2;
             ctx.boltGrp.visible = t < 0.38 || t === 0;
@@ -60043,20 +62889,30 @@
           const col = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.11, 0.11, 1, 18)), poolMat);
           pivot.add(tube, tubeCap, scaleStrip, col);
           root.add(tray, basin, basinRim, pool, pivot);
-          return { root, poolMat, pivot, col };
+          const readout = addInstrumentDisplay(vp, root, [1.57, 1.43, 0.2], 1.52);
+          return { root, poolMat, pivot, col, readout };
         },
         update3D(vp, ctx, st) {
           if (!ctx?.pivot) return;
           const isWater = Number(st.fluidRho) === 1e3;
           ctx.poolMat.color.setHex(isWater ? 440020 : 13358561);
           ctx.poolMat.metalness = isWater ? 0.15 : 0.85;
-          const P0 = 101325 * Math.exp(-(st.altitude || 0) / 8400);
-          const hFrac = isWater ? 1 : clamp5(P0 / (13600 * 9.81) / 0.76, 0.35, 1);
-          const rad = deg2rad2(st.tiltDeg || 0);
-          ctx.pivot.rotation.z = -rad;
-          const colH = Math.min(2.45, 1.65 * hFrac / Math.max(0.5, Math.cos(rad)));
-          ctx.col.scale.y = colH;
-          ctx.col.position.y = colH * 0.5;
+          const { pressure, height, length } = barometerColumn(st);
+          const referenceHeight = CONST.P_atm / (st.fluidRho * CONST.g);
+          ctx.pivot.rotation.z = -deg2rad2(st.tiltDeg);
+          const columnLength = 1.65 * length / referenceHeight;
+          ctx.col.scale.y = columnLength;
+          ctx.col.position.y = columnLength * 0.5;
+          const label2 = `${fmt(height, 2)} m \u2022 ${fmt(pressure / 1e3, 1)} kPa`;
+          ctx.readout?.paint(label2, (canvas) => {
+            canvas.textAlign = "center";
+            canvas.fillStyle = "#b6c7df";
+            canvas.font = "600 30px system-ui";
+            canvas.fillText(isWater ? "Su \xB7 dikey y\xFCkseklik" : "C\u0131va \xB7 dikey y\xFCkseklik", 256, 80);
+            canvas.fillStyle = "#f8fafc";
+            canvas.font = "600 42px system-ui";
+            canvas.fillText(label2, 256, 150);
+          });
         },
         render3D(vp, ctx, st) {
           return this.update3D(vp, ctx, st);
@@ -60485,6 +63341,60 @@
     grp.add(chassis2, upperBody, deck);
     return { group: grp, wheels, wheelR };
   }
+  function makeWaveRig(vp, root, z, y, movingEnd, color) {
+    const THREE = vp.THREE;
+    const body = pbrMat(vp, "darkSteel");
+    const steel = pbrMat(vp, "steel");
+    const brass = pbrMat(vp, "brass");
+    const box = (parent, w, h, d, mat, x, top, depth) => {
+      const mesh = new THREE.Mesh(vp.track(new THREE.BoxGeometry(w, h, d)), mat);
+      mesh.position.set(x, top, depth);
+      parent.add(mesh);
+      return mesh;
+    };
+    box(root, 6.48, 0.13, 0.82, body, 0, 0.065, z);
+    box(root, 6.17, 0.024, 0.105, pbrMat(vp, "ruler"), 0, 0.14, z + 0.25);
+    const mount = (x, dir) => {
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+      box(group, 0.27, y + 0.1, 0.3, steel, dir * 0.14, (y + 0.1) / 2 + 0.13, 0);
+      box(group, 0.36, 0.09, 0.36, brass, dir * 0.08, y, 0);
+      root.add(group);
+      return group;
+    };
+    const driver = mount(-3.03, -1);
+    box(driver, 0.4, 0.24, 0.38, body, -0.14, 0.31, 0);
+    box(driver, 0.25, 0.079, 0.018, pbrMat(vp, "glow", color), -0.14, 0.31, 0.2);
+    const anchor = mount(3.03, 1);
+    const rail = vp.track(new THREE.CylinderGeometry(0.014, 0.014, 6.05, 8));
+    if (!movingEnd) {
+      const guide = new THREE.Mesh(rail, body);
+      guide.rotation.z = Math.PI / 2;
+      guide.position.set(0, y, z - 0.08);
+      root.add(guide);
+    }
+    return anchor;
+  }
+  function makeWaveLinks(vp, root, count, color) {
+    const THREE = vp.THREE;
+    const geo = vp.track(new THREE.CylinderGeometry(0.018, 0.018, 1, 7));
+    const material = vp.track(new THREE.MeshBasicMaterial({ color, toneMapped: false }));
+    return Array.from({ length: count - 1 }, () => {
+      const mesh = new THREE.Mesh(geo, material);
+      root.add(mesh);
+      return mesh;
+    });
+  }
+  function fitWaveLinks(THREE, links, markers, visible = true) {
+    links.forEach((mesh, i) => {
+      mesh.visible = visible;
+      if (visible) {
+        const a = markers[i].position;
+        const b = markers[i + 1].position;
+        orientCylinderSegment(THREE, mesh, a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+    });
+  }
   function createGrade10Rig3D(sim) {
     const code = sim?.code || "";
     if (code === "F\u0130Z.10.1.1" || code === "F\u0130Z.10.1.2" || code === "F\u0130Z.10.1.3") {
@@ -60493,7 +63403,7 @@
         setup3D(vp) {
           const THREE = vp.THREE;
           if (!THREE) return {};
-          vp.setCamera([0, 3.2, 6.8], [0, 0.4, 0]);
+          vp.setCamera([0.25, 3.15, 7.4], [0, 0.86, 0]);
           addBench(vp, 7.8, 2.4, 0);
           const root = new THREE.Group();
           vp.simRoot.add(root);
@@ -60502,14 +63412,37 @@
           const cB = makeLabCart2(vp, 15680580, 0.84, 0.24, 0.46, 0.11);
           cB.group.visible = isDual;
           root.add(cA.group, cB.group);
+          const display2 = addInstrumentDisplay(vp, root, [0.14, 1.8, -0.5], 2.75, 0.96);
+          const cabinet = new THREE.Mesh(vp.track(new THREE.BoxGeometry(2.55, 0.91, 0.09)), pbrMat(vp, "darkSteel"));
+          cabinet.position.set(0.14, 1.8, -0.69);
+          const supportGeo = vp.track(new THREE.BoxGeometry(0.073, 1.4, 0.078));
+          const footGeo = vp.track(new THREE.BoxGeometry(0.28, 0.055, 0.3));
+          for (const x of [-0.67, 0.93]) {
+            const support = new THREE.Mesh(supportGeo, pbrMat(vp, "steel"));
+            support.position.set(x, 0.7, -0.69);
+            const foot = new THREE.Mesh(footGeo, pbrMat(vp, "darkSteel"));
+            foot.position.set(x, 0.03, -0.69);
+            root.add(support, foot);
+          }
+          root.add(cabinet);
           const arrV = vp.makeArrow3D(1096065, 0.032);
-          const arrA = vp.makeArrow3D(16096779, 0.028);
-          return { root, carA: cA.group, carB: cB.group, wheelsA: cA.wheels, wheelsB: cB.wheels, wheelR: cA.wheelR, arrV, arrA };
+          const arrA = vp.makeArrow3D(isDual ? 15035211 : 16096779, 0.028);
+          return { root, carA: cA.group, carB: cB.group, wheelsA: cA.wheels, wheelsB: cB.wheels, wheelR: cA.wheelR, arrV, arrA, display: display2 };
         },
         update3D(vp, ctx, st) {
           if (!ctx?.carA) return;
           const t = st.simT || 0;
           const wR = ctx.wheelR || 0.11;
+          const screen = (heading, first, second) => ctx.display.paint([heading, first, second].join("/"), (g) => {
+            g.fillStyle = "#ebf8f7";
+            g.font = "600 34px system-ui";
+            g.fillText(heading, 23, 47);
+            g.fillStyle = "#7de8d7";
+            g.font = "500 29px system-ui";
+            g.fillText(first, 23, 103);
+            g.fillStyle = "#ffbf8b";
+            g.fillText(second, 23, 151);
+          });
           if (isDual) {
             const endA = st.vA * st.tMax;
             const endB = st.xB0 + st.vB * st.tMax;
@@ -60528,6 +63461,7 @@
             });
             ctx.arrV.set([xA, 0.55, -0.35], [clamp5(st.vA * 0.07, -1.6, 1.6), 0, 0]);
             ctx.arrA.set([xB, 0.55, 0.35], [clamp5(st.vB * 0.07, -1.6, 1.6), 0, 0]);
+            screen("\u0130ki ara\xE7", `Mavi \xB7 ${fmt(st.vA, 1)} m/s`, `K\u0131rm\u0131z\u0131 \xB7 ${fmt(st.vB, 1)} m/s`);
           } else {
             const { x, v, min, max } = constantAcceleration(st);
             const range = Math.max(12, max - min);
@@ -60539,6 +63473,7 @@
             });
             ctx.arrV.set([px, 0.55, 0], [clamp5(v * 0.05, -1.8, 1.8), 0, 0]);
             ctx.arrA.set([px, 0.85, 0], [clamp5((st.a || 0) * 0.18, -1.5, 1.5), 0, 0]);
+            screen(`Konum ${fmt(x, 1)} m`, `H\u0131z ${fmt(v, 1)} m/s`, `\u0130vme ${fmt(st.a, 1)} m/s\xB2`);
           }
         },
         render3D(vp, ctx, st) {
@@ -60547,28 +63482,47 @@
       };
     }
     if (code === "F\u0130Z.10.1.4" || code === "F\u0130Z.10.1.5" || code === "F\u0130Z.10.1.5-d\xFC\u015Fey" || code === "F\u0130Z.10.1.4-vakum") {
-      const hasGates = code === "F\u0130Z.10.1.4";
+      const pairedGates = code === "F\u0130Z.10.1.4";
+      const sampledGates = code === "F\u0130Z.10.1.5";
       const isVac = code === "F\u0130Z.10.1.4-vakum";
       return {
         setup3D(vp) {
           const THREE = vp.THREE;
           if (!THREE) return {};
-          vp.setCamera([3.8, 2.8, 5.6], [0, 1.4, 0]);
+          vp.setCamera([2.85, 2.75, 6.1], [0, 1.55, 0], 1.03);
           addBench(vp, 4.8, 2.4, 0);
           const root = new THREE.Group();
           vp.simRoot.add(root);
           const towerFoot = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.65, 0.12, 1.45)), pbrMat(vp, "castIron"));
           towerFoot.position.set(-0.35, 0.06, 0);
           addContactAO(vp, root, -0.35, 4e-3, 0, 2.1, 1.8);
-          const col = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.16, 3.25, 0.16)), pbrMat(vp, "steel"));
-          col.position.set(-0.95, 1.65, 0);
-          col.castShadow = true;
+          const column = new THREE.Group();
+          const colGeometry = vp.track(new THREE.BoxGeometry(0.1, 3.25, 0.12));
+          const colMaterial = pbrMat(vp, "steel");
+          for (const z of [-0.24, 0.24]) {
+            const col = new THREE.Mesh(colGeometry, colMaterial);
+            col.position.set(-0.95, 1.65, z);
+            col.castShadow = true;
+            column.add(col);
+          }
+          const braceGeometry = vp.track(new THREE.BoxGeometry(0.047, 0.66, 0.064));
+          for (let i = 0; i < 6; i++) {
+            const support = new THREE.Mesh(braceGeometry, pbrMat(vp, "darkSteel"));
+            support.position.set(-0.95, 0.35 + i * 0.53, 0);
+            support.rotation.x = (i % 2 === 0 ? 1 : -1) * 0.78;
+            column.add(support);
+          }
           const colRuler = new THREE.Mesh(vp.track(new THREE.PlaneGeometry(0.12, 3)), pbrMat(vp, "ruler"));
-          colRuler.position.set(-0.95, 1.65, 0.082);
+          colRuler.position.set(-0.95, 1.65, 0.308);
+          const release = new THREE.Group();
           const topArm = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.15, 0.09, 0.14)), pbrMat(vp, "darkSteel"));
-          topArm.position.set(-0.42, 3.24, 0);
-          const magnetCoil = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.12, 0.12, 0.16, 18)), pbrMat(vp, "brass"));
-          magnetCoil.position.set(0, 3.16, 0);
+          topArm.position.set(-0.42, 0.14, 0);
+          const magnetCoil = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.12, 0.12, 0.14, 18)), pbrMat(vp, "brass"));
+          magnetCoil.position.set(0, 0.05, 0);
+          release.add(topArm, magnetCoil);
+          const catcher = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.49, 0.55, 0.072, 28)), pbrMat(vp, "darkSteel"));
+          catcher.position.y = 0.154;
+          catcher.receiveShadow = true;
           const ball = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.17, 22, 18)), pbrMat(vp, "brass"));
           ball.castShadow = true;
           const feather = new THREE.Group();
@@ -60594,38 +63548,73 @@
           const vacValve = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.06, 0.06, 0.22, 14)), pbrMat(vp, "brass"));
           vacValve.rotation.z = Math.PI / 2;
           vacValve.position.set(0.88, 0.16, 0);
-          addDialGauge(vp, tubeGrp, 1.05, 0.42, 0.15, 0.22, -0.35);
+          const gauge = addDialGauge(vp, tubeGrp, 1.05, 0.42, 0.15, 0.22, -0.35);
           addContactAO(vp, tubeGrp, 0, 4e-3, 0, 2, 2);
           tubeGrp.add(vacBase, botFlange, tube, topFlange, vacValve);
+          const ringMaterial = customMat(vp, { color: 6258312, roughness: 0.34, metalness: 0.32 });
+          const railGeo = vp.track(new THREE.CylinderGeometry(0.035, 0.035, 3, 12));
+          for (const [x, z] of [[-0.62, -0.54], [0.62, -0.54]]) {
+            const rail = new THREE.Mesh(railGeo, ringMaterial);
+            rail.position.set(x, 1.65, z);
+            tubeGrp.add(rail);
+          }
+          const tubeRelease = new THREE.Group();
+          const link = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.78, 0.06, 0.1)), ringMaterial);
+          link.position.y = 0.13;
+          tubeRelease.add(link);
+          for (const x of [-0.28, 0.28]) {
+            const chuck = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.085, 0.085, 0.11, 16)), pbrMat(vp, "brass"));
+            chuck.position.set(x, 0.05, 0);
+            tubeRelease.add(chuck);
+          }
+          tubeGrp.add(tubeRelease);
           tubeGrp.visible = isVac;
+          for (const item of [towerFoot, catcher, column, colRuler, release]) item.visible = !isVac;
           const mkGate = (colHex) => {
             const g = new THREE.Group();
-            const ring = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.42, 0.028, 10, 28)), pbrMat(vp, "glow", colHex));
+            const ring = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.42, 0.035, 10, 28)), pbrMat(vp, "darkSteel"));
             ring.rotation.x = Math.PI / 2;
-            const bracket = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.62, 0.08, 0.14)), pbrMat(vp, "darkSteel"));
-            bracket.position.x = -0.62;
-            g.add(ring, bracket);
-            g.visible = hasGates;
-            return g;
+            const bracket = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.6, 0.072, 0.12)), pbrMat(vp, "steel"));
+            bracket.position.x = -0.69;
+            const rayMat = vp.track(new THREE.MeshBasicMaterial({ color: colHex, toneMapped: false }));
+            const ray = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.82, 0.017, 0.017)), rayMat);
+            g.add(ring, bracket, ray);
+            root.add(g);
+            return { group: g, rayMat, color: colHex };
           };
-          const gate1 = mkGate(15680580);
-          const gate2 = mkGate(3900150);
-          root.add(towerFoot, col, colRuler, topArm, magnetCoil, ball, feather, tubeGrp, gate1, gate2);
+          const gates = Array.from({ length: sampledGates ? 4 : pairedGates ? 2 : 0 }, (_, i) => mkGate(i % 2 ? 7252987 : 16016733));
+          const display2 = addInstrumentDisplay(vp, root, [1.18, 2.78, 0.34], 1.7, 0.73);
+          root.add(towerFoot, catcher, column, colRuler, release, ball, feather, tubeGrp);
           const arrV = vp.makeArrow3D(1096065, 0.03);
-          return { root, ball, feather, gate1, gate2, arrV };
+          return { root, ball, feather, release, tubeRelease, gates, gauge, display: display2, arrV };
         },
         update3D(vp, ctx, st) {
           if (!ctx?.ball) return;
           const H = st.H ?? st.h0 ?? 45;
-          const scY = 2.8 / Math.max(H, 40);
+          const scY = 2.56 / (isVac ? 10 : sampledGates ? 80 : 60);
+          const ballRadius = 0.17 * (sampledGates ? clamp5(0.78 + Number(st.mass) * 0.055, 0.78, 1.35) : 1);
+          const floor = isVac ? 0.206 : 0.19;
+          const display2 = (mode, first, second) => ctx.display.paint([mode, first, second].join("/"), (g2) => {
+            g2.font = "600 43px system-ui";
+            g2.fillStyle = "#e2f1f2";
+            g2.fillText(mode, 28, 58);
+            g2.font = "500 35px system-ui";
+            g2.fillStyle = "#7fdae7";
+            g2.fillText(first, 28, 125);
+            g2.fillStyle = "#fbd18a";
+            g2.fillText(second, 28, 180);
+          });
           if (code === "F\u0130Z.10.1.5-d\xFC\u015Fey") {
             const g2 = st.g || 9.81;
             const t2 = st.tLocal || 0;
             const y = Math.max(0, st.h0 + st.v0 * t2 - 0.5 * g2 * t2 * t2);
             const v = st.v0 - g2 * t2;
             const peak = st.h0 + Math.max(0, st.v0) ** 2 / (2 * g2);
-            ctx.ball.position.set(0, 0.18 + y * 2.8 / Math.max(1, peak), 0);
+            const heightScale = 2.65 / Math.max(1, peak);
+            ctx.ball.position.set(0, floor + ballRadius + y * heightScale, 0);
+            ctx.release.position.y = floor + 2 * ballRadius + st.h0 * heightScale;
             ctx.arrV.set([0.35, ctx.ball.position.y, 0], [0, clamp5(v * 0.04, -1.2, 1.2), 0]);
+            display2("D\xFC\u015Fey at\u0131\u015F", `Y\xFCkseklik ${fmt(y, 1)} m`, `H\u0131z ${fmt(v, 1)} m/s`);
             return;
           }
           const g = st.g || (st.planet === "moon" ? 1.62 : st.planet === "mars" ? 3.71 : st.planet === "jupiter" ? 24.79 : 9.81);
@@ -60634,18 +63623,25 @@
           if (code === "F\u0130Z.10.1.5" && st.mass != null) {
             ctx.ball.scale.setScalar(clamp5(0.78 + Number(st.mass) * 0.055, 0.78, 1.35));
           }
-          ctx.ball.position.set(isVac ? -0.28 : 0, clamp5(0.22 + yBall * scY, 0.22, 3), 0);
+          ctx.ball.position.set(isVac ? -0.28 : 0, floor + ballRadius + yBall * scY, 0);
+          ctx.release.position.y = floor + ballRadius * 2 + H * scY;
           ctx.arrV.set([0.35, ctx.ball.position.y, 0], [0, -clamp5(g * t * 0.04, 0, 1.2), 0]);
-          if (hasGates) {
-            ctx.gate1.position.set(0, 0.18 + clamp5(st.h1 || 30, 5, H) * scY, 0);
-            ctx.gate2.position.set(0, 0.18 + clamp5(st.h2 || 10, 2, H) * scY, 0);
-          }
+          const sampleHeights = pairedGates ? [st.h1, st.h2] : [0.75 * H, 0.5 * H, 0.25 * H, 0];
+          ctx.gates.forEach(({ group, rayMat, color }, i) => {
+            group.position.y = floor + ballRadius + sampleHeights[i] * scY;
+            rayMat.color.setHex(yBall <= sampleHeights[i] && t > 0 ? 4579241 : color);
+          });
           if (isVac) {
             const isVacOn = Number(st.vacuum) === 1;
             const terminal = Math.sqrt(g / 2.2);
             const dragDrop = terminal ** 2 / g * Math.log(Math.cosh(g * t / terminal));
             const yF = isVacOn ? yBall : Math.max(0, H - dragDrop);
-            ctx.feather.position.set(0.28, clamp5(0.22 + yF * scY, 0.22, 3), 0);
+            ctx.feather.position.set(0.28, floor + ballRadius + yF * scY, 0);
+            ctx.tubeRelease.position.y = floor + ballRadius * 2 + H * scY;
+            ctx.gauge.needle.rotation.z = isVacOn ? 1.2 : -1.2;
+            display2(isVacOn ? "Vakum t\xFCp\xFC" : "Hava dolu t\xFCp", `Bilye ${fmt(yBall, 1)} m`, `T\xFCy  ${fmt(yF, 1)} m`);
+          } else {
+            display2("Fotokap\u0131 kulesi", `${fmt(t, 2)} s   \u2022   g ${fmt(g, 2)} m/s\xB2`, `Y\xFCkseklik ${fmt(yBall, 1)} m`);
           }
         },
         render3D(vp, ctx, st) {
@@ -60665,9 +63661,21 @@
           const plenum = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(1.24, 1.32, 0.22, 32)), pbrMat(vp, "castIron"));
           plenum.position.y = 0.11;
           addContactAO(vp, root, 0, 4e-3, 0, 2.8, 2.8);
-          const fan = makeWheel3D(vp, 0.92, 0.08, 13935692);
-          fan.rotation.x = Math.PI / 2;
-          fan.position.y = 0.24;
+          const fan = new THREE.Group();
+          const rotorHub = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.16, 0.17, 0.11, 18)), pbrMat(vp, "brass"));
+          fan.add(rotorHub);
+          const bladeGeo = vp.track(new THREE.BoxGeometry(0.66, 0.041, 0.22));
+          const bladeMat = customMat(vp, { color: 6593965, roughness: 0.27, metalness: 0.48 });
+          for (let i = 0; i < 6; i++) {
+            const mount = new THREE.Group();
+            mount.rotation.y = i * Math.PI / 3;
+            const blade = new THREE.Mesh(bladeGeo, bladeMat);
+            blade.position.set(0.49, 0, 0);
+            blade.rotation.x = 0.38;
+            mount.add(blade);
+            fan.add(mount);
+          }
+          fan.position.y = 0.29;
           const botFlange = new THREE.Mesh(vp.track(new THREE.TorusGeometry(1.16, 0.045, 10, 36)), pbrMat(vp, "brass"));
           botFlange.rotation.x = Math.PI / 2;
           botFlange.position.y = 0.24;
@@ -60675,19 +63683,32 @@
           tunnel.position.y = 1.59;
           const topFlange = botFlange.clone();
           topFlange.position.y = 2.94;
+          const frameGeo = vp.track(new THREE.CylinderGeometry(0.047, 0.047, 2.71, 12));
+          const frameMat = pbrMat(vp, "steel");
+          for (const a of [0.26, 1.92, 3.56, 5.22]) {
+            const support = new THREE.Mesh(frameGeo, frameMat);
+            support.position.set(1.17 * Math.cos(a), 1.59, 1.17 * Math.sin(a));
+            root.add(support);
+          }
+          const ventSlot = vp.track(new THREE.BoxGeometry(0.035, 0.082, 0.086));
+          for (let i = 0; i < 21; i++) {
+            const angle = i * (Math.PI * 2 / 21);
+            const vent = new THREE.Mesh(ventSlot, pbrMat(vp, "darkSteel", 1188654));
+            vent.position.set(1.28 * Math.cos(angle), 0.125, 1.28 * Math.sin(angle));
+            vent.rotation.y = -angle;
+            root.add(vent);
+          }
           addLabPowerSupply(vp, root, -1.95, 0, 0.35, 0.35);
           addJumperCable(vp, root, [-1.7, 0.15, 0.65], [-1.15, 0.14, 0.25], 0.12, 15680580);
           const canopy = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.65, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5)), customMat(vp, { color: 2450411, side: THREE.DoubleSide, roughness: 0.42 }));
           const payload = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.18, 0.2, 0.28, 18)), pbrMat(vp, "brass"));
           const rig = new THREE.Group();
           payload.position.y = -0.45;
-          const cordGeo = vp.track(new THREE.CylinderGeometry(8e-3, 8e-3, 0.48, 6));
-          [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]].forEach(([cx, cz]) => {
+          const cordGeo = vp.track(new THREE.CylinderGeometry(0.01, 0.01, 1, 8));
+          const cords = [0.35, 1.92, 3.49, 5.06].map((a) => {
             const c = new THREE.Mesh(cordGeo, pbrMat(vp, "steel"));
-            c.position.set(cx * 0.5, -0.22, cz * 0.5);
-            c.rotation.z = cx * 0.65;
-            c.rotation.x = -cz * 0.65;
             rig.add(c);
+            return { mesh: c, a };
           });
           rig.add(canopy, payload);
           rig.position.y = 1.55;
@@ -60697,9 +63718,10 @@
             return p;
           });
           root.add(plenum, fan, botFlange, tunnel, topFlange, rig);
+          const display2 = addInstrumentDisplay(vp, root, [1.63, 2.26, 0], 1.85, 0.84);
           const arrG = vp.makeArrow3D(16347926, 0.032);
           const arrFd = vp.makeArrow3D(440020, 0.032);
-          return { root, rig, canopy, fan, streamPts, arrG, arrFd };
+          return { root, rig, canopy, fan, cords, streamPts, arrG, arrFd, display: display2 };
         },
         update3D(vp, ctx, st) {
           if (!ctx?.rig) return;
@@ -60707,15 +63729,33 @@
           const k = 0.5 * 1.225 * (st.A || 1.2) * (st.Cd || 1.1);
           const vLim = Math.sqrt(G / Math.max(0.01, k));
           const Fd = k * (st.v || 0) * (st.v || 0);
-          ctx.canopy.scale.setScalar(clamp5(0.65 + (st.A || 1.2) * 0.22, 0.65, 1.35));
+          const scale = 0.52 + 0.38 * Math.sqrt(st.A);
+          ctx.canopy.scale.setScalar(scale);
+          for (const { mesh, a } of ctx.cords) {
+            const x = Math.cos(a);
+            const z = Math.sin(a);
+            orientCylinderSegment(vp.THREE, mesh, 0.65 * scale * x, 0, 0.65 * scale * z, 0.12 * x, -0.31, 0.12 * z);
+          }
           ctx.rig.position.y = 1.55 + Math.sin(Number(st.t || 0) * 2.5) * 0.05;
-          if (ctx.fan) ctx.fan.rotation.z = Number(st.t || 0) * 6;
+          ctx.fan.rotation.y = st.flowOffset * Math.PI * 2;
           ctx.arrG.set([0, 1.05, 0], [0, -clamp5(G * 12e-4, 0.35, 1.1), 0]);
           ctx.arrFd.set([0, 1.9, 0], [0, clamp5(Fd / Math.max(1, G) * clamp5(G * 12e-4, 0.35, 1.1), 0, 1.1), 0]);
           const flowSpd = 0.6 + (st.v || 0) / Math.max(1, vLim) * 1.4;
           ctx.streamPts.forEach((p, idx) => {
             const u = (Number(st.t || 0) * flowSpd + idx / 12) % 1;
             p.position.set(Math.cos(idx * 2.3) * 0.8, 0.26 + u * 2.5, Math.sin(idx * 2.3) * 0.8);
+          });
+          const speed = fmt(st.v, 1);
+          const limit = fmt(vLim, 1);
+          ctx.display.paint(`${speed}/${limit}`, (g) => {
+            g.fillStyle = "#e3f2f5";
+            g.font = "600 36px system-ui";
+            g.fillText("R\xFCzg\xE2r t\xFCneli", 24, 60);
+            g.fillStyle = "#69e6d9";
+            g.font = "500 36px system-ui";
+            g.fillText(`H\u0131z ${speed} m/s`, 24, 129);
+            g.fillStyle = "#ffd695";
+            g.fillText(`Limit ${limit} m/s`, 24, 192);
           });
         },
         render3D(vp, ctx, st) {
@@ -60765,12 +63805,12 @@
           if (!ctx?.crate) return;
           const bx = clamp5(-2.6 + (st.x || 0) / 12 * 5.2, -2.8, 2.8);
           ctx.crate.position.set(bx, 0.37, 0);
-          const rad = deg2rad2(st.theta);
-          const fL = st.F * 0.015;
-          ctx.arrF.set([bx + 0.45, 0.41, 0], [Math.cos(rad) * fL, Math.sin(rad) * fL, 0]);
-          ctx.arrG.set([bx, 0.37, 0.38], [0, -0.35, 0]);
-          ctx.arrN.set([bx, 0.65, 0], [0, clamp5(0.75 - Math.sin(rad) * fL * 0.55, 0.22, 0.85), 0]);
-          ctx.arrFric.set([bx - 0.45, 0.14, 0], [st.v > 0.01 ? -clamp5((st.mu || 0) * 1.4, 0, 0.9) : 0, 0, 0]);
+          const { Fx, Fy, G, N, friction } = workbenchForces(st);
+          const scale = 0.015;
+          ctx.arrF.set([bx + 0.45, 0.41, 0], [Fx * scale, Fy * scale, 0]);
+          ctx.arrG.set([bx, 0.37, 0.38], [0, -G * scale, 0]);
+          ctx.arrN.set([bx, 0.65, 0], [0, N * scale, 0]);
+          ctx.arrFric.set([bx - 0.45, 0.14, 0], [friction * scale, 0, 0]);
         },
         render3D(vp, ctx, st) {
           return this.update3D(vp, ctx, st);
@@ -60939,13 +63979,13 @@
         },
         update3D(vp, ctx, st) {
           if (!ctx?.coilMat) return;
-          const V = Number(st.V || 220);
-          const R = Math.max(1, Number(st.R || 40));
-          const mW = Math.max(0.2, Number(st.mWater || 1));
+          const V = st.V;
+          const R = st.R;
+          const mW = st.mWater;
           const P = V * V / R;
-          const heat = clamp5(Math.log10(1 + P) / 3.6, 0.08, 1);
-          const tempNorm = clamp5(heat / Math.sqrt(mW), 0.06, 1);
-          ctx.coilMat.emissiveIntensity = 0.2 + heat * 1.8;
+          const heat = clamp5(Math.log10(1 + P) / 3.6, 0, 1);
+          const tempNorm = clamp5((st.temp - 20) / 80, 0, 1);
+          ctx.coilMat.emissiveIntensity = st.finished ? 0 : heat * 1.8;
           ctx.b.fluidMat.color.setHSL(lerp3(0.56, 0.03, tempNorm), 0.85, 0.52);
           if (ctx.b.fluid) {
             const fillScale = clamp5(0.45 + mW * 0.28, 0.45, 1.05);
@@ -61301,15 +64341,24 @@
               return bead;
             });
           };
-          addRetortStand(vp, root, -3.25, 0, 0, 1.45, 1);
-          const end = addRetortStand(vp, root, 3.05, 0, 0, 1.45, -1);
           if (code === "F\u0130Z.10.4.4") {
-            return { root, end, leftBeads: makeBeads(31, 2282478), rightBeads: makeBeads(30, 16486972) };
+            const end = makeWaveRig(vp, root, 0, 0.8, true, 2282478);
+            const leftBeads = makeBeads(31, 2282478);
+            const rightBeads = makeBeads(30, 16486972);
+            const leftLinks = makeWaveLinks(vp, root, leftBeads.length, 1472911);
+            const rightLinks = makeWaveLinks(vp, root, rightBeads.length, 10570531);
+            const junctionLink = makeWaveLinks(vp, root, 2, 10570531);
+            return { root, end, leftBeads, rightBeads, leftLinks, rightLinks, junctionLink };
           }
+          makeWaveRig(vp, root, -0.55, 0.84, false, 2282478);
+          makeWaveRig(vp, root, 0.62, 0.67, false, 3462041);
+          const transverse = makeBeads(31, 2282478, true);
+          const longitudinal = makeBeads(37, 3462041, true);
           return {
             root,
-            transverse: makeBeads(31, 2282478, true),
-            longitudinal: makeBeads(37, 3462041, true)
+            transverse,
+            longitudinal,
+            transverseLinks: makeWaveLinks(vp, root, transverse.length, 1337217)
           };
         },
         update3D(vp, ctx, st) {
@@ -61363,6 +64412,7 @@
             const { xBnd, isJunction, evalY } = stringPulse(st);
             const scale2 = 3 / 9.4;
             ctx.end.position.x = isJunction ? 3.05 : xBnd * scale2;
+            ctx.end.visible = st.scenario !== "free";
             const bedHeight = 0.8;
             const arrange = (beads, from, to, visible) => {
               beads.forEach((bead, index) => {
@@ -61373,6 +64423,9 @@
             };
             arrange(ctx.leftBeads, -9.4, xBnd, true);
             arrange(ctx.rightBeads, xBnd + 9.4 / ctx.rightBeads.length, 9.4, isJunction);
+            fitWaveLinks(vp.THREE, ctx.leftLinks, ctx.leftBeads);
+            fitWaveLinks(vp.THREE, ctx.rightLinks, ctx.rightBeads, isJunction);
+            fitWaveLinks(vp.THREE, ctx.junctionLink, [ctx.leftBeads.at(-1), ctx.rightBeads[0]], isJunction);
             return;
           }
           if (!ctx?.transverse) return;
@@ -61388,6 +64441,7 @@
             const x = lerp3(-9, 9.4, i / (beads.length - 1));
             bead.position.set((x + 0.44 * displacement(x)) * scale, 0.67, 0.62);
           });
+          fitWaveLinks(vp.THREE, ctx.transverseLinks, ctx.transverse);
         },
         render3D(vp, ctx, st) {
           return this.update3D(vp, ctx, st);
@@ -61422,34 +64476,34 @@
           addContactAO(vp, shakeTable, 0, 4e-3, 0, 5.5, 2.1);
           shakeTable.add(plate2, plateRail);
           const buildings = [
-            { x: -1.65, h: 0.95, col: 3718648, f0: 3.4 },
-            { x: 0, h: 1.75, col: 1096065, f0: 2 },
-            { x: 1.65, h: 2.55, col: 16096779, f0: 1.1 }
+            { x: -1.65, h: 0.95, col: 3718648, f0: 3.2 },
+            { x: 0, h: 1.75, col: 1096065, f0: 1.8 },
+            { x: 1.65, h: 2.55, col: 16096779, f0: 0.95 }
           ].map((b) => {
             const bGrp = addResonanceBuilding(vp, shakeTable, b.x, 0.22, 0, b.h, 0.78, 0.78, b.col);
             const springBase = makeHelixSpring(vp, 4, 0.24, 0.026, 2278750);
             springBase.scale.set(1, 0.26, 1);
             springBase.position.set(b.x, 0.22, 0);
             shakeTable.add(springBase);
-            return { bGrp, f0: b.f0, springBase };
+            return { bGrp, f0: b.f0, height: b.h, x: b.x, springBase };
           });
           root.add(motorBase, camWheel, pushRod, shakeTable);
           return { root, shakeTable, camWheel, buildings };
         },
         update3D(vp, ctx, st) {
           if (!ctx?.shakeTable) return;
-          const t = Number(st.t || 0);
-          const fg = st.fGround || 2;
-          const amp = clamp5(Number(st.A0 || 0.08) * 2.2, 0.03, 0.34);
-          const hasIso = Number(st.isolator) === 1;
-          const gx = Math.sin(2 * Math.PI * fg * t) * amp;
-          ctx.shakeTable.position.x = gx;
-          if (ctx.camWheel) ctx.camWheel.rotation.y = 2 * Math.PI * fg * t;
-          ctx.buildings.forEach((b) => {
-            b.springBase.visible = hasIso;
-            const resGain = 1 / Math.max(0.18, Math.abs(fg - b.f0) + 0.18);
-            const sway = gx * (hasIso ? 0.22 : clamp5(resGain * 0.45, 0.4, 2.2));
-            b.bGrp.rotation.z = -sway * 0.28;
+          const omega = 2 * Math.PI * st.fGround;
+          const phase = omega * st.simT;
+          const isolated = Number(st.isolator) === 1;
+          const groundOffset = 1.1 * st.A0 * Math.sin(phase);
+          ctx.shakeTable.position.x = groundOffset;
+          if (ctx.camWheel) ctx.camWheel.rotation.y = phase;
+          ctx.buildings.forEach((building) => {
+            building.springBase.visible = isolated;
+            building.bGrp.position.x = building.x - (isolated ? groundOffset * 0.45 : 0);
+            const response = baseExcitationResponse(st.A0, st.fGround, building.f0, isolated);
+            const topDisplacement = Math.min(0.775, response.amplitude) * Math.sin(phase - response.phase);
+            building.bGrp.rotation.z = -Math.asin(clamp5(topDisplacement / building.height, -0.85, 0.85));
           });
         },
         render3D(vp, ctx, st) {
@@ -61485,15 +64539,42 @@
       setup3D(vp) {
         const THREE = vp.THREE;
         if (!THREE) return {};
-        vp.setCamera([3.6, 3.6, 5.8], [0, 0.6, 0]);
+        vp.setCamera([2.2, 2.85, 6.7], [0, 1.04, 0.8]);
         addBench(vp, 6.4, 3.2, 0);
         const root = new THREE.Group();
         vp.simRoot.add(root);
         const bedrock = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.72, 0.12, 2.72)), pbrMat(vp, "castIron"));
         bedrock.position.y = 0.06;
-        const crust = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.6, 0.98, 2.6)), customMat(vp, { color: 3359061, roughness: 0.72 }));
-        crust.position.y = surfaceY - 0.49;
         addContactAO(vp, root, 0, 4e-3, 0, 6, 2.9);
+        const crust = new THREE.Group();
+        const boundary = (x, index) => {
+          if (index === 0) return 0.12;
+          if (index === 4) return surfaceY;
+          return 0.12 + index * 0.245 + Math.sin((x + 2.8) * (1.8 + index * 0.2) + index) * 0.055;
+        };
+        [5719874, 8410950, 11434327, 12229994].forEach((color, index) => {
+          const stratum = new THREE.Shape();
+          for (let i = 0; i <= 40; i++) {
+            const x = -2.8 + i * 5.6 / 40;
+            if (i === 0) stratum.moveTo(x, boundary(x, index));
+            else stratum.lineTo(x, boundary(x, index));
+          }
+          for (let i = 40; i >= 0; i--) {
+            const x = -2.8 + i * 5.6 / 40;
+            stratum.lineTo(x, boundary(x, index + 1));
+          }
+          stratum.closePath();
+          const geo = vp.track(new THREE.ExtrudeGeometry(stratum, { depth: 2.6, bevelEnabled: false, curveSegments: 1 }));
+          const slab = new THREE.Mesh(geo, customMat(vp, { color, roughness: 0.88 }));
+          slab.position.z = -1.3;
+          slab.castShadow = true;
+          slab.receiveShadow = true;
+          crust.add(slab);
+        });
+        const groundPlate = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.6, 0.025, 2.6)), customMat(vp, { color: 9861964, roughness: 0.88 }));
+        groundPlate.position.y = surfaceY - 0.0125;
+        groundPlate.receiveShadow = true;
+        crust.add(groundPlate);
         const hypo = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.064, 16, 12)), pbrMat(vp, "glow", 16096779));
         const makeWavefront = (color) => {
           const geo = vp.track(new THREE.BufferGeometry());
@@ -61504,6 +64585,10 @@
         };
         const waveP = makeWavefront(2282478);
         const waveS = makeWavefront(16281969);
+        const depthGuide = makeWavefront(16765322);
+        const epicenter = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.078, 0.078, 0.025, 18)), pbrMat(vp, "brass"));
+        epicenter.position.set(sourceX, surfaceY + 0.015, 1.27);
+        const monitor = addInstrumentDisplay(vp, root, [0.82, 2.12, 1.24], 3.4, 0.99);
         const station = new THREE.Group();
         const sBase = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.76, 0.08, 0.64)), pbrMat(vp, "castIron"));
         const drum = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.18, 0.18, 0.42, 22)), pbrMat(vp, "ceramic"));
@@ -61515,10 +64600,14 @@
         pendMass.position.set(0.02, 0.36, -0.12);
         const stylus = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.02, 0.02, 0.28)), pbrMat(vp, "steel"));
         stylus.position.set(0.02, 0.36, 0);
+        const frame = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.4, 0.055, 0.1)), pbrMat(vp, "darkSteel"));
+        frame.position.set(-0.05, 0.54, -0.14);
+        const wire = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.011, 0.011, 0.14, 8)), pbrMat(vp, "steel"));
+        wire.position.set(0.02, 0.465, -0.12);
         addDialGauge(vp, station, -0.24, 0.48, 0.14, 0.15, 0);
-        station.add(sBase, drum, pillar, pendMass, stylus);
-        root.add(bedrock, crust, hypo, waveP, waveS, station);
-        return { root, hypo, waveP, waveS, station };
+        station.add(sBase, drum, pillar, pendMass, stylus, frame, wire);
+        root.add(bedrock, crust, hypo, epicenter, depthGuide, waveP, waveS, station);
+        return { root, hypo, depthGuide, waveP, waveS, station, drum, stylus, monitor };
       },
       update3D(vp, ctx, st) {
         if (!ctx?.waveP) return;
@@ -61526,932 +64615,50 @@
         const shaking = seismicSignalAt(st.simT, tP, tS);
         const sourceY = surfaceY - st.depth * kmScale;
         ctx.hypo.position.set(sourceX, sourceY, sectionZ);
+        const path = ctx.depthGuide.geometry.attributes.position;
+        let vertices = 0;
+        for (let y = sourceY + 0.08; y < surfaceY; y += 0.09) {
+          path.setXYZ(vertices++, sourceX, y, sectionZ + 0.021);
+          path.setXYZ(vertices++, sourceX, Math.min(y + 0.043, surfaceY), sectionZ + 0.021);
+        }
+        ctx.depthGuide.geometry.setDrawRange(0, vertices);
+        path.needsUpdate = true;
         drawWavefront(ctx.waveP, st.vP * st.simT * kmScale, sourceY);
         drawWavefront(ctx.waveS, st.vS * st.simT * kmScale, sourceY);
         ctx.station.position.set(sourceX + st.dist * kmScale + 0.035 * shaking, surfaceY, 1.03);
-      },
-      render3D(vp, ctx, st) {
-        return this.update3D(vp, ctx, st);
-      }
-    };
-  }
-
-  // src/core/rigs3d_g11.js
-  function createGrade11Rig3D(sim) {
-    const code = sim?.code || "";
-    if (code === "F\u0130Z.11.1.1") {
-      return {
-        setup3D(vp) {
-          const THREE = vp.THREE;
-          if (!THREE) return {};
-          vp.setCamera([3.2, 3.6, 5.8], [0, 1.1, 0]);
-          addBench(vp, 6.4, 2.8, 0);
-          const root = new THREE.Group();
-          vp.simRoot.add(root);
-          const deck = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3.8, 0.14, 1.4)), pbrMat(vp, "walnut"));
-          deck.position.set(-0.9, 1.6, 0);
-          deck.castShadow = true;
-          deck.receiveShadow = true;
-          const trackRuler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3.6, 0.015, 0.14)), pbrMat(vp, "ruler"));
-          trackRuler.position.set(-0.9, 1.675, 0.56);
-          const legPositions = [[-2.55, -0.45], [-2.55, 0.45], [0.75, -0.45], [0.75, 0.45]];
-          legPositions.forEach(([lx, lz]) => {
-            const foot = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.14, 0.17, 0.08, 18)), pbrMat(vp, "castIron"));
-            foot.position.set(lx, 0.04, lz);
-            foot.castShadow = true;
-            const post = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.065, 0.075, 1.5, 16)), pbrMat(vp, "castIron"));
-            post.position.set(lx, 0.8, lz);
-            post.castShadow = true;
-            const collar = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 16)), pbrMat(vp, "brass"));
-            collar.position.set(lx, 1.5, lz);
-            root.add(foot, post, collar);
-            addContactAO(vp, root, lx, 4e-3, lz, 0.42, 0.42);
-          });
-          const clevisL = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.28, 0.1, 0.04)), pbrMat(vp, "castIron"));
-          clevisL.position.set(1.06, 1.69, -0.09);
-          const clevisR = clevisL.clone();
-          clevisR.position.z = 0.09;
-          const axle = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.032, 0.032, 0.24, 14)), pbrMat(vp, "steel"));
-          axle.rotation.x = Math.PI / 2;
-          axle.position.set(1.15, 1.72, 0);
-          const pulley = new THREE.Group();
-          pulley.rotation.x = Math.PI / 2;
-          pulley.position.set(1.15, 1.72, 0);
-          const flangeMat = pbrMat(vp, "brass");
-          const fl1 = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.24, 0.24, 0.025, 28)), flangeMat);
-          fl1.position.y = -0.045;
-          const fl2 = fl1.clone();
-          fl2.position.y = 0.045;
-          const groove = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.18, 0.18, 0.075, 24)), pbrMat(vp, "darkSteel"));
-          const spoke = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.4, 0.1, 0.035)), pbrMat(vp, "brass"));
-          const spoke2 = spoke.clone();
-          spoke2.rotation.y = Math.PI / 2;
-          pulley.add(fl1, fl2, groove, spoke, spoke2);
-          const m1 = new THREE.Group();
-          const sled = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.76, 0.12, 0.68)), pbrMat(vp, "castIron"));
-          sled.position.y = -0.19;
-          sled.castShadow = true;
-          const sledTrim = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.78, 0.04, 0.7)), customMat(vp, { color: 3900150, roughness: 0.32, metalness: 0.35 }));
-          sledTrim.position.y = -0.12;
-          m1.add(sled, sledTrim);
-          addCalibratedMass(vp, m1, 0, -0.1, 0, 0.54, 0.36, 0.54, 14251782);
-          const m2 = new THREE.Group();
-          addCalibratedMass(vp, m2, 0, -0.26, 0, 0.54, 0.4, 0.54, 14251782);
-          const hookRing = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.055, 0.015, 8, 18)), pbrMat(vp, "brass"));
-          hookRing.position.y = 0.22;
-          m2.add(hookRing);
-          const hCord = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.015, 0.015, 1, 8)), pbrMat(vp, "steel"));
-          const vCord = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.015, 0.015, 1, 8)), pbrMat(vp, "steel"));
-          root.add(deck, trackRuler, clevisL, clevisR, axle, pulley, m1, m2, hCord, vCord);
-          return { root, m1, m2, pulley, hCord, vCord };
-        },
-        update3D(vp, ctx, st) {
-          if (!ctx?.m1) return;
-          const s = clamp5((st.s || 0) * 0.45, 0, 1.45);
-          const x1 = -1.6 + s;
-          const y2 = 1.3 - s * 0.72;
-          ctx.m1.position.set(x1, 1.92, 0);
-          ctx.m1.scale.setScalar(clamp5(0.7 + (st.m1 || 4) * 0.06, 0.7, 1.3));
-          ctx.m2.position.set(1.37, y2, 0);
-          ctx.m2.scale.setScalar(clamp5(0.7 + (st.m2 || 2) * 0.07, 0.7, 1.35));
-          ctx.pulley.rotation.y = -s * 4;
-          orientCylinderSegment(vp.THREE, ctx.hCord, x1 + 0.3, 1.85, 0, 1.15, 1.85, 0, 1);
-          orientCylinderSegment(vp.THREE, ctx.vCord, 1.37, 1.72, 0, 1.37, y2 + 0.2, 0, 1);
-        },
-        render3D(vp, ctx, st) {
-          return this.update3D(vp, ctx, st);
-        }
-      };
-    }
-    if (code === "F\u0130Z.11.1.3" || code === "F\u0130Z.11.1.4") {
-      return {
-        setup3D(vp) {
-          const THREE = vp.THREE;
-          if (!THREE) return {};
-          vp.setCamera([0, 3, 6], [0, 0.65, 0]);
-          addBench(vp, 7.2, 2.4, 0);
-          const root = new THREE.Group();
-          vp.simRoot.add(root);
-          const ruler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(6.4, 0.015, 0.14)), pbrMat(vp, "ruler"));
-          ruler.position.set(0, 8e-3, 0.56);
-          const guideBack = new THREE.Mesh(vp.track(new THREE.BoxGeometry(6.4, 0.04, 0.05)), pbrMat(vp, "castIron"));
-          guideBack.position.set(0, 0.02, -0.44);
-          const block = new THREE.Group();
-          const core = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.11, 0.55, 0.44)), pbrMat(vp, "walnut"));
-          core.castShadow = true;
-          core.receiveShadow = true;
-          const brassTop = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.15, 0.05, 0.48)), pbrMat(vp, "brass"));
-          brassTop.position.y = 0.3;
-          brassTop.castShadow = true;
-          const brassBot = brassTop.clone();
-          brassBot.position.y = -0.3;
-          const eyeRing = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.055, 0.014, 8, 16)), pbrMat(vp, "steel"));
-          eyeRing.position.set(0.59, 0, 0);
-          block.add(core, brassTop, brassBot, eyeRing);
-          const blockAO = addContactAO(vp, root, 0, 3e-3, 0, 1.45, 0.85);
-          const spring = makeHelixSpring(vp, 6, 0.1, 0.018, 9741240);
-          spring.rotation.z = Math.PI / 2;
-          const dynoGroup = new THREE.Group();
-          const dynoBody = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.42, 0.2, 0.14)), pbrMat(vp, "castIron"));
-          dynoBody.castShadow = true;
-          const gauge = addDialGauge(vp, dynoGroup, 0.04, 0, 0.08, 0.24, 0);
-          const gripStem = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.024, 0.024, 0.24, 12)), pbrMat(vp, "steel"));
-          gripStem.rotation.z = Math.PI / 2;
-          gripStem.position.x = 0.3;
-          const gripBar = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.028, 0.028, 0.26, 12)), pbrMat(vp, "brass"));
-          gripBar.rotation.x = Math.PI / 2;
-          gripBar.position.x = 0.42;
-          dynoGroup.add(dynoBody, gripStem, gripBar);
-          root.add(ruler, guideBack, block, spring, dynoGroup);
-          const arrF = vp.makeArrow3D(15680580, 0.032);
-          const arrFric = vp.makeArrow3D(16096779, 0.032);
-          return { root, block, blockAO, spring, dynoGroup, dynoNeedle: gauge.needle, arrF, arrFric };
-        },
-        update3D(vp, ctx, st) {
-          if (!ctx?.block) return;
-          const bx = clamp5((st.x ?? -1.5) * 0.55, -2.5, 2);
-          const orient = st.orient || "wide";
-          let w = 1.15, h = 0.65, d = 0.48;
-          if (orient === "medium") {
-            w = 1.15;
-            h = 0.48;
-            d = 0.65;
-          } else if (orient === "narrow") {
-            w = 0.48;
-            h = 1.15;
-            d = 0.65;
+        ctx.drum.rotation.x = st.simT * 0.55;
+        ctx.stylus.position.y = 0.36 - 0.036 * shaking;
+        const shown = Math.floor(st.simT * 7) / 7;
+        ctx.monitor.paint([shown, st.dist, st.depth, tP, tS].join("/"), (g) => {
+          g.fillStyle = "#e2e8f0";
+          g.font = "600 24px system-ui";
+          g.fillText(`Sismograf \xB7 ${fmt(st.dist, 0)} km`, 23, 34);
+          const window2 = Math.max(tS + 9, 20);
+          const toX = (t) => 22 + 466 * t / window2;
+          g.strokeStyle = "#526777";
+          g.beginPath();
+          g.moveTo(22, 103);
+          g.lineTo(488, 103);
+          g.stroke();
+          for (const [text, arrival, color] of [["P", tP, "#67e8f9"], ["S", tS, "#fb8a84"]]) {
+            if (shown < arrival) continue;
+            g.fillStyle = color;
+            g.font = "700 17px system-ui";
+            g.fillText(text, toX(arrival) - 4, 60);
+            g.fillRect(toX(arrival), 67, 2, 61);
           }
-          const mSc = clamp5(0.84 + Number(st.m || 5) * 0.036, 0.84, 1.24);
-          ctx.block.scale.set(w / 1.15 * mSc, h / 0.65 * mSc, d / 0.48 * mSc);
-          ctx.block.position.set(bx, h * mSc * 0.5, 0);
-          if (ctx.blockAO) {
-            ctx.blockAO.position.x = bx;
-            ctx.blockAO.scale.set(w / 1.15, d / 0.48, 1);
+          g.strokeStyle = "#e2f5ea";
+          g.lineWidth = 2.5;
+          g.beginPath();
+          const end = Math.min(shown, window2);
+          for (let i = 0; i <= 150; i++) {
+            const t = end * i / 150;
+            const y = 103 - 37 * seismicSignalAt(t, tP, tS);
+            if (i === 0) g.moveTo(toX(t), y);
+            else g.lineTo(toX(t), y);
           }
-          const normal = st.m * CONST.g;
-          const friction = code === "F\u0130Z.11.1.3" ? solveDryFriction(st.fApp, normal, st.muS, Math.min(st.muK, st.muS), st.v).friction : -st.muK * normal;
-          const pull = st.fApp ?? -friction;
-          const pullLen = clamp5(0.45 + pull / 80 * 0.75, 0.4, 1.3);
-          ctx.spring.scale.set(1, pullLen, 1);
-          ctx.spring.position.set(bx + w * 0.5 + pullLen * 0.5, h * 0.5, 0);
-          if (ctx.dynoGroup) {
-            ctx.dynoGroup.position.set(bx + w * 0.5 + pullLen + 0.18, h * 0.5, 0);
-          }
-          if (ctx.dynoNeedle) {
-            ctx.dynoNeedle.rotation.z = clamp5(1.1 - pull / 80 * 2.2, -1.3, 1.3);
-          }
-          ctx.arrF.set([bx + w * 0.5 + pullLen + 0.62, h * 0.5, 0], [pull * 0.015, 0, 0]);
-          ctx.arrFric.set([bx - w * 0.5, 0.15, 0], [friction * 0.015, 0, 0]);
-        },
-        render3D(vp, ctx, st) {
-          return this.update3D(vp, ctx, st);
-        }
-      };
-    }
-    if (code === "F\u0130Z.11.1.7") {
-      return {
-        setup3D(vp) {
-          const THREE = vp.THREE;
-          if (!THREE) return {};
-          vp.setCamera([4.2, 3.6, 5.8], [0, 0.8, 0]);
-          addBench(vp, 6.4, 3, 0);
-          const root = new THREE.Group();
-          vp.simRoot.add(root);
-          const cradleBase = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.4, 0.08, 3.6)), pbrMat(vp, "castIron"));
-          cradleBase.position.y = 0.04;
-          addContactAO(vp, root, 0, 4e-3, 0, 1.8, 4);
-          root.add(cradleBase);
-          const bankGroup = new THREE.Group();
-          bankGroup.position.set(0, 0.4, 0);
-          const road = new THREE.Mesh(
-            vp.track(new THREE.BoxGeometry(3.2, 0.14, 4.2)),
-            customMat(vp, { color: 1975344, roughness: 0.86, metalness: 0.08 })
-          );
-          road.receiveShadow = true;
-          road.castShadow = true;
-          const underFrame = new THREE.Mesh(vp.track(new THREE.BoxGeometry(3, 0.06, 4)), pbrMat(vp, "castIron"));
-          underFrame.position.y = -0.1;
-          const edgeMat = customMat(vp, { color: 16317180, roughness: 0.5 });
-          const edgeL = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.06, 0.01, 4.1)), edgeMat);
-          edgeL.position.set(-1.18, 0.075, 0);
-          const edgeR = edgeL.clone();
-          edgeR.position.x = 1.18;
-          const dashMat = customMat(vp, { color: 16498468, roughness: 0.45 });
-          for (let i = -3; i <= 3; i++) {
-            const dash = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.07, 0.01, 0.34)), dashMat);
-            dash.position.set(0, 0.075, i * 0.58);
-            bankGroup.add(dash);
-          }
-          const concreteMat = customMat(vp, { color: 13358561, roughness: 0.78, metalness: 0.05 });
-          [-1.46, 1.46].forEach((bx) => {
-            const baseBlock = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.24, 0.14, 4.18)), concreteMat);
-            baseBlock.position.set(bx, 0.14, 0);
-            baseBlock.castShadow = true;
-            const topWall = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.13, 0.22, 4.18)), concreteMat);
-            topWall.position.set(bx + (bx > 0 ? 0.04 : -0.04), 0.3, 0);
-            topWall.castShadow = true;
-            bankGroup.add(baseBlock, topWall);
-          });
-          const car = new THREE.Group();
-          car.position.set(0, 0.22, 0);
-          const chassis2 = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.78, 0.18, 1.24)), customMat(vp, { color: 2450411, roughness: 0.26, metalness: 0.45 }));
-          chassis2.position.y = 0.08;
-          chassis2.castShadow = true;
-          const cabin = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.66, 0.2, 0.62)), pbrMat(vp, "glass"));
-          cabin.position.set(0, 0.26, -0.05);
-          const roof = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.62, 0.04, 0.54)), customMat(vp, { color: 1920728, roughness: 0.28, metalness: 0.45 }));
-          roof.position.set(0, 0.37, -0.05);
-          const headLight = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.6, 0.04, 0.03)), pbrMat(vp, "glow", 16707722));
-          headLight.position.set(0, 0.09, 0.62);
-          const wheels = [];
-          [[-0.38, 0.38], [0.38, 0.38], [-0.38, -0.38], [0.38, -0.38]].forEach(([wx, wz]) => {
-            const w = makeWheel3D(vp, 0.15, 0.09, 14251782);
-            w.rotation.y = Math.PI / 2;
-            w.position.set(wx, 0, wz);
-            car.add(w);
-            wheels.push(w);
-          });
-          car.add(chassis2, cabin, roof, headLight);
-          bankGroup.add(road, underFrame, edgeL, edgeR, car);
-          root.add(bankGroup);
-          const arrG = vp.makeArrow3D(16347926, 0.036);
-          const arrN = vp.makeArrow3D(1096065, 0.036);
-          const arrFc = vp.makeArrow3D(15680580, 0.036);
-          return { root, bankGroup, car, wheels, arrG, arrN, arrFc };
-        },
-        update3D(vp, ctx, st) {
-          if (!ctx?.bankGroup) return;
-          const rad = deg2rad2(st.theta || 25);
-          ctx.bankGroup.rotation.z = rad;
-          ctx.bankGroup.position.y = 0.25 + Math.sin(rad) * 1.3;
-          const zPos = Math.sin(Number(st.t || 0) * ((st.v || 18) / 15)) * 1.35;
-          ctx.car.position.z = zPos;
-          if (ctx.wheels) {
-            const spin = Number(st.t || 0) * ((st.v || 18) * 0.45);
-            ctx.wheels.forEach((w) => {
-              w.rotation.z = spin;
-            });
-          }
-          const fcMag = (st.v || 18) ** 2 / Math.max(10, Number(st.r || 40));
-          const safeFactor = clamp5(1 - Math.abs(fcMag - CONST.g * Math.tan(rad)) / Math.max(1, CONST.g * (Number(st.muS || 0) + 0.15)), 0, 1);
-          ctx.arrG.set([0, ctx.bankGroup.position.y + 0.3, zPos], [0, -0.95, 0]);
-          ctx.arrN.set([0, ctx.bankGroup.position.y + 0.3, zPos], [-Math.sin(rad) * 1.1, Math.cos(rad) * 1.1, 0]);
-          ctx.arrFc.set([0, ctx.bankGroup.position.y + 0.3, zPos], [-clamp5(fcMag * 0.14, 0.25, 1.45), 0, 0]);
-          ctx.car.position.x = (1 - safeFactor) * 0.18;
-        },
-        render3D(vp, ctx, st) {
-          return this.update3D(vp, ctx, st);
-        }
-      };
-    }
-    if (code === "F\u0130Z.11.2.1" || code === "F\u0130Z.11.2.2") {
-      const isField = code === "F\u0130Z.11.2.2";
-      return {
-        setup3D(vp) {
-          const THREE = vp.THREE;
-          if (!THREE) return {};
-          vp.setCamera([0, 4.2, 6], [0, 0.8, 0]);
-          addBench(vp, 7.4, 3.8, 0);
-          const root = new THREE.Group();
-          vp.simRoot.add(root);
-          const track = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.6, 0.09, 0.55)), pbrMat(vp, "darkSteel"));
-          track.position.y = 0.045;
-          track.visible = !isField;
-          const trackRuler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.4, 0.015, 0.14)), pbrMat(vp, "ruler"));
-          trackRuler.position.set(0, 0.095, 0.18);
-          trackRuler.visible = !isField;
-          const q1Ped = addInsulatedPedestal(vp, root, -1.6, 0, 0, 0.88);
-          const q2Ped = addInsulatedPedestal(vp, root, 1.6, 0, 0, 0.88);
-          const probePed = addInsulatedPedestal(vp, root, 0, 0, 0.8, 0.88);
-          probePed.visible = isField;
-          const q1Collar = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 18)), pbrMat(vp, "brass"));
-          q1Collar.position.y = 0.83;
-          q1Ped.add(q1Collar);
-          const q2Collar = q1Collar.clone();
-          q2Ped.add(q2Collar);
-          addLabPowerSupply(vp, root, -2.95, 0, -1.22, 0.34);
-          if (isField) {
-            addJumperCable(vp, root, [-3.12, 0.11, -0.82], [-1.6, 0.83, -0.06], 0.24, 15680580);
-            addJumperCable(vp, root, [-2.96, 0.11, -0.88], [1.6, 0.83, -0.1], 0.32, 2450411);
-          } else {
-            const feedBox = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.46, 0.11, 0.34)), pbrMat(vp, "castIron"));
-            feedBox.position.set(-2.65, 0.055, -0.45);
-            root.add(feedBox);
-            addBindingPostPair(vp, root, -2.76, -2.54, 0.11, -0.45);
-            addJumperCable(vp, root, [-3.12, 0.11, -0.82], [-2.76, 0.22, -0.45], 0.12, 15680580);
-            addJumperCable(vp, root, [-2.96, 0.11, -0.88], [-2.54, 0.22, -0.45], 0.14, 2450411);
-            addJumperCable(vp, q1Ped, [0, 0.83, -0.08], [0, 0.1, -0.22], 0.18, 15680580);
-            addJumperCable(vp, q2Ped, [0, 0.83, -0.08], [0, 0.1, -0.22], 0.18, 2450411);
-          }
-          const q1 = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.29, 26, 22)), customMat(vp, { color: 15680580, emissive: 15680580, emissiveIntensity: 0.32, roughness: 0.16, metalness: 0.52 }));
-          q1.castShadow = true;
-          const q2 = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.29, 26, 22)), customMat(vp, { color: 3900150, emissive: 3900150, emissiveIntensity: 0.32, roughness: 0.16, metalness: 0.52 }));
-          q2.castShadow = true;
-          const probe2 = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.16, 18, 14)), pbrMat(vp, "glow", 16498468));
-          probe2.visible = isField;
-          root.add(track, trackRuler, q1, q2, probe2);
-          const arr1 = vp.makeArrow3D(15680580, 0.036);
-          const arr2 = vp.makeArrow3D(3900150, 0.036);
-          const arrNet = vp.makeArrow3D(1096065, 0.044);
-          if (!isField) arrNet.group.visible = false;
-          if (!isField) {
-            vp.registerDragHandle3D?.(q2, {
-              id: "coulombD_sphere",
-              controlId: "d",
-              label: "Y\xFCkler Aras\u0131 Mesafe (d)",
-              unit: "m",
-              axis: "x",
-              min: 1,
-              max: 6,
-              step: 0.2,
-              onDrag: (pt) => clamp5(Math.round(Math.abs(pt.x) / 0.65 * 5) / 5, 1, 6)
-            });
-            vp.registerDragHandle3D?.(q1, {
-              id: "coulombQ1_sphere",
-              controlId: "q1",
-              label: "Y\xFCk q\u2081",
-              unit: "\u03BCC",
-              axis: "y",
-              min: -10,
-              max: 10,
-              step: 1
-            });
-          } else {
-            vp.registerDragHandle3D?.(probe2, {
-              id: "fieldProbe",
-              controlId: "px",
-              label: "Test Y\xFCk\xFC Konumu (x)",
-              unit: "m",
-              axis: "x",
-              min: -5,
-              max: 5,
-              step: 0.25,
-              onDrag: (pt) => clamp5(Math.round(pt.x / 0.45 * 4) / 4, -5, 5)
-            });
-          }
-          return { root, q1, q2, q1Ped, q2Ped, probe: probe2, probePed, arr1, arr2, arrNet };
-        },
-        update3D(vp, ctx, st) {
-          if (!ctx?.q1) return;
-          const q1Col = st.q1 === 0 ? 9741240 : st.q1 > 0 ? 15680580 : 3900150;
-          const q2Col = st.q2 === 0 ? 9741240 : st.q2 > 0 ? 15680580 : 3900150;
-          ctx.q1.material.color.setHex(q1Col);
-          ctx.q1.material.emissive.setHex(q1Col);
-          ctx.q2.material.color.setHex(q2Col);
-          ctx.q2.material.emissive.setHex(q2Col);
-          if (isField) {
-            ctx.q1.position.set(-1.6, 1.04, 0);
-            ctx.q2.position.set(1.6, 1.04, 0);
-            if (ctx.q1Ped) ctx.q1Ped.position.x = -1.6;
-            if (ctx.q2Ped) ctx.q2Ped.position.x = 1.6;
-            const spatialScale = 1.6 / 2.2;
-            const px = st.px * spatialScale;
-            const pz = -st.py * spatialScale;
-            ctx.probe.position.set(px, 0.98, pz);
-            if (ctx.probePed) ctx.probePed.position.set(px, 0, pz);
-            const fieldAtProbe = (charge, dx) => {
-              const dz = -st.py;
-              const d = Math.max(0.5, Math.hypot(dx, dz));
-              return [charge * dx / d ** 3, charge * dz / d ** 3];
-            };
-            const [e1x, e1z] = fieldAtProbe(st.q1, st.px + 2.2);
-            const [e2x, e2z] = fieldAtProbe(st.q2, st.px - 2.2);
-            const netX = e1x + e2x, netZ = e1z + e2z;
-            const scale = 1.5 / Math.max(1.5, Math.hypot(e1x, e1z), Math.hypot(e2x, e2z), Math.hypot(netX, netZ));
-            ctx.arr1.set([px, 0.98, pz], [scale * e1x, 0, scale * e1z]);
-            ctx.arr2.set([px, 0.98, pz], [scale * e2x, 0, scale * e2z]);
-            ctx.arrNet.set([px, 1.02, pz], [scale * netX, 0, scale * netZ]);
-          } else {
-            const halfD = clamp5((st.d || 2) * 0.65, 0.65, 2.4);
-            ctx.q1.position.set(-halfD, 1.04, 0);
-            ctx.q2.position.set(halfD, 1.04, 0);
-            if (ctx.q1Ped) ctx.q1Ped.position.x = -halfD;
-            if (ctx.q2Ped) ctx.q2Ped.position.x = halfD;
-            const attract = (st.q1 ?? 4) * (st.q2 ?? -4) < 0;
-            const fLen = Math.min(1.5, 0.14 * Math.abs(st.q1 * st.q2) / st.d ** 2);
-            ctx.arr1.set([-halfD, 1.04, 0], [attract ? fLen : -fLen, 0, 0]);
-            ctx.arr2.set([halfD, 1.04, 0], [attract ? -fLen : fLen, 0, 0]);
-          }
-        },
-        render3D(vp, ctx, st) {
-          return this.update3D(vp, ctx, st);
-        }
-      };
-    }
-    if (code === "F\u0130Z.11.2.3") {
-      return {
-        setup3D(vp) {
-          const THREE = vp.THREE;
-          if (!THREE) return {};
-          vp.setCamera([3.8, 2.9, 5.8], [0, 1.2, 0]);
-          addBench(vp, 7.2, 3.2, 0);
-          const root = new THREE.Group();
-          vp.simRoot.add(root);
-          addInsulatedPedestal(vp, root, -2.4, 0, 0, 0.45);
-          addInsulatedPedestal(vp, root, 2.4, 0, 0, 0.45);
-          addInsulatedPedestal(vp, root, 0, 0, 0, 0.42);
-          const mkPlate = (x, col) => {
-            const grp = new THREE.Group();
-            const frame = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.18, 2.15, 2.15)), pbrMat(vp, "castIron"));
-            frame.castShadow = true;
-            const face = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.2, 1.98, 1.98)), customMat(vp, { color: col, roughness: 0.25, metalness: 0.55 }));
-            const lug = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.045, 0.045, 0.16, 14)), pbrMat(vp, "brass"));
-            lug.rotation.x = Math.PI / 2;
-            lug.position.set(0, -0.82, -1.06);
-            grp.add(frame, face, lug);
-            grp.position.set(x, 1.48, 0);
-            root.add(grp);
-          };
-          mkPlate(-2.4, 15680580);
-          mkPlate(2.4, 3900150);
-          addLabPowerSupply(vp, root, -2.55, 0, -1.22, 0.22);
-          addJumperCable(vp, root, [-2.78, 0.11, -0.84], [-2.4, 0.66, -1.08], 0.15, 15680580);
-          addJumperCable(vp, root, [-2.62, 0.11, -0.88], [2.4, 0.66, -1.08], 0.34, 2450411);
-          const cage = new THREE.Mesh(
-            vp.track(new THREE.SphereGeometry(1, 20, 14)),
-            customMat(vp, { color: 13135428, wireframe: true, metalness: 0.82, roughness: 0.22 })
-          );
-          cage.position.set(0, 1.42, 0);
-          const innerProbe = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.16, 16, 12)), pbrMat(vp, "glow", 1096065));
-          innerProbe.position.set(0, 1.42, 0);
-          const probeStem = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.025, 0.035, 1, 12)), pbrMat(vp, "glass"));
-          probeStem.position.set(0, 0.92, 0);
-          root.add(cage, innerProbe, probeStem);
-          const extArr = vp.makeArrow3D(15680580, 0.032);
-          const intArr = vp.makeArrow3D(16096779, 0.028);
-          return { root, cage, extArr, intArr };
-        },
-        update3D(vp, ctx, st) {
-          if (!ctx?.cage) return;
-          const intact = Number(st.cageIntact) === 1;
-          ctx.cage.scale.setScalar(clamp5((st.rCage || 1.2) * 0.85, 0.7, 1.4));
-          ctx.cage.material.opacity = intact ? 1 : 0.35;
-          ctx.cage.material.transparent = !intact;
-          const eLen = st.E0 * 0.022;
-          ctx.extArr.set([-2, 2.25, 0], [eLen, 0, 0]);
-          ctx.intArr.set([-0.4, 1.42, 0], intact ? [0, 0, 0] : [eLen, 0, 0]);
-        },
-        render3D(vp, ctx, st) {
-          return this.update3D(vp, ctx, st);
-        }
-      };
-    }
-    if (code === "F\u0130Z.11.2.4" || code === "F\u0130Z.11.2.11") {
-      const isFaraday = code === "F\u0130Z.11.2.11";
-      return {
-        setup3D(vp) {
-          const THREE = vp.THREE;
-          if (!THREE) return {};
-          vp.setCamera([3.8, 3, 5.8], [0, 0.9, 0]);
-          addBench(vp, 6.6, 2.8, 0);
-          const root = new THREE.Group();
-          vp.simRoot.add(root);
-          const rail = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.6, 0.08, 0.48)), pbrMat(vp, "darkSteel"));
-          rail.position.y = 0.04;
-          const ruler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.4, 0.015, 0.12)), pbrMat(vp, "ruler"));
-          ruler.position.set(0, 0.085, 0.16);
-          root.add(rail, ruler);
-          const m1 = makeBarMagnet(vp, 1.35, 0.4, 0.46);
-          const m1Carriage = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.95, 0.12, 0.56)), pbrMat(vp, "castIron"));
-          m1Carriage.position.y = -0.68;
-          const m1Stem = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.055, 0.075, 0.54, 16)), pbrMat(vp, "brass"));
-          m1Stem.position.y = -0.4;
-          m1.add(m1Carriage, m1Stem);
-          m1.position.set(-1.3, 0.85, 0);
-          root.add(m1);
-          if (isFaraday) {
-            const coilGroup = new THREE.Group();
-            const bobbin = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.49, 0.49, 1.32, 24, 1, true)), pbrMat(vp, "glass"));
-            bobbin.rotation.z = Math.PI / 2;
-            bobbin.position.set(1.01, 0.85, 0);
-            const flL = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 24)), pbrMat(vp, "castIron"));
-            flL.rotation.z = Math.PI / 2;
-            flL.position.set(0.36, 0.85, 0);
-            const flR = flL.clone();
-            flR.position.x = 1.66;
-            const coilStand = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.45, 0.16, 0.82)), pbrMat(vp, "castIron"));
-            coilStand.position.set(1.01, 0.16, 0);
-            coilGroup.add(bobbin, flL, flR, coilStand);
-            const rGeo = vp.track(new THREE.TorusGeometry(0.55, 0.04, 10, 26));
-            const rMat = pbrMat(vp, "copper");
-            for (let i = 0; i < 8; i++) {
-              const ring = new THREE.Mesh(rGeo, rMat);
-              ring.rotation.y = Math.PI / 2;
-              ring.position.set(0.45 + i * 0.16, 0.85, 0);
-              coilGroup.add(ring);
-            }
-            const socketBase = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.24, 0.28, 0.1, 20)), pbrMat(vp, "castIron"));
-            socketBase.position.set(1, 1.54, 0);
-            const screwShell = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.14, 0.14, 0.14, 18)), pbrMat(vp, "brass"));
-            screwShell.position.set(1, 1.64, 0);
-            const bulb = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.22, 18, 16)), pbrMat(vp, "glow", 16707722));
-            bulb.position.set(1, 1.84, 0);
-            const galvoStand = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.75, 0.14, 0.5)), pbrMat(vp, "castIron"));
-            galvoStand.position.set(2.35, 0.07, -0.55);
-            const galvo = addDialGauge(vp, root, 2.35, 0.5, -0.55, 0.36, -0.35);
-            addBindingPostPair(vp, root, 0.72, 1.28, 0.24, 0.36);
-            addJumperCable(vp, root, [0.72, 0.34, 0.36], [2.15, 0.18, -0.45], 0.14, 15680580);
-            addJumperCable(vp, root, [1.28, 0.34, 0.36], [2.52, 0.18, -0.45], 0.16, 1976635);
-            root.add(coilGroup, socketBase, screwShell, bulb, galvoStand);
-            const arrInd = vp.makeArrow3D(1096065, 0.036);
-            return { root, m1, bulb, galvoNeedle: galvo.needle, arrInd };
-          }
-          const m2 = makeBarMagnet(vp, 1.35, 0.4, 0.46);
-          const m2Carriage = m1Carriage.clone();
-          const m2Stem = m1Stem.clone();
-          m2.add(m2Carriage, m2Stem);
-          m2.position.set(1.3, 0.85, 0);
-          const arc = new THREE.Mesh(vp.track(new THREE.TorusGeometry(1, 0.02, 8, 32, Math.PI)), pbrMat(vp, "glow", 3718648));
-          arc.position.set(0, 0.85, 0);
-          root.add(m2, arc);
-          return { root, m1, m2, arc };
-        },
-        update3D(vp, ctx, st) {
-          if (!ctx?.m1) return;
-          if (isFaraday) {
-            const x = st.xMag;
-            ctx.m1.position.x = x * 0.52;
-            const w = 1.25;
-            const fluxSlope = -3 * x * st.B0 * 0.01 / (w ** 2 * (1 + (x / w) ** 2) ** 2.5);
-            const emf = -st.N * fluxSlope * st.vMag;
-            ctx.bulb.material.emissiveIntensity = Math.min(1.8, Math.abs(emf) * 0.45);
-            if (ctx.galvoNeedle) ctx.galvoNeedle.rotation.z = clamp5(-0.25 * emf, -1.25, 1.25);
-            ctx.arrInd.set([1, 0.85, 0.65], [clamp5(0.25 * emf, -1.2, 1.2), 0, 0]);
-          } else {
-            const halfD = clamp5((st.dist || 2) * 0.55, 0.85, 2.3);
-            const mStr = clamp5(Number(st.mStrength || 1), 0.4, 3);
-            ctx.m1.position.x = -halfD;
-            ctx.m2.position.x = halfD;
-            ctx.m2.rotation.y = st.config === "repel" ? Math.PI : 0;
-            ctx.arc.scale.set(halfD / 1.15, halfD / 1.15 * (0.75 + mStr * 0.22), 1);
-            if (ctx.arc.material) ctx.arc.material.emissiveIntensity = 0.25 + mStr * 0.55;
-          }
-        },
-        render3D(vp, ctx, st) {
-          return this.update3D(vp, ctx, st);
-        }
-      };
-    }
-    if (code === "F\u0130Z.11.3.1") {
-      return {
-        setup3D(vp) {
-          const THREE = vp.THREE;
-          if (!THREE) return {};
-          vp.setCamera([3.6, 3, 5.2], [0, 1, 0]);
-          addBench(vp, 6.4, 2.6, 0);
-          const root = new THREE.Group();
-          vp.simRoot.add(root);
-          const rail = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.6, 0.09, 0.42)), pbrMat(vp, "darkSteel"));
-          rail.position.y = 0.045;
-          const railRuler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5.4, 0.015, 0.12)), pbrMat(vp, "ruler"));
-          railRuler.position.set(0, 0.098, 0.13);
-          addOpticalPost(vp, root, -1.7, 0.09, 0, 0.98);
-          addOpticalLantern(vp, root, -1.7, 1.1, 0, 16707722);
-          const coneMat = customMat(vp, { color: 16707722, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false });
-          const cone = new THREE.Mesh(vp.track(new THREE.ConeGeometry(0.85, 1, 24, 1, true)), coneMat);
-          cone.rotation.z = Math.PI / 2;
-          const screenPost = addOpticalPost(vp, root, 1.2, 0.09, 0, 0.45);
-          const screen = new THREE.Group();
-          const screenFrame = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.12, 1.66, 1.66)), pbrMat(vp, "castIron"));
-          screenFrame.castShadow = true;
-          const screenMat = customMat(vp, { color: 16317180, emissive: 16707722, emissiveIntensity: 0.45, roughness: 0.35 });
-          const screenFace = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.14, 1.52, 1.52)), screenMat);
-          screen.add(screenFrame, screenFace);
-          screen.position.set(1.2, 1.1, 0);
-          root.add(rail, railRuler, cone, screen);
-          return { root, cone, coneMat, screen, screenPost, screenMat };
-        },
-        update3D(vp, ctx, st) {
-          if (!ctx?.screen) return;
-          const d = clamp5((st.d || 2) * 0.75, 0.8, 3.1);
-          const rad = deg2rad2(st.alpha || 0);
-          ctx.screen.position.x = -1.6 + d;
-          ctx.screen.rotation.y = rad;
-          if (ctx.screenPost) ctx.screenPost.position.x = -1.6 + d;
-          ctx.cone.scale.set(1, d, 1);
-          ctx.cone.position.set(-1.6 + d * 0.5, 1.1, 0);
-          const illum = (st.I || 100) * Math.cos(rad) / Math.max(0.5, (st.d || 2) ** 2);
-          ctx.screenMat.emissiveIntensity = clamp5(illum * 0.015, 0.05, 1.3);
-        },
-        render3D(vp, ctx, st) {
-          return this.update3D(vp, ctx, st);
-        }
-      };
-    }
-    if (code === "F\u0130Z.11.3.2" || code === "F\u0130Z.11.3.3") {
-      const isPlane = code === "F\u0130Z.11.3.2";
-      return {
-        setup3D(vp) {
-          const THREE = vp.THREE;
-          if (!THREE) return {};
-          vp.setCamera([0, 3.6, 6.2], [0, 0.85, 0]);
-          addBench(vp, 6.8, 2.8, 0);
-          const root = new THREE.Group();
-          vp.simRoot.add(root);
-          const rail = new THREE.Mesh(vp.track(new THREE.BoxGeometry(6.2, 0.09, 0.42)), pbrMat(vp, "darkSteel"));
-          rail.position.y = 0.045;
-          const railRuler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(6, 0.015, 0.12)), pbrMat(vp, "ruler"));
-          railRuler.position.set(0, 0.098, 0.13);
-          addOpticalPost(vp, root, 0, 0.09, 0, 0.35);
-          const mirrorGeo = isPlane ? vp.track(new THREE.BoxGeometry(0.08, 1.65, 1.85)) : new THREE.BufferGeometry();
-          const mirror = new THREE.Mesh(mirrorGeo, customMat(vp, { color: 12248829, metalness: 0.92, roughness: 0.08, side: THREE.DoubleSide }));
-          mirror.position.set(0, 0.95, 0);
-          if (isPlane) {
-            mirror.position.x = 0.04;
-            const backing = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.05, 1.74, 1.94)), pbrMat(vp, "castIron"));
-            backing.position.x = 0.065;
-            mirror.add(backing);
-          }
-          const objPost = addOpticalPost(vp, root, -1.6, 0.09, 0, 0.35);
-          const imgPost = addOpticalPost(vp, root, 1.6, 0.09, 0, 0.35);
-          if (!isPlane) imgPost.visible = false;
-          const obj = new THREE.Group();
-          const shaftGeo = vp.track(new THREE.CylinderGeometry(0.04, 0.04, 0.76, 14));
-          const headGeo = vp.track(new THREE.ConeGeometry(0.12, 0.24, 16));
-          const objectMat = pbrMat(vp, "glow", 16096779);
-          const imageMat = customMat(vp, {
-            color: 10980346,
-            transparent: true,
-            opacity: 0.7,
-            emissive: 8141549,
-            emissiveIntensity: 0.3
-          });
-          const img = new THREE.Group();
-          for (const [target, material] of [[obj, objectMat], [img, imageMat]]) {
-            const shaft = new THREE.Mesh(shaftGeo, material);
-            const head = new THREE.Mesh(headGeo, material);
-            shaft.position.y = 0.38;
-            head.position.y = 0.88;
-            target.add(shaft, head);
-          }
-          root.add(rail, railRuler, mirror, obj, img);
-          const rayIn = vp.makeArrow3D(isPlane ? 15680580 : 16096779, 0.025);
-          const rayOut = vp.makeArrow3D(15680580, 0.025);
-          const imageRays = isPlane ? [2282478, 16096779].map((color) => {
-            const extensionGeo = vp.track(new THREE.BufferGeometry().setFromPoints([
-              new THREE.Vector3(),
-              new THREE.Vector3(1, 1, 0)
-            ]));
-            const extensionMat = vp.track(new THREE.LineDashedMaterial({
-              color: 10980346,
-              dashSize: 0.1,
-              gapSize: 0.065
-            }));
-            const extension = new THREE.Line(extensionGeo, extensionMat);
-            extension.frustumCulled = false;
-            extension.computeLineDistances();
-            root.add(extension);
-            return { incoming: vp.makeArrow3D(color, 0.021), outgoing: vp.makeArrow3D(color, 0.021), extension };
-          }) : [];
-          const specialRays = isPlane ? [] : [
-            ["parallel", 15680580],
-            ["focus", 1096065],
-            ["center", 16096779],
-            ["vertex", 3718648]
-          ].map(([id, color]) => ({ id, incoming: vp.makeArrow3D(color, 0.025), outgoing: vp.makeArrow3D(color, 0.025) }));
-          return { root, mirror, obj, objPost, img, imgPost, rayIn, rayOut, imageRays, specialRays };
-        },
-        update3D(vp, ctx, st) {
-          if (!ctx?.mirror) return;
-          if (isPlane) {
-            const d = st.dObj * 0.48;
-            const h = st.hObj * 0.48;
-            const axisY = 0.95;
-            const screen = st.activeScreen || "reflection";
-            const showReflection = screen !== "image";
-            const showImage = screen !== "reflection";
-            for (const part of [ctx.obj, ctx.img, ctx.objPost, ctx.imgPost]) part.visible = showImage;
-            ctx.obj.scale.y = ctx.img.scale.y = h;
-            ctx.obj.position.set(-d, axisY, 0);
-            ctx.img.position.set(d, axisY, 0);
-            ctx.objPost.position.x = -d;
-            ctx.imgPost.position.x = d;
-            if (showReflection) {
-              const theta = deg2rad2(st.thetaI);
-              const length = Math.min(1.85, 0.8 / Math.sin(theta));
-              const dx = length * Math.cos(theta);
-              const dy = length * Math.sin(theta);
-              ctx.rayIn.set([-dx, axisY + dy, 0], [dx, -dy, 0]);
-              ctx.rayOut.set([0, axisY, 0], [-dx, -dy, 0]);
-            } else {
-              ctx.rayIn.group.visible = ctx.rayOut.group.visible = false;
-            }
-            for (const [index, ray] of ctx.imageRays.entries()) {
-              ray.extension.visible = showImage;
-              if (!showImage) {
-                ray.incoming.group.visible = ray.outgoing.group.visible = false;
-                continue;
-              }
-              const hitY = axisY + index * h * 0.5;
-              const tipY = axisY + h;
-              const dy = hitY - tipY;
-              const run = Math.min(0.95, (hitY - 0.09) / -dy);
-              ray.incoming.set([-d, tipY, 0], [d, dy, 0]);
-              ray.outgoing.set([0, hitY, 0], [-d * run, dy * run, 0]);
-              const points = ray.extension.geometry.attributes.position;
-              points.setXYZ(0, 0.08, hitY - dy * 0.08 / d, 0);
-              points.setXYZ(1, d, tipY, 0);
-              points.needsUpdate = true;
-              const distance = ray.extension.geometry.attributes.lineDistance;
-              distance.setX(1, Math.hypot(d - 0.08, dy * (1 - 0.08 / d)));
-              distance.needsUpdate = true;
-            }
-          } else {
-            const concave = st.mirrorType !== "convex";
-            const f = st.fMag * 0.65 * (concave ? -1 : 1);
-            const radius = 2 * Math.abs(f);
-            const sign = Math.sign(f);
-            const surfaceX = (y) => sign * (radius - Math.sqrt(radius ** 2 - y ** 2));
-            if (ctx.focus !== f) {
-              ctx.focus = f;
-              const THREE = vp.THREE;
-              const profile = Array.from({ length: 17 }, (_, i) => {
-                const height = 0.825 * i / 16;
-                return new THREE.Vector2(height, surfaceX(height));
-              });
-              ctx.mirror.geometry.dispose();
-              ctx.mirror.geometry = new THREE.LatheGeometry(profile, 48);
-              ctx.mirror.rotation.set(0, 0, -Math.PI / 2);
-            }
-            for (const part of [ctx.obj, ctx.img, ctx.objPost, ctx.imgPost, ctx.rayIn.group, ctx.rayOut.group]) part.visible = false;
-            const axisY = 0.95;
-            for (const [index, ray] of ctx.specialRays.entries()) {
-              const show = st.rayMode === "all" || st.rayMode === ray.id;
-              ray.incoming.group.visible = show;
-              ray.outgoing.group.visible = show;
-              if (!show) continue;
-              const y = [0.5, -0.44, 0.32, 0][index];
-              const hitX = surfaceX(y);
-              const length = 1.75;
-              const inSlope = [0, y / (hitX - f), y / (hitX - 2 * f), -0.39][index];
-              const outSlope = [y / (hitX - f), 0, inSlope, -inSlope][index];
-              ray.incoming.set([hitX - length, axisY + y - length * inSlope, 0], [length, length * inSlope, 0]);
-              ray.outgoing.set([hitX, axisY + y, 0], [-length, -length * outSlope, 0]);
-            }
-          }
-        },
-        render3D(vp, ctx, st) {
-          return this.update3D(vp, ctx, st);
-        }
-      };
-    }
-    if (code === "F\u0130Z.11.3.6") {
-      return {
-        setup3D(vp) {
-          const THREE = vp.THREE;
-          if (!THREE) return {};
-          vp.setCamera([3.8, 3, 5.2], [0, 0.9, 0]);
-          addBench(vp, 5.6, 2.6, 0);
-          const root = new THREE.Group();
-          vp.simRoot.add(root);
-          const b = addBeakerWithFluid(vp, root, 0, 0.04, 0, 1.15, 1.9, 440020);
-          const depthGauge = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.08, 1.85, 0.03)), pbrMat(vp, "ruler"));
-          depthGauge.position.set(-1.32, 0.96, 0);
-          const gaugeStand = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.28, 0.08, 0.28)), pbrMat(vp, "castIron"));
-          gaugeStand.position.set(-1.32, 0.04, 0);
-          const realCoin = new THREE.Group();
-          const coinDisk = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.26, 0.26, 0.07, 24)), pbrMat(vp, "brass"));
-          const coinRim = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.25, 0.02, 8, 24)), pbrMat(vp, "brass"));
-          coinRim.rotation.x = Math.PI / 2;
-          coinRim.position.y = 0.035;
-          realCoin.add(coinDisk, coinRim);
-          const appCoin = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 20)), customMat(vp, { color: 1096065, transparent: true, opacity: 0.65 }));
-          root.add(depthGauge, gaugeStand, realCoin, appCoin);
-          return { root, b, realCoin, appCoin };
-        },
-        update3D(vp, ctx, st) {
-          if (!ctx?.realCoin) return;
-          const nMap = { water: 1.33, glass: 1.5, diamond: 2.42 };
-          const nMed = nMap[st.medium] || 1.33;
-          const hReal = clamp5((st.hReal || 3) * 0.42, 0.5, 1.55);
-          const hApp = hReal * ((st.nObs || 1) / nMed);
-          ctx.realCoin.position.set(0, 1.65 - hReal, 0);
-          ctx.appCoin.position.set(0, 1.65 - hApp, 0);
-        },
-        render3D(vp, ctx, st) {
-          return this.update3D(vp, ctx, st);
-        }
-      };
-    }
-    return {
-      setup3D(vp) {
-        const THREE = vp.THREE;
-        if (!THREE) return {};
-        vp.setCamera([0, 3.2, 6.8], [0, 0.95, 0]);
-        addBench(vp, 7.8, 2.5, 0);
-        const root = new THREE.Group();
-        vp.simRoot.add(root);
-        const rail = new THREE.Mesh(vp.track(new THREE.BoxGeometry(7.3, 0.1, 0.42)), pbrMat(vp, "darkSteel"));
-        rail.position.y = 0.05;
-        const railRuler = new THREE.Mesh(vp.track(new THREE.BoxGeometry(7.1, 0.015, 0.12)), pbrMat(vp, "ruler"));
-        railRuler.position.set(0, 0.108, 0.13);
-        addOpticalPost(vp, root, 0, 0.1, 0, 0.35);
-        const convexLens = addOpticsLens(vp, root, true, 0.86, 1.15);
-        const concaveLens = addOpticsLens(vp, root, false, 0.86, 1.15);
-        concaveLens.visible = false;
-        const lanternPost = addOpticalPost(vp, root, -2.6, 0.1, 0, 1.02);
-        const lantern = addOpticalLantern(vp, root, -2.6, 1.15, 0, 16498468);
-        const objPost = addOpticalPost(vp, root, -2, 0.1, 0, 0.62);
-        const reticleRing = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.46, 0.025, 10, 28)), pbrMat(vp, "brass"));
-        reticleRing.rotation.y = Math.PI / 2;
-        reticleRing.position.y = 1.05;
-        const crossH = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.015, 0.015, 0.88)), pbrMat(vp, "darkSteel"));
-        crossH.position.y = 1.05;
-        objPost.add(reticleRing, crossH);
-        const imgPost = addOpticalPost(vp, root, 2, 0.1, 0, 0.45);
-        const imgScreen = new THREE.Group();
-        imgScreen.position.y = 1.05;
-        const screenFrame = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.06, 1.48, 1.28)), pbrMat(vp, "castIron"));
-        screenFrame.castShadow = true;
-        const frostedMat = customMat(vp, {
-          color: 16317180,
-          roughness: 0.28,
-          metalness: 0.04,
-          transparent: true,
-          opacity: 0.72
+          g.stroke();
         });
-        const frostedPlate = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.025, 1.36, 1.16)), frostedMat);
-        imgScreen.add(screenFrame, frostedPlate);
-        imgPost.add(imgScreen);
-        const axis = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.012, 0.012, 7, 8)), pbrMat(vp, "steel"));
-        axis.rotation.z = Math.PI / 2;
-        axis.position.y = 1.15;
-        const obj = new THREE.Group();
-        const objMat = pbrMat(vp, "glow", 16096779);
-        const objShaft = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.014, 0.014, 0.64, 14)), objMat);
-        objShaft.position.y = -0.1;
-        const objTip = new THREE.Mesh(vp.track(new THREE.ConeGeometry(0.044, 0.14, 16)), objMat);
-        objTip.position.y = 0.28;
-        obj.add(objShaft, objTip);
-        const imgMat = customMat(vp, { color: 1096065, emissive: 1096065, emissiveIntensity: 0.45, transparent: true, opacity: 0.9 });
-        const img = new THREE.Group();
-        img.material = imgMat;
-        const imgShaft = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.014, 0.014, 0.64, 14)), imgMat);
-        imgShaft.position.y = -0.1;
-        const imgTip = new THREE.Mesh(vp.track(new THREE.ConeGeometry(0.044, 0.14, 16)), imgMat);
-        imgTip.position.y = 0.28;
-        img.add(imgShaft, imgTip);
-        vp.registerDragHandle3D?.(objPost, {
-          id: "lensObjDist",
-          controlId: "dObj",
-          label: "Cisim Uzakl\u0131\u011F\u0131 (d\u2080)",
-          unit: "m",
-          axis: "x",
-          min: 0.8,
-          max: 6,
-          step: 0.1,
-          onDrag: (pt) => clamp5(Math.round(-pt.x / 0.52 * 10) / 10, 0.8, 6)
-        });
-        root.add(rail, railRuler, axis, obj, img);
-        const r1 = vp.makeArrow3D(16096779, 0.022);
-        const r2 = vp.makeArrow3D(3718648, 0.022);
-        return { root, obj, objPost, img, imgPost, imgScreen, imgMat, lantern, lanternPost, convexLens, concaveLens, r1, r2 };
-      },
-      update3D(vp, ctx, st) {
-        if (!ctx?.obj) return;
-        const axisY = 1.15;
-        const isConv = st.lensType !== "concave";
-        if (ctx.convexLens) ctx.convexLens.visible = isConv;
-        if (ctx.concaveLens) ctx.concaveLens.visible = !isConv;
-        const f = isConv ? st.fMag || 2 : -(st.fMag || 2);
-        const dObj = st.dObj ?? 3.5;
-        const hObj = st.hObj ?? 1.2;
-        const { atFocus, dImg, hImg, isReal } = solveOptics(f, dObj, hObj);
-        const xO = -dObj * 0.52;
-        const yO = axisY + hObj * 0.45;
-        ctx.obj.scale.y = hObj * 0.56;
-        ctx.obj.position.set(xO, axisY + hObj * 0.22, 0);
-        if (ctx.objPost) ctx.objPost.position.x = xO;
-        const lx = clamp5(xO - 0.52, -3.55, -0.85);
-        if (ctx.lanternPost) ctx.lanternPost.position.x = lx;
-        if (ctx.lantern?.group) ctx.lantern.group.position.x = lx;
-        ctx.img.visible = !atFocus;
-        if (ctx.imgPost) ctx.imgPost.visible = !atFocus;
-        if (ctx.imgScreen) ctx.imgScreen.visible = isReal;
-        ctx.r1.set([xO, yO, 0], [-xO, 0, 0]);
-        if (atFocus) {
-          const length = 2.8;
-          ctx.r2.set([0, yO, 0], [length, -length * (yO - axisY) / -xO, 0]);
-          return;
-        }
-        const xI = clamp5(dImg * 0.52, -3.1, 3.1);
-        const absHI = clamp5(Math.abs(hImg) * 0.56, 0.18, 1.4);
-        const signH = hImg >= 0 ? 1 : -1;
-        ctx.img.scale.y = absHI;
-        ctx.img.rotation.z = signH < 0 ? Math.PI : 0;
-        ctx.img.position.set(xI, axisY + signH * absHI * 0.4, 0);
-        if (ctx.imgPost) ctx.imgPost.position.x = xI;
-        const imgHex = dImg > 0 ? 1096065 : 9133302;
-        ctx.img.material.color.setHex(imgHex);
-        if (ctx.imgMat) ctx.imgMat.emissive.setHex(imgHex);
-        const tipIY = axisY + signH * absHI * 0.8;
-        if (dImg > 0) {
-          ctx.r2.set([0, yO, 0], [xI, tipIY - yO, 0]);
-        } else {
-          const fWorld = Math.max(0.25, (st.fMag || 2) * 0.52);
-          const outSlope = isConv ? -(yO - axisY) / fWorld : (yO - axisY) / fWorld;
-          ctx.r2.set([0, yO, 0], [2.8, 2.8 * outSlope, 0]);
-        }
       },
       render3D(vp, ctx, st) {
         return this.update3D(vp, ctx, st);
@@ -62460,6 +64667,17 @@
   }
 
   // src/core/rigs3d_g12.js
+  function showEnergyReadout(display2, leftLabel, left, rightLabel, right) {
+    const leftValue = `${fmt(left, 1)} J`;
+    const rightValue = `${fmt(right, 1)} J`;
+    display2?.paint(`${leftValue}|${rightValue}`, (canvas) => {
+      canvas.font = "600 39px system-ui";
+      canvas.fillStyle = "#dbeafe";
+      canvas.fillText(`${leftLabel}  ${leftValue}`, 27, 64);
+      canvas.fillStyle = "#fdba74";
+      canvas.fillText(`${rightLabel}  ${rightValue}`, 27, 132);
+    });
+  }
   function createGrade12Rig3D(sim) {
     const code = sim?.code || "";
     if (code === "F\u0130Z.12.1.1" || code === "F\u0130Z.12.1.2") {
@@ -62706,6 +64924,7 @@
     }
     if (code === "F\u0130Z.12.2.2" || code === "F\u0130Z.12.2.3" || code === "F\u0130Z.12.2.4") {
       const isFric = code === "F\u0130Z.12.2.4";
+      const isLaunch = code === "F\u0130Z.12.2.3";
       return {
         setup3D(vp) {
           const THREE = vp.THREE;
@@ -62769,39 +64988,43 @@
                 min: 0.1,
                 max: 0.7,
                 step: 0.05,
-                onDrag: (pt) => clamp5(Math.round(Math.abs(pt.x) / 2 * 20) / 20, 0.1, 0.7)
+                onDrag: (pt) => clamp5(Math.round(-pt.x / 1.02 * 20) / 20, 0.1, 0.7)
               });
             }
           }
           const arr = vp.makeArrow3D(15680580, 0.036);
-          return { root, spring, blk, blkAO, heatPadMat, gaugeNeedle: gauge?.needle, arr };
+          const speed = isFric ? vp.makeArrow3D(3900150, 0.032) : null;
+          const readout = isFric || isLaunch ? addInstrumentDisplay(vp, root, [1.02, 1.32, -0.72], 2.12, 0.72) : null;
+          return { root, spring, blk, blkAO, heatPadMat, gaugeNeedle: gauge?.needle, arr, speed, readout };
         },
         update3D(vp, ctx, st) {
           if (!ctx?.blk) return;
           if (isFric) {
-            const v0 = st.v0 || 8;
-            const a = (st.muK || 0.3) * 9.81;
-            const tStop = v0 / Math.max(0.1, a);
-            const t = Math.min(tStop, st.tSlide || 0);
-            const x = v0 * t - 0.5 * a * t * t;
-            const bx = clamp5(-2.5 + x * 0.25, -2.5, 2.5);
-            const mSc = clamp5(0.8 + Number(st.m || 2) * 0.07, 0.8, 1.35);
+            const { fk, dStop, xPhys, vCurr, ek0, ek, eHeat } = sim._frictionSlide(st);
+            const dScale = 4.8 / Math.max(12, dStop * 1.18);
+            const bx = -2.4 + xPhys * dScale;
+            const mSc = clamp5(0.8 + st.m * 0.07, 0.8, 1.35);
             ctx.blk.scale.setScalar(mSc);
             ctx.blk.position.set(bx, 0.38 * mSc, 0);
             if (ctx.blkAO) ctx.blkAO.position.x = bx;
-            ctx.heatPadMat.emissiveIntensity = clamp5(t / Math.max(0.1, tStop) * 0.85, 0, 0.85);
-            ctx.arr.set([bx - 0.4 * mSc, 0.38 * mSc, 0], [t < tStop ? -clamp5(Number(st.m || 2) * (st.muK || 0.3) * 0.45, 0.3, 1.4) : 0, 0, 0]);
+            ctx.heatPadMat.emissiveIntensity = clamp5(eHeat / ek0, 0, 1) * 0.85;
+            ctx.arr.set([bx - 0.4 * mSc, 0.38 * mSc, 0], [vCurr > 0 ? -Math.min(fk * 0.045, 1.4) : 0, 0, 0]);
+            ctx.speed?.set([bx, 0.88 * mSc, 0], [vCurr * 0.095, 0, 0]);
+            showEnergyReadout(ctx.readout, "Kinetik", ek, "Is\u0131l", eHeat);
           } else {
-            const disp = code === "F\u0130Z.12.2.2" ? clamp5((st.x || 0) * 1.4, -1.2, 1.4) : clamp5((st.x0 || 0.4) * Math.cos(Math.sqrt((st.k || 100) / Math.max(0.5, st.m || 2)) * (st.tLaunch || 0)) * 2, -1.2, 1.4);
-            const bx = disp;
-            const kNorm = clamp5(Number(st.k || 100) / 100, 0.4, 2.5);
-            const spLen = Math.max(0.4, bx - -2.78 - 0.38);
+            const { xPhys, springEnd, ep, ek } = isLaunch ? sim._springLaunch(st) : { xPhys: st.x, springEnd: st.x };
+            if (isLaunch) showEnergyReadout(ctx.readout, "Esneklik", ep, "Kinetik", ek);
+            const sceneScale = isLaunch ? 1.02 : 1.4;
+            const bx = xPhys * sceneScale;
+            const kNorm = clamp5(st.k / 100, 0.4, 2.5);
+            const spLen = springEnd * sceneScale + 2.78 - 0.38;
             ctx.spring.scale.set(0.75 + kNorm * 0.22, spLen, 0.75 + kNorm * 0.22);
             ctx.spring.position.set(-2.78 + spLen * 0.5, 0.5, 0);
             ctx.blk.position.set(bx, 0.36, 0);
             if (ctx.blkAO) ctx.blkAO.position.x = bx;
-            if (ctx.gaugeNeedle) ctx.gaugeNeedle.rotation.z = clamp5(-disp * 0.65 * kNorm, -1.35, 1.35);
-            ctx.arr.set([bx, 0.82, 0], [clamp5(-disp * 0.65 * kNorm, -1.5, 1.5), 0, 0]);
+            const force = -st.k * springEnd;
+            if (ctx.gaugeNeedle) ctx.gaugeNeedle.rotation.z = clamp5(force * 9e-3, -1.35, 1.35);
+            ctx.arr.set([bx, 0.82, 0], [clamp5(force * 0.01, -1.5, 1.5), 0, 0]);
           }
         },
         render3D(vp, ctx, st) {
@@ -62832,6 +65055,18 @@
           blkR.add(blkRBody, blkRTrim);
           blkR.position.set(0, 0.3, 0);
           ramp.add(plank, rampScale, blkR);
+          const rampFeet = new THREE.Group();
+          const legGeometry = vp.track(new THREE.BoxGeometry(0.12, 1, 0.12));
+          const legMaterial = pbrMat(vp, "darkSteel");
+          const rampLegs = [-1.64, 1.64].flatMap((x) => [-0.53, 0.53].map((z) => {
+            const leg = new THREE.Mesh(legGeometry, legMaterial);
+            const foot = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.38, 0.06, 0.32)), legMaterial);
+            foot.position.y = 0.03;
+            foot.position.z = z;
+            leg.castShadow = true;
+            rampFeet.add(foot, leg);
+            return { x, z, leg, foot };
+          }));
           const pulleyGrp = new THREE.Group();
           const gBaseL = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.52, 0.1, 0.72)), pbrMat(vp, "castIron"));
           gBaseL.position.set(-1.1, 0.05, 0);
@@ -62860,8 +65095,8 @@
           const cordL = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.015, 0.015, 1, 8)), pbrMat(vp, "steel"));
           const cordR = cordL.clone();
           pulleyGrp.add(gBaseL, gBaseR, gColL, gColR, gBeam, pulleyTop, blkP, cordL, cordR);
-          root.add(ramp, pulleyGrp);
-          return { root, ramp, blkR, pulleyGrp, pulleyTop, blkP, cordL, cordR };
+          root.add(ramp, rampFeet, pulleyGrp);
+          return { root, ramp, rampFeet, rampLegs, blkR, pulleyGrp, pulleyTop, blkP, cordL, cordR };
         },
         update3D(vp, ctx, st) {
           if (!ctx?.ramp) return;
@@ -62869,11 +65104,19 @@
           const mSc = clamp5(0.76 + Number(st.m || 10) * 0.028, 0.76, 1.32);
           const ph = clamp5(Number(st.phase ?? 0), 0, 1);
           ctx.ramp.visible = isInc;
+          ctx.rampFeet.visible = isInc;
           if (ctx.pulleyGrp) ctx.pulleyGrp.visible = !isInc;
           if (isInc) {
             const rad = deg2rad2(st.theta || 30);
             ctx.ramp.rotation.z = rad;
             ctx.ramp.position.set(0, 0.1 + Math.sin(rad) * 1.9, 0);
+            for (const { x, z, leg, foot } of ctx.rampLegs) {
+              const worldX = Math.cos(rad) * x;
+              const height = ctx.ramp.position.y + x * Math.sin(rad) - 0.07 * Math.cos(rad);
+              leg.scale.y = Math.max(0.03, height - 0.05);
+              leg.position.set(worldX, (height + 0.05) / 2, z);
+              foot.position.x = worldX;
+            }
             if (ctx.blkR) {
               ctx.blkR.scale.setScalar(mSc);
               ctx.blkR.position.set(-1.35 + ph * 2.7, 0.28 * mSc + Number(st.mu || 0) * 0.04, 0);
@@ -62898,7 +65141,7 @@
         setup3D(vp) {
           const THREE = vp.THREE;
           if (!THREE) return {};
-          vp.setCamera(isYoung ? [2.8, 3, 5.8] : [3.8, 3.8, 5.2], [0, 0.6, 0]);
+          vp.setCamera(isYoung ? [-3.35, 3.3, 5.9] : [3.8, 3.8, 5.2], [0, 0.65, 0]);
           addBench(vp, 6.8, 3, 0);
           const root = new THREE.Group();
           vp.simRoot.add(root);
@@ -62914,13 +65157,24 @@
             addOpticalPost(vp, root, -0.5, 0.09, 0, 0.35);
             const slits = new THREE.Group();
             slits.position.set(-0.5, 1, 0);
-            const bezel = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.06, 1.32, 1.44)), pbrMat(vp, "brass"));
-            const wingL = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.08, 1.18, 0.5)), pbrMat(vp, "darkSteel"));
-            wingL.position.z = -0.4;
-            const wingC = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.08, 1.18, 0.16)), pbrMat(vp, "darkSteel"));
-            const wingR = wingL.clone();
-            wingR.position.z = 0.4;
-            slits.add(bezel, wingL, wingC, wingR);
+            const rim = pbrMat(vp, "brass");
+            for (const y of [-0.62, 0.62]) {
+              const bar = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.1, 0.085, 1.57)), rim);
+              bar.position.y = y;
+              slits.add(bar);
+            }
+            for (const z of [-0.75, 0.75]) {
+              const bar = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.1, 1.23, 0.07)), rim);
+              bar.position.z = z;
+              slits.add(bar);
+            }
+            const apertureGeo = vp.track(new THREE.BoxGeometry(0.08, 1.16, 1));
+            const apertureMat = pbrMat(vp, "darkSteel");
+            const jaws = Array.from({ length: 3 }, () => {
+              const jaw = new THREE.Mesh(apertureGeo, apertureMat);
+              slits.add(jaw);
+              return jaw;
+            });
             const screenPost = addOpticalPost(vp, root, 2.1, 0.09, 0, 0.35);
             const screen = new THREE.Group();
             screen.position.set(2.1, 1, 0);
@@ -62928,14 +65182,11 @@
             scFrame.castShadow = true;
             const scPlate = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.1, 1.42, 1.74)), pbrMat(vp, "ceramic"));
             screen.add(scFrame, scPlate);
-            const fringes = Array.from({ length: 57 }, () => {
-              const f = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.025, 1.22, 0.09)), pbrMat(vp, "glow", 2278750));
-              f.position.set(2.04, 1, 0);
-              root.add(f);
-              return f;
-            });
+            const fringePlate = addOpticalFringePlate(vp, screen, 1.69, 1.35);
+            fringePlate.front.position.x = -0.057;
+            const readout = addInstrumentDisplay(vp, root, [1.78, 2.03, -0.28], 1.62, 0.44);
             root.add(rail, railRuler, beam, slits, screen);
-            return { root, lantern, beam, screen, screenPost, fringes };
+            return { root, lantern, beam, screen, screenPost, fringePlate, jaws, readout };
           }
           const tankFloor = new THREE.Mesh(vp.track(new THREE.BoxGeometry(5, 0.08, 2.6)), pbrMat(vp, "darkSteel"));
           tankFloor.position.y = 0.04;
@@ -62965,7 +65216,7 @@
         },
         update3D(vp, ctx, st) {
           const t = Number(st.t || 0);
-          if (isYoung && ctx?.fringes) {
+          if (isYoung && ctx?.fringePlate) {
             const hex = wavelengthToHex(st.lambda || 550);
             ctx.beam.material.color.setHex(hex);
             ctx.beam.material.emissive.setHex(hex);
@@ -62976,16 +65227,27 @@
             const sx = clamp5(0.8 + (st.L || 2) * 0.48, 0.8, 2.5);
             ctx.screen.position.x = sx;
             if (ctx.screenPost) ctx.screenPost.position.x = sx;
-            const ratio = st.lambda * 1e-6 / st.d;
-            const screenUnitsPerMm = 0.06;
-            ctx.fringes.forEach((f, i) => {
-              f.material.color.setHex(hex);
-              f.material.emissive.setHex(hex);
-              const order = i - (ctx.fringes.length - 1) / 2;
-              const offset = 1e3 * st.L * Math.tan(Math.asin(order * ratio)) * screenUnitsPerMm;
-              f.visible = Math.abs(offset) <= 0.85;
-              f.scale.z = Math.min(1, Math.max(0.1, ratio * 1e3 * st.L * screenUnitsPerMm / 0.2));
-              f.position.set(sx - 0.055, 1, offset);
+            const sep = 0.08 + 0.55 * st.d;
+            const gap = 0.021;
+            [[-0.72, -sep - gap], [-sep + gap, sep - gap], [sep + gap, 0.72]].forEach(([lo, hi], i) => {
+              const jaw = ctx.jaws[i];
+              jaw.position.z = (hi + lo) / 2;
+              jaw.scale.z = hi - lo;
+            });
+            const lambdaMm = st.lambda * 1e-6;
+            const first = 1e3 * st.L * Math.tan(Math.asin(lambdaMm / st.d));
+            ctx.fringePlate.paint([st.lambda, st.d, st.L].join("/"), {
+              extentMm: Math.max(18, 1.35 * first),
+              markerMm: first,
+              color: wavelengthToColor(st.lambda),
+              intensityAt: (mm) => Math.cos(Math.PI * st.d * screenSinTheta(mm, st.L) / lambdaMm) ** 2
+            });
+            ctx.readout.sprite.position.x = sx;
+            const value = fmt(first, 2);
+            ctx.readout.paint(value, (g) => {
+              g.fillStyle = "#dcfce7";
+              g.font = "600 39px system-ui";
+              g.fillText(`Sa\xE7ak aral\u0131\u011F\u0131  ${value} mm`, 22, 80);
             });
             return;
           }
@@ -63028,67 +65290,278 @@
           const root = new THREE.Group();
           vp.simRoot.add(root);
           if (isImg) {
+            const ringRig = new THREE.Group();
+            const ultrasound = new THREE.Group();
+            const radar = new THREE.Group();
+            const thermal = new THREE.Group();
+            root.add(ringRig, ultrasound, radar, thermal);
+            const iron = pbrMat(vp, "darkSteel");
+            const brass = pbrMat(vp, "brass");
+            const box = (group, size, x, y, z, mat) => {
+              const part = new THREE.Mesh(vp.track(new THREE.BoxGeometry(...size)), mat);
+              part.position.set(x, y, z);
+              group.add(part);
+              return part;
+            };
             const basePlinth = new THREE.Mesh(vp.track(new THREE.BoxGeometry(1.6, 0.18, 1.1)), pbrMat(vp, "castIron"));
             basePlinth.position.set(0, 0.09, 0);
-            addContactAO(vp, root, 0, 4e-3, 0, 2, 2.8);
-            const gantry = new THREE.Mesh(vp.track(new THREE.TorusGeometry(1.05, 0.24, 18, 36)), pbrMat(vp, "ceramic"));
+            addContactAO(vp, ringRig, 0, 4e-3, 0, 2, 2.8);
+            const gantryMat = customMat(vp, { color: 14478578, roughness: 0.44 });
+            const gantry = new THREE.Mesh(vp.track(new THREE.TorusGeometry(1.05, 0.24, 18, 36)), gantryMat);
             gantry.position.set(0, 1.25, 0);
             const brassTrim = new THREE.Mesh(vp.track(new THREE.TorusGeometry(0.84, 0.035, 10, 36)), pbrMat(vp, "brass"));
             brassTrim.position.set(0, 1.25, 0.2);
-            const scanPlane = new THREE.Mesh(vp.track(new THREE.RingGeometry(0.15, 0.8, 32)), pbrMat(vp, "glow", 3718648));
-            scanPlane.position.set(0, 1.25, 0);
+            const detectorGeo = vp.track(new THREE.BoxGeometry(0.1, 0.085, 0.19));
+            const detectorMat = pbrMat(vp, "glow", 3718648);
+            for (let i = 0; i < 28; i++) {
+              const angle = i * Math.PI / 14;
+              const detector = new THREE.Mesh(detectorGeo, detectorMat);
+              detector.position.set(0.87 * Math.cos(angle), 1.25 + 0.87 * Math.sin(angle), 0.05);
+              detector.rotation.z = angle + Math.PI / 2;
+              ringRig.add(detector);
+            }
+            const scanPlane = new THREE.Group();
+            const scanMat = vp.track(new THREE.MeshBasicMaterial({ color: 3718648, transparent: true, opacity: 0.8 }));
+            const scanGeometry = vp.track(new THREE.CylinderGeometry(0.016, 0.016, 1, 8));
+            const ringRays = Array.from({ length: 7 }, () => {
+              const ray = new THREE.Mesh(scanGeometry, scanMat);
+              scanPlane.add(ray);
+              return ray;
+            });
             const bed = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.75, 0.14, 2.6)), pbrMat(vp, "darkSteel"));
             bed.position.set(0, 0.65, 0);
             const bedStand = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.45, 0.58, 0.9)), pbrMat(vp, "castIron"));
             bedStand.position.set(0, 0.29, 0.65);
-            addLabPowerSupply(vp, root, -2.25, 0, 0.55, 0.42);
-            root.add(basePlinth, gantry, brassTrim, scanPlane, bed, bedStand);
-            return { root, scanPlane, bed };
+            const sample = customMat(vp, { color: 9684684, roughness: 0.48 });
+            box(ringRig, [0.56, 0.4, 1.4], 0, 0.91, 0.08, sample);
+            ringRig.add(basePlinth, gantry, brassTrim, scanPlane, bed, bedStand);
+            box(ultrasound, [2.16, 0.14, 1.25], 0, 0.09, 0.12, iron);
+            box(ultrasound, [1.58, 0.64, 0.92], 0, 0.48, 0.12, customMat(vp, {
+              color: 8965852,
+              transparent: true,
+              opacity: 0.36,
+              depthWrite: false,
+              roughness: 0.48
+            }));
+            box(ultrasound, [0.32, 0.48, 0.36], 0, 1.11, 0.12, iron);
+            addJumperCable(vp, ultrasound, [0, 1.33, 0], [-1.84, 0.24, 0.49], 0.5, 5467255);
+            const pulses = Array.from({ length: 4 }, () => {
+              const material = vp.track(new THREE.MeshBasicMaterial({ color: 4250623, transparent: true, opacity: 0.65, depthWrite: false }));
+              const ring = new THREE.Mesh(vp.track(new THREE.TorusGeometry(1, 0.024, 8, 28)), material);
+              ring.rotation.x = -Math.PI / 2;
+              ultrasound.add(ring);
+              return ring;
+            });
+            addOpticalPost(vp, radar, -0.77, 0, 0.32, 0.73);
+            const dish = new THREE.Group();
+            dish.position.set(-0.77, 0.84, 0.32);
+            const surface2 = vp.track(new THREE.SphereGeometry(0.52, 30, 14, 0, Math.PI * 2, 0, Math.PI / 3.2));
+            surface2.rotateZ(Math.PI / 2);
+            dish.add(new THREE.Mesh(surface2, customMat(vp, { color: 7244695, roughness: 0.4, side: THREE.DoubleSide })));
+            box(dish, [0.4, 0.075, 0.075], 0.2, 0, 0, brass);
+            box(dish, [0.13, 0.11, 0.11], 0.42, 0, 0, iron);
+            radar.add(dish);
+            const radarTarget = box(radar, [0.15, 0.65, 0.68], 1.16, 0.59, 0.32, brass);
+            radarTarget.rotation.y = -0.17;
+            box(radar, [0.62, 0.1, 0.77], 1.16, 0.05, 0.32, iron);
+            const radarBeam = new THREE.Mesh(scanGeometry, vp.track(new THREE.MeshBasicMaterial({ color: 2417555, transparent: true, opacity: 0.9 })));
+            radar.add(radarBeam);
+            addOpticalPost(vp, thermal, -1.12, 0, 0.36, 0.72);
+            box(thermal, [0.62, 0.36, 0.41], -1.12, 0.92, 0.36, iron);
+            box(thermal, [0.14, 0.23, 0.26], -0.76, 0.92, 0.36, brass);
+            box(thermal, [0.95, 0.12, 0.78], 1.13, 0.06, 0.36, iron);
+            for (const [i, color] of [12201765, 15690530, 16763991].entries()) {
+              box(thermal, [0.27, 0.61, 0.5], 0.85 + 0.28 * i, 0.42, 0.36, pbrMat(vp, "glow", color));
+            }
+            const irBeam = new THREE.Mesh(scanGeometry, vp.track(new THREE.MeshBasicMaterial({ color: 16750924, transparent: true, opacity: 0.68 })));
+            orientCylinderSegment(THREE, irBeam, -0.7, 0.92, 0.36, 0.94, 0.51, 0.36);
+            thermal.add(irBeam);
+            addLabPowerSupply(vp, root, -2.23, 0, 0.55, 0.42);
+            const meter = addInstrumentDisplay(vp, root, [1.98, 1.88, -0.33], 1.75, 0.68);
+            return { root, ringRig, ultrasound, radar, thermal, scanPlane, scanMat, ringRays, gantryMat, detectorMat, dish, radarBeam, irBeam, pulses, meter };
           }
-          const rotaryTable = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.78, 0.84, 0.12, 28)), pbrMat(vp, "castIron"));
-          rotaryTable.position.set(0, 0.18, 0);
+          const rotaryTable = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(1.03, 1.08, 0.12, 34)), pbrMat(vp, "castIron"));
+          rotaryTable.position.set(-0.28, 0.18, 0);
           const tableCol = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.18, 0.24, 0.14, 20)), pbrMat(vp, "brass"));
-          tableCol.position.set(0, 0.07, 0);
+          tableCol.position.set(-0.28, 0.07, 0);
+          const prism = new THREE.Group();
           addContactAO(vp, root, 0, 4e-3, 0, 1.85, 1.85);
-          addOpticalPost(vp, root, -2.1, 0, 0, 0.82);
-          addOpticalLantern(vp, root, -2.1, 0.92, 0, 16707722);
-          const prism = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.7, 0.7, 1.1, 3)), pbrMat(vp, "glass"));
-          prism.position.set(0, 0.85, 0);
-          const outRayMat = customMat(vp, { color: 2278750, emissive: 2278750, emissiveIntensity: 0.9 });
-          const outRay = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.032, 0.032, 2.2, 10)), outRayMat);
-          outRay.rotation.z = Math.PI / 2;
-          outRay.position.set(1.3, 0.85, 0);
-          const mixMat = customMat(vp, { color: 16777215, emissive: 16777215, emissiveIntensity: 0.75 });
-          const mixSphere = new THREE.Mesh(vp.track(new THREE.SphereGeometry(0.65, 24, 20)), mixMat);
-          mixSphere.position.set(0, 0.95, 0);
-          root.add(rotaryTable, tableCol, prism, outRay, mixSphere);
-          return { root, prism, outRay, outRayMat, mixSphere, mixMat };
+          addOpticalPost(vp, prism, -2.1, 0, 0, 0.82);
+          addOpticalLantern(vp, prism, -2.1, 0.92, 0, 16707722);
+          const section = new THREE.Shape();
+          section.moveTo(-1.07, -0.44);
+          section.lineTo(0.49, -0.44);
+          section.lineTo(-0.29, 0.87);
+          section.closePath();
+          const glassGeometry = vp.track(new THREE.ExtrudeGeometry(section, { depth: 0.78, bevelEnabled: false }));
+          glassGeometry.rotateX(-Math.PI / 2);
+          glassGeometry.translate(0, 0.25, 0);
+          const glass = new THREE.Mesh(glassGeometry, customMat(vp, {
+            color: 6866914,
+            transparent: true,
+            opacity: 0.38,
+            depthWrite: false,
+            roughness: 0.28
+          }));
+          const edges = new THREE.LineSegments(
+            vp.track(new THREE.EdgesGeometry(glassGeometry)),
+            vp.track(new THREE.LineBasicMaterial({ color: 1472407 }))
+          );
+          prism.add(glass, edges);
+          const screen = new THREE.Mesh(vp.track(new THREE.BoxGeometry(0.09, 1.26, 1.95)), pbrMat(vp, "ceramic"));
+          screen.position.set(2.26, 0.64, 0.46);
+          prism.add(screen);
+          const incident = new THREE.Mesh(
+            vp.track(new THREE.CylinderGeometry(0.014, 0.014, 1, 10)),
+            vp.track(new THREE.MeshBasicMaterial({ color: 15006463 }))
+          );
+          orientCylinderSegment(THREE, incident, -1.87, 0.92, 0, -0.73, 0.92, -0.15);
+          prism.add(incident);
+          const rayPairs = [700, 620, 580, 530, 470, 430, 400, null].map((wavelength) => {
+            const material = vp.track(new THREE.MeshBasicMaterial({ color: 2278750 }));
+            const width = wavelength === null ? 0.021 : 0.01;
+            const geometry = vp.track(new THREE.CylinderGeometry(width, width, 1, 10));
+            const inside = new THREE.Mesh(geometry, material);
+            const outside = new THREE.Mesh(geometry, material);
+            prism.add(inside, outside);
+            return { inside, outside, material, wavelength };
+          });
+          const rgb = new THREE.Group();
+          const projection = document.createElement("canvas");
+          projection.width = 448;
+          projection.height = 320;
+          const texture = vp.track(new THREE.CanvasTexture(projection));
+          texture.colorSpace = THREE.SRGBColorSpace;
+          const frame = new THREE.Mesh(vp.track(new THREE.BoxGeometry(2.9, 2.12, 0.12)), pbrMat(vp, "darkSteel"));
+          frame.position.set(0.72, 1.29, -0.72);
+          const surface = new THREE.Mesh(
+            vp.track(new THREE.PlaneGeometry(2.7, 1.94)),
+            vp.track(new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }))
+          );
+          surface.position.set(0.72, 1.29, -0.65);
+          rgb.add(frame, surface);
+          for (const x of [-0.53, 1.98]) {
+            addOpticalPost(vp, rgb, x, 0, -0.72, 0.48);
+          }
+          const channels = [15872568, 2352757, 4232959].map((color, i) => {
+            const y = 0.51 + i * 0.54;
+            const mount = addOpticalPost(vp, rgb, -2.13, 0, 0.73, y - 0.09);
+            if (i > 0) mount.rotation.y = i * 0.15;
+            const source = addOpticalLantern(vp, rgb, -2.13, y, 0.73, color);
+            const target = [[0.33, 1.1], [0.98, 1.1], [0.65, 1.6]][i];
+            const [x, aimY] = [target[0] + 2.13, target[1] - y];
+            source.group.rotation.y = Math.atan2(1.38, x);
+            source.group.rotation.z = Math.atan2(aimY, Math.hypot(x, 1.38));
+            const rayMat = vp.track(new THREE.MeshBasicMaterial({ color, depthWrite: false, transparent: true }));
+            const ray = new THREE.Mesh(vp.track(new THREE.CylinderGeometry(0.018, 0.018, 1, 10)), rayMat);
+            orientCylinderSegment(THREE, ray, -1.89, y, 0.6, target[0], target[1], -0.64);
+            rgb.add(ray);
+            return rayMat;
+          });
+          prism.add(rotaryTable, tableCol);
+          root.add(prism, rgb);
+          return { root, prism, rayPairs, rgb, channels, texture, projection, rgbKey: "" };
         },
         update3D(vp, ctx, st) {
           const t = Number(st.t || 0);
           if (isImg && ctx?.scanPlane) {
             const colMap = { xray: 9741240, mri: 3718648, ultrasound: 1096065, pet: 16096779, radar: 2278750, thermal: 15680580 };
             const hex = colMap[st.device] || 3718648;
-            ctx.scanPlane.material.color.setHex(hex);
-            ctx.scanPlane.material.emissive.setHex(hex);
-            ctx.scanPlane.position.z = Math.sin(t * (st.scanSpeed || 1) * 1.8) * 0.9;
+            const phase = Number(st.tScan ?? t);
+            const ringMode = ["xray", "mri", "pet"].includes(st.device);
+            ctx.ringRig.visible = ringMode;
+            for (const kind of ["ultrasound", "radar", "thermal"]) ctx[kind].visible = st.device === kind;
+            if (ringMode) {
+              ctx.gantryMat.color.setHex({ xray: 15397622, mri: 14743029, pet: 15854303 }[st.device]);
+              ctx.detectorMat.emissive.setHex(hex);
+              ctx.scanMat.color.setHex(st.device === "xray" ? 9133302 : hex);
+              ctx.scanPlane.rotation.z = st.device === "mri" ? 0 : phase * 1.1;
+              ctx.scanPlane.position.set(0, 1.25, 0.12 * Math.sin(phase));
+              ctx.ringRays.forEach((ray, i) => {
+                const mri = st.device === "mri", pet = st.device === "pet";
+                ray.visible = !pet || i < 2;
+                if (!ray.visible) return;
+                if (pet) {
+                  orientCylinderSegment(vp.THREE, ray, 0, 0, 0, (i === 0 ? -1 : 1) * 0.82, 0, 0);
+                } else if (mri) {
+                  const y = (i - 3) * 0.17;
+                  orientCylinderSegment(vp.THREE, ray, -0.64, y, 0, 0.64, y, 0);
+                } else {
+                  orientCylinderSegment(vp.THREE, ray, -0.82, 0, 0, 0.72, (i - 3) * 0.14, 0);
+                }
+              });
+            } else if (st.device === "ultrasound") {
+              ctx.pulses.forEach((ring, i) => {
+                const age = (phase * 0.8 + i / 4) % 1;
+                ring.position.set(0, 0.84 - age * 0.52, 0.12);
+                ring.scale.setScalar(0.07 + age * 0.28);
+                ring.material.opacity = 0.82 * (1 - age);
+              });
+            } else if (st.device === "radar") {
+              const yaw = 0.42 * Math.sin(phase * 2);
+              ctx.dish.rotation.y = yaw;
+              orientCylinderSegment(
+                vp.THREE,
+                ctx.radarBeam,
+                -0.36,
+                0.84,
+                0.32,
+                1.11,
+                0.68,
+                0.32 - 1.34 * Math.sin(yaw)
+              );
+              ctx.radarBeam.material.opacity = 0.45 + 0.45 * (1 - Math.abs(Math.sin(phase * 2)));
+            } else if (st.device === "thermal") {
+              ctx.irBeam.material.opacity = 0.38 + 0.3 * Math.abs(Math.sin(phase * 1.2));
+            }
+            const { metrics } = sim.measure(st);
+            const name = { xray: "R\xF6ntgen / BT", mri: "Manyetik rezonans", pet: "PET", ultrasound: "Ultrasonografi", radar: "Radar", thermal: "Termal kamera" }[st.device];
+            ctx.meter.paint(st.device, (g) => {
+              g.fillStyle = "#e2e8f0";
+              g.font = "650 42px system-ui";
+              g.fillText(name, 25, 60);
+              g.fillStyle = "#8ee8e8";
+              g.font = "500 31px system-ui";
+              g.fillText(metrics[1].value + " Hz", 25, 119);
+              g.fillText(metrics[2].value + " m", 25, 159);
+            });
           } else if (ctx?.prism) {
             const isRgb = st.viewMode === "rgb";
             ctx.prism.visible = !isRgb;
-            if (ctx.outRay) ctx.outRay.visible = !isRgb;
-            ctx.mixSphere.visible = isRgb;
-            if (!isRgb && ctx.outRay) {
-              const wl = Number(st.lambda || 550);
-              const hex = wavelengthToHex(wl);
-              const nEff = Number(st.nBase || 1.52) + 0.014 / (wl * 1e-3) ** 2;
-              const dev = clamp5((nEff - 1.35) * 1.15, 0.12, 0.72);
-              ctx.outRayMat.color.setHex(hex);
-              ctx.outRayMat.emissive.setHex(hex);
-              ctx.outRay.rotation.y = -dev;
-              ctx.outRay.position.set(0.35 + Math.cos(dev) * 1.1, 0.85, Math.sin(dev) * 1.1);
+            ctx.rgb.visible = isRgb;
+            if (!isRgb) {
+              const nBase = Number(st.nBase || 1.52);
+              for (const { inside, outside, material, wavelength } of ctx.rayPairs) {
+                const wl = wavelength ?? Number(st.lambda || 550);
+                const dn = 0.014 / (wl * 1e-3) ** 2;
+                const exitY = 0.28 - dn * 3.8;
+                const exitX = 1 - 1.6 * (exitY + 0.95) / 2.8;
+                const endY = exitY - Math.tan((nBase + dn - 1) * 0.72 * 0.62) * (4.51 - exitX);
+                material.color.setHex(wavelengthToHex(wl));
+                orientCylinderSegment(vp.THREE, inside, -0.73, 0.92, -0.15, exitX * 0.49, 0.92, -exitY * 0.46);
+                orientCylinderSegment(vp.THREE, outside, exitX * 0.49, 0.92, -exitY * 0.46, 2.21, 0.92, -endY * 0.46);
+              }
             }
-            ctx.mixMat.color.setRGB((st.rPct ?? 100) / 100, (st.gPct ?? 100) / 100, (st.bPct ?? 100) / 100);
-            ctx.mixMat.emissive.copy(ctx.mixMat.color);
+            const levels = [st.rPct ?? 100, st.gPct ?? 100, st.bPct ?? 100];
+            const key = levels.join("/");
+            if (isRgb && key !== ctx.rgbKey) {
+              ctx.rgbKey = key;
+              const g = ctx.projection.getContext("2d");
+              g.globalCompositeOperation = "source-over";
+              g.fillStyle = "#06151b";
+              g.fillRect(0, 0, 448, 320);
+              g.globalCompositeOperation = "lighter";
+              [[155, 181], [265, 181], [210, 102]].forEach(([x, y], i) => {
+                const rgb = [0, 0, 0];
+                rgb[i] = Math.round(levels[i] * 2.55);
+                g.fillStyle = `rgb(${rgb.join(",")})`;
+                g.beginPath();
+                g.arc(x, y, 87, 0, Math.PI * 2);
+                g.fill();
+                ctx.channels[i].opacity = levels[i] * 8e-3;
+              });
+              ctx.texture.needsUpdate = true;
+            }
           }
         },
         render3D(vp, ctx, st) {
@@ -64037,6 +66510,7 @@
     presetsRow: document.getElementById("presetsRow"),
     metricsGrid: document.getElementById("metricsGrid"),
     scopeCanvas: document.getElementById("scopeCanvas"),
+    graphEmpty: document.getElementById("simGraphEmpty"),
     btnPlayPause: document.getElementById("btnPlayPause"),
     playPauseIcon: document.getElementById("playPauseIcon"),
     playPauseLabel: document.getElementById("playPauseLabel"),
@@ -65523,7 +67997,7 @@
       if (typeof c.visibleWhen === "function") {
         chip.hidden = !c.visibleWhen(appState.simState);
       }
-      const shortLbl = c.label.replace(/\s*\([^)]*\)\s*/g, "").slice(0, 14).trim() || c.id;
+      const shortLbl = c.shortLabel || c.label.replace(/\s*\([^)]*\)\s*/g, "").slice(0, 14).trim() || c.id;
       if (c.type === "select") {
         const opts = c.options || [];
         const curOpt = opts.find((o) => String(o.value) === String(appState.simState[c.id])) || opts[0];
@@ -66247,6 +68721,15 @@
         node.lastKey = valKey;
       }
     }
+    const hasPlot = Boolean(m.plot);
+    if (dom.graphEmpty.hidden !== hasPlot) {
+      dom.graphEmpty.hidden = hasPlot;
+      dom.scopeCanvas.closest(".graph-frame").hidden = !hasPlot;
+      const modeSelector = dom.graphEmpty.parentElement.querySelector(".graph-mode-seg");
+      modeSelector.hidden = !hasPlot;
+      document.getElementById("simGraphHeading").textContent = hasPlot ? "Canl\u0131 grafik" : "Veri tablosu";
+      document.getElementById("graphButtonLabel").textContent = hasPlot ? "Grafik" : "Veriler";
+    }
     if (m.plot) {
       const y = Number.isFinite(m.plot.point?.y) ? m.plot.point.y : NaN;
       const tNow = appState.simState.t || 0;
@@ -66897,7 +69380,13 @@
         ekinFizCompanion?.react(appState.speed < 1 ? "0,25\xD7 a\u011F\u0131r \xE7ekim a\xE7\u0131k. Hareketin ve vekt\xF6rlerin de\u011Fi\u015Fimini ad\u0131m ad\u0131m izleyebilirsin." : "Normal h\u0131za (1\xD7) d\xF6n\xFCld\xFC.");
       });
     }
+    const openMeasurementTable = () => openInquiryModal("data");
+    document.getElementById("btnOpenMeasurementTable").addEventListener("click", openMeasurementTable);
     document.getElementById("btnOpenGraph").addEventListener("click", () => {
+      if (!dom.graphEmpty.hidden) {
+        openMeasurementTable();
+        return;
+      }
       if (document.body.classList.contains("focus-mode")) dom.btnFocusMode.click();
       const graphOnly = window.matchMedia("(max-width: 900px)").matches;
       setInspectorGraphOnly(graphOnly);
@@ -67322,6 +69811,7 @@
   var reportCtrl = null;
   var voiceNarrator = null;
   function initAdvancedStudioFeatures() {
+    document.getElementById("homeExperimentCount").textContent = `${ALL_SIMS.length} etkile\u015Fimli deney`;
     probe3DCtrl = create3DProbeController({
       viewportEl: dom.viewport3D,
       hudEl: document.getElementById("probe3DHud"),
